@@ -4,11 +4,6 @@ export const TIME_WARN_SECONDS = 60;
 
 export const CHOICE_MARKS = ['①', '②', '③', '④'];
 
-export const AUTO_SCROLL_DELAY_MS = 280;
-
-// 다음 문항 시작이 화면 위에서 이 비율 안쪽에 있으면 이미 보이는 것으로 보고 자동 이동하지 않는다.
-export const AUTO_SCROLL_UPPER_VIEW_RATIO = 0.35;
-
 export const NOTICE_DURATION_MS = 1500;
 
 export const WATERMARK_TEXT = '봄봄 문해력 퀴즈 · bombom.news';
