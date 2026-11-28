@@ -8,7 +8,10 @@ import ExamShield from './ExamShield';
 import PaperHeader from './PaperHeader';
 import PaperQuestion from './PaperQuestion';
 import UnansweredSheet from './UnansweredSheet';
-import { AUTO_SCROLL_DELAY_MS } from '../constants/exam';
+import {
+  AUTO_SCROLL_DELAY_MS,
+  AUTO_SCROLL_UPPER_VIEW_RATIO,
+} from '../constants/exam';
 import { LITERACY_QUESTIONS } from '../constants/questions';
 import { LITERACY_COLORS, LITERACY_FONTS } from '../constants/style';
 import { useExamProtection } from '../hooks/useExamProtection';
@@ -56,8 +59,22 @@ const ExamSheet = ({
   const timerState = getTimerState(elapsedSeconds);
 
   useEffect(() => {
-    return () => {
+    // 답을 고른 뒤 사용자가 화면을 만지거나 스크롤하면 예약된 자동 스크롤을 취소한다.
+    // 취소하지 않으면 손가락으로 내려 읽는 도중 다음 문항 시작점으로 끌려 올라간다.
+    const container = containerRef.current;
+    const cancelAutoScroll = () => {
       if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+      scrollTimerRef.current = null;
+    };
+    container?.addEventListener('touchmove', cancelAutoScroll, {
+      passive: true,
+    });
+    container?.addEventListener('wheel', cancelAutoScroll, { passive: true });
+
+    return () => {
+      cancelAutoScroll();
+      container?.removeEventListener('touchmove', cancelAutoScroll);
+      container?.removeEventListener('wheel', cancelAutoScroll);
     };
   }, []);
 
@@ -66,6 +83,17 @@ const ExamSheet = ({
       behavior: shouldReduceMotion ? 'auto' : 'smooth',
       block: 'start',
     });
+  };
+
+  // 자동 다음 문항 이동은 아래로만 한다. 다음 문항이 이미 화면 위쪽에 보이거나 지나쳤으면 움직이지 않는다.
+  const scrollToNextQuestion = (questionIndex: number) => {
+    const target = questionRefs.current[questionIndex];
+    if (!target) return;
+    const isAlreadyInUpperView =
+      target.getBoundingClientRect().top <=
+      window.innerHeight * AUTO_SCROLL_UPPER_VIEW_RATIO;
+    if (isAlreadyInUpperView) return;
+    scrollToQuestion(questionIndex);
   };
 
   const handlePick = (questionIndex: number, choice: number) => {
@@ -78,7 +106,7 @@ const ExamSheet = ({
 
     if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
     scrollTimerRef.current = setTimeout(
-      () => scrollToQuestion(questionIndex + 1),
+      () => scrollToNextQuestion(questionIndex + 1),
       AUTO_SCROLL_DELAY_MS,
     );
   };
