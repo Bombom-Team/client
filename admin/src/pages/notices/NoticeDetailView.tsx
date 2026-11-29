@@ -28,8 +28,34 @@ interface NoticeDetailViewProps {
 }
 
 export function NoticeDetailView({ notice, children }: NoticeDetailViewProps) {
-  const hasContent = Boolean(notice.content?.trim());
-  const richDoc = parseTiptapDoc(notice.content);
+  return (
+    <Container>
+      <HeaderContainer>
+        <CategoryBadge category={notice.noticeCategory}>
+          {NOTICE_CATEGORY_LABELS[notice.noticeCategory] ??
+            notice.noticeCategory}
+        </CategoryBadge>
+        <Title>{notice.title}</Title>
+        <DateText>{notice.createdAt}</DateText>
+      </HeaderContainer>
+
+      <NoticeBody content={notice.content} />
+      {notice.translations?.map(({ language, title, content }) => (
+        <section key={language}>
+          <h3>번역 ({language})</h3>
+          <Title lang={language}>{title || '제목 번역 없음'}</Title>
+          <NoticeBody content={content ?? undefined} />
+        </section>
+      ))}
+
+      {children}
+    </Container>
+  );
+}
+
+function NoticeBody({ content }: { content?: string }) {
+  const hasContent = Boolean(content?.trim());
+  const richDoc = parseTiptapDoc(content);
 
   const editor = useEditor(
     {
@@ -44,33 +70,20 @@ export function NoticeDetailView({ notice, children }: NoticeDetailViewProps) {
       ],
       content: richDoc ?? '',
     },
-    [notice.content],
+    [content],
   );
 
   return (
-    <Container>
-      <HeaderContainer>
-        <CategoryBadge category={notice.noticeCategory}>
-          {NOTICE_CATEGORY_LABELS[notice.noticeCategory] ??
-            notice.noticeCategory}
-        </CategoryBadge>
-        <Title>{notice.title}</Title>
-        <DateText>{notice.createdAt}</DateText>
-      </HeaderContainer>
-
-      <Content>
-        {!hasContent ? (
-          <EmptyState>내용이 없습니다.</EmptyState>
-        ) : richDoc ? (
-          <EditorContent editor={editor} />
-        ) : (
-          // 기존 평문 공지 — 줄바꿈 보존(pre-wrap)
-          <PlainText>{notice.content}</PlainText>
-        )}
-      </Content>
-
-      {children}
-    </Container>
+    <Content>
+      {!hasContent ? (
+        <EmptyState>내용이 없습니다.</EmptyState>
+      ) : richDoc ? (
+        <EditorContent editor={editor} />
+      ) : (
+        // 기존 평문 공지 — 줄바꿈 보존(pre-wrap)
+        <PlainText>{content}</PlainText>
+      )}
+    </Content>
   );
 }
 

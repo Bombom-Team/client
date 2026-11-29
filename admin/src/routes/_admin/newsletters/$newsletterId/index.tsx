@@ -294,6 +294,24 @@ function NewsletterDetailView() {
           )}
         </GridContainer>
 
+        {newsletter.translations?.map(({ language, name, description }) => (
+          <TranslationSection key={language}>
+            <SectionTitle>
+              {language === 'en' ? '영어' : language} 번역
+            </SectionTitle>
+            <GridItem>
+              <Label>이름</Label>
+              <Value lang={language}>{name || '이름 번역 없음'}</Value>
+            </GridItem>
+            <GridItem>
+              <Label>설명</Label>
+              <Description lang={language}>
+                {description || '설명 번역 없음'}
+              </Description>
+            </GridItem>
+          </TranslationSection>
+        ))}
+
         <Footer>
           <Link
             to="/newsletters/$newsletterId/previous"
@@ -396,6 +414,14 @@ const Divider = styled.hr`
   margin: 0;
   border: none;
   border-top: 1px solid ${({ theme }) => theme.colors.gray100};
+`;
+
+const TranslationSection = styled.section`
+  display: grid;
+  gap: ${({ theme }) => theme.spacing.lg};
+  padding-top: ${({ theme }) => theme.spacing.xl};
+  border-top: 1px solid ${({ theme }) => theme.colors.gray100};
+  overflow-wrap: anywhere;
 `;
 
 const GridContainer = styled.div`

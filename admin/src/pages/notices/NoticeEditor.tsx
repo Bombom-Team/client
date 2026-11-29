@@ -22,9 +22,15 @@ import {
 } from '@/apis/notices/notices.api';
 import { noticesQueries } from '@/apis/notices/notices.query';
 import { Sidebar } from '@/components/Sidebar';
+import TranslationEditor from '@/components/TranslationEditor';
 import { normalizePastedHtml } from '@/lib/normalizePastedHtml';
 // EditorToolbar는 blog/notice 공용 — 추후 src/components/editor로 이동 예정
 import { EditorToolbar } from '@/pages/blog/components/EditorToolbar';
+import {
+  noticeFields,
+  translationChanges,
+  type NoticeTranslation,
+} from '@/types/translation';
 import type { NoticeCategoryType, NoticeVisibility } from '@/types/notice';
 
 // 캡션 블럭 노드 (본문보다 작은 텍스트, 이미지 설명 등)
@@ -42,6 +48,7 @@ const Caption = Node.create({
 
 interface NoticeEditorProps {
   noticeId?: number;
+  initialTranslations?: NoticeTranslation[];
   initialTitle?: string;
   initialContent?: string;
   initialCategory?: NoticeCategoryType;
@@ -50,6 +57,7 @@ interface NoticeEditorProps {
 
 export const NoticeEditor = ({
   noticeId,
+  initialTranslations = [],
   initialTitle = '',
   initialContent = '',
   initialCategory = 'NOTICE',
@@ -59,6 +67,8 @@ export const NoticeEditor = ({
   const queryClient = useQueryClient();
   const isEdit = noticeId != null;
 
+  const [original] = useState(initialTranslations);
+  const [rows, setRows] = useState(original);
   const [title, setTitle] = useState(initialTitle);
   const [category, setCategory] = useState<NoticeCategoryType>(initialCategory);
   const [visibility, setVisibility] =
@@ -250,7 +260,15 @@ export const NoticeEditor = ({
           content: JSON.stringify(json ?? {}),
           noticeCategory: category,
           visibility: nextVisibility,
-          referencedImageIds: extractImageIds(json),
+          translations: translationChanges(original, rows, noticeFields),
+          referencedImageIds: [
+            ...new Set([
+              ...extractImageIds(json),
+              ...rows.flatMap((row) =>
+                extractImageIds(parseTiptapDoc(row.content ?? '')),
+              ),
+            ]),
+          ],
         },
       });
       if (nextVisibility) setVisibility(nextVisibility);
@@ -326,6 +344,22 @@ export const NoticeEditor = ({
             <EditorToolbar editor={editor} onImageUpload={handleImageUpload} />
             <EditorWrapper>
               <EditorContent editor={editor} />
+              <TranslationEditor
+                rows={rows}
+                fields={noticeFields}
+                labels={['제목', '내용']}
+                onChange={(next) => {
+                  setRows(next);
+                  setIsDirty(true);
+                }}
+                renderBody={(language, value, update) => (
+                  <TranslatedContent
+                    key={language}
+                    value={value}
+                    update={update}
+                  />
+                )}
+              />
             </EditorWrapper>
           </EditorArea>
 
@@ -338,6 +372,43 @@ export const NoticeEditor = ({
     </PageLayout>
   );
 };
+
+function TranslatedContent({
+  value,
+  update,
+}: {
+  value: string;
+  update: (value: string) => void;
+}) {
+  const editor = useEditor({
+    extensions: [
+      StarterKitExtension,
+      HighlightExtension.configure({ multicolor: true }),
+      Caption,
+      ImageExtension.extend({
+        addAttributes() {
+          return { ...this.parent?.(), imageId: { default: null } };
+        },
+      }),
+    ],
+    content: parseTiptapDoc(value) ?? plainTextToTiptapHtml(value),
+    editorProps: {
+      attributes: {
+        'aria-label': '번역 내용',
+        role: 'textbox',
+        'aria-multiline': 'true',
+      },
+    },
+    onUpdate: ({ editor }) =>
+      update(editor.isEmpty ? '' : JSON.stringify(editor.getJSON())),
+  });
+  return (
+    <div>
+      <span>내용</span>
+      <EditorContent editor={editor} />
+    </div>
+  );
+}
 
 const PageLayout = styled.div`
   overflow: hidden;
