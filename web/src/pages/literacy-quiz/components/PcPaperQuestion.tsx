@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { CHOICE_MARKS } from '../constants/exam';
 import { PEN_CIRCLE } from '../constants/keyframes';
 import { LITERACY_COLORS, LITERACY_FONTS } from '../constants/style';
-import { addWatermark } from '../utils/addWatermark';
+import { useQuestionMarkup } from '../hooks/useQuestionMarkup';
 import type { LiteracyQuestion } from '../types/literacyQuiz';
 import type { Ref } from 'react';
 
@@ -22,20 +22,15 @@ const PcPaperQuestion = ({
   questionRef,
   onPick,
 }: PcPaperQuestionProps) => {
+  const { stemMarkup, passageMarkup } = useQuestionMarkup(index, question);
+
   return (
     <Container ref={questionRef} aria-label={`${index + 1}번 문항`}>
       <Stem>
-        <StemText
-          dangerouslySetInnerHTML={{
-            __html: `${index + 1}. ${question.stemHtml}`,
-          }}
-        />{' '}
-        <Point>[1점]</Point>
+        <StemText dangerouslySetInnerHTML={stemMarkup} /> <Point>[1점]</Point>
       </Stem>
       {question.isMulti && <MultiNote>※ 답이 여러 개일 수 있음</MultiNote>}
-      <Passage
-        dangerouslySetInnerHTML={{ __html: addWatermark(question.passageHtml) }}
-      />
+      <Passage dangerouslySetInnerHTML={passageMarkup} />
       <ChoiceList aria-label={`${index + 1}번 보기`}>
         {question.choices.map((choice, choiceIndex) => {
           const choiceNumber = choiceIndex + 1;
