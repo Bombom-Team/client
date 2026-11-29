@@ -18,9 +18,9 @@ export function NoticeDetailView({ notice, children }: NoticeDetailViewProps) {
   });
   return (
     <Container>
-      <LanguageCard aria-label="한국어 원문">
+      <LanguageCard aria-label="한국어">
         {Boolean(notice.translations?.length) && (
-          <LanguageLabel>한국어 원문</LanguageLabel>
+          <LanguageLabel>한국어</LanguageLabel>
         )}
         <HeaderContainer>
           <CategoryBadge category={notice.noticeCategory}>
@@ -36,8 +36,7 @@ export function NoticeDetailView({ notice, children }: NoticeDetailViewProps) {
       {notice.translations?.map(({ language, title, content }) => (
         <LanguageCard key={language}>
           <LanguageLabel>
-            {languages.find(({ code }) => code === language)?.label ?? language}{' '}
-            번역
+            {languages.find(({ code }) => code === language)?.label ?? language}
           </LanguageLabel>
           <HeaderContainer>
             <Title as="h2" lang={title ? language : 'ko'}>
