@@ -1,26 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
+import { translationLanguagesQueries } from '@/apis/translationLanguages/translationLanguages.query';
+import { noticeExtensions } from './noticeExtensions';
 import styled from '@emotion/styled';
-import { Node, mergeAttributes } from '@tiptap/core';
-import HighlightExtension from '@tiptap/extension-highlight';
-import ImageExtension from '@tiptap/extension-image';
-import LinkExtension from '@tiptap/extension-link';
-import UnderlineExtension from '@tiptap/extension-underline';
 import { EditorContent, useEditor } from '@tiptap/react';
-import StarterKitExtension from '@tiptap/starter-kit';
 import { parseTiptapDoc } from './noticeContent';
 import { NOTICE_CATEGORY_LABELS, type Notice } from '@/types/notice';
-
-// 캡션 블럭 노드 — 에디터와 동일하게 등록해야 렌더 스타일이 맞음
-const Caption = Node.create({
-  name: 'caption',
-  group: 'block',
-  content: 'inline*',
-  parseHTML() {
-    return [{ tag: 'p[data-caption]' }];
-  },
-  renderHTML({ HTMLAttributes }) {
-    return ['p', mergeAttributes(HTMLAttributes, { 'data-caption': '' }), 0];
-  },
-});
 
 interface NoticeDetailViewProps {
   notice: Notice;
@@ -28,6 +12,10 @@ interface NoticeDetailViewProps {
 }
 
 export function NoticeDetailView({ notice, children }: NoticeDetailViewProps) {
+  const { data: languages = [] } = useQuery({
+    ...translationLanguagesQueries.list(),
+    enabled: Boolean(notice.translations?.length),
+  });
   return (
     <Container>
       <HeaderContainer>
@@ -42,7 +30,10 @@ export function NoticeDetailView({ notice, children }: NoticeDetailViewProps) {
       <NoticeBody content={notice.content} />
       {notice.translations?.map(({ language, title, content }) => (
         <section key={language}>
-          <h3>번역 ({language})</h3>
+          <h3>
+            {languages.find(({ code }) => code === language)?.label ?? language}{' '}
+            번역
+          </h3>
           <Title lang={language}>{title || '제목 번역 없음'}</Title>
           <NoticeBody content={content ?? undefined} />
         </section>
@@ -60,14 +51,7 @@ function NoticeBody({ content }: { content?: string }) {
   const editor = useEditor(
     {
       editable: false,
-      extensions: [
-        StarterKitExtension,
-        ImageExtension,
-        LinkExtension.configure({ openOnClick: true }),
-        UnderlineExtension,
-        HighlightExtension.configure({ multicolor: true }),
-        Caption,
-      ],
+      extensions: noticeExtensions({ editable: false }),
       content: richDoc ?? '',
     },
     [content],

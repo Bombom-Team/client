@@ -1,5 +1,10 @@
+import { translationLanguagesQueries } from '@/apis/translationLanguages/translationLanguages.query';
 import styled from '@emotion/styled';
-import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import {
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
 import { createFileRoute, useParams, Link } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import {
@@ -45,6 +50,10 @@ function NewsletterDetailView() {
   const { data: newsletter } = useSuspenseQuery(
     newslettersQueries.detail(Number(newsletterId)),
   );
+  const { data: languages = [] } = useQuery({
+    ...translationLanguagesQueries.list(),
+    enabled: Boolean(newsletter.translations?.length),
+  });
   const { mutate: updateStatus, isPending: isStatusUpdating } =
     useUpdateNewsletterStatusMutation();
   const [isStatusEditing, setIsStatusEditing] = useState(false);
@@ -297,7 +306,9 @@ function NewsletterDetailView() {
         {newsletter.translations?.map(({ language, name, description }) => (
           <TranslationSection key={language}>
             <SectionTitle>
-              {language === 'en' ? '영어' : language} 번역
+              {languages.find(({ code }) => code === language)?.label ??
+                language}{' '}
+              번역
             </SectionTitle>
             <GridItem>
               <Label>이름</Label>

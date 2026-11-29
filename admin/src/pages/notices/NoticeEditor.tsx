@@ -1,13 +1,8 @@
+import { noticeExtensions } from './noticeExtensions';
 import styled from '@emotion/styled';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Node, mergeAttributes } from '@tiptap/core';
-import HighlightExtension from '@tiptap/extension-highlight';
-import ImageExtension from '@tiptap/extension-image';
-import LinkExtension from '@tiptap/extension-link';
-import UnderlineExtension from '@tiptap/extension-underline';
 import { useEditor, EditorContent } from '@tiptap/react';
-import StarterKitExtension from '@tiptap/starter-kit';
 import { useEffect, useRef, useState } from 'react';
 import { NoticeSettingsPanel } from './components/NoticeSettingsPanel';
 import {
@@ -32,19 +27,6 @@ import {
   type NoticeTranslation,
 } from '@/types/translation';
 import type { NoticeCategoryType, NoticeVisibility } from '@/types/notice';
-
-// 캡션 블럭 노드 (본문보다 작은 텍스트, 이미지 설명 등)
-const Caption = Node.create({
-  name: 'caption',
-  group: 'block',
-  content: 'inline*',
-  parseHTML() {
-    return [{ tag: 'p[data-caption]' }];
-  },
-  renderHTML({ HTMLAttributes }) {
-    return ['p', mergeAttributes(HTMLAttributes, { 'data-caption': '' }), 0];
-  },
-});
 
 interface NoticeEditorProps {
   noticeId?: number;
@@ -109,30 +91,7 @@ export const NoticeEditor = ({
   });
 
   const editor = useEditor({
-    extensions: [
-      StarterKitExtension,
-      ImageExtension.extend({
-        // 업로드한 이미지의 서버 id를 노드에 보관 → 저장 시 referencedImageIds로 수집
-        addAttributes() {
-          return {
-            ...this.parent?.(),
-            imageId: { default: null },
-          };
-        },
-      }).configure({
-        resize: {
-          enabled: true,
-          directions: ['bottom-right', 'bottom-left', 'top-right', 'top-left'],
-          minWidth: 80,
-          minHeight: 80,
-          alwaysPreserveAspectRatio: true,
-        },
-      }),
-      LinkExtension.configure({ openOnClick: false }),
-      UnderlineExtension,
-      HighlightExtension.configure({ multicolor: true }),
-      Caption,
-    ],
+    extensions: noticeExtensions({ editable: true, resizeImages: true }),
     // JSON doc이면 그대로, 기존 평문이면 줄바꿈을 문단으로 변환해 주입
     content:
       parseTiptapDoc(initialContent) ?? plainTextToTiptapHtml(initialContent),
@@ -381,16 +340,7 @@ function TranslatedContent({
   update: (value: string) => void;
 }) {
   const editor = useEditor({
-    extensions: [
-      StarterKitExtension,
-      HighlightExtension.configure({ multicolor: true }),
-      Caption,
-      ImageExtension.extend({
-        addAttributes() {
-          return { ...this.parent?.(), imageId: { default: null } };
-        },
-      }),
-    ],
+    extensions: noticeExtensions({ editable: true }),
     content: parseTiptapDoc(value) ?? plainTextToTiptapHtml(value),
     editorProps: {
       attributes: {

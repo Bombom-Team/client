@@ -1,4 +1,4 @@
-import { fetcher } from '@bombom/shared/apis';
+import { translationLanguagesQueries } from '@/apis/translationLanguages/translationLanguages.query';
 import { useQuery } from '@tanstack/react-query';
 import styled from '@emotion/styled';
 import { useId, useState } from 'react';
@@ -14,8 +14,6 @@ import {
 } from '@/routes/_admin/newsletters/NewsletterFormStyles';
 import type { Translation } from '@/types/translation';
 import type { ReactNode } from 'react';
-
-type LanguageOption = { code: string; label: string };
 
 interface TranslationEditorProps<K extends string> {
   rows: Translation<K>[];
@@ -43,12 +41,7 @@ const TranslationEditor = <K extends string>({
     isError,
     isPending,
     refetch,
-  } = useQuery({
-    queryKey: ['translation-languages'],
-    queryFn: () =>
-      fetcher.get<LanguageOption[]>({ path: '/translation-languages' }),
-    staleTime: 5 * 60_000,
-  });
+  } = useQuery(translationLanguagesQueries.list());
   const available = languages.filter(
     ({ code }) => !rows.some((row) => row.language === code),
   );
