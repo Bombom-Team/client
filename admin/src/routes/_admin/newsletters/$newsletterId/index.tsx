@@ -312,11 +312,13 @@ function NewsletterDetailView() {
             </SectionTitle>
             <GridItem>
               <Label>이름</Label>
-              <Value lang={language}>{name || '이름 번역 없음'}</Value>
+              <Value lang={name ? language : 'ko'}>
+                {name || '이름 번역 없음'}
+              </Value>
             </GridItem>
             <GridItem>
               <Label>설명</Label>
-              <Description lang={language}>
+              <Description lang={description ? language : 'ko'}>
                 {description || '설명 번역 없음'}
               </Description>
             </GridItem>

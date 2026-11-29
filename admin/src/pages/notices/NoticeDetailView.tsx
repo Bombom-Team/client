@@ -18,25 +18,34 @@ export function NoticeDetailView({ notice, children }: NoticeDetailViewProps) {
   });
   return (
     <Container>
-      <HeaderContainer>
-        <CategoryBadge category={notice.noticeCategory}>
-          {NOTICE_CATEGORY_LABELS[notice.noticeCategory] ??
-            notice.noticeCategory}
-        </CategoryBadge>
-        <Title>{notice.title}</Title>
-        <DateText>{notice.createdAt}</DateText>
-      </HeaderContainer>
+      <LanguageCard aria-label="한국어 원문">
+        {Boolean(notice.translations?.length) && (
+          <LanguageLabel>한국어 원문</LanguageLabel>
+        )}
+        <HeaderContainer>
+          <CategoryBadge category={notice.noticeCategory}>
+            {NOTICE_CATEGORY_LABELS[notice.noticeCategory] ??
+              notice.noticeCategory}
+          </CategoryBadge>
+          <Title>{notice.title}</Title>
+          <DateText>{notice.createdAt}</DateText>
+        </HeaderContainer>
 
-      <NoticeBody content={notice.content} />
+        <NoticeBody content={notice.content} />
+      </LanguageCard>
       {notice.translations?.map(({ language, title, content }) => (
-        <section key={language}>
-          <h3>
+        <LanguageCard key={language}>
+          <LanguageLabel>
             {languages.find(({ code }) => code === language)?.label ?? language}{' '}
             번역
-          </h3>
-          <Title lang={language}>{title || '제목 번역 없음'}</Title>
+          </LanguageLabel>
+          <HeaderContainer>
+            <Title as="h2" lang={title ? language : 'ko'}>
+              {title || '제목 번역 없음'}
+            </Title>
+          </HeaderContainer>
           <NoticeBody content={content ?? undefined} />
-        </section>
+        </LanguageCard>
       ))}
 
       {children}
@@ -74,6 +83,19 @@ function NoticeBody({ content }: { content?: string }) {
 const Container = styled.div`
   max-width: 800px;
   margin: 0 auto;
+  display: grid;
+  gap: ${({ theme }) => theme.spacing.lg};
+`;
+
+const LanguageLabel = styled.p`
+  margin: 0 0 ${({ theme }) => theme.spacing.md};
+  color: ${({ theme }) => theme.colors.gray600};
+  font-size: ${({ theme }) => theme.fontSize.sm};
+  font-weight: ${({ theme }) => theme.fontWeight.medium};
+`;
+
+const LanguageCard = styled.section`
+  min-width: 0;
   padding: ${({ theme }) => theme.spacing.xl};
   border-radius: ${({ theme }) => theme.borderRadius.lg};
   box-shadow: ${({ theme }) => theme.shadows.sm};
@@ -82,8 +104,6 @@ const Container = styled.div`
 `;
 
 const Content = styled.div`
-  margin-bottom: ${({ theme }) => theme.spacing.xl};
-
   /* stylelint-disable-next-line selector-class-pattern */
   .ProseMirror {
     outline: none;

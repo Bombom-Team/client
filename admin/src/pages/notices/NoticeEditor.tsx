@@ -343,6 +343,7 @@ function TranslatedContent({
     extensions: noticeExtensions({ editable: true }),
     content: parseTiptapDoc(value) ?? plainTextToTiptapHtml(value),
     editorProps: {
+      transformPastedHTML: normalizePastedHtml,
       attributes: {
         'aria-label': '번역 내용',
         role: 'textbox',
