@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { LITERACY_COLORS, LITERACY_FONTS } from '../constants/style';
-import { addWatermark } from '../utils/addWatermark';
+import { useQuestionMarkup } from '../hooks/useQuestionMarkup';
 import type { LiteracyQuestion } from '../types/literacyQuiz';
 import type { PropsWithChildren, ReactNode, Ref } from 'react';
 
@@ -20,21 +20,16 @@ const PaperQuestion = ({
   questionRef,
   children,
 }: PropsWithChildren<PaperQuestionProps>) => {
+  const { stemMarkup, passageMarkup } = useQuestionMarkup(index, question);
+
   return (
     <Container ref={questionRef} aria-label={`${index + 1}번 문항`}>
       {gradeMark}
       <Stem>
-        <StemText
-          dangerouslySetInnerHTML={{
-            __html: `${index + 1}. ${question.stemHtml}`,
-          }}
-        />{' '}
-        <Point>[1점]</Point>
+        <StemText dangerouslySetInnerHTML={stemMarkup} /> <Point>[1점]</Point>
       </Stem>
       {question.isMulti && <MultiNote>※ 답이 여러 개일 수 있음</MultiNote>}
-      <Passage
-        dangerouslySetInnerHTML={{ __html: addWatermark(question.passageHtml) }}
-      />
+      <Passage dangerouslySetInnerHTML={passageMarkup} />
       {children}
     </Container>
   );
