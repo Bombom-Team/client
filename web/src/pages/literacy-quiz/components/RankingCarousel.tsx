@@ -1,6 +1,5 @@
 import styled from '@emotion/styled';
-import { useReducedMotion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import RankingRow from './RankingRow';
 import {
   RANKING_MAX_RANK,
@@ -8,6 +7,7 @@ import {
   RANKING_PAGE_SIZE,
 } from '../constants/result';
 import { LITERACY_COLORS, LITERACY_FONTS } from '../constants/style';
+import { useSwipePages } from '../hooks/useSwipePages';
 import type { GetLiteracyQuizRankingResponse } from '@/apis/literacyQuiz/literacyQuiz.api';
 
 interface RankingCarouselProps {
@@ -30,9 +30,7 @@ const getMyPage = (myRank: number | undefined) => {
 
 // 5명씩 20위까지 옆으로 밀어 넘기는 랭킹. 내가 20위 밖이면 '내 주변' 페이지를 하나 더 둔다.
 const RankingCarousel = ({ ranking }: RankingCarouselProps) => {
-  const shouldReduceMotion = useReducedMotion() ?? false;
-  const swipeRef = useRef<HTMLDivElement>(null);
-  const [page, setPage] = useState(0);
+  const { swipeRef, page, moveTo } = useSwipePages();
 
   const myRank = ranking?.me?.rank;
   const hasAroundPage = !!myRank && myRank > RANKING_MAX_RANK;
@@ -41,45 +39,10 @@ const RankingCarousel = ({ ranking }: RankingCarouselProps) => {
   const entries = ranking?.top ?? [];
 
   useEffect(() => {
-    const swipe = swipeRef.current;
-    if (!swipe || myPage === 0) return;
-
-    const timerId = setTimeout(() => {
-      swipe.scrollTo({ left: myPage * swipe.clientWidth, behavior: 'auto' });
-      setPage(myPage);
-    }, 30);
+    if (myPage === 0) return;
+    const timerId = setTimeout(() => moveTo(myPage, { isInstant: true }), 30);
     return () => clearTimeout(timerId);
-  }, [myPage]);
-
-  useEffect(() => {
-    const swipe = swipeRef.current;
-    if (!swipe) return;
-
-    let frameId: number | null = null;
-    const handleScroll = () => {
-      if (frameId !== null) return;
-      frameId = requestAnimationFrame(() => {
-        frameId = null;
-        setPage(Math.round(swipe.scrollLeft / swipe.clientWidth));
-      });
-    };
-
-    swipe.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      swipe.removeEventListener('scroll', handleScroll);
-      if (frameId !== null) cancelAnimationFrame(frameId);
-    };
-  }, []);
-
-  const moveTo = (nextPage: number) => {
-    const swipe = swipeRef.current;
-    if (!swipe) return;
-    swipe.scrollTo({
-      left: nextPage * swipe.clientWidth,
-      behavior: shouldReduceMotion ? 'auto' : 'smooth',
-    });
-    setPage(nextPage);
-  };
+  }, [myPage, moveTo]);
 
   return (
     <>
