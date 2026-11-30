@@ -1,15 +1,15 @@
 import styled from '@emotion/styled';
 import ChallengeCard from './ChallengeCard';
-import TopRankerLine from './TopRankerLine';
+import CoverRanking from './CoverRanking';
 import { LITERACY_COLORS, LITERACY_FONTS } from '../constants/style';
 import type {
   GetLiteracyQuizChallengeResponse,
-  GetLiteracyQuizSummaryResponse,
+  GetLiteracyQuizRankingResponse,
 } from '@/apis/literacyQuiz/literacyQuiz.api';
 import logo from '#/assets/avif/logo.avif';
 
 interface PcQuizCoverProps {
-  summary: GetLiteracyQuizSummaryResponse | undefined;
+  ranking: GetLiteracyQuizRankingResponse | undefined;
   challenge: GetLiteracyQuizChallengeResponse | undefined;
   isStarting: boolean;
   onStart: () => void;
@@ -17,14 +17,49 @@ interface PcQuizCoverProps {
 
 // PC 시작 화면: 가로로 넓은 시험지 표지
 const PcQuizCover = ({
-  summary,
+  ranking,
   challenge,
   isStarting,
   onStart,
 }: PcQuizCoverProps) => {
+  const hasRanking = !challenge;
+  const cover = (
+    <>
+      {challenge && (
+        <ChallengeWrapper>
+          <ChallengeCard
+            nickname={challenge.nickname}
+            correctCount={challenge.correctCount}
+            elapsedSeconds={challenge.elapsedSeconds}
+          />
+        </ChallengeWrapper>
+      )}
+      <TitleBlock>
+        <TitleCaption>제1회 봄봄 문해력 평가</TitleCaption>
+        <Title>문제지</Title>
+        <Subject>읽기 영역</Subject>
+      </TitleBlock>
+      <InfoRow>
+        <InfoCell>
+          <InfoNumber>5</InfoNumber>문항
+        </InfoCell>
+        <InfoCell>
+          <InfoNumber>5</InfoNumber>분
+        </InfoCell>
+      </InfoRow>
+      <StartButton type="button" onClick={onStart} disabled={isStarting}>
+        {challenge ? '도전 받고 시작하기' : '시험 시작하기'}
+        <StartTime>5:00</StartTime>
+      </StartButton>
+      <Hint>
+        키보드 숫자 1~4로 답을 고르고 Enter로 다음 문제로 넘어갈 수 있어요
+      </Hint>
+    </>
+  );
+
   return (
     <Container>
-      <Paper>
+      <Paper hasRanking={hasRanking}>
         <BrandRow>
           <Brand>
             <BrandLogo src={logo} alt="" />
@@ -32,36 +67,16 @@ const PcQuizCover = ({
           </Brand>
           <Edition>제1회</Edition>
         </BrandRow>
-        {challenge && (
-          <ChallengeWrapper>
-            <ChallengeCard
-              nickname={challenge.nickname}
-              correctCount={challenge.correctCount}
-              elapsedSeconds={challenge.elapsedSeconds}
-            />
-          </ChallengeWrapper>
+        {hasRanking ? (
+          <Columns>
+            <CoverColumn>{cover}</CoverColumn>
+            <RankingWrapper>
+              <CoverRanking ranking={ranking} />
+            </RankingWrapper>
+          </Columns>
+        ) : (
+          cover
         )}
-        <TitleBlock>
-          <TitleCaption>제1회 봄봄 문해력 평가</TitleCaption>
-          <Title>문제지</Title>
-          <Subject>읽기 영역</Subject>
-        </TitleBlock>
-        <InfoRow>
-          <InfoCell>
-            <InfoNumber>5</InfoNumber>문항
-          </InfoCell>
-          <InfoCell>
-            <InfoNumber>5</InfoNumber>분
-          </InfoCell>
-        </InfoRow>
-        {!challenge && <TopRankerLine summary={summary} size="pc" />}
-        <StartButton type="button" onClick={onStart} disabled={isStarting}>
-          {challenge ? '도전 받고 시작하기' : '시험 시작하기'}
-          <StartTime>5:00</StartTime>
-        </StartButton>
-        <Hint>
-          키보드 숫자 1~4로 답을 고르고 Enter로 다음 문제로 넘어갈 수 있어요
-        </Hint>
       </Paper>
     </Container>
   );
@@ -79,8 +94,10 @@ const Container = styled.div`
   place-items: center;
 `;
 
-const Paper = styled.div`
-  width: 620px;
+// 순위표가 있으면 시작 버튼이 화면 밖으로 밀리지 않도록 표지와 순위표를 가로로 나란히 둔다.
+const Paper = styled.div<{ hasRanking: boolean }>`
+  width: ${({ hasRanking }) => (hasRanking ? '1000px' : '620px')};
+  max-width: calc(100vw - 48px);
   padding: 36px 52px 32px;
   box-shadow: 0 2px 10px rgb(0 0 0 / 12%);
 
@@ -125,6 +142,24 @@ const ChallengeWrapper = styled.div`
   max-width: 420px;
   margin: 8px auto 0;
 
+  container-type: inline-size;
+`;
+
+const Columns = styled.div`
+  display: grid;
+  gap: 40px;
+  align-items: start;
+
+  grid-template-columns: minmax(0, 1fr) 420px;
+`;
+
+const CoverColumn = styled.div`
+  display: grid;
+  gap: 20px;
+`;
+
+// 순위표는 휴대폰 화면 너비(cqw) 기준 크기라 PC에서는 이 틀의 너비를 기준으로 삼는다.
+const RankingWrapper = styled.div`
   container-type: inline-size;
 `;
 
