@@ -15,7 +15,7 @@ const getStatusIcon = (status?: DailyStatus) => {
   }
 
   if (status === 'SHIELD') {
-    return <ShieldIcon aria-hidden />;
+    return <ShieldIcon width={24} height={24} aria-hidden />;
   }
 
   if (status === 'HOLIDAY_SHIELD') {

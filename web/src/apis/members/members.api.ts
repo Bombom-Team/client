@@ -76,8 +76,56 @@ export const getMyStreakReadingRank = async () => {
   });
 };
 
-export type GetRankSummaryResponse =
-  components['schemas']['RankSummaryResponse'];
+// TODO(BOM-1318): 백엔드 배포(BOM-1327) 후 OpenAPI 타입으로 교체
+// fetcher의 query 타입에 맞추려고 interface 대신 type으로 선언한다.
+export type GetRecentStreakParams = {
+  days: number;
+};
+
+// TODO(BOM-1318): 백엔드 배포(BOM-1327) 후 OpenAPI 타입으로 교체
+export type RecentStreakDayStatus =
+  | 'READ'
+  | 'PENDING'
+  | 'BEFORE_JOIN'
+  | 'SHIELD'
+  | 'REST'
+  | 'NO_ARTICLE'
+  | 'MISSED';
+
+// TODO(BOM-1318): 백엔드 배포(BOM-1327) 후 OpenAPI 타입으로 교체
+export interface GetRecentStreakResponse {
+  dayCount: number;
+  streakShield: components['schemas']['StreakShieldResponse'];
+  days: {
+    date: string;
+    status: RecentStreakDayStatus;
+  }[];
+}
+
+export const getRecentStreak = async (params: GetRecentStreakParams) => {
+  return await fetcher.get<GetRecentStreakResponse>({
+    path: '/members/me/reading/streak/recent',
+    query: params,
+  });
+};
+
+type RankCardResponse = components['schemas']['RankCardResponse'];
+
+// TODO(BOM-1318): 백엔드 배포(BOM-1327) 후 OpenAPI 타입으로 교체
+// value는 그 달의 읽은 글 수(reading)·다음 달 1일 0시 기준 연속 일수(streak)다.
+export interface RankHistoryWithValue {
+  month: string;
+  label: string;
+  rank: number;
+  value: number;
+}
+
+// TODO(BOM-1318): 백엔드 배포(BOM-1327) 후 OpenAPI 타입으로 교체
+export interface GetRankSummaryResponse {
+  cards: (Omit<RankCardResponse, 'rankHistory'> & {
+    rankHistory: RankHistoryWithValue[];
+  })[];
+}
 export type GetRankSummaryParams = NonNullable<
   operations['getRankSummary']['parameters']['query']
 >;

@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import ImageWithFallback from '../ImageWithFallback/ImageWithFallback';
 import { postLogout } from '@/apis/auth/auth.api';
+import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { copyToClipboard } from '@/utils/copy';
 import type { UserProfile } from '@/types/me';
 import CopyIcon from '#/assets/svg/copy.svg';
@@ -70,6 +71,20 @@ const ProfileDetail = ({ userProfile, onClose }: ProfileDetailProps) => {
 
       <MyPageButton to="/my/profile" onClick={onClose}>
         내 정보
+      </MyPageButton>
+
+      <MyPageButton
+        to="/my/reading-activity"
+        onClick={() => {
+          trackEvent({
+            category: 'ReadingActivity',
+            action: '읽기 활동 진입',
+            label: '프로필 메뉴',
+          });
+          onClose?.();
+        }}
+      >
+        읽기 활동
       </MyPageButton>
 
       <MyPageButton to="/my/newsletters" onClick={onClose}>
