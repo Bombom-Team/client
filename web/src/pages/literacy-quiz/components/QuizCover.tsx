@@ -1,16 +1,18 @@
 import styled from '@emotion/styled';
 import ChallengeCard from './ChallengeCard';
+import CoverRanking from './CoverRanking';
 import StopwatchIcon from './StopwatchIcon';
-import TopRankerLine from './TopRankerLine';
 import { LITERACY_COLORS, LITERACY_FONTS } from '../constants/style';
 import type {
   GetLiteracyQuizChallengeResponse,
+  GetLiteracyQuizRankingResponse,
   GetLiteracyQuizSummaryResponse,
 } from '@/apis/literacyQuiz/literacyQuiz.api';
 import logo from '#/assets/avif/logo.avif';
 
 interface QuizCoverProps {
   summary: GetLiteracyQuizSummaryResponse | undefined;
+  ranking: GetLiteracyQuizRankingResponse | undefined;
   challenge: GetLiteracyQuizChallengeResponse | undefined;
   isStarting: boolean;
   onStart: () => void;
@@ -18,6 +20,7 @@ interface QuizCoverProps {
 
 const QuizCover = ({
   summary,
+  ranking,
   challenge,
   isStarting,
   onStart,
@@ -55,10 +58,10 @@ const QuizCover = ({
               <InfoNumber>5</InfoNumber>분
             </InfoCell>
           </InfoRow>
+          {!challenge && <CoverRanking ranking={ranking} />}
         </Paper>
       </PaperWrapper>
       <Bottom>
-        {!challenge && <TopRankerLine summary={summary} size="mobile" />}
         <StartButton type="button" onClick={onStart} disabled={isStarting}>
           {challenge ? '도전 받고 시작하기' : '시험 시작하기'}
           <StopwatchIcon />
@@ -90,21 +93,23 @@ const Container = styled.div`
 `;
 
 const PaperWrapper = styled.div`
-  padding: calc(5cqw + ${({ theme }) => theme.safeArea.top}) 3.4cqw 36cqw;
+  padding: calc(5cqw + ${({ theme }) => theme.safeArea.top}) 3.4cqw 32cqw;
 
-  display: grid;
+  display: flex;
   flex: 1;
-  align-content: center;
+  flex-direction: column;
 
   overflow-y: auto;
 `;
 
+// 시험지가 화면보다 길면 위가 잘리지 않도록 가운데 정렬을 margin으로 한다.
 const Paper = styled.div`
-  padding: 6cqw 5cqw 7cqw;
+  margin: auto 0;
+  padding: 5.6cqw 5cqw 4.6cqw;
   box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
 
   display: grid;
-  gap: 5.4cqw;
+  gap: 4.6cqw;
 
   background: ${LITERACY_COLORS.paper};
 `;
@@ -138,7 +143,7 @@ const Edition = styled.em`
 `;
 
 const TitleBlock = styled.div`
-  padding: 4cqw 0 5cqw;
+  padding: 3.6cqw 0 4.4cqw;
   border-top: 3px double ${LITERACY_COLORS.ink};
   border-bottom: 3px double ${LITERACY_COLORS.ink};
 
@@ -181,7 +186,7 @@ const InfoRow = styled.div`
 `;
 
 const InfoCell = styled.span`
-  padding: 2.6cqw;
+  padding: 2.3cqw;
 
   display: flex;
   gap: 1cqw;
