@@ -156,6 +156,11 @@ function LiteracyPage() {
 
   const { data: summary } = useQuery({
     ...queries.literacyQuizSummary(),
+    enabled: phase === 'cover' && !isPC,
+  });
+  // 시작 화면은 시험지 안에 10위까지 순위표를 보여 준다.
+  const { data: coverRanking } = useQuery({
+    ...queries.literacyQuizRanking({}),
     enabled: phase === 'cover',
   });
   const { data: challenge } = useQuery({
@@ -341,7 +346,7 @@ function LiteracyPage() {
         <PcHeader />
         {phase === 'cover' && (
           <PcQuizCover
-            summary={summary}
+            ranking={coverRanking}
             challenge={challenge}
             isStarting={isStarting}
             onStart={handleStart}
@@ -372,6 +377,7 @@ function LiteracyPage() {
         {phase === 'cover' && (
           <QuizCover
             summary={summary}
+            ranking={coverRanking}
             challenge={challenge}
             isStarting={isStarting}
             onStart={handleStart}

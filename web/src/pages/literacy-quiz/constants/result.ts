@@ -20,6 +20,9 @@ export const RANKING_MAX_RANK = 20;
 
 export const RANKING_PAGE_COUNT = RANKING_MAX_RANK / RANKING_PAGE_SIZE;
 
+// 시작 화면 순위표는 10위까지만 보여 준다.
+export const COVER_RANKING_PAGE_COUNT = 2;
+
 const FLUENT_PATH = '/assets/png/literacy/fluent';
 
 export const GROWTH_IMAGES: Record<GrowthImageKey, string> = {
