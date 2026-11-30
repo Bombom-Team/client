@@ -31,8 +31,13 @@ const StreakRuleHelp = () => {
 
   const open = () => {
     cancelScheduledClose();
-    if (!isOpened) trackReadingActivityInteraction('연속 읽기 도움말 열기');
     setIsOpened(true);
+  };
+
+  // 마우스 올리기·포커스는 지나가기만 해도 생기므로, 직접 누른 경우만 기록한다.
+  const handleClick = () => {
+    trackReadingActivityInteraction('연속 읽기 도움말 열기');
+    open();
   };
 
   const close = useCallback(() => {
@@ -72,7 +77,7 @@ const StreakRuleHelp = () => {
         type="button"
         aria-label="연속 읽기 규칙"
         aria-describedby={isOpened ? TOOLTIP_ID : undefined}
-        onClick={open}
+        onClick={handleClick}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
         onFocus={open}
