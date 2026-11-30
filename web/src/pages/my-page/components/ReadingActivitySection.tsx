@@ -26,9 +26,10 @@ const ReadingActivitySection = () => {
 
   const monthKey = toMonthKey(viewMonth);
   const canMoveNext = monthKey < toMonthKey(getCurrentViewMonth());
-  // 가입한 달보다 앞으로는 이동하지 않는다.
+  // 가입한 달보다 앞으로는 이동하지 않는다. 가입일을 받기 전에는 막아 가입 전 달로 넘어가지 않게 한다.
   const canMovePrev =
-    !joinDays || monthKey > toMonthKey(getViewMonthFromDate(joinDays.joinedAt));
+    !!joinDays &&
+    monthKey > toMonthKey(getViewMonthFromDate(joinDays.joinedAt));
 
   const moveMonth = (offset: number) => {
     setViewMonth((previous) => shiftViewMonth(previous, offset));
