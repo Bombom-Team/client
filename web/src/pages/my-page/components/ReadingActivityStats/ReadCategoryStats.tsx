@@ -13,16 +13,15 @@ interface ReadCategoryStatsProps {
   viewMonth: ViewMonth;
 }
 
-// 첫 색은 브랜드 색 토큰을 쓰고, 나머지는 theme에 없는 차트 전용 색이다.
 const CATEGORY_COLORS = [
   theme.colors.primaryBomBom,
-  '#2878F0',
-  '#7C2CF4',
-  '#36A65C',
-  '#FFA400',
-  '#E94F8A',
-  '#00A6A6',
-  '#8A6D3B',
+  theme.colors.chartBlue,
+  theme.colors.chartPurple,
+  theme.colors.chartGreen,
+  theme.colors.chartYellow,
+  theme.colors.chartPink,
+  theme.colors.chartTeal,
+  theme.colors.chartBrown,
 ];
 const FADED_ALPHA = '40';
 
