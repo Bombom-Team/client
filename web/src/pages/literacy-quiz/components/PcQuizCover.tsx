@@ -22,44 +22,9 @@ const PcQuizCover = ({
   isStarting,
   onStart,
 }: PcQuizCoverProps) => {
-  const hasRanking = !challenge;
-  const cover = (
-    <>
-      {challenge && (
-        <ChallengeWrapper>
-          <ChallengeCard
-            nickname={challenge.nickname}
-            correctCount={challenge.correctCount}
-            elapsedSeconds={challenge.elapsedSeconds}
-          />
-        </ChallengeWrapper>
-      )}
-      <TitleBlock>
-        <TitleCaption>제1회 봄봄 문해력 평가</TitleCaption>
-        <Title>문제지</Title>
-        <Subject>읽기 영역</Subject>
-      </TitleBlock>
-      <InfoRow>
-        <InfoCell>
-          <InfoNumber>5</InfoNumber>문항
-        </InfoCell>
-        <InfoCell>
-          <InfoNumber>5</InfoNumber>분
-        </InfoCell>
-      </InfoRow>
-      <StartButton type="button" onClick={onStart} disabled={isStarting}>
-        {challenge ? '도전 받고 시작하기' : '시험 시작하기'}
-        <StartTime>5:00</StartTime>
-      </StartButton>
-      <Hint>
-        키보드 숫자 1~4로 답을 고르고 Enter로 다음 문제로 넘어갈 수 있어요
-      </Hint>
-    </>
-  );
-
   return (
     <Container>
-      <Paper hasRanking={hasRanking}>
+      <Paper>
         <BrandRow>
           <Brand>
             <BrandLogo src={logo} alt="" />
@@ -67,15 +32,39 @@ const PcQuizCover = ({
           </Brand>
           <Edition>제1회</Edition>
         </BrandRow>
-        {hasRanking ? (
-          <Columns>
-            <CoverColumn>{cover}</CoverColumn>
-            <RankingWrapper>
-              <CoverRanking ranking={ranking} />
-            </RankingWrapper>
-          </Columns>
-        ) : (
-          cover
+        {challenge && (
+          <ChallengeWrapper>
+            <ChallengeCard
+              nickname={challenge.nickname}
+              correctCount={challenge.correctCount}
+              elapsedSeconds={challenge.elapsedSeconds}
+            />
+          </ChallengeWrapper>
+        )}
+        <TitleBlock>
+          <TitleCaption>제1회 봄봄 문해력 평가</TitleCaption>
+          <Title>문제지</Title>
+          <Subject>읽기 영역</Subject>
+        </TitleBlock>
+        <InfoRow>
+          <InfoCell>
+            <InfoNumber>5</InfoNumber>문항
+          </InfoCell>
+          <InfoCell>
+            <InfoNumber>5</InfoNumber>분
+          </InfoCell>
+        </InfoRow>
+        <StartButton type="button" onClick={onStart} disabled={isStarting}>
+          {challenge ? '도전 받고 시작하기' : '시험 시작하기'}
+          <StartTime>5:00</StartTime>
+        </StartButton>
+        <Hint>
+          키보드 숫자 1~4로 답을 고르고 Enter로 다음 문제로 넘어갈 수 있어요
+        </Hint>
+        {!challenge && (
+          <RankingWrapper>
+            <CoverRanking ranking={ranking} />
+          </RankingWrapper>
         )}
       </Paper>
     </Container>
@@ -94,9 +83,8 @@ const Container = styled.div`
   place-items: center;
 `;
 
-// 순위표가 있으면 시작 버튼이 화면 밖으로 밀리지 않도록 표지와 순위표를 가로로 나란히 둔다.
-const Paper = styled.div<{ hasRanking: boolean }>`
-  width: ${({ hasRanking }) => (hasRanking ? '1000px' : '620px')};
+const Paper = styled.div`
+  width: 620px;
   max-width: calc(100vw - 48px);
   padding: 36px 52px 32px;
   box-shadow: 0 2px 10px rgb(0 0 0 / 12%);
@@ -145,21 +133,11 @@ const ChallengeWrapper = styled.div`
   container-type: inline-size;
 `;
 
-const Columns = styled.div`
-  display: grid;
-  gap: 40px;
-  align-items: start;
-
-  grid-template-columns: minmax(0, 1fr) 420px;
-`;
-
-const CoverColumn = styled.div`
-  display: grid;
-  gap: 20px;
-`;
-
-// 순위표는 휴대폰 화면 너비(cqw) 기준 크기라 PC에서는 이 틀의 너비를 기준으로 삼는다.
+// 순위표는 시작 버튼 아래에 둬서 버튼이 첫 화면 밖으로 밀리지 않게 한다.
+// 순위표 크기는 휴대폰 화면 너비(cqw) 기준이라 PC에서는 이 틀의 너비를 기준으로 삼는다.
 const RankingWrapper = styled.div`
+  margin-top: 8px;
+
   container-type: inline-size;
 `;
 
