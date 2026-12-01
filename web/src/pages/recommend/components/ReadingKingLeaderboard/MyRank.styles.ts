@@ -16,15 +16,24 @@ export const MyRankInfo = styled.div`
   flex-direction: column;
 `;
 
+/* 닉네임이 한 줄을 다 차지할 만큼 길 때만 글자 단위로 줄을 바꾼다. */
 export const NameWrapper = styled.div`
-  height: 36px;
+  min-width: 0;
+  min-height: 36px;
+  max-width: 100%;
+
   display: flex;
   gap: 8px;
   align-items: center;
+
+  overflow-wrap: anywhere;
 `;
 
+/* 글자가 커져 두 항목이 한 줄에 들어가지 않으면 뒤 항목이 다음 줄로 내려간다. */
 export const InfoWrapper = styled.div`
   display: flex;
+  gap: 4px 8px;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
 `;

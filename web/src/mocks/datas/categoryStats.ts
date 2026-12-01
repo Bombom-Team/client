@@ -35,21 +35,3 @@ export const CUMULATIVE_CATEGORY_STATS: CategoryStatsResponse = {
     },
   ],
 };
-
-export const MONTHLY_CATEGORY_STATS: CategoryStatsResponse = {
-  total: 48,
-  categories: [
-    {
-      id: 1,
-      name: '자기계발',
-      count: 12,
-      percent: 25,
-    },
-    {
-      id: 2,
-      name: '경제',
-      count: 10,
-      percent: 21,
-    },
-  ],
-};

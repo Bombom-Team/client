@@ -29,7 +29,11 @@ const StreakShieldInfo = ({ status }: StreakShieldInfoProps) => {
       onFocus={openTooltip}
       onBlur={closeTooltip}
     >
-      {isUsed ? <ShieldOutlineIcon aria-hidden /> : <ShieldIcon aria-hidden />}
+      {isUsed ? (
+        <ShieldOutlineIcon width={24} height={24} aria-hidden />
+      ) : (
+        <ShieldIcon width={24} height={24} aria-hidden />
+      )}
       <Tooltip opened={tooltipOpened} placement="top" anchorRef={shieldRef}>
         {tooltipText}
       </Tooltip>

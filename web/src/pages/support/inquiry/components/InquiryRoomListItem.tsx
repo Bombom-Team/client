@@ -154,6 +154,7 @@ const DateGroup = styled.div`
   display: flex;
   gap: 4px;
   flex-direction: column;
+  flex-shrink: 0;
   align-items: flex-end;
 `;
 
@@ -190,4 +191,5 @@ const CreatedAt = styled.span<{ hasUnread: boolean }>`
   color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme, hasUnread }) =>
     hasUnread ? theme.fonts.t5Bold : theme.fonts.t5Regular};
+  white-space: nowrap;
 `;

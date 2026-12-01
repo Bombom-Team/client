@@ -68,7 +68,7 @@ const CompletedGrid = styled.div<{ device: Device }>`
   gap: 12px;
 
   grid-template-columns: ${({ device }) =>
-    device === 'pc' ? 'repeat(2, 1fr)' : '1fr'};
+    device === 'pc' ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)'};
 `;
 
 const LoadMoreButton = styled.button`

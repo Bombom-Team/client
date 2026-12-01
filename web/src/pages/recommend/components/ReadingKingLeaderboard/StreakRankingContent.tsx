@@ -1,5 +1,6 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import LeaderboardItem from './LeaderboardItem';
+import ReadingActivityLink from './ReadingActivityLink';
 import { RANKING } from './ReadingKingLeaderboard.constants';
 import { LeaderboardList, Divider } from './ReadingKingLeaderboard.styles';
 import StreakMyRank from './StreakMyRank';
@@ -55,6 +56,7 @@ const StreakRankingContent = () => {
         <>
           <Divider role="separator" aria-hidden="true" />
           <StreakMyRank userRank={streakUserRank} />
+          <ReadingActivityLink />
         </>
       )}
     </>

@@ -317,6 +317,8 @@ const AccountInfoRow = styled.div`
 `;
 
 const AccountInfoLabel = styled.span`
+  flex-shrink: 0;
+
   color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t4Regular};
 `;
@@ -462,7 +464,8 @@ const RadioButtonLabel = styled.label<{ selected: boolean }>`
 
 const TermsText = styled.span`
   display: flex;
-  gap: 8px;
+  gap: 4px 8px;
+  flex-wrap: wrap;
   align-items: center;
 
   color: ${({ theme }) => theme.colors.textPrimary};

@@ -1,5 +1,5 @@
 import styled from '@emotion/native';
-import { Alert, PixelRatio, Platform } from 'react-native';
+import { Alert, Platform, useWindowDimensions } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import WebView, { WebViewMessageEvent } from 'react-native-webview';
@@ -79,9 +79,14 @@ const saveImageToGallery = async (base64: string, fileName: string) => {
   }
 };
 
+// 웹은 <html>의 인라인 font-size로 OS 글자 배율을 받는다. 처음 불러올 때와 배율이 바뀔 때 같은 형식으로 넣는다.
+const createFontScaleScript = (fontScale: number) =>
+  `document.documentElement.style.fontSize = '${fontScale * 100}%';`;
+
 export const MainScreen = () => {
   const { showWebViewLogin, showLogin, hideLogin } = useAuth();
   const { webViewRef } = useWebView();
+  const { fontScale } = useWindowDimensions();
   const { sendDeviceInfoToWeb } = useDeviceInfo();
   const [webLoginFailure, setWebLoginFailure] =
     useState<WebViewLoginFailure | null>(null);
@@ -110,6 +115,15 @@ export const MainScreen = () => {
   };
 
   useEffect(() => onNotification(), [onNotification]);
+
+  // 앱을 켜 둔 채 OS 글자 크기를 바꾸면 이미 열린 화면에도 새 배율을 넣는다.
+  // injectedJavaScript는 페이지를 불러올 때만 실행된다.
+  useEffect(() => {
+    webViewRef.current?.injectJavaScript(`
+      ${createFontScaleScript(fontScale)}
+      true;
+    `);
+  }, [fontScale, webViewRef]);
 
   const handleWebViewMessage = (event: WebViewMessageEvent) => {
     try {
@@ -226,7 +240,7 @@ export const MainScreen = () => {
             const rootElement = document.documentElement;
             rootElement.classList.add('webview');
 
-            rootElement.style.fontSize = '${PixelRatio.getFontScale() * 100}%';
+            ${createFontScaleScript(fontScale)}
 
             const meta = document.querySelector('meta[name=viewport]');
             if (meta) {

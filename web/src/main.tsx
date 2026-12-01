@@ -1,4 +1,5 @@
 import { ApiError } from '@bombom/shared/apis';
+import { isWebView } from '@bombom/shared/ui-web';
 import { Global } from '@emotion/react';
 import Clarity from '@microsoft/clarity';
 import {
@@ -26,6 +27,7 @@ import {
   captureQueryError,
   SentryErrorBoundary,
 } from './libs/sentry/sentryUtils';
+import { initAppFontScale } from './libs/webview/appFontScale';
 import NotFound from './pages/system/components/NotFound';
 import { routeTree } from './routeTree.gen';
 import reset from './styles/reset';
@@ -38,6 +40,8 @@ if (isDevelopment) initGA(DEV_GOOGLE_ANALYTICS_ID);
 if (isProduction) initGA(GOOGLE_ANALYTICS_ID);
 
 initI18n();
+
+if (isWebView()) initAppFontScale();
 
 const EXPECTED_UNAUTHORIZED_QUERY_KEYS = [
   queries.userProfile().queryKey,
