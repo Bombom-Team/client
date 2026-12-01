@@ -51,13 +51,9 @@ const ArticleBookmarkButton = ({
       onClick={handleClick}
     >
       {isBookmarked ? (
-        <BookmarkActiveIcon width={iconSize} height={iconSize} />
+        <BookmarkActiveIcon />
       ) : (
-        <BookmarkInactiveIcon
-          width={iconSize}
-          height={iconSize}
-          color={theme.colors.stroke}
-        />
+        <BookmarkInactiveIcon color={theme.colors.stroke} />
       )}
     </Container>
   );

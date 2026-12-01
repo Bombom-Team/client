@@ -15,9 +15,17 @@ export const scaleByAppFontScale = (px: number) =>
   `calc(${px}px * var(${APP_FONT_SCALE_VARIABLE}, 1))`;
 
 // rem으로 쓴 길이를 글자와 같은 비율로 키운다. Android WebView 글자 확대는 rem 길이에 적용되지 않아 직접 곱한다.
-// 글자 옆 아이콘처럼 글자 크기에 맞춰야 하는 길이에 쓴다.
+// 앱에서는 scaleByAppFontScale과 결과가 같다. 원래 값이 rem이면 이쪽을, px이면 scaleByAppFontScale을 쓴다.
 export const scaleRemLikeText = (rem: number) =>
   `calc(${rem}rem * var(${WEBVIEW_TEXT_ZOOM_VARIABLE}, 1))`;
+
+// 글자 옆 아이콘의 크기. 앱에서 글자가 커지면 같은 비율로 커진다.
+export const textIconSize = (px: number) => `
+  width: ${scaleByAppFontScale(px)};
+  height: ${scaleByAppFontScale(px)};
+
+  flex-shrink: 0;
+`;
 
 // 낮은 상한까지만 커져야 하는 글자 크기에 쓴다.
 export const scaleByReducedFontScale = (size: string) =>

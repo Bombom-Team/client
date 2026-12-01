@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import Chip from '@/components/Chip/Chip';
-import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
+import { textIconSize } from '@/libs/webview/appFontScale';
 import { formatDate } from '@/utils/date';
 import ClockIcon from '#/assets/svg/clock.svg';
 
@@ -29,7 +29,7 @@ const ArticleHeader = ({
         <MetaInfoText>from {newsletterName}</MetaInfoText>
         <MetaInfoText>{formatDate(arrivedDateTime)}</MetaInfoText>
         <ReadTimeBox>
-          <ClockIcon width={16} height={16} />
+          <ClockIcon />
           <MetaInfoText>{expectedReadTime}분</MetaInfoText>
         </ReadTimeBox>
       </MetaInfoRow>
@@ -84,11 +84,7 @@ const ReadTimeBox = styled.div`
   flex-shrink: 0;
   align-items: center;
 
-  /* 앱에서 글자가 커지면 옆의 아이콘도 같은 비율로 키운다. */
   svg {
-    width: ${scaleByAppFontScale(16)};
-    height: ${scaleByAppFontScale(16)};
-
-    flex-shrink: 0;
+    ${textIconSize(16)}
   }
 `;

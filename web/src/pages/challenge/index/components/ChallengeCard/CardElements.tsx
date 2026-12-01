@@ -2,7 +2,7 @@ import { theme } from '@bombom/shared';
 import { Flex, Text } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { getDday } from '../../utils/date';
-import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
+import { textIconSize } from '@/libs/webview/appFontScale';
 import type { ComponentProps } from 'react';
 import PersonIcon from '#/assets/svg/person.svg';
 
@@ -23,7 +23,7 @@ export const Tag = styled.span`
 
 export const Applicant = (props: ComponentProps<typeof Text>) => (
   <ApplicantContainer gap={2} align="center">
-    <PersonIcon width={14} height={14} color={theme.colors.textSecondary} />
+    <PersonIcon color={theme.colors.textSecondary} />
     <Text font="t3Regular" color="textSecondary" {...props} />
   </ApplicantContainer>
 );
@@ -34,12 +34,8 @@ const ApplicantContainer = styled(Flex)`
 
   background-color: ${({ theme }) => `${theme.colors.stroke}33`};
 
-  /* 앱에서 글자가 커지면 옆의 아이콘도 같은 비율로 키운다. */
   svg {
-    width: ${scaleByAppFontScale(14)};
-    height: ${scaleByAppFontScale(14)};
-
-    flex-shrink: 0;
+    ${textIconSize(14)}
   }
 `;
 

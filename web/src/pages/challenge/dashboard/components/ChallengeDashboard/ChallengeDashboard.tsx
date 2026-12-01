@@ -134,6 +134,10 @@ const TableWrapper = styled.div<{ isMobile: boolean }>`
   overflow-x: auto;
 `;
 
+// 고정 열을 유지하는 최대 글자 배율과, 고정을 풀 때 쓰는 화면보다 충분히 큰 거리.
+const STICKY_MAX_FONT_SCALE = 1.5;
+const STICKY_OFF_DISTANCE = '9999px';
+
 const Table = styled.table<{ isMobile: boolean }>`
   /* 칸 폭이 고정이면 글자가 커질 때 넘치므로 앱 글자 배율만큼 넓힌다. */
   --name-col-width: ${scaleByAppFontScale(78)};
@@ -142,10 +146,15 @@ const Table = styled.table<{ isMobile: boolean }>`
   --rate-col-width: ${scaleByAppFontScale(44)};
 
   /*
-   * 앱에서 글자를 키우면 고정 열이 화면을 거의 다 차지해 날짜 칸이 보이지 않는다.
-   * 배율이 1보다 크면 이 값이 큰 음수가 되어 합계·달성률 열이 화면 오른쪽에 붙지 않고 표와 함께 스크롤된다.
+   * 앱에서 글자를 1.5배보다 크게 키우면 고정 열이 화면을 거의 다 차지해 날짜 칸이 보이지 않는다.
+   * 그때는 이 값이 큰 음수가 되어 합계·달성률 열이 화면 오른쪽에 붙지 않고 표와 함께 스크롤된다.
+   * 1.5배 이하에서는 0px이라 이전처럼 고정된다.
    */
-  --summary-sticky-offset: calc((1 - var(${APP_FONT_SCALE_VARIABLE}, 1)) * 9999px);
+  --summary-sticky-offset: clamp(
+    -${STICKY_OFF_DISTANCE},
+    calc((${STICKY_MAX_FONT_SCALE} - var(${APP_FONT_SCALE_VARIABLE}, 1)) * ${STICKY_OFF_DISTANCE} * 100),
+    0px
+  );
 
   width: 100%;
   min-width: ${({ isMobile }) => scaleByAppFontScale(isMobile ? 840 : 720)};

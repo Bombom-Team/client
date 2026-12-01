@@ -13,7 +13,7 @@ import { INQUIRY_ROOMS_QUERY_KEY } from '@/apis/inquiry/inquiry.query';
 import { queries } from '@/apis/queries';
 import Badge from '@/components/Badge/Badge';
 import { useIntersectionTrigger } from '@/hooks/useIntersectionTrigger';
-import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
+import { textIconSize } from '@/libs/webview/appFontScale';
 import InquiryMessageBubble from '@/pages/support/inquiry/components/InquiryMessageBubble';
 import InquiryMessageDateDivider from '@/pages/support/inquiry/components/InquiryMessageDateDivider';
 import InquiryMessageInput from '@/pages/support/inquiry/components/InquiryMessageInput';
@@ -285,11 +285,7 @@ function InquiryRoomDetailPage() {
 
         <ResponseTimeNotice>
           {/* clock.svg는 stroke 색이 하드코딩되어 있어 color 대신 stroke로 덮어쓴다 */}
-          <ClockIcon
-            width={16}
-            height={16}
-            stroke={theme.colors.textTertiary}
-          />
+          <ClockIcon stroke={theme.colors.textTertiary} />
           평일 10:00-18:00 운영, 보통 1영업일 안에 답변드려요
         </ResponseTimeNotice>
       </Header>
@@ -432,12 +428,8 @@ const ResponseTimeNotice = styled.p`
   color: ${({ theme }) => theme.colors.textTertiary};
   font: ${({ theme }) => theme.fonts.t3Regular};
 
-  /* 앱에서 글자가 커지면 옆의 아이콘도 같은 비율로 키운다. */
   svg {
-    width: ${scaleByAppFontScale(16)};
-    height: ${scaleByAppFontScale(16)};
-
-    flex-shrink: 0;
+    ${textIconSize(16)}
   }
 `;
 

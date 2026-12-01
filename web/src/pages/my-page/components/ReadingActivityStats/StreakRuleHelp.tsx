@@ -4,7 +4,7 @@ import { trackReadingActivityInteraction } from '../../utils/trackReadingActivit
 import Tooltip from '@/components/Tooltip/Tooltip';
 import { useClickOutsideRef } from '@/hooks/useClickOutsideRef';
 import useKeydownEscape from '@/hooks/useKeydownEscape';
-import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
+import { textIconSize } from '@/libs/webview/appFontScale';
 import type { PointerEvent } from 'react';
 import HelpIcon from '#/assets/svg/help.svg';
 
@@ -84,7 +84,7 @@ const StreakRuleHelp = () => {
         onFocus={open}
         onBlur={close}
       >
-        <HelpIcon width={16} height={16} aria-hidden="true" />
+        <HelpIcon aria-hidden="true" />
       </HelpButton>
       <Tooltip
         id={TOOLTIP_ID}
@@ -122,12 +122,8 @@ const HelpButton = styled.button`
 
   cursor: help;
 
-  /* 앱에서 글자가 커지면 옆의 아이콘도 같은 비율로 키운다. */
   svg {
-    width: ${scaleByAppFontScale(16)};
-    height: ${scaleByAppFontScale(16)};
-
-    flex-shrink: 0;
+    ${textIconSize(16)}
   }
 
 `;

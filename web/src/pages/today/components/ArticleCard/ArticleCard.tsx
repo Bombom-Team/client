@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router';
 import ArticleBookmarkButton from '../ArticleBookmarkButton/ArticleBookmarkButton';
 import Badge from '@/components/Badge/Badge';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
-import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
+import { textIconSize } from '@/libs/webview/appFontScale';
 import { formatDate } from '@/utils/date';
 import type { components } from '@/types/openapi';
 import type { ComponentProps } from 'react';
@@ -66,7 +66,7 @@ const ArticleCard = ({
               {formatDate(new Date(arrivedDateTime ?? ''))}
             </MetaInfoText>
             <ReadTimeBox>
-              <ClockIcon width={16} height={16} />
+              <ClockIcon />
               <MetaInfoText>{`${expectedReadTime}분`}</MetaInfoText>
             </ReadTimeBox>
           </MetaInfoRow>
@@ -237,12 +237,8 @@ const ReadTimeBox = styled.div`
   gap: 4px;
   align-items: center;
 
-  /* 앱에서 글자가 커지면 시계 아이콘도 같은 비율로 키운다. */
   svg {
-    width: ${scaleByAppFontScale(16)};
-    height: ${scaleByAppFontScale(16)};
-
-    flex-shrink: 0;
+    ${textIconSize(16)}
   }
 `;
 
