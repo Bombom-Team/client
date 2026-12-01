@@ -2,6 +2,7 @@ import { theme } from '@bombom/shared';
 import { Flex, Text } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { getDday } from '../../utils/date';
+import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
 import type { ComponentProps } from 'react';
 import PersonIcon from '#/assets/svg/person.svg';
 
@@ -32,6 +33,14 @@ const ApplicantContainer = styled(Flex)`
   border-radius: 999px;
 
   background-color: ${({ theme }) => `${theme.colors.stroke}33`};
+
+  /* 앱에서 글자가 커지면 옆의 아이콘도 같은 비율로 키운다. */
+  svg {
+    width: ${scaleByAppFontScale(14)};
+    height: ${scaleByAppFontScale(14)};
+
+    flex-shrink: 0;
+  }
 `;
 
 interface DDayProps extends ComponentProps<typeof Text> {

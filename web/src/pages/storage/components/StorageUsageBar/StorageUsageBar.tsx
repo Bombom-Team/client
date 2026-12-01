@@ -4,6 +4,7 @@ import ProgressBar from '../../../../components/ProgressBar/ProgressBar';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import { useClickOutsideRef } from '@/hooks/useClickOutsideRef';
 import useKeydownEscape from '@/hooks/useKeydownEscape';
+import { scaleRemLikeText } from '@/libs/webview/appFontScale';
 import { calculateRate } from '@/utils/math';
 import type { PointerEvent } from 'react';
 import HelpIcon from '#/assets/svg/help.svg';
@@ -128,11 +129,11 @@ const BarWrapper = styled.div`
 `;
 
 // 문구 글꼴(theme.fonts.t3Regular: 0.75rem/1rem)에 맞춰 아이콘은 글자 크기, 높이는 줄 높이로 둔다.
-// 글자 크기가 바뀌어도 아이콘이 함께 커지고 문구 줄 가운데에 온다.
+// 글자 크기가 바뀌어도 아이콘이 함께 커지고 문구 줄 가운데에 온다. Android 앱에서는 rem 길이가 글자를 따라 커지지 않아 scaleRemLikeText를 쓴다.
 const HelpButton = styled.button`
   position: relative;
-  width: 0.75rem;
-  height: 1rem;
+  width: ${scaleRemLikeText(0.75)};
+  height: ${scaleRemLikeText(1)};
   padding: 0;
 
   display: flex;
@@ -155,8 +156,8 @@ const HelpButton = styled.button`
 
 // SVG 파일의 크기가 100%라서, 크기를 직접 정하지 않으면 iOS(WebKit)에서 폭이 0이 되어 보이지 않는다
 const HelpIconImage = styled(HelpIcon)`
-  width: 0.75rem;
-  height: 0.75rem;
+  width: ${scaleRemLikeText(0.75)};
+  height: ${scaleRemLikeText(0.75)};
 
   flex-shrink: 0;
 `;

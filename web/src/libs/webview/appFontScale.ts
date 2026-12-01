@@ -7,24 +7,21 @@ const REDUCED_FONT_SCALE_MAX = 1.5;
 // 상한을 적용한 글자 배율이다. Android WebView 글자 확대는 글자에만 곱해지고 rem 길이에는 곱해지지 않으므로,
 // 글자를 따라 커져야 하는 길이는 rem 대신 이 값을 곱해 쓴다.
 export const APP_FONT_SCALE_VARIABLE = '--app-font-scale';
-// 수료증처럼 크기가 고정된 그림 위의 글자가 WebView 글자 확대만큼 나눠 쓰는 값이다.
+// Android WebView 글자 확대 배율이다. 수료증처럼 크기가 고정된 그림 위의 글자가 확대를 되돌릴 때 쓴다.
 export const WEBVIEW_TEXT_ZOOM_VARIABLE = '--webview-text-zoom';
 
 // 앱이 넣은 글자 배율만큼 커지는 길이. 브라우저에서는 px 값 그대로다.
 export const scaleByAppFontScale = (px: number) =>
   `calc(${px}px * var(${APP_FONT_SCALE_VARIABLE}, 1))`;
 
+// rem으로 쓴 길이를 글자와 같은 비율로 키운다. Android WebView 글자 확대는 rem 길이에 적용되지 않아 직접 곱한다.
+// 글자 옆 아이콘처럼 글자 크기에 맞춰야 하는 길이에 쓴다.
+export const scaleRemLikeText = (rem: number) =>
+  `calc(${rem}rem * var(${WEBVIEW_TEXT_ZOOM_VARIABLE}, 1))`;
+
 // 낮은 상한까지만 커져야 하는 글자 크기에 쓴다.
 export const scaleByReducedFontScale = (size: string) =>
   `calc(${size} * var(${REDUCED_FONT_SCALE_VARIABLE}, 1))`;
-
-// 크기가 고정된 그림 위의 글자에 쓴다. rem은 OS 글자 배율만큼 커지므로 그만큼 나눈다.
-export const toFixedRemSize = (rem: number) =>
-  `calc(${rem}rem / var(${APP_FONT_SCALE_VARIABLE}, 1))`;
-
-// 크기가 고정된 그림 위의 글자에 쓴다. rem이 아닌 길이(vw 등)는 WebView 글자 확대만 되돌린다.
-export const toFixedTextSize = (size: string) =>
-  `calc(${size} / var(${WEBVIEW_TEXT_ZOOM_VARIABLE}, 1))`;
 
 const TEXT_ZOOM_PROBE_FONT_SIZE = 100;
 

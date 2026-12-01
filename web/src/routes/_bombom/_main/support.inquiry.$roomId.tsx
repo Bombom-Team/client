@@ -13,6 +13,7 @@ import { INQUIRY_ROOMS_QUERY_KEY } from '@/apis/inquiry/inquiry.query';
 import { queries } from '@/apis/queries';
 import Badge from '@/components/Badge/Badge';
 import { useIntersectionTrigger } from '@/hooks/useIntersectionTrigger';
+import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
 import InquiryMessageBubble from '@/pages/support/inquiry/components/InquiryMessageBubble';
 import InquiryMessageDateDivider from '@/pages/support/inquiry/components/InquiryMessageDateDivider';
 import InquiryMessageInput from '@/pages/support/inquiry/components/InquiryMessageInput';
@@ -430,6 +431,14 @@ const ResponseTimeNotice = styled.p`
 
   color: ${({ theme }) => theme.colors.textTertiary};
   font: ${({ theme }) => theme.fonts.t3Regular};
+
+  /* 앱에서 글자가 커지면 옆의 아이콘도 같은 비율로 키운다. */
+  svg {
+    width: ${scaleByAppFontScale(16)};
+    height: ${scaleByAppFontScale(16)};
+
+    flex-shrink: 0;
+  }
 `;
 
 const MessageList = styled.div<{ isMobile: boolean }>`

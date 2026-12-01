@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import Chip from '@/components/Chip/Chip';
+import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
 import { formatDate } from '@/utils/date';
 import ClockIcon from '#/assets/svg/clock.svg';
 
@@ -82,4 +83,12 @@ const ReadTimeBox = styled.div`
   gap: 4px;
   flex-shrink: 0;
   align-items: center;
+
+  /* 앱에서 글자가 커지면 옆의 아이콘도 같은 비율로 키운다. */
+  svg {
+    width: ${scaleByAppFontScale(16)};
+    height: ${scaleByAppFontScale(16)};
+
+    flex-shrink: 0;
+  }
 `;

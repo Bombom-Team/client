@@ -1,7 +1,10 @@
 import { Flex, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Certificate } from '../types/certificate';
-import { toFixedRemSize, toFixedTextSize } from '@/libs/webview/appFontScale';
+import {
+  APP_FONT_SCALE_VARIABLE,
+  WEBVIEW_TEXT_ZOOM_VARIABLE,
+} from '@/libs/webview/appFontScale';
 import { formatDate } from '@/utils/date';
 import type { CertificateMedal } from '../types/certificate';
 import type { Device } from '@bombom/shared/ui-web';
@@ -72,7 +75,7 @@ const Certificate = ({
             <NicknameText>{nickname}</NicknameText>
           </Flex>
 
-          <Flex direction="column" gap={6}>
+          <MetaList>
             <MetaLine isMobile={isMobile}>
               <MetaLabel>프로그램</MetaLabel>
               <MetaValue>{challengeName}</MetaValue>
@@ -87,7 +90,7 @@ const Certificate = ({
                 {formattedStartDate} ~ {formattedEndDate}
               </MetaValue>
             </MetaLine>
-          </Flex>
+          </MetaList>
 
           <Description isMobile={isMobile}>
             {getMedalDescription(
@@ -109,8 +112,19 @@ const Certificate = ({
 
 export default Certificate;
 
-// 수료증은 틀 그림 위에 글자를 올린 고정 배치다. 앱에서 OS 글자 배율만큼 커지면 틀을 벗어나므로
-// toFixedRemSize·toFixedTextSize로 배율을 되돌려 일반 웹과 같은 크기로 둔다.
+/*
+ * 수료증은 틀 그림 위에 글자를 올린 고정 배치라, 앱에서 글자가 커지면 틀을 벗어난다.
+ * - OS 글자 배율: rem을 그만큼 나눠 되돌린다(fixedRem).
+ * - Android WebView 글자 확대: font-size를 나눠 줄이면 WebView 최소 글자 크기(8px)에 걸려 작은 글자가 줄지 않는다.
+ *   그래서 Content를 확대 배율만큼 크게 그린 뒤 transform으로 줄이고, 그 안의 px 길이는 같은 배율로 키운다(fixedPx).
+ */
+const TEXT_ZOOM = `var(${WEBVIEW_TEXT_ZOOM_VARIABLE}, 1)`;
+const APP_FONT_SCALE = `var(${APP_FONT_SCALE_VARIABLE}, 1)`;
+
+const fixedPx = (px: number) => `calc(${px}px * ${TEXT_ZOOM})`;
+const fixedRem = (rem: number) =>
+  `calc(${rem}rem * ${TEXT_ZOOM} / ${APP_FONT_SCALE})`;
+
 const Container = styled.div<{ device: Device }>`
   overflow: hidden;
   position: relative;
@@ -130,19 +144,24 @@ const FrameImage = styled.img`
 
 const Content = styled.div<{ isMobile: boolean }>`
   position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% * ${TEXT_ZOOM});
+  height: calc(100% * ${TEXT_ZOOM});
 
   display: flex;
-  gap: ${({ isMobile }) => (isMobile ? '10px' : '24px')};
+  gap: ${({ isMobile }) => fixedPx(isMobile ? 10 : 24)};
   flex-direction: column;
   align-items: center;
   justify-content: center;
 
-  inset: 0;
+  transform: scale(calc(1 / ${TEXT_ZOOM}));
+  transform-origin: 0 0;
 `;
 
 const Main = styled.div<{ isMobile: boolean }>`
   display: flex;
-  gap: ${({ isMobile }) => (isMobile ? '0px' : '16px')};
+  gap: ${({ isMobile }) => (isMobile ? '0px' : fixedPx(16))};
   flex-direction: column;
   align-items: flex-start;
 `;
@@ -150,22 +169,28 @@ const Main = styled.div<{ isMobile: boolean }>`
 const NicknameText = styled.span`
   color: ${({ theme }) => theme.colors.textPrimary};
   font: ${({ theme }) => theme.fonts.t11Bold};
-  font-size: clamp(${toFixedRemSize(1.175)}, ${toFixedTextSize('3.5vw')}, ${toFixedRemSize(1.75)});
-  line-height: ${toFixedRemSize(2.375)};
+  font-size: clamp(${fixedRem(1.175)}, 3.5vw, ${fixedRem(1.75)});
+  line-height: ${fixedRem(2.375)};
+`;
+
+const MetaList = styled.div`
+  display: flex;
+  gap: ${fixedPx(6)};
+  flex-direction: column;
 `;
 
 const MetaLine = styled.div<{ isMobile: boolean }>`
   display: flex;
-  gap: 8px;
+  gap: ${fixedPx(8)};
 
   color: ${({ theme }) => theme.colors.textPrimary};
   font: ${({ theme }) => theme.fonts.t5Regular};
-  font-size: clamp(${toFixedRemSize(0.65)}, ${toFixedTextSize('1.5vw')}, ${toFixedRemSize(0.875)});
-  line-height: ${toFixedRemSize(1.1875)};
+  font-size: clamp(${fixedRem(0.65)}, 1.5vw, ${fixedRem(0.875)});
+  line-height: ${fixedRem(1.1875)};
 `;
 
 const MetaLabel = styled.span`
-  width: 64px;
+  width: ${fixedPx(64)};
   font-weight: 600;
 `;
 
@@ -174,11 +199,11 @@ const MetaValue = styled.span`
 `;
 
 const Description = styled.p<{ isMobile: boolean }>`
-  max-width: 360px;
-  margin: ${({ isMobile }) => (isMobile ? '8px 0 0' : '12px 0 0')};
+  max-width: ${fixedPx(360)};
+  margin: ${({ isMobile }) => `${fixedPx(isMobile ? 8 : 12)} 0 0`};
 
   color: ${({ theme }) => theme.colors.textPrimary};
-  font-size: clamp(${toFixedRemSize(0.6875)}, ${toFixedTextSize('1.8vw')}, ${toFixedRemSize(1)});
+  font-size: clamp(${fixedRem(0.6875)}, 1.8vw, ${fixedRem(1)});
   line-height: 1.4;
 `;
 
@@ -193,7 +218,7 @@ const IssuedDate = styled.div<{ isMobile: boolean }>`
 
   color: ${({ theme }) => theme.colors.textPrimary};
   font: ${({ theme }) => theme.fonts.t5Regular};
-  font-size: clamp(${toFixedRemSize(0.65)}, ${toFixedTextSize('1.5vw')}, ${toFixedRemSize(0.875)});
-  line-height: ${toFixedRemSize(1.1875)};
+  font-size: clamp(${fixedRem(0.65)}, 1.5vw, ${fixedRem(0.875)});
+  line-height: ${fixedRem(1.1875)};
   text-align: center;
 `;

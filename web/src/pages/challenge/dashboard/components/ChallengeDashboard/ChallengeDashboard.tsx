@@ -1,6 +1,9 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
+import {
+  APP_FONT_SCALE_VARIABLE,
+  scaleByAppFontScale,
+} from '@/libs/webview/appFontScale';
 import { useChallengeDashboardData } from '@/pages/challenge/dashboard/hooks/useChallengeDashboardData';
 import { formatDate } from '@/utils/date';
 import type { GetChallengesTeamsProgressResponse } from '@/apis/challenge/challenge.api';
@@ -137,6 +140,12 @@ const Table = styled.table<{ isMobile: boolean }>`
   --date-col-width: ${({ isMobile }) => scaleByAppFontScale(isMobile ? 36 : 28)};
   --summary-col-width: ${scaleByAppFontScale(28)};
   --rate-col-width: ${scaleByAppFontScale(44)};
+
+  /*
+   * 앱에서 글자를 키우면 고정 열이 화면을 거의 다 차지해 날짜 칸이 보이지 않는다.
+   * 배율이 1보다 크면 이 값이 큰 음수가 되어 합계·달성률 열이 화면 오른쪽에 붙지 않고 표와 함께 스크롤된다.
+   */
+  --summary-sticky-offset: calc((1 - var(${APP_FONT_SCALE_VARIABLE}, 1)) * 9999px);
 
   width: 100%;
   min-width: ${({ isMobile }) => scaleByAppFontScale(isMobile ? 840 : 720)};
@@ -298,7 +307,7 @@ const SummaryCell = styled(BodyCell)<{ isMobile: boolean }>`
     isMobile &&
     `
     position: sticky;
-    right: var(--rate-col-width);
+    right: calc(var(--rate-col-width) + var(--summary-sticky-offset));
     z-index: ${theme.zIndex.content};
   `}
 `;
@@ -311,7 +320,7 @@ const RateCell = styled(BodyCell)<{ isMobile: boolean }>`
     isMobile &&
     `
     position: sticky;
-    right: 0;
+    right: var(--summary-sticky-offset);
     z-index: ${theme.zIndex.content};
   `}
 `;

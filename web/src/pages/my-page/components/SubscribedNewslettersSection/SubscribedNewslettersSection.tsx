@@ -8,6 +8,7 @@ import MySubscriptionCard from './MySubscriptionCard';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
 import { useUnsubscribe } from '../../hooks/useUnsubscribe';
 import { queries } from '@/apis/queries';
+import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
 import type { Device } from '@bombom/shared/ui-web';
 import InfoIcon from '#/assets/svg/info-circle.svg';
 
@@ -134,9 +135,10 @@ const NoticeBox = styled.div`
   box-sizing: border-box;
 `;
 
+/* 앱에서 글자가 커지면 안내 아이콘도 같은 비율로 키운다. */
 const NoticeIcon = styled(InfoIcon)`
-  width: 20px;
-  height: 20px;
+  width: ${scaleByAppFontScale(20)};
+  height: ${scaleByAppFontScale(20)};
 
   flex-shrink: 0;
 
