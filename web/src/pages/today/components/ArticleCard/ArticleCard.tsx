@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router';
 import ArticleBookmarkButton from '../ArticleBookmarkButton/ArticleBookmarkButton';
 import Badge from '@/components/Badge/Badge';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { textIconSize } from '@/libs/webview/appFontScale';
 import { formatDate } from '@/utils/date';
 import type { components } from '@/types/openapi';
 import type { ComponentProps } from 'react';
@@ -65,7 +66,7 @@ const ArticleCard = ({
               {formatDate(new Date(arrivedDateTime ?? ''))}
             </MetaInfoText>
             <ReadTimeBox>
-              <ClockIcon width={16} height={16} />
+              <ClockIcon />
               <MetaInfoText>{`${expectedReadTime}분`}</MetaInfoText>
             </ReadTimeBox>
           </MetaInfoRow>
@@ -213,7 +214,7 @@ const MetaBottomRow = styled.div`
 
   display: flex;
   gap: 8px;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
 `;
 
@@ -235,6 +236,10 @@ const ReadTimeBox = styled.div`
   display: flex;
   gap: 4px;
   align-items: center;
+
+  svg {
+    ${textIconSize(16)}
+  }
 `;
 
 export const ThumbnailWrapper = styled.div`

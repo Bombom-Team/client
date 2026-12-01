@@ -111,7 +111,7 @@ const Container = styled.div`
 `;
 
 const NewsletterContent = styled.div`
-  height: 72px;
+  min-height: 72px;
 
   display: flex;
   gap: 12px;

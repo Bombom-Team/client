@@ -12,6 +12,7 @@ import {
   shiftViewMonth,
   toMonthKey,
 } from '../../utils/viewMonth';
+import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
 import type { ViewMonth } from '../../types/viewMonth';
 
 type TrendMetric = 'reading' | 'streak';
@@ -376,4 +377,8 @@ const MonthLabel = styled.span<{ isHighlighted: boolean }>`
     isHighlighted ? theme.colors.textPrimary : theme.colors.textSecondary};
   font: ${({ isHighlighted, theme }) =>
     isHighlighted ? theme.fonts.t4Bold : theme.fonts.t4Regular};
+
+  /* 칸 폭이 고정이라 글자가 커지면 이웃 달과 붙는다. 하단 탭 라벨처럼 낮은 상한까지만 키운다. */
+  font-size: ${scaleByReducedFontScale('0.8125rem')};
+  white-space: nowrap;
 `;

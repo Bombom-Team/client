@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
 import type { Nav } from '@/types/nav';
 import type { Device } from '@bombom/shared/ui-web';
 import CompassIcon from '#/assets/svg/compass.svg';
@@ -37,7 +38,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'today' ? 'white' : 'black'}
         />
-        <p>{NAV_LABEL.today}</p>
+        <NavLabel isPC={isPC}>{NAV_LABEL.today}</NavLabel>
       </NavButton>
       <NavButton
         active={activeNav === 'storage'}
@@ -50,7 +51,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'storage' ? 'white' : 'black'}
         />
-        <p>{NAV_LABEL.storage}</p>
+        <NavLabel isPC={isPC}>{NAV_LABEL.storage}</NavLabel>
       </NavButton>
       <NavButton
         active={activeNav === 'challenge'}
@@ -63,7 +64,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'challenge' ? 'white' : 'black'}
         />
-        <p>{NAV_LABEL.challenge}</p>
+        <NavLabel isPC={isPC}>{NAV_LABEL.challenge}</NavLabel>
       </NavButton>
       {isPC && (
         <NavButton
@@ -77,7 +78,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
             height={20}
             color={activeNav === 'blog' ? 'white' : 'black'}
           />
-          <p>{NAV_LABEL.blog}</p>
+          <NavLabel isPC={isPC}>{NAV_LABEL.blog}</NavLabel>
         </NavButton>
       )}
       <NavButton
@@ -91,7 +92,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'recommend' ? 'white' : 'black'}
         />
-        <p>{NAV_LABEL.recommend}</p>
+        <NavLabel isPC={isPC}>{NAV_LABEL.recommend}</NavLabel>
       </NavButton>
     </>
   );
@@ -103,7 +104,7 @@ const NavButton = styled(Link, {
   shouldForwardProp: (prop) => prop !== 'active' && prop !== 'isPC',
 })<{ active?: boolean; isPC: boolean }>`
   height: 100%;
-  padding: ${({ isPC }) => (isPC ? '10px 12px' : '4px 12px')};
+  padding: ${({ isPC }) => (isPC ? '10px 12px' : '0 4px')};
   border-radius: 12px;
 
   display: flex;
@@ -124,9 +125,27 @@ const NavButton = styled(Link, {
     active ? 'none' : '0 1px 2px rgba(0, 0, 0, 0.1)'};
   transition: all 0.2s ease;
 
+  svg {
+    flex-shrink: 0;
+  }
+
   &:hover {
     background: ${({ active, theme }) =>
       active ? theme.colors.primaryBomBom : theme.colors.dividers};
     transform: translateY(-1px);
   }
+`;
+
+/*
+ * 하단 탭은 높이와 칸 폭이 고정이라 라벨을 본문보다 낮은 상한까지만 키운다.
+ * 앱이 OS 글자 배율을 넣으면 libs/webview/appFontScale.ts가 줄일 비율을 넣고, scaleByReducedFontScale이 그 값을 곱한다.
+ * font 토큰에는 비율을 곱할 수 없어 t1Regular의 크기와 줄 높이를 직접 적는다.
+ * zoom은 Android WebView에서 줄 높이를 줄이지 못해 쓰지 않는다.
+ */
+const NavLabel = styled.p<{ isPC: boolean }>`
+  font-size: ${({ isPC }) =>
+    isPC ? 'inherit' : scaleByReducedFontScale('0.625rem')};
+  line-height: ${({ isPC }) =>
+    isPC ? 'inherit' : scaleByReducedFontScale('0.875rem')};
+  white-space: nowrap;
 `;

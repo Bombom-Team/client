@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import Chip from '@/components/Chip/Chip';
+import { textIconSize } from '@/libs/webview/appFontScale';
 import { formatDate } from '@/utils/date';
 import ClockIcon from '#/assets/svg/clock.svg';
 
@@ -28,7 +29,7 @@ const ArticleHeader = ({
         <MetaInfoText>from {newsletterName}</MetaInfoText>
         <MetaInfoText>{formatDate(arrivedDateTime)}</MetaInfoText>
         <ReadTimeBox>
-          <ClockIcon width={16} height={16} />
+          <ClockIcon />
           <MetaInfoText>{expectedReadTime}분</MetaInfoText>
         </ReadTimeBox>
       </MetaInfoRow>
@@ -68,6 +69,7 @@ const MetaInfoRow = styled.div`
 
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
   align-items: center;
 `;
 
@@ -79,5 +81,10 @@ const MetaInfoText = styled.span`
 const ReadTimeBox = styled.div`
   display: flex;
   gap: 4px;
+  flex-shrink: 0;
   align-items: center;
+
+  svg {
+    ${textIconSize(16)}
+  }
 `;

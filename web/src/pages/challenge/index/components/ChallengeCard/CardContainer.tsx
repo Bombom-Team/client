@@ -47,8 +47,8 @@ export default CardContainer;
 const Container = styled.div`
   position: relative;
   width: 100%;
-  height: 220px;
   min-width: 280px;
+  min-height: 220px;
   max-width: 440px;
   padding: 20px;
   border: 1px solid ${({ theme }) => theme.colors.stroke};

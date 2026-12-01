@@ -11,6 +11,8 @@ const Footer = styled.div`
   margin-top: auto;
 
   display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
 

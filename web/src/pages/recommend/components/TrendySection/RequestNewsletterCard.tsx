@@ -44,7 +44,7 @@ export default RequestNewsletterCard;
 
 const Container = styled.button`
   width: 100%;
-  height: 80px;
+  min-height: 80px;
   padding: 12px;
   border: 1.5px dashed ${({ theme }) => theme.colors.primaryLight};
   border-radius: 16px;
