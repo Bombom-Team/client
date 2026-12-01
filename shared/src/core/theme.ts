@@ -86,6 +86,14 @@ const colors = {
   info: '#0D6EFD',
   success: '#198754',
   backgroundHover: '#F9F9F9',
+  // 카테고리 비율처럼 항목을 색으로 나누는 차트용. 첫 색은 primaryBomBom을 쓴다.
+  chartBlue: '#2878F0',
+  chartPurple: '#7C2CF4',
+  chartGreen: '#36A65C',
+  chartYellow: '#FFA400',
+  chartPink: '#E94F8A',
+  chartTeal: '#00A6A6',
+  chartBrown: '#8A6D3B',
 };
 
 const heights = {
