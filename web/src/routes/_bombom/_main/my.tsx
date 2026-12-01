@@ -64,6 +64,7 @@ function MyPage() {
   };
 
   // 가로로 넘치는 탭 줄에서 선택된 탭이 가려져 있으면 보이는 곳으로 옮긴다.
+  // 앱이 글자 배율을 넣어 탭 크기가 바뀔 때도 다시 맞춘다.
   useEffect(() => {
     const tabsWrapper = tabsWrapperRef.current;
     const selectedTab = tabsWrapper?.querySelector<HTMLElement>(
@@ -71,14 +72,23 @@ function MyPage() {
     );
     if (!tabsWrapper || !selectedTab) return;
 
-    const wrapperRect = tabsWrapper.getBoundingClientRect();
-    const tabRect = selectedTab.getBoundingClientRect();
-    const isFullyVisible =
-      tabRect.left >= wrapperRect.left && tabRect.right <= wrapperRect.right;
-    if (isFullyVisible) return;
+    const showSelectedTab = () => {
+      const wrapperRect = tabsWrapper.getBoundingClientRect();
+      const tabRect = selectedTab.getBoundingClientRect();
+      const isFullyVisible =
+        tabRect.left >= wrapperRect.left && tabRect.right <= wrapperRect.right;
+      if (isFullyVisible) return;
 
-    tabsWrapper.scrollLeft +=
-      tabRect.left - wrapperRect.left - (wrapperRect.width - tabRect.width) / 2;
+      tabsWrapper.scrollLeft +=
+        tabRect.left -
+        wrapperRect.left -
+        (wrapperRect.width - tabRect.width) / 2;
+    };
+
+    const resizeObserver = new ResizeObserver(showSelectedTab);
+    resizeObserver.observe(selectedTab);
+
+    return () => resizeObserver.disconnect();
   }, [activeTabId, device]);
 
   return (

@@ -1,3 +1,4 @@
+import { REDUCED_FONT_SCALE_VARIABLE } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
@@ -89,7 +90,11 @@ const Title = styled.p<{ device: Device }>`
     }
     return theme.fonts.t12Bold;
   }};
-  font-size: clamp(1rem, 3.8cqw, 1.75rem);
+  font-size: clamp(
+    calc(1rem * var(${REDUCED_FONT_SCALE_VARIABLE}, 1)),
+    3.8cqw,
+    1.75rem
+  );
   line-height: 1.35;
 `;
 
