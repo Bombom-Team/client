@@ -186,6 +186,7 @@ const Info = styled.div`
 
 const Title = styled.h3`
   overflow: hidden;
+  max-width: 100%;
   margin: 0;
 
   color: ${({ theme }) => theme.colors.textPrimary};
@@ -221,6 +222,8 @@ const BottomRow = styled.div`
   width: 100%;
 
   display: flex;
+  gap: 4px 8px;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
 `;

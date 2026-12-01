@@ -167,7 +167,7 @@ const Grid = styled.div`
 
 const DayCell = styled.div`
   position: relative;
-  height: 28px;
+  min-height: 28px;
 
   display: flex;
   align-items: center;

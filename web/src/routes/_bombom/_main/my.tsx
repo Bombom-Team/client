@@ -7,6 +7,7 @@ import {
   useMatchRoute,
   useNavigate,
 } from '@tanstack/react-router';
+import { useEffect, useRef } from 'react';
 import Tab from '@/components/Tab/Tab';
 import Tabs from '@/components/Tabs/Tabs';
 import ReadingCompanionCard from '@/pages/my-page/components/ReadingCompanionCard';
@@ -49,6 +50,7 @@ function MyPage() {
   const device = useDevice();
   const matchRoute = useMatchRoute();
   const navigate = useNavigate();
+  const tabsWrapperRef = useRef<HTMLDivElement>(null);
 
   const tabs = isWebView()
     ? [...DEFAULT_TABS, ...WEBVIEW_TABS]
@@ -61,6 +63,24 @@ function MyPage() {
     navigate({ to, replace: true });
   };
 
+  // 가로로 넘치는 탭 줄에서 선택된 탭이 가려져 있으면 보이는 곳으로 옮긴다.
+  useEffect(() => {
+    const tabsWrapper = tabsWrapperRef.current;
+    const selectedTab = tabsWrapper?.querySelector<HTMLElement>(
+      `[data-tab-id="${activeTabId}"]`,
+    );
+    if (!tabsWrapper || !selectedTab) return;
+
+    const wrapperRect = tabsWrapper.getBoundingClientRect();
+    const tabRect = selectedTab.getBoundingClientRect();
+    const isFullyVisible =
+      tabRect.left >= wrapperRect.left && tabRect.right <= wrapperRect.right;
+    if (isFullyVisible) return;
+
+    tabsWrapper.scrollLeft +=
+      tabRect.left - wrapperRect.left - (wrapperRect.width - tabRect.width) / 2;
+  }, [activeTabId, device]);
+
   return (
     <Container>
       <TitleWrapper>
@@ -72,7 +92,7 @@ function MyPage() {
 
       <ContentWrapper device={device}>
         <SideColumn device={device}>
-          <TabsWrapper device={device}>
+          <TabsWrapper ref={tabsWrapperRef} device={device}>
             <Tabs direction={device === 'mobile' ? 'horizontal' : 'vertical'}>
               {tabs.map((tab) => (
                 <Tab
@@ -82,6 +102,7 @@ function MyPage() {
                   onTabSelect={() => handleTabSelect(tab.to)}
                   selected={activeTabId === tab.id}
                   aria-controls={`panel-${tab.id}`}
+                  data-tab-id={tab.id}
                   textAlign="start"
                 />
               ))}

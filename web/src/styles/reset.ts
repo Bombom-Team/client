@@ -124,6 +124,12 @@ const reset = css`
     --safe-area-inset-top: 0px;
     --safe-area-inset-bottom: 0px;
   }
+
+  /* 앱은 OS 글자 크기를 따라 글자가 커져 줄바꿈이 잦다. 단어 중간에서 끊기지 않게 띄어쓰기에서 줄을 바꾼다. */
+  html.webview body {
+    overflow-wrap: break-word;
+    word-break: keep-all;
+  }
 `;
 
 export default reset;

@@ -158,14 +158,19 @@ const AxisLine = styled.line`
   stroke-width: 1;
 `;
 
+/* 차트 안 글자는 viewBox 좌표를 따른다. rem이면 OS 글자 배율만큼 커져 고정된 좌표 안에서 겹치므로 px로 둔다. */
 const AxisLabel = styled.text`
   font: ${({ theme }) => theme.fonts.t2Regular};
+  font-size: 11px;
+
   fill: ${({ theme }) => theme.colors.textSecondary};
 `;
 
 const XAxisLabel = styled.text<{ $large: boolean }>`
   font: ${({ $large, theme }) =>
     $large ? theme.fonts.t5Bold : theme.fonts.t2Regular};
+  font-size: ${({ $large }) => ($large ? '14px' : '11px')};
+
   fill: ${({ theme }) => theme.colors.textPrimary};
 `;
 
@@ -195,6 +200,8 @@ const RankBadge = styled.g`
 
   text {
     font: ${({ theme }) => theme.fonts.t5Bold};
+    font-size: 14px;
+
     fill: ${({ theme }) => theme.colors.white};
   }
 `;

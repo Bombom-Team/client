@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { queries } from '@/apis/queries';
+import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
 import type {
   CategoryStatsResponse,
   GetCategoryStatsParams,
@@ -125,6 +126,7 @@ const Message = styled.p`
 const ContentWrapper = styled.div<{ isMobile: boolean }>`
   display: flex;
   gap: 16px;
+  flex-wrap: wrap;
   align-items: ${({ isMobile }) => (isMobile ? 'flex-start' : 'center')};
 `;
 
@@ -151,11 +153,13 @@ const DonutChart = styled.div<{ segments: string }>`
   }
 `;
 
+/* 글자가 커져 도넛 옆에 자리가 모자라면 범례가 아래로 내려간다. */
 const LegendList = styled.ul<{ isMobile: boolean }>`
-  width: 100%;
+  min-width: 0;
 
   display: flex;
   gap: 12px;
+  flex: 1 1 ${scaleByAppFontScale(128)};
   flex-direction: column;
 `;
 

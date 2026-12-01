@@ -204,7 +204,7 @@ const StatContent = styled(Flex)`
 `;
 
 const NoWrapText = styled(Text)`
-  white-space: nowrap;
+  word-break: keep-all;
 `;
 
 const SubValue = styled.span`

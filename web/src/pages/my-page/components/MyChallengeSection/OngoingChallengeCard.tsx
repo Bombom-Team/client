@@ -28,12 +28,10 @@ const OngoingChallengeCard = ({ challenge }: OngoingChallengeCardProps) => {
       <Body>
         <HeaderZone>
           <TitleRow>
-            <Flex align="center" gap={8}>
-              <IconCircle>
-                <ChallengeIcon />
-              </IconCircle>
-              <ChallengeName>{title}</ChallengeName>
-            </Flex>
+            <IconCircle>
+              <ChallengeIcon />
+            </IconCircle>
+            <ChallengeName>{title}</ChallengeName>
           </TitleRow>
           <Flex align="center" gap={8}>
             <Text font="t4Regular" color="textSecondary">
@@ -148,7 +146,7 @@ const HeaderZone = styled.div`
 const TitleRow = styled.div`
   display: flex;
   gap: 8px;
-  align-items: flex-start;
+  align-items: center;
 `;
 
 const ChallengeName = styled.h3`
@@ -277,6 +275,7 @@ const AttendanceUnit = styled.span`
 
 const ComparisonRow = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
 `;
 

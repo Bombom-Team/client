@@ -68,6 +68,7 @@ const MetaInfoRow = styled.div`
 
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
   align-items: center;
 `;
 
@@ -79,5 +80,6 @@ const MetaInfoText = styled.span`
 const ReadTimeBox = styled.div`
   display: flex;
   gap: 4px;
+  flex-shrink: 0;
   align-items: center;
 `;

@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queries } from '@/apis/queries';
+import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
 import DottedRankGraph from '@/pages/my-page/components/ReadingActivityStats/DottedRankGraph';
 import MonthlyReport from '@/pages/my-page/components/ReadingActivityStats/MonthlyReport';
 import CrownIcon from '#/assets/svg/crown.svg';
@@ -37,7 +38,7 @@ const ReadingActivitySection = () => {
       {isMobile && streakCurrentRank && (
         <MobileRankBadge>{streakCurrentRank}위</MobileRankBadge>
       )}
-      <HeaderWrapper>
+      <HeaderWrapper isMobile={isMobile}>
         <StatTitleWrapper isMobile={isMobile}>
           <StatIcon as={StreakIcon} aria-hidden="true" isMobile={isMobile} />
           <StatTitle isMobile={isMobile}>연속왕</StatTitle>
@@ -85,7 +86,7 @@ const ReadingActivitySection = () => {
       {isMobile && readingCurrentRank && (
         <MobileRankBadge>{readingCurrentRank}위</MobileRankBadge>
       )}
-      <HeaderWrapper>
+      <HeaderWrapper isMobile={isMobile}>
         <StatTitleWrapper isMobile={isMobile}>
           <StatIcon as={CrownIcon} aria-hidden="true" isMobile={isMobile} />
           <StatTitle isMobile={isMobile}>다독왕</StatTitle>
@@ -257,27 +258,28 @@ const StatCard = styled.article<{ isMobile: boolean }>`
   border: 1px solid ${({ theme }) => theme.colors.stroke};
   border-radius: 16px;
 
-  display: ${({ isMobile }) => (isMobile ? 'grid' : 'flex')};
+  display: flex;
   gap: 16px;
-  flex-direction: column;
+  flex-flow: ${({ isMobile }) => (isMobile ? 'row wrap' : 'column')};
 
   background-color: ${({ theme }) => theme.colors.white};
 
   box-sizing: border-box;
-
-  grid-template-columns: ${({ isMobile }) =>
-    isMobile ? 'minmax(96px, 0.32fr) minmax(0, 1fr)' : 'none'};
 `;
 
-const HeaderWrapper = styled.div`
+/* 모바일에서는 요약과 그래프를 나란히 두고, 글자가 커져 자리가 모자라면 그래프가 아래로 내려간다. */
+const HeaderWrapper = styled.div<{ isMobile: boolean }>`
   display: flex;
   gap: 4px;
+  flex: ${({ isMobile }) => (isMobile ? `1 1 ${scaleByAppFontScale(96)}` : '0 1 auto')};
   flex-direction: column;
 `;
 
 const GraphWrapper = styled.div<{ isMobile: boolean }>`
   min-width: 0;
   margin-top: ${({ isMobile }) => (isMobile ? '26px' : '0')};
+
+  flex: ${({ isMobile }) => (isMobile ? `3 1 ${scaleByAppFontScale(192)}` : '0 1 auto')};
 `;
 
 const MobileRankBadge = styled.strong`

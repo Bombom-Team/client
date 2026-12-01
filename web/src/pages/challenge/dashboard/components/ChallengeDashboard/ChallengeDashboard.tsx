@@ -1,5 +1,6 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
 import { useChallengeDashboardData } from '@/pages/challenge/dashboard/hooks/useChallengeDashboardData';
 import { formatDate } from '@/utils/date';
 import type { GetChallengesTeamsProgressResponse } from '@/apis/challenge/challenge.api';
@@ -131,13 +132,14 @@ const TableWrapper = styled.div<{ isMobile: boolean }>`
 `;
 
 const Table = styled.table<{ isMobile: boolean }>`
-  --name-col-width: 78px;
-  --date-col-width: ${({ isMobile }) => (isMobile ? '36px' : '28px')};
-  --summary-col-width: 28px;
-  --rate-col-width: 44px;
+  /* 칸 폭이 고정이면 글자가 커질 때 넘치므로 앱 글자 배율만큼 넓힌다. */
+  --name-col-width: ${scaleByAppFontScale(78)};
+  --date-col-width: ${({ isMobile }) => scaleByAppFontScale(isMobile ? 36 : 28)};
+  --summary-col-width: ${scaleByAppFontScale(28)};
+  --rate-col-width: ${scaleByAppFontScale(44)};
 
   width: 100%;
-  min-width: ${({ isMobile }) => (isMobile ? '840px' : '720px')};
+  min-width: ${({ isMobile }) => scaleByAppFontScale(isMobile ? 840 : 720)};
 
   table-layout: fixed;
 `;

@@ -88,10 +88,13 @@ export const ModalDescription = styled.p`
 export const ModalButtonGroup = styled.div`
   display: flex;
   gap: 12px;
+  flex-wrap: wrap;
   justify-content: center;
 `;
 
 export const ModalButton = styled(Button)<{ isMobile: boolean }>`
-  width: ${({ isMobile }) => (isMobile ? '120px' : '160px')};
+  min-width: ${({ isMobile }) => (isMobile ? '120px' : '160px')};
+
   font: ${({ theme }) => theme.fonts.t5Regular};
+  white-space: nowrap;
 `;

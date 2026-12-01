@@ -2,6 +2,7 @@ import { monthlyReportQueries } from '@bombom/shared/apis/monthlyreport';
 import { Text } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
+import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
 import KidStarIcon from '#/assets/svg/kid-star.svg';
 import MenuBookIcon from '#/assets/svg/menu-book.svg';
 
@@ -119,6 +120,7 @@ const SummaryCard = styled.article`
   display: flex;
   gap: 20px;
   flex: 1.7;
+  flex-wrap: wrap;
   align-items: stretch;
 
   background-color: ${({ theme }) => theme.colors.white};
@@ -131,7 +133,7 @@ const Stat = styled.div`
 
   display: flex;
   gap: 12px;
-  flex: 1;
+  flex: 1 1 ${scaleByAppFontScale(112)};
   flex-direction: column;
 `;
 

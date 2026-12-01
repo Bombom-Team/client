@@ -71,7 +71,7 @@ function Select<T extends string | number>({
 const Container = styled.div<{ width: number | string }>`
   position: relative;
   width: ${({ width }) => (typeof width === 'number' ? `${width}px` : width)};
-  height: 36px;
+  min-height: 36px;
 `;
 
 const SelectToggle = styled.div`

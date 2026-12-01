@@ -275,5 +275,7 @@ const OptionLabel = styled.span<{ isSelected: boolean }>`
   color: ${({ isSelected, theme }) =>
     isSelected ? theme.colors.primaryBomBom : theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t3Regular};
-  white-space: nowrap;
+  text-align: center;
+
+  word-break: keep-all;
 `;

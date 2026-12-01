@@ -92,10 +92,13 @@ export const CountdownWrapper = styled.div`
 
 export const Countdown = styled.div`
   position: relative;
-  width: 36px;
+  min-width: 36px;
+
+  flex-shrink: 0;
 
   color: ${({ theme }) => theme.colors.primaryBomBom};
   font: ${({ theme }) => theme.fonts.t5Regular};
+  white-space: nowrap;
 
   cursor: help;
 `;

@@ -134,11 +134,16 @@ const CategoryStatsWrapper = styled.div`
 `;
 
 const Header = styled.div`
-  display: grid;
+  display: flex;
   gap: 8px;
+  flex-wrap: wrap;
   align-items: center;
 
-  grid-template-columns: 1fr auto 1fr;
+  /* 제목과 같은 비율로 늘어나 월 선택을 가운데에 둔다. 좁으면 월 선택이 다음 줄로 내려간다. */
+  &::after {
+    flex: 1 1 0;
+    content: '';
+  }
 `;
 
 const ReportTitle = styled.h2`
@@ -146,10 +151,12 @@ const ReportTitle = styled.h2`
 
   display: flex;
   gap: 8px;
+  flex: 1 1 0;
   align-items: center;
 
   color: ${COLORS.brand};
   font: ${({ theme }) => theme.fonts.t6Bold};
+  white-space: nowrap;
 `;
 
 const TitleIcon = styled.svg`

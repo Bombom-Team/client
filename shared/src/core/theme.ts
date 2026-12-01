@@ -1,6 +1,17 @@
 const fontFamily =
   '"NanumGothic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"';
 
+// 앱 WebView에서 OS 글자 배율이 1.5배를 넘으면 web의 libs/webview/appFontScale.ts가 이 변수에 줄일 비율을 넣는다.
+// 값이 없는 환경에서는 1이라 크기가 그대로다.
+export const REDUCED_FONT_SCALE_VARIABLE = '--reduced-font-scale';
+
+// 본문(t6)보다 큰 글자는 화면을 너무 많이 차지하지 않게 더 낮은 상한으로 커진다. 본문보다 작아지지는 않는다.
+const createLargeFont = (weight: number, size: number, lineHeight: number) => {
+  const reducedFontScale = `var(${REDUCED_FONT_SCALE_VARIABLE}, 1)`;
+
+  return `${weight} max(1rem, calc(${size}rem * ${reducedFontScale}))/max(1.375rem, calc(${lineHeight}rem * ${reducedFontScale})) ${fontFamily}`;
+};
+
 const fonts = {
   t1Regular: `400 0.625rem/0.875rem ${fontFamily}`, // 10px / 14px
   t1SemiBold: `600 0.625rem/0.875rem ${fontFamily}`, // 10px / 14px
@@ -20,36 +31,36 @@ const fonts = {
   t6Regular: `400 1rem/1.375rem ${fontFamily}`, // 16px / 22px
   t6SemiBold: `600 1rem/1.375rem ${fontFamily}`, // 16px / 22px
   t6Bold: `700 1rem/1.375rem ${fontFamily}`, // 16px / 22px
-  t7Regular: `400 1.125rem/1.5rem ${fontFamily}`, // 18px / 24px
-  t7SemiBold: `600 1.125rem/1.5rem ${fontFamily}`, // 18px / 24px
-  t7Bold: `700 1.125rem/1.5rem ${fontFamily}`, // 18px / 24px
-  t8Regular: `400 1.25rem/1.6875rem ${fontFamily}`, // 20px / 27px
-  t8SemiBold: `600 1.25rem/1.6875rem ${fontFamily}`, // 20px / 27px
-  t8Bold: `700 1.25rem/1.6875rem ${fontFamily}`, // 20px / 27px
-  t9Regular: `400 1.375rem/1.875rem ${fontFamily}`, // 22px / 30px
-  t9SemiBold: `600 1.375rem/1.875rem ${fontFamily}`, // 22px / 30px
-  t9Bold: `700 1.375rem/1.875rem ${fontFamily}`, // 22px / 30px
-  t10Regular: `400 1.5rem/2rem ${fontFamily}`, // 24px / 32px
-  t10SemiBold: `600 1.5rem/2rem ${fontFamily}`, // 24px / 32px
-  t10Bold: `700 1.5rem/2rem ${fontFamily}`, // 24px / 32px
-  t11Regular: `400 1.75rem/2.375rem ${fontFamily}`, // 28px / 38px
-  t11SemiBold: `600 1.75rem/2.375rem ${fontFamily}`, // 28px / 38px
-  t11Bold: `700 1.75rem/2.375rem ${fontFamily}`, // 28px / 38px
-  t12Regular: `400 1.875rem/2.5rem ${fontFamily}`, // 30px / 40px
-  t12SemiBold: `600 1.875rem/2.5rem ${fontFamily}`, // 30px / 40px
-  t12Bold: `700 1.875rem/2.5rem ${fontFamily}`, // 30px / 40px
-  t13Regular: `400 2.125rem/2.875rem ${fontFamily}`, // 34px / 46px
-  t13SemiBold: `600 2.125rem/2.875rem ${fontFamily}`, // 34px / 46px
-  t13Bold: `700 2.125rem/2.875rem ${fontFamily}`, // 34px / 46px
-  t14Regular: `400 2.5rem/3.375rem ${fontFamily}`, // 40px / 54px
-  t14SemiBold: `600 2.5rem/3.375rem ${fontFamily}`, // 40px / 54px
-  t14Bold: `700 2.5rem/3.375rem ${fontFamily}`, // 40px / 54px
-  t15Regular: `400 3rem/4rem ${fontFamily}`, // 48px / 64px
-  t15SemiBold: `600 3rem/4rem ${fontFamily}`, // 48px / 64px
-  t15Bold: `700 3rem/4rem ${fontFamily}`, // 48px / 64px
-  t16Regular: `400 3.5rem/4.75rem ${fontFamily}`, // 56px / 76px
-  t16SemiBold: `600 3.5rem/4.75rem ${fontFamily}`, // 56px / 76px
-  t16Bold: `700 3.5rem/4.75rem ${fontFamily}`, // 56px / 76px
+  t7Regular: createLargeFont(400, 1.125, 1.5), // 18px / 24px
+  t7SemiBold: createLargeFont(600, 1.125, 1.5), // 18px / 24px
+  t7Bold: createLargeFont(700, 1.125, 1.5), // 18px / 24px
+  t8Regular: createLargeFont(400, 1.25, 1.6875), // 20px / 27px
+  t8SemiBold: createLargeFont(600, 1.25, 1.6875), // 20px / 27px
+  t8Bold: createLargeFont(700, 1.25, 1.6875), // 20px / 27px
+  t9Regular: createLargeFont(400, 1.375, 1.875), // 22px / 30px
+  t9SemiBold: createLargeFont(600, 1.375, 1.875), // 22px / 30px
+  t9Bold: createLargeFont(700, 1.375, 1.875), // 22px / 30px
+  t10Regular: createLargeFont(400, 1.5, 2), // 24px / 32px
+  t10SemiBold: createLargeFont(600, 1.5, 2), // 24px / 32px
+  t10Bold: createLargeFont(700, 1.5, 2), // 24px / 32px
+  t11Regular: createLargeFont(400, 1.75, 2.375), // 28px / 38px
+  t11SemiBold: createLargeFont(600, 1.75, 2.375), // 28px / 38px
+  t11Bold: createLargeFont(700, 1.75, 2.375), // 28px / 38px
+  t12Regular: createLargeFont(400, 1.875, 2.5), // 30px / 40px
+  t12SemiBold: createLargeFont(600, 1.875, 2.5), // 30px / 40px
+  t12Bold: createLargeFont(700, 1.875, 2.5), // 30px / 40px
+  t13Regular: createLargeFont(400, 2.125, 2.875), // 34px / 46px
+  t13SemiBold: createLargeFont(600, 2.125, 2.875), // 34px / 46px
+  t13Bold: createLargeFont(700, 2.125, 2.875), // 34px / 46px
+  t14Regular: createLargeFont(400, 2.5, 3.375), // 40px / 54px
+  t14SemiBold: createLargeFont(600, 2.5, 3.375), // 40px / 54px
+  t14Bold: createLargeFont(700, 2.5, 3.375), // 40px / 54px
+  t15Regular: createLargeFont(400, 3, 4), // 48px / 64px
+  t15SemiBold: createLargeFont(600, 3, 4), // 48px / 64px
+  t15Bold: createLargeFont(700, 3, 4), // 48px / 64px
+  t16Regular: createLargeFont(400, 3.5, 4.75), // 56px / 76px
+  t16SemiBold: createLargeFont(600, 3.5, 4.75), // 56px / 76px
+  t16Bold: createLargeFont(700, 3.5, 4.75), // 56px / 76px
 };
 
 const colors = {

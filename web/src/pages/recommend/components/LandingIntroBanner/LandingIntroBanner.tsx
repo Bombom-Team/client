@@ -89,7 +89,7 @@ const Title = styled.p<{ device: Device }>`
     }
     return theme.fonts.t12Bold;
   }};
-  font-size: clamp(16px, 3.8cqw, 28px);
+  font-size: clamp(1rem, 3.8cqw, 1.75rem);
   line-height: 1.35;
 `;
 
@@ -104,7 +104,7 @@ const Description = styled.p<{ device: Device }>`
     }
     return theme.fonts.t7Regular;
   }};
-  font-size: clamp(12px, 2cqw, 16px);
+  font-size: clamp(0.75rem, 2cqw, 1rem);
   line-height: 1.5;
 
   word-break: keep-all;

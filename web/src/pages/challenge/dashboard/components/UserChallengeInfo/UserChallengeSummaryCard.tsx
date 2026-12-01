@@ -109,7 +109,8 @@ const SummaryStats = styled.div<{ isMobile: boolean; isSurvived: boolean }>`
   min-width: 0;
 
   display: flex;
-  gap: ${({ isMobile }) => (isMobile ? '0' : '6px')};
+  gap: ${({ isMobile }) => (isMobile ? '8px 0' : '6px')};
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
 
@@ -118,7 +119,7 @@ const SummaryStats = styled.div<{ isMobile: boolean; isSurvived: boolean }>`
 
 const StatBlock = styled.div<{ isMobile: boolean }>`
   width: auto;
-  min-width: ${({ isMobile }) => (isMobile ? '48px' : '72px')};
+  min-width: ${({ isMobile }) => (isMobile ? 'min-content' : '72px')};
   padding: ${({ isMobile }) => (isMobile ? '0 4px' : '0 6px')};
 
   display: flex;

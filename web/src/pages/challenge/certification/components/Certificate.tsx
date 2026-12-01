@@ -1,6 +1,7 @@
 import { Flex, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Certificate } from '../types/certificate';
+import { toFixedTextSize } from '@/libs/webview/appFontScale';
 import { formatDate } from '@/utils/date';
 import type { CertificateMedal } from '../types/certificate';
 import type { Device } from '@bombom/shared/ui-web';
@@ -108,6 +109,8 @@ const Certificate = ({
 
 export default Certificate;
 
+// 수료증은 틀 그림 위에 글자를 올린 고정 배치다. rem이면 OS 글자 배율만큼 커져 틀을 벗어나므로
+// 글자 크기를 px로 두고 toFixedTextSize로 Android WebView 글자 확대도 되돌린다.
 const Container = styled.div<{ device: Device }>`
   overflow: hidden;
   position: relative;
@@ -147,7 +150,8 @@ const Main = styled.div<{ isMobile: boolean }>`
 const NicknameText = styled.span`
   color: ${({ theme }) => theme.colors.textPrimary};
   font: ${({ theme }) => theme.fonts.t11Bold};
-  font-size: clamp(1.175rem, 3.5vw, 1.75rem);
+  font-size: ${toFixedTextSize('clamp(18.8px, 3.5vw, 28px)')};
+  line-height: ${toFixedTextSize('38px')};
 `;
 
 const MetaLine = styled.div<{ isMobile: boolean }>`
@@ -156,7 +160,8 @@ const MetaLine = styled.div<{ isMobile: boolean }>`
 
   color: ${({ theme }) => theme.colors.textPrimary};
   font: ${({ theme }) => theme.fonts.t5Regular};
-  font-size: clamp(0.65rem, 1.5vw, 0.875rem);
+  font-size: ${toFixedTextSize('clamp(10.4px, 1.5vw, 14px)')};
+  line-height: ${toFixedTextSize('19px')};
 `;
 
 const MetaLabel = styled.span`
@@ -173,7 +178,7 @@ const Description = styled.p<{ isMobile: boolean }>`
   margin: ${({ isMobile }) => (isMobile ? '8px 0 0' : '12px 0 0')};
 
   color: ${({ theme }) => theme.colors.textPrimary};
-  font-size: clamp(0.6875rem, 1.8vw, 1rem);
+  font-size: ${toFixedTextSize('clamp(11px, 1.8vw, 16px)')};
   line-height: 1.4;
 `;
 
@@ -188,6 +193,7 @@ const IssuedDate = styled.div<{ isMobile: boolean }>`
 
   color: ${({ theme }) => theme.colors.textPrimary};
   font: ${({ theme }) => theme.fonts.t5Regular};
-  font-size: clamp(0.65rem, 1.5vw, 0.875rem);
+  font-size: ${toFixedTextSize('clamp(10.4px, 1.5vw, 14px)')};
+  line-height: ${toFixedTextSize('19px')};
   text-align: center;
 `;

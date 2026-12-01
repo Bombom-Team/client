@@ -86,12 +86,13 @@ const ModalButtonWrapper = styled.div`
 
   display: flex;
   gap: 12px;
+  flex-wrap: wrap;
   justify-content: center;
 `;
 
 const ModalButton = styled(Button)<{ isMobile: boolean }>`
-  height: 48px;
   min-width: ${({ isMobile }) => (isMobile ? '120px' : '160px')};
+  min-height: 48px;
   border-radius: 8px;
 
   font: ${({ theme }) => theme.fonts.t5Regular};
