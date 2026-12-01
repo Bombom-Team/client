@@ -153,8 +153,8 @@ const DateGroup = styled.div`
 
   display: flex;
   gap: 4px;
-  flex-shrink: 0;
   flex-direction: column;
+  flex-shrink: 0;
   align-items: flex-end;
 `;
 

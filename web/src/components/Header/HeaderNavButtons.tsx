@@ -1,6 +1,6 @@
-import { REDUCED_FONT_SCALE_VARIABLE } from '@bombom/shared/theme';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
 import type { Nav } from '@/types/nav';
 import type { Device } from '@bombom/shared/ui-web';
 import CompassIcon from '#/assets/svg/compass.svg';
@@ -138,18 +138,14 @@ const NavButton = styled(Link, {
 
 /*
  * 하단 탭은 높이와 칸 폭이 고정이라 라벨을 본문보다 낮은 상한까지만 키운다.
- * 앱이 OS 글자 배율을 넣으면 libs/webview/appFontScale.ts가 REDUCED_FONT_SCALE_VARIABLE에 줄일 비율을 넣는다.
+ * 앱이 OS 글자 배율을 넣으면 libs/webview/appFontScale.ts가 줄일 비율을 넣고, scaleByReducedFontScale이 그 값을 곱한다.
  * font 토큰에는 비율을 곱할 수 없어 t1Regular의 크기와 줄 높이를 직접 적는다.
  * zoom은 Android WebView에서 줄 높이를 줄이지 못해 쓰지 않는다.
  */
 const NavLabel = styled.p<{ isPC: boolean }>`
   font-size: ${({ isPC }) =>
-    isPC
-      ? 'inherit'
-      : `calc(0.625rem * var(${REDUCED_FONT_SCALE_VARIABLE}, 1))`};
+    isPC ? 'inherit' : scaleByReducedFontScale('0.625rem')};
   line-height: ${({ isPC }) =>
-    isPC
-      ? 'inherit'
-      : `calc(0.875rem * var(${REDUCED_FONT_SCALE_VARIABLE}, 1))`};
+    isPC ? 'inherit' : scaleByReducedFontScale('0.875rem')};
   white-space: nowrap;
 `;

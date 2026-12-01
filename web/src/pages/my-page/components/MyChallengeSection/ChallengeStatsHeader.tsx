@@ -53,9 +53,9 @@ const ChallengeStatsHeader = ({ summary }: ChallengeStatsHeaderProps) => {
           <Text font="t7Bold" color="primaryBomBom">
             상위 {completionRank.topPercent}%
           </Text>
-          <NoWrapText font="t3Regular" color="textSecondary">
+          <StatText font="t3Regular" color="textSecondary">
             내 수료율 <SubValue>{completionRank.completionRate}%</SubValue>
-          </NoWrapText>
+          </StatText>
         </StatContent>
       </StatCell>
 
@@ -72,10 +72,10 @@ const ChallengeStatsHeader = ({ summary }: ChallengeStatsHeaderProps) => {
           <Text font="t7Bold" color="primaryBomBom">
             상위 {attendanceRank.topPercent}%
           </Text>
-          <NoWrapText font="t3Regular" color="textSecondary">
+          <StatText font="t3Regular" color="textSecondary">
             평균 출석률{' '}
             <SubValue>{attendanceRank.averageAttendanceRate}%</SubValue>
-          </NoWrapText>
+          </StatText>
         </StatContent>
       </StatCell>
 
@@ -96,9 +96,9 @@ const ChallengeStatsHeader = ({ summary }: ChallengeStatsHeaderProps) => {
             (key) => (
               <Flex key={key} gap={8} align="center">
                 <LegendDot color={MEDAL_COLORS[key]} />
-                <NoWrapText font="t3Regular" color="textSecondary">
+                <StatText font="t3Regular" color="textSecondary">
                   {MEDAL_LABEL[key]} {medalRatio[key]}%
-                </NoWrapText>
+                </StatText>
               </Flex>
             ),
           )}
@@ -203,7 +203,7 @@ const StatContent = styled(Flex)`
   gap: 4px;
 `;
 
-const NoWrapText = styled(Text)`
+const StatText = styled(Text)`
   word-break: keep-all;
 `;
 

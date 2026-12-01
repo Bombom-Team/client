@@ -35,7 +35,7 @@ const OngoingChallengeCard = ({ challenge }: OngoingChallengeCardProps) => {
           </TitleRow>
           <Flex align="center" gap={8}>
             <Text font="t4Regular" color="textSecondary">
-              {startDate} ~ {endDate}
+              <DatePart>{startDate} ~</DatePart> <DatePart>{endDate}</DatePart>
             </Text>
             <DDayBadge>
               <Text font="t3Bold" color="primaryBomBom">
@@ -160,6 +160,11 @@ const ChallengeName = styled.h3`
   white-space: nowrap;
 
   text-overflow: ellipsis;
+`;
+
+/* 날짜가 하이픈에서 끊기지 않고 시작일과 종료일 사이에서만 줄이 바뀐다. */
+const DatePart = styled.span`
+  white-space: nowrap;
 `;
 
 const DDayBadge = styled.div`

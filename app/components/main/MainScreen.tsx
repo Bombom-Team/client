@@ -79,6 +79,10 @@ const saveImageToGallery = async (base64: string, fileName: string) => {
   }
 };
 
+// 웹은 <html>의 인라인 font-size로 OS 글자 배율을 받는다. 처음 불러올 때와 배율이 바뀔 때 같은 형식으로 넣는다.
+const createFontScaleScript = (fontScale: number) =>
+  `document.documentElement.style.fontSize = '${fontScale * 100}%';`;
+
 export const MainScreen = () => {
   const { showWebViewLogin, showLogin, hideLogin } = useAuth();
   const { webViewRef } = useWebView();
@@ -116,7 +120,7 @@ export const MainScreen = () => {
   // injectedJavaScript는 페이지를 불러올 때만 실행된다.
   useEffect(() => {
     webViewRef.current?.injectJavaScript(`
-      document.documentElement.style.fontSize = '${fontScale * 100}%';
+      ${createFontScaleScript(fontScale)}
       true;
     `);
   }, [fontScale, webViewRef]);
@@ -236,7 +240,7 @@ export const MainScreen = () => {
             const rootElement = document.documentElement;
             rootElement.classList.add('webview');
 
-            rootElement.style.fontSize = '${fontScale * 100}%';
+            ${createFontScaleScript(fontScale)}
 
             const meta = document.querySelector('meta[name=viewport]');
             if (meta) {

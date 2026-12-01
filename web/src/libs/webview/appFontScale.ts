@@ -14,9 +14,18 @@ export const WEBVIEW_TEXT_ZOOM_VARIABLE = '--webview-text-zoom';
 export const scaleByAppFontScale = (px: number) =>
   `calc(${px}px * var(${APP_FONT_SCALE_VARIABLE}, 1))`;
 
-// 앱의 글자 배율과 WebView 글자 확대를 따르지 않는 글자 크기. 고정 배치 위의 글자에만 쓴다.
+// 낮은 상한까지만 커져야 하는 글자 크기에 쓴다.
+export const scaleByReducedFontScale = (size: string) =>
+  `calc(${size} * var(${REDUCED_FONT_SCALE_VARIABLE}, 1))`;
+
+// 크기가 고정된 그림 위의 글자에 쓴다. rem은 OS 글자 배율만큼 커지므로 그만큼 나눈다.
+export const toFixedRemSize = (rem: number) =>
+  `calc(${rem}rem / var(${APP_FONT_SCALE_VARIABLE}, 1))`;
+
+// 크기가 고정된 그림 위의 글자에 쓴다. rem이 아닌 길이(vw 등)는 WebView 글자 확대만 되돌린다.
 export const toFixedTextSize = (size: string) =>
   `calc(${size} / var(${WEBVIEW_TEXT_ZOOM_VARIABLE}, 1))`;
+
 const TEXT_ZOOM_PROBE_FONT_SIZE = 100;
 
 const parseOsFontScale = (injectedFontSize: string) => {
@@ -55,7 +64,7 @@ export const getReducedFontScale = (injectedFontSize: string) => {
   );
 };
 
-export const getTextZoom = () => {
+const getTextZoom = () => {
   const probe = document.createElement('span');
   probe.style.position = 'absolute';
   probe.style.visibility = 'hidden';
@@ -76,18 +85,23 @@ const formatPercentage = (scale: number) =>
 export const initAppFontScale = () => {
   const root = document.documentElement;
   let appliedFontSize = '';
+  let appliedTextZoom = 1;
 
   const applyAppFontScale = () => {
     const injectedFontSize = root.style.fontSize;
-    if (!injectedFontSize || injectedFontSize === appliedFontSize) return;
+    if (!injectedFontSize) return;
 
-    // 앱을 켜 둔 채 OS 글자 크기를 바꾸면 WebView 글자 확대 배율도 바뀌므로 매번 다시 잰다.
     const textZoom = getTextZoom();
+    // <html>의 다른 style이 바뀌어 불린 경우다. 직전에 쓴 값을 앱이 넣은 값으로 보고 다시 나누지 않는다.
+    // 값은 같아도 글자 확대가 달라졌으면 앱이 새 배율을 넣은 것이므로 다시 계산한다.
+    const isOwnValue =
+      injectedFontSize === appliedFontSize && textZoom === appliedTextZoom;
+    if (isOwnValue) return;
+
     const scale = getAppFontScale({ injectedFontSize, textZoom });
     if (scale === null) return;
 
-    appliedFontSize = formatPercentage(scale);
-    root.style.fontSize = appliedFontSize;
+    root.style.fontSize = formatPercentage(scale);
     root.style.setProperty(
       REDUCED_FONT_SCALE_VARIABLE,
       String(getReducedFontScale(injectedFontSize)),
@@ -97,12 +111,15 @@ export const initAppFontScale = () => {
       APP_FONT_SCALE_VARIABLE,
       String(getAppFontScale({ injectedFontSize, textZoom: 1 })),
     );
+    appliedFontSize = root.style.fontSize;
+    appliedTextZoom = textZoom;
+    // 방금 쓴 값은 앱이 넣은 값이 아니므로 변경 기록에서 지운다.
+    observer.takeRecords();
   };
-
-  applyAppFontScale();
 
   const observer = new MutationObserver(applyAppFontScale);
   observer.observe(root, { attributes: true, attributeFilter: ['style'] });
+  applyAppFontScale();
 
   return () => observer.disconnect();
 };

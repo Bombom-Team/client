@@ -130,6 +130,14 @@ const reset = css`
     overflow-wrap: break-word;
     word-break: keep-all;
   }
+
+  /*
+   * 제목이 여러 줄이 되면 마지막 줄에 한 단어만 남지 않게 줄 길이를 맞춘다.
+   * text-wrap은 white-space: nowrap을 덮어쓰므로, 컴포넌트 스타일이 항상 이기도록 :where로 우선순위를 0으로 둔다.
+   */
+  :where(html.webview) :where(h1, h2, h3) {
+    text-wrap: balance;
+  }
 `;
 
 export default reset;

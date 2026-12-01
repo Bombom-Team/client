@@ -119,6 +119,54 @@ describe('initAppFontScale', () => {
     expect(root.style.fontSize).toBe('120%');
   });
 
+  it('상한을 적용한 값과 같은 배율이 다시 들어와도 그대로 둔다', async () => {
+    cleanup = initAppFontScale();
+
+    root.style.fontSize = '357.1%';
+    await waitForMutation();
+    root.style.fontSize = '200%';
+    await waitForMutation();
+
+    expect(root.style.fontSize).toBe('200%');
+    expect(root.style.getPropertyValue(APP_FONT_SCALE_VARIABLE)).toBe('2');
+  });
+
+  it('<html>의 다른 style이 바뀌어도 적용한 값을 다시 나누지 않는다', async () => {
+    jest
+      .spyOn(window, 'getComputedStyle')
+      .mockReturnValue({ fontSize: '130px' } as CSSStyleDeclaration);
+    cleanup = initAppFontScale();
+
+    root.style.fontSize = '130%';
+    await waitForMutation();
+    root.style.color = 'red';
+    await waitForMutation();
+
+    expect(root.style.fontSize).toBe('100%');
+    expect(root.style.getPropertyValue(APP_FONT_SCALE_VARIABLE)).toBe('1.3');
+    root.style.color = '';
+  });
+
+  it('적용한 값과 같은 배율이 들어와도 글자 확대가 달라졌으면 다시 계산한다', async () => {
+    const getComputedStyleSpy = jest
+      .spyOn(window, 'getComputedStyle')
+      .mockReturnValue({ fontSize: '130px' } as CSSStyleDeclaration);
+    cleanup = initAppFontScale();
+
+    root.style.fontSize = '130%';
+    await waitForMutation();
+    getComputedStyleSpy.mockReturnValue({
+      fontSize: '100px',
+    } as CSSStyleDeclaration);
+    root.style.fontSize = '';
+    root.style.fontSize = '100%';
+    await waitForMutation();
+
+    expect(root.style.fontSize).toBe('100%');
+    expect(root.style.getPropertyValue(WEBVIEW_TEXT_ZOOM_VARIABLE)).toBe('1');
+    expect(root.style.getPropertyValue(APP_FONT_SCALE_VARIABLE)).toBe('1');
+  });
+
   it('앱이 글자 배율을 넣지 않으면 아무것도 바꾸지 않는다', async () => {
     cleanup = initAppFontScale();
 

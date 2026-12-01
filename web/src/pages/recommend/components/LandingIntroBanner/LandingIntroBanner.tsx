@@ -1,7 +1,7 @@
-import { REDUCED_FONT_SCALE_VARIABLE } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
 import type { Device } from '@bombom/shared/ui-web';
 import landingCharacter from '#/assets/avif/landing-banner-cat.avif';
 
@@ -91,9 +91,9 @@ const Title = styled.p<{ device: Device }>`
     return theme.fonts.t12Bold;
   }};
   font-size: clamp(
-    calc(1rem * var(${REDUCED_FONT_SCALE_VARIABLE}, 1)),
+    ${scaleByReducedFontScale('max(16px, 1rem)')},
     3.8cqw,
-    1.75rem
+    max(28px, 1.75rem)
   );
   line-height: 1.35;
 `;
@@ -109,7 +109,7 @@ const Description = styled.p<{ device: Device }>`
     }
     return theme.fonts.t7Regular;
   }};
-  font-size: clamp(0.75rem, 2cqw, 1rem);
+  font-size: clamp(max(12px, 0.75rem), 2cqw, max(16px, 1rem));
   line-height: 1.5;
 
   word-break: keep-all;

@@ -1,7 +1,7 @@
 const fontFamily =
   '"NanumGothic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"';
 
-// 앱 WebView에서 OS 글자 배율이 1.5배를 넘으면 web의 libs/webview/appFontScale.ts가 이 변수에 줄일 비율을 넣는다.
+// 앱 WebView에서 OS 글자 배율이 낮은 상한을 넘으면 웹이 이 변수에 줄일 비율을 넣는다.
 // 값이 없는 환경에서는 1이라 크기가 그대로다.
 export const REDUCED_FONT_SCALE_VARIABLE = '--reduced-font-scale';
 

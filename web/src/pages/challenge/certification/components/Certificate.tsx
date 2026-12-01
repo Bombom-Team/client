@@ -1,7 +1,7 @@
 import { Flex, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Certificate } from '../types/certificate';
-import { toFixedTextSize } from '@/libs/webview/appFontScale';
+import { toFixedRemSize, toFixedTextSize } from '@/libs/webview/appFontScale';
 import { formatDate } from '@/utils/date';
 import type { CertificateMedal } from '../types/certificate';
 import type { Device } from '@bombom/shared/ui-web';
@@ -109,8 +109,8 @@ const Certificate = ({
 
 export default Certificate;
 
-// 수료증은 틀 그림 위에 글자를 올린 고정 배치다. rem이면 OS 글자 배율만큼 커져 틀을 벗어나므로
-// 글자 크기를 px로 두고 toFixedTextSize로 Android WebView 글자 확대도 되돌린다.
+// 수료증은 틀 그림 위에 글자를 올린 고정 배치다. 앱에서 OS 글자 배율만큼 커지면 틀을 벗어나므로
+// toFixedRemSize·toFixedTextSize로 배율을 되돌려 일반 웹과 같은 크기로 둔다.
 const Container = styled.div<{ device: Device }>`
   overflow: hidden;
   position: relative;
@@ -150,8 +150,8 @@ const Main = styled.div<{ isMobile: boolean }>`
 const NicknameText = styled.span`
   color: ${({ theme }) => theme.colors.textPrimary};
   font: ${({ theme }) => theme.fonts.t11Bold};
-  font-size: ${toFixedTextSize('clamp(18.8px, 3.5vw, 28px)')};
-  line-height: ${toFixedTextSize('38px')};
+  font-size: clamp(${toFixedRemSize(1.175)}, ${toFixedTextSize('3.5vw')}, ${toFixedRemSize(1.75)});
+  line-height: ${toFixedRemSize(2.375)};
 `;
 
 const MetaLine = styled.div<{ isMobile: boolean }>`
@@ -160,8 +160,8 @@ const MetaLine = styled.div<{ isMobile: boolean }>`
 
   color: ${({ theme }) => theme.colors.textPrimary};
   font: ${({ theme }) => theme.fonts.t5Regular};
-  font-size: ${toFixedTextSize('clamp(10.4px, 1.5vw, 14px)')};
-  line-height: ${toFixedTextSize('19px')};
+  font-size: clamp(${toFixedRemSize(0.65)}, ${toFixedTextSize('1.5vw')}, ${toFixedRemSize(0.875)});
+  line-height: ${toFixedRemSize(1.1875)};
 `;
 
 const MetaLabel = styled.span`
@@ -178,7 +178,7 @@ const Description = styled.p<{ isMobile: boolean }>`
   margin: ${({ isMobile }) => (isMobile ? '8px 0 0' : '12px 0 0')};
 
   color: ${({ theme }) => theme.colors.textPrimary};
-  font-size: ${toFixedTextSize('clamp(11px, 1.8vw, 16px)')};
+  font-size: clamp(${toFixedRemSize(0.6875)}, ${toFixedTextSize('1.8vw')}, ${toFixedRemSize(1)});
   line-height: 1.4;
 `;
 
@@ -193,7 +193,7 @@ const IssuedDate = styled.div<{ isMobile: boolean }>`
 
   color: ${({ theme }) => theme.colors.textPrimary};
   font: ${({ theme }) => theme.fonts.t5Regular};
-  font-size: ${toFixedTextSize('clamp(10.4px, 1.5vw, 14px)')};
-  line-height: ${toFixedTextSize('19px')};
+  font-size: clamp(${toFixedRemSize(0.65)}, ${toFixedTextSize('1.5vw')}, ${toFixedRemSize(0.875)});
+  line-height: ${toFixedRemSize(1.1875)};
   text-align: center;
 `;
