@@ -25,6 +25,7 @@ import FloatingToolbar from '../FloatingToolbar/FloatingToolbar';
 import MaeilMailAnswerModal from '../MaeilMailAnswerModal/MaeilMailAnswerModal';
 import MemoPanel from '../MemoPanel/MemoPanel';
 import { queries } from '@/apis/queries';
+import useScrollRestoration from '@/hooks/useScrollRestoration';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import type { ArticleFontSizePercentage } from '../../constants/articleFontSize';
 import type { Highlight } from '../../types/highlight';
@@ -35,6 +36,7 @@ interface ArticleBodyProps {
   contentRef: RefObject<HTMLDivElement | null>;
   articleId: number;
   articleTitle: string;
+  highlightId?: number;
   newsletterName: string;
   articleContent: GetArticleByIdResponse['contents'];
   fontSizePercentage: ArticleFontSizePercentage;
@@ -44,6 +46,7 @@ const ArticleBody = ({
   contentRef,
   articleId,
   articleTitle,
+  highlightId,
   newsletterName,
   articleContent,
   fontSizePercentage,
@@ -59,7 +62,9 @@ const ArticleBody = ({
   const [panelOpen, setPanelOpen] = useState(false);
   const previousFontSizePercentageRef = useRef(fontSizePercentage);
   const restoredHighlightsRef = useRef<Highlight[]>([]);
-  const { highlights, isHighlightLoaded } = useHighlights({ articleId });
+  const { highlights, isHighlightLoaded, isHighlightError } = useHighlights({
+    articleId,
+  });
   const { mutate: addHighlight } = useAddHighlightMutation({
     articleId,
     contentRef,
@@ -206,6 +211,14 @@ const ArticleBody = ({
     restoreHighlightAll(contentEl, highlights);
     restoredHighlightsRef.current = highlights;
   }, [articleContent, contentRef, highlights, isHighlightLoaded]);
+
+  useScrollRestoration({
+    pathname: String(articleId),
+    enabled:
+      highlightId === undefined || isHighlightLoaded || !!isHighlightError,
+    highlightId,
+    contentRef,
+  });
 
   return (
     <>

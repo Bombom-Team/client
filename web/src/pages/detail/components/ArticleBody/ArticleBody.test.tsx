@@ -77,6 +77,7 @@ const SECOND_HIGHLIGHT = createHighlight(2, 2);
 const mockHighlightList = (highlights: Highlight[]) => {
   jest.mocked(useHighlights).mockReturnValue({
     highlights,
+    isHighlightError: false,
     isHighlightLoaded: true,
   });
 };
