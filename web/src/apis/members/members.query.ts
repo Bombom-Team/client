@@ -7,6 +7,7 @@ import {
   getMyMonthlyReadingRank,
   getStreakReadingRank,
   getMyStreakReadingRank,
+  getRecentStreak,
   getUserInfo,
   getMySubscriptions,
   getUserProfile,
@@ -17,6 +18,7 @@ import {
   type GetMonthlyReadingRankParams,
   type GetRankSummaryParams,
   type GetStreakReadingRankParams,
+  type GetRecentStreakParams,
   type GetCategoryStatsParams,
   type GetMyCompletedChallengesParams,
 } from './members.api';
@@ -74,6 +76,12 @@ export const membersQueries = {
     queryOptions({
       queryKey: ['members', 'me', 'reading', 'streak', 'rank', 'me'],
       queryFn: () => getMyStreakReadingRank(),
+    }),
+
+  recentStreak: (params: GetRecentStreakParams) =>
+    queryOptions({
+      queryKey: ['members', 'me', 'reading', 'streak', 'recent', params],
+      queryFn: () => getRecentStreak(params),
     }),
 
   rankSummary: (params: GetRankSummaryParams = {}) =>

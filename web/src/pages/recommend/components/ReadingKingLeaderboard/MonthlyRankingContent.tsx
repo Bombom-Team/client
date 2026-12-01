@@ -1,6 +1,7 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import LeaderboardItem from './LeaderboardItem';
 import MonthlyMyRank from './MonthlyMyRank';
+import ReadingActivityLink from './ReadingActivityLink';
 import { RANKING } from './ReadingKingLeaderboard.constants';
 import { LeaderboardList, Divider } from './ReadingKingLeaderboard.styles';
 import { queries } from '@/apis/queries';
@@ -54,6 +55,7 @@ const MonthlyRankingContent = () => {
         <>
           <Divider role="separator" aria-hidden="true" />
           <MonthlyMyRank userRank={userRank} />
+          <ReadingActivityLink />
         </>
       )}
     </>

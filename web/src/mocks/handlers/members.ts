@@ -1,13 +1,22 @@
 import { http, HttpResponse } from 'msw';
 import { ENV } from '../../apis/env';
-import {
-  CUMULATIVE_CATEGORY_STATS,
-  MONTHLY_CATEGORY_STATS,
-} from '../datas/categoryStats';
+import { CUMULATIVE_CATEGORY_STATS } from '../datas/categoryStats';
 import {
   getRankingMetadata,
   getStreakRankingMetadata,
 } from '../datas/monthlyReadingRank';
+import {
+  getMockCurrentStreak,
+  getMockDailyReadCounts,
+  getMockFrequentReadNewsletters,
+  getMockMonthlyCategoryStats,
+  getMockMonthlyReadCount,
+  getMockRecentStreakCount,
+  getMockRecentStreakDays,
+  getMockStreakShield,
+  getMockReadingRankHistory,
+  getMockStreakRankHistory,
+} from '../datas/readingActivity';
 import { TRENDY_NEWSLETTERS } from '../datas/trendyNewsLetter';
 import type {
   GetMyChallengeSummaryResponse,
@@ -162,37 +171,28 @@ export const membersHandlers = [
     const month = url.searchParams.get('month');
 
     return HttpResponse.json(
-      year && month ? MONTHLY_CATEGORY_STATS : CUMULATIVE_CATEGORY_STATS,
+      year && month
+        ? getMockMonthlyCategoryStats(Number(year), Number(month))
+        : CUMULATIVE_CATEGORY_STATS,
     );
   }),
 
   http.get(`${baseURL}/members/me/rank`, () => {
+    const streakRankHistory = getMockStreakRankHistory();
+    const readingRankHistory = getMockReadingRankHistory();
+
     return HttpResponse.json({
       cards: [
         {
           type: 'streak',
-          currentRank: 3,
-          rankHistory: [
-            { month: '2025-12', label: '25.12', rank: 20 },
-            { month: '2026-01', label: '1월', rank: 14 },
-            { month: '2026-02', label: '2월', rank: 20 },
-            { month: '2026-03', label: '3월', rank: 12 },
-            { month: '2026-04', label: '4월', rank: 9 },
-            { month: '2026-05', label: '5월', rank: 3 },
-          ],
-          value: 52,
+          currentRank: streakRankHistory.at(-1)?.rank,
+          rankHistory: streakRankHistory,
+          value: getMockCurrentStreak(),
         },
         {
           type: 'reading',
-          currentRank: 3,
-          rankHistory: [
-            { month: '2025-12', label: '25.12', rank: 20 },
-            { month: '2026-01', label: '1월', rank: 15 },
-            { month: '2026-02', label: '2월', rank: 19 },
-            { month: '2026-03', label: '3월', rank: 10 },
-            { month: '2026-04', label: '4월', rank: 8 },
-            { month: '2026-05', label: '5월', rank: 3 },
-          ],
+          currentRank: readingRankHistory.at(-1)?.rank,
+          rankHistory: readingRankHistory,
           value: 248,
         },
       ],
@@ -263,11 +263,23 @@ export const membersHandlers = [
     });
   }),
 
+  http.get(`${baseURL}/members/me/reading/streak/recent`, ({ request }) => {
+    const url = new URL(request.url);
+    const days = Number(url.searchParams.get('days') ?? 7);
+    const streakDays = getMockRecentStreakDays(days);
+
+    return HttpResponse.json({
+      dayCount: getMockRecentStreakCount(streakDays),
+      streakShield: getMockStreakShield(),
+      days: streakDays,
+    });
+  }),
+
   http.get(`${baseURL}/members/me/reading/streak/rank/me`, () => {
     return HttpResponse.json({
-      rank: 3,
-      nickname: '나',
-      dayCount: 52,
+      rank: 87,
+      nickname: '뉴스레터읽는봄봄이',
+      dayCount: getMockCurrentStreak(),
       badges: {
         challenge: {
           name: '뉴스레터 한달 읽기',
@@ -283,20 +295,36 @@ export const membersHandlers = [
           tier: 'THIRTY',
         },
       },
-      streakShield: {
-        status: 'AVAILABLE',
-        remainingCount: 1,
-        monthlyLimit: 1,
-      },
+      streakShield: getMockStreakShield(),
     });
   }),
 
   http.get(`${baseURL}/members/me/reading/month/rank/me`, () => {
+    const today = new Date();
+
     return HttpResponse.json({
-      rank: 3,
-      nickname: '나',
-      monthlyReadCount: 248,
-      nextRankDifference: 12,
+      rank: 12,
+      nickname: '뉴스레터읽는봄봄이',
+      monthlyReadCount: getMockMonthlyReadCount(
+        today.getFullYear(),
+        today.getMonth() + 1,
+      ),
+      nextRankDifference: 2,
+      badges: {
+        challenge: {
+          name: '뉴스레터 한달 읽기',
+          generation: 1,
+          grade: 'BRONZE',
+        },
+        monthlyRanking: {
+          grade: 'GOLD',
+          year: 2026,
+          month: 6,
+        },
+        streak: {
+          tier: 'THIRTY',
+        },
+      },
     });
   }),
 
@@ -307,17 +335,39 @@ export const membersHandlers = [
     });
   }),
 
-  http.get(`${baseURL}/members/me/reading/dashboard`, () => {
+  http.get(`${baseURL}/members/me/reading/dashboard`, ({ request }) => {
+    const url = new URL(request.url);
+    const year = Number(url.searchParams.get('year'));
+    const month = Number(url.searchParams.get('month'));
+    const limit = Number(url.searchParams.get('limit'));
+    const previous = new Date(year, month - 2, 1);
+    const readArticleCount = getMockMonthlyReadCount(year, month);
+    const previousReadArticleCount = getMockMonthlyReadCount(
+      previous.getFullYear(),
+      previous.getMonth() + 1,
+    );
+    const readArticleChangeRate =
+      previousReadArticleCount > 0
+        ? ((readArticleCount - previousReadArticleCount) /
+            previousReadArticleCount) *
+          100
+        : 0;
+
     return HttpResponse.json({
-      readArticleCount: 248,
-      readArticleChangeRate: 32,
-      readArticleChangeDirection: 'UP',
-      bookmarkCount: 132,
-      frequentReadNewsletters: [
-        { rank: 1, newsletterId: 1, name: '뉴닉', readCount: 12 },
-        { rank: 2, newsletterId: 2, name: '데일리바이트', readCount: 5 },
-        { rank: 3, newsletterId: 3, name: '부딩', readCount: 2 },
-      ],
+      readArticleCount,
+      readArticleChangeRate,
+      readArticleChangeDirection:
+        readArticleChangeRate > 0
+          ? 'UP'
+          : readArticleChangeRate < 0
+            ? 'DOWN'
+            : 'SAME',
+      bookmarkCount: Math.round(readArticleCount * 0.1),
+      frequentReadNewsletters: getMockFrequentReadNewsletters(
+        year,
+        month,
+        limit,
+      ),
     });
   }),
 
@@ -325,18 +375,14 @@ export const membersHandlers = [
     const url = new URL(request.url);
     const year = Number(url.searchParams.get('year'));
     const month = Number(url.searchParams.get('month'));
-    const daysInMonth = new Date(year, month, 0).getDate();
 
-    const days = Array.from({ length: daysInMonth }, (_, index) => {
-      const day = index + 1;
-      const readCount = (day * 7) % 9;
-
-      return {
-        date: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+    const days = getMockDailyReadCounts(year, month).map(
+      (readCount, index) => ({
+        date: `${year}-${String(month).padStart(2, '0')}-${String(index + 1).padStart(2, '0')}`,
         read: readCount > 0,
         readCount,
-      };
-    });
+      }),
+    );
 
     return HttpResponse.json(days);
   }),
