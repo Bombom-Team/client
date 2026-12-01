@@ -77,7 +77,7 @@ const SECOND_HIGHLIGHT = createHighlight(2, 2);
 const mockHighlightList = (highlights: Highlight[]) => {
   jest.mocked(useHighlights).mockReturnValue({
     highlights,
-    isHighlightError: false,
+    isHighlightQuerySettled: true,
     isHighlightLoaded: true,
   });
 };
@@ -85,11 +85,13 @@ const mockHighlightList = (highlights: Highlight[]) => {
 const renderArticleBody = (
   contentRef: RefObject<HTMLDivElement | null>,
   fontSizePercentage: ArticleFontSizePercentage = 100,
+  highlightId?: number,
 ) => (
   <ThemeProvider theme={theme}>
     <ArticleBody
       contentRef={contentRef}
       articleId={1}
+      highlightId={highlightId}
       articleTitle="제목"
       newsletterName="뉴스레터"
       articleContent={ARTICLE_CONTENT}
@@ -121,6 +123,40 @@ describe('ArticleBody 형광펜 복원', () => {
     rerender(renderArticleBody(contentRef, 130));
 
     expect(getHighlightIds(contentRef)).toEqual([1, 2]);
+  });
+
+  it('캐시에 없던 밑줄을 재조회로 복원하면 해당 문장으로 한 번만 이동한다', async () => {
+    const contentRef = createRef<HTMLDivElement>();
+    const scroll = jest.fn();
+    const originalScroll = Element.prototype.scrollIntoView;
+    const originalAnimate = Element.prototype.animate;
+    Element.prototype.scrollIntoView = scroll;
+    Element.prototype.animate = jest.fn();
+    const nextFrame = () =>
+      new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    try {
+      jest.mocked(useHighlights).mockReturnValue({
+        highlights: [FIRST_HIGHLIGHT],
+        isHighlightLoaded: true,
+        isHighlightQuerySettled: false,
+      });
+      const { rerender } = render(renderArticleBody(contentRef, 100, 2));
+      await nextFrame();
+      expect(scroll).not.toHaveBeenCalled();
+      mockHighlightList([FIRST_HIGHLIGHT, SECOND_HIGHLIGHT]);
+      rerender(renderArticleBody(contentRef, 100, 2));
+      await nextFrame();
+      expect(scroll.mock.contexts[0]).toBe(
+        contentRef.current?.querySelector('mark[data-highlight-id="2"]'),
+      );
+      mockHighlightList([SECOND_HIGHLIGHT]);
+      rerender(renderArticleBody(contentRef, 100, 2));
+      await nextFrame();
+      expect(scroll).toHaveBeenCalledTimes(1);
+    } finally {
+      Element.prototype.scrollIntoView = originalScroll;
+      Element.prototype.animate = originalAnimate;
+    }
   });
 
   it('목록이 갱신되어 형광펜이 빠지면 본문에서도 지운다', () => {

@@ -10,11 +10,12 @@ export const useHighlights = ({ articleId }: { articleId: number }) => {
     data: highlights,
     isSuccess,
     isError,
+    isFetching,
   } = useQuery(queries.articleHighlights({ articleId }));
 
   return {
     highlights: highlights ?? EMPTY_HIGHLIGHTS,
-    isHighlightError: isError,
+    isHighlightQuerySettled: !isFetching && (isSuccess || isError),
     isHighlightLoaded: isSuccess,
   };
 };

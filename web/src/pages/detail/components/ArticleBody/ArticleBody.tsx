@@ -11,6 +11,7 @@ import {
 import { useAddHighlightMutation } from '../../hooks/useAddHighlightMutation';
 import { useExternalLinkHandler } from '../../hooks/useExternalLinkHandler';
 import { useFloatingToolbarState } from '../../hooks/useFloatingToolbarState';
+import { useHighlightNavigation } from '../../hooks/useHighlightNavigation';
 import { useHighlights } from '../../hooks/useHighlights';
 import { useMaeilMailAnswerButton } from '../../hooks/useMaeilMailAnswerButton';
 import { useRemoveHighlightMutation } from '../../hooks/useRemoveHighlighMutation';
@@ -62,9 +63,10 @@ const ArticleBody = ({
   const [panelOpen, setPanelOpen] = useState(false);
   const previousFontSizePercentageRef = useRef(fontSizePercentage);
   const restoredHighlightsRef = useRef<Highlight[]>([]);
-  const { highlights, isHighlightLoaded, isHighlightError } = useHighlights({
-    articleId,
-  });
+  const { highlights, isHighlightLoaded, isHighlightQuerySettled } =
+    useHighlights({
+      articleId,
+    });
   const { mutate: addHighlight } = useAddHighlightMutation({
     articleId,
     contentRef,
@@ -212,12 +214,17 @@ const ArticleBody = ({
     restoredHighlightsRef.current = highlights;
   }, [articleContent, contentRef, highlights, isHighlightLoaded]);
 
-  useScrollRestoration({
+  const restoreSavedPosition = useScrollRestoration({
     pathname: String(articleId),
-    enabled:
-      highlightId === undefined || isHighlightLoaded || !!isHighlightError,
+    enabled: highlightId === undefined,
+  });
+  useHighlightNavigation({
+    articleId,
     highlightId,
     contentRef,
+    highlights,
+    isHighlightQuerySettled,
+    restoreSavedPosition,
   });
 
   return (
