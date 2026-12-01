@@ -38,6 +38,7 @@ interface ArticleBodyProps {
   articleId: number;
   articleTitle: string;
   highlightId?: number;
+  hasSavedEntryPosition?: boolean;
   newsletterName: string;
   articleContent: GetArticleByIdResponse['contents'];
   fontSizePercentage: ArticleFontSizePercentage;
@@ -48,10 +49,13 @@ const ArticleBody = ({
   articleId,
   articleTitle,
   highlightId,
+  hasSavedEntryPosition = false,
   newsletterName,
   articleContent,
   fontSizePercentage,
 }: ArticleBodyProps) => {
+  // 현재 방문에서 생기는 스크롤 기록은 최초 진입 판단에 포함하지 않는다.
+  const [restoreHistoryPosition] = useState(hasSavedEntryPosition);
   const navigate = useNavigate();
   const {
     opened: toolbarOpened,
@@ -220,7 +224,7 @@ const ArticleBody = ({
   });
   useHighlightNavigation({
     articleId,
-    highlightId,
+    highlightId: restoreHistoryPosition ? undefined : highlightId,
     contentRef,
     highlights,
     isHighlightQuerySettled,

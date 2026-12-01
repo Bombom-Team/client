@@ -27,7 +27,44 @@ export const useHighlightNavigation = ({
     completed.current = null;
     if (!destination) return;
 
+    const listeners = new AbortController();
+    const options = { passive: true, signal: listeners.signal };
+    const cancelNavigation = () => {
+      completed.current = destination;
+      listeners.abort();
+    };
+    window.addEventListener('wheel', cancelNavigation, options);
+    window.addEventListener('touchmove', cancelNavigation, options);
+    window.addEventListener(
+      'keydown',
+      (event) => {
+        if (
+          [
+            'ArrowUp',
+            'ArrowDown',
+            'PageUp',
+            'PageDown',
+            'Home',
+            'End',
+            ' ',
+          ].includes(event.key)
+        ) {
+          cancelNavigation();
+        }
+      },
+      options,
+    );
+    window.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (event.clientX >= document.documentElement.clientWidth)
+          cancelNavigation();
+      },
+      options,
+    );
+
     const frame = requestAnimationFrame(() => {
+      if (listeners.signal.aborted) return;
       const marks = contentRef.current?.querySelectorAll(
         `mark[data-highlight-id="${highlightId}"]`,
       );
@@ -47,9 +84,12 @@ export const useHighlightNavigation = ({
       } else {
         return;
       }
-      completed.current = destination;
+      cancelNavigation();
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      listeners.abort();
+    };
   }, [
     articleId,
     highlightId,

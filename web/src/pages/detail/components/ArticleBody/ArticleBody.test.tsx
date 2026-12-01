@@ -86,12 +86,14 @@ const renderArticleBody = (
   contentRef: RefObject<HTMLDivElement | null>,
   fontSizePercentage: ArticleFontSizePercentage = 100,
   highlightId?: number,
+  hasSavedEntryPosition = false,
 ) => (
   <ThemeProvider theme={theme}>
     <ArticleBody
       contentRef={contentRef}
       articleId={1}
       highlightId={highlightId}
+      hasSavedEntryPosition={hasSavedEntryPosition}
       articleTitle="제목"
       newsletterName="뉴스레터"
       articleContent={ARTICLE_CONTENT}
@@ -158,6 +160,37 @@ describe('ArticleBody 형광펜 복원', () => {
       Element.prototype.animate = originalAnimate;
     }
   });
+
+  it.each(['방문 기록 복귀', '조회 중 휠 입력'])(
+    '%s 후에는 밑줄로 자동 이동하지 않는다',
+    async (scenario) => {
+      const contentRef = createRef<HTMLDivElement>();
+      const returning = scenario === '방문 기록 복귀';
+      const original = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = jest.fn();
+      try {
+        jest.mocked(useHighlights).mockReturnValue({
+          highlights: [],
+          isHighlightLoaded: false,
+          isHighlightQuerySettled: false,
+        });
+        const { rerender } = render(
+          renderArticleBody(contentRef, 100, 2, returning),
+        );
+        if (!returning)
+          window.dispatchEvent(new WheelEvent('wheel', { deltaY: 50 }));
+        mockHighlightList([SECOND_HIGHLIGHT]);
+        rerender(renderArticleBody(contentRef, 100, 2, returning));
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve()),
+        );
+        expect(getHighlightIds(contentRef)).toEqual([2]);
+        expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+      } finally {
+        Element.prototype.scrollIntoView = original;
+      }
+    },
+  );
 
   it('목록이 갱신되어 형광펜이 빠지면 본문에서도 지운다', () => {
     const contentRef = createRef<HTMLDivElement>();

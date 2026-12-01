@@ -2,7 +2,11 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { useQuery } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  useElementScrollRestoration,
+  useRouterState,
+} from '@tanstack/react-router';
 import { useRef } from 'react';
 import { queries } from '@/apis/queries';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
@@ -62,6 +66,12 @@ function ArticleDetailPage() {
   const { articleId } = Route.useParams();
   const { currentArticle: loadedArticle } = Route.useLoaderData();
   const { highlightId } = Route.useSearch();
+  const entryKey = useRouterState({
+    select: (state) => state.location.state.__TSR_key,
+  });
+  const savedEntryPosition = useElementScrollRestoration({
+    getElement: () => window,
+  });
   const articleIdNumber = Number(articleId);
   const contentRef = useRef<HTMLDivElement>(null);
   const device = useDevice();
@@ -141,6 +151,8 @@ function ArticleDetailPage() {
 
           <ArticleBodyWrapper device={device}>
             <ArticleBody
+              key={entryKey}
+              hasSavedEntryPosition={savedEntryPosition !== undefined}
               highlightId={highlightId}
               contentRef={contentRef}
               articleId={articleIdNumber}
