@@ -33,7 +33,7 @@ const OngoingChallengeCard = ({ challenge }: OngoingChallengeCardProps) => {
             </IconCircle>
             <ChallengeName>{title}</ChallengeName>
           </TitleRow>
-          <Flex align="center" gap={8}>
+          <Flex align="center" gap={8} wrap="wrap">
             <Text font="t4Regular" color="textSecondary">
               <DatePart>{startDate} ~</DatePart> <DatePart>{endDate}</DatePart>
             </Text>
