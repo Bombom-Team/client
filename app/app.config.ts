@@ -174,6 +174,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           ]
         : []),
       './plugins/withAndroidManifestFix',
+      './plugins/withIosPodBuildFix',
     ],
 
     experiments: {
