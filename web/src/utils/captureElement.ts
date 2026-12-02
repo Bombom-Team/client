@@ -3,9 +3,4 @@
 // html2canvas를 직접 동적 import하면 nodenext 설정에서 default의 타입이 맞지 않아 이 파일을 거친다.
 import html2canvas from 'html2canvas';
 
-type CaptureElementOptions = Parameters<typeof html2canvas>[1];
-
-export const captureElement = (
-  element: HTMLElement,
-  options?: CaptureElementOptions,
-) => html2canvas(element, options);
+export const captureElement = (element: HTMLElement) => html2canvas(element);

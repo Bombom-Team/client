@@ -5,16 +5,14 @@ import {
   useModal,
   Text,
   useDevice,
-  sendMessageToRN,
-  isWebView,
-  toast,
 } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 import { formatEventDateTime } from '../../utils/date';
 import CloseWarningModal from '../CloseWarningModal';
 import { queries } from '@/apis/queries';
+import { useSaveElementAsImage } from '@/hooks/useSaveElementAsImage';
 
 interface IssuedStateProps {
   onClose: () => void;
@@ -24,7 +22,7 @@ const COUPON_IMAGE_BASE_URL = 'https://www.bombom.news/';
 
 const IssuedState = ({ onClose }: IssuedStateProps) => {
   const device = useDevice();
-  const couponRef = useRef<HTMLDivElement>(null);
+  const { elementRef: couponRef, saveAsImage } = useSaveElementAsImage();
   const {
     modalRef,
     openModal: openWarningModal,
@@ -36,30 +34,10 @@ const IssuedState = ({ onClose }: IssuedStateProps) => {
 
   const { data: coupons } = useQuery(queries.myCoupons());
 
-  const handleDownload = useCallback(async () => {
-    if (!couponRef.current) return;
-
-    try {
-      const { captureElement } = await import('@/utils/captureElement.ts');
-      const canvas = await captureElement(couponRef.current);
-      const dataUrl = canvas.toDataURL('image/png');
-      const fileName = '봄봄_이벤트 당첨_쿠폰.png';
-
-      if (isWebView()) {
-        sendMessageToRN({
-          type: 'SAVE_IMAGE',
-          payload: { imageFileBase64: dataUrl, fileName },
-        });
-      } else {
-        const link = document.createElement('a');
-        link.download = fileName;
-        link.href = dataUrl;
-        link.click();
-      }
-    } catch {
-      toast.error('이미지를 저장하지 못했어요. 다시 시도해 주세요.');
-    }
-  }, []);
+  const handleDownload = useCallback(
+    () => saveAsImage('봄봄_이벤트 당첨_쿠폰.png'),
+    [saveAsImage],
+  );
 
   if (!coupons || coupons.length === 0) return null;
 
