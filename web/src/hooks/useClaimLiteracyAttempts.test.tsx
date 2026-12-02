@@ -1,3 +1,4 @@
+import { ApiError } from '@bombom/shared/apis';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { useClaimLiteracyAttempts } from './useClaimLiteracyAttempts';
@@ -5,6 +6,9 @@ import { postLiteracyQuizClaim } from '@/apis/literacyQuiz/literacyQuiz.api';
 import { useAuth } from '@/contexts/AuthContext';
 import type { PropsWithChildren } from 'react';
 
+jest.mock('@bombom/shared/env', () => ({
+  ENV: { baseUrl: 'https://api.example.com' },
+}));
 jest.mock('@/apis/literacyQuiz/literacyQuiz.api', () => ({
   postLiteracyQuizClaim: jest.fn(),
 }));
@@ -26,7 +30,7 @@ const mockLoggedIn = (memberId?: number) => {
 
 const renderClaimHook = () => {
   const queryClient = new QueryClient({
-    defaultOptions: { mutations: { retry: false } },
+    defaultOptions: { mutations: { retryDelay: 0 } },
   });
   const wrapper = ({ children }: PropsWithChildren) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
@@ -96,14 +100,52 @@ describe('useClaimLiteracyAttempts', () => {
     expect(postLiteracyQuizClaim).not.toHaveBeenCalled();
   });
 
-  it('claim이 실패하면 조합을 저장하지 않는다', async () => {
-    jest.mocked(postLiteracyQuizClaim).mockRejectedValue(new Error('fail'));
+  it('인증·검증 오류(4xx)로 실패하면 다시 보내지 않고 조합도 저장하지 않는다', async () => {
+    jest
+      .mocked(postLiteracyQuizClaim)
+      .mockRejectedValue(new ApiError(400, 'bad request'));
     window.localStorage.setItem(VISITOR_KEY, JSON.stringify('visitor-1'));
     mockLoggedIn(7);
 
     renderClaimHook();
 
     await waitFor(() => expect(postLiteracyQuizClaim).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(postLiteracyQuizClaim).toHaveBeenCalledTimes(1);
+    expect(window.localStorage.getItem(CLAIMED_KEY)).toBeNull();
+  });
+
+  it('네트워크·서버 오류로 실패하면 다시 보내고, 성공하면 조합을 저장한다', async () => {
+    jest
+      .mocked(postLiteracyQuizClaim)
+      .mockRejectedValueOnce(new Error('network'))
+      .mockRejectedValueOnce(new ApiError(503, 'unavailable'))
+      .mockResolvedValue(undefined);
+    window.localStorage.setItem(VISITOR_KEY, JSON.stringify('visitor-1'));
+    mockLoggedIn(7);
+
+    renderClaimHook();
+
+    await waitFor(() =>
+      expect(window.localStorage.getItem(CLAIMED_KEY)).toBe(
+        JSON.stringify('7:visitor-1'),
+      ),
+    );
+    expect(postLiteracyQuizClaim).toHaveBeenCalledTimes(3);
+  });
+
+  it('서버 오류가 계속되면 두 번까지만 다시 보내고 조합을 저장하지 않는다', async () => {
+    jest
+      .mocked(postLiteracyQuizClaim)
+      .mockRejectedValue(new ApiError(500, 'server error'));
+    window.localStorage.setItem(VISITOR_KEY, JSON.stringify('visitor-1'));
+    mockLoggedIn(7);
+
+    renderClaimHook();
+
+    await waitFor(() => expect(postLiteracyQuizClaim).toHaveBeenCalledTimes(3));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(postLiteracyQuizClaim).toHaveBeenCalledTimes(3);
     expect(window.localStorage.getItem(CLAIMED_KEY)).toBeNull();
   });
 });
