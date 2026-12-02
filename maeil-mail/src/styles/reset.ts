@@ -49,7 +49,7 @@ const reset = css`
 
   body {
     font-family:
-      NanumGothic,
+      'Nanum Gothic',
       'Pretendard Variable',
       Pretendard,
       -apple-system,
