@@ -227,21 +227,15 @@ export default (env: Env, argv: Argv) => {
             chunks: 'all',
             priority: 30,
           },
-          // vendor 라이브러리 별도 분리
+          // 첫 로딩에 쓰는 라이브러리만 vendor로 묶는다.
+          // 'all'로 바꾸면 일부 화면에서만 지연 로드하는 라이브러리까지 vendor에 들어가 첫 로딩에 실린다.
+          // 지연 로드하는 라이브러리는 webpack 기본 그룹이 따로 나눈다.
           vendor: {
             test: /[\\/]node_modules[\\/](?!(react|react-dom)[\\/])/,
             name: 'vendor',
-            chunks: 'all',
+            chunks: 'initial',
             priority: 20,
             minSize: 50000,
-          },
-          // 공통 모듈 분리
-          common: {
-            name: 'common',
-            minChunks: 3, // 3번 이상 사용된 모듈
-            chunks: 'all',
-            priority: 10,
-            reuseExistingChunk: true,
           },
         },
       },
