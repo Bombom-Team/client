@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { queries } from '@/apis/queries';
-import { useAuth } from '@/contexts/AuthContext';
 import { classifyByUA } from '@/libs/googleAnalytics/useReferrerTracking';
 import ExamSheet from '@/pages/literacy-quiz/components/ExamSheet';
 import LiteracyScreen from '@/pages/literacy-quiz/components/LiteracyScreen';
@@ -21,7 +20,6 @@ import {
   LITERACY_COLORS,
   LITERACY_FONT_STYLESHEET_URL,
 } from '@/pages/literacy-quiz/constants/style';
-import { useClaimAttemptsMutation } from '@/pages/literacy-quiz/hooks/useClaimAttemptsMutation';
 import { useStartAttemptMutation } from '@/pages/literacy-quiz/hooks/useStartAttemptMutation';
 import { useSubmitAnswersMutation } from '@/pages/literacy-quiz/hooks/useSubmitAnswersMutation';
 import { useVisitorId } from '@/pages/literacy-quiz/hooks/useVisitorId';
@@ -100,8 +98,7 @@ interface Attempt {
 function LiteracyPage() {
   const { c: invitedByCode, utm_source: utmSource } = Route.useSearch();
   const device = useDevice();
-  const { isLoggedIn } = useAuth();
-  const { visitorId, hasStoredBefore } = useVisitorId();
+  const { visitorId } = useVisitorId();
   const [platform] = useState<LiteracyQuizPlatform>(() =>
     isWebView() ? 'APP' : 'WEB',
   );
@@ -149,7 +146,6 @@ function LiteracyPage() {
   const [isAnswerLocked, setIsAnswerLocked] = useState(false);
   const submitMetaRef = useRef({ unansweredCount: 0, leaveCount: 0 });
   const hasTrackedViewRef = useRef(false);
-  const hasClaimedRef = useRef(false);
 
   const isPC = device === 'pc' && platform === 'WEB';
   const attemptCode = attempt?.attemptCode ?? '';
@@ -167,8 +163,6 @@ function LiteracyPage() {
     ...queries.literacyQuizChallenge({ attemptCode: invitedByCode ?? '' }),
     enabled: !!invitedByCode,
   });
-
-  const { mutate: claimAttempts } = useClaimAttemptsMutation();
 
   const { mutate: startAttempt, isPending: isStarting } =
     useStartAttemptMutation({
@@ -231,13 +225,6 @@ function LiteracyPage() {
       },
     });
   }, [invitedByCode, phase, platform]);
-
-  // 로그인하기 전에 푼 기록을 회원에 이어 붙인다(가입 전환 집계용).
-  useEffect(() => {
-    if (!isLoggedIn || !hasStoredBefore || hasClaimedRef.current) return;
-    hasClaimedRef.current = true;
-    claimAttempts({ visitorId });
-  }, [claimAttempts, hasStoredBefore, isLoggedIn, visitorId]);
 
   const handleStart = () => {
     clearLastResult();

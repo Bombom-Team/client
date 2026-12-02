@@ -9,6 +9,7 @@ import {
   Outlet,
 } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
+import LiteracyAttemptClaimer from '@/components/LiteracyAttemptClaimer/LiteracyAttemptClaimer';
 import RouteTransition from '@/components/RouteTransition/RouteTransition';
 import { AuthProvider } from '@/contexts/AuthContext';
 import GoogleAnalyticsTracker from '@/libs/googleAnalytics/GoogleAnalyticsTracker';
@@ -38,6 +39,7 @@ const RootComponent = () => {
         <ThemeProvider theme={theme}>
           <AuthProvider>
             <GoogleAnalyticsTracker />
+            <LiteracyAttemptClaimer />
             <WebViewReadyNotifier />
             <RouteTransition>
               <Outlet />
