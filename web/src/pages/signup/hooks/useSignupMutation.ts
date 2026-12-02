@@ -2,6 +2,7 @@ import { sendMessageToRN } from '@bombom/shared/ui-web';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { postSignup } from '@/apis/auth/auth.api';
+import { visitorIdStorage } from '@/constants/literacyQuiz';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { markSignUpPending } from '@/libs/googleAnalytics/retentionEvents';
 import { GUIDE_MAIL_STORAGE_KEY } from '@/pages/guide-detail/constants/guideMail';
@@ -41,6 +42,7 @@ export const useSignupMutation = ({
         email,
         gender,
         birthDate,
+        literacyVisitorId: visitorIdStorage.get() || undefined,
       }),
     onSuccess: () => {
       onSignupSuccess?.();
