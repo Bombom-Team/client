@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { visitorIdStorage } from '@/constants/literacyQuiz';
 import { useAuth } from '@/contexts/AuthContext';
-import { visitorIdStorage } from '@/pages/literacy-quiz/constants/localStorage';
-import { useClaimAttemptsMutation } from '@/pages/literacy-quiz/hooks/useClaimAttemptsMutation';
+import { useClaimAttemptsMutation } from '@/hooks/useClaimAttemptsMutation';
 import { createStorage } from '@/utils/localStorage';
 
 // 이미 연결한 "회원id:visitorId" 조합. 같은 조합으로는 다시 보내지 않는다.
