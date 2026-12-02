@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 
 const reset = css`
-  @import url('http://fonts.googleapis.com/earlyaccess/nanumgothic.css');
+  @import url('https://fonts.googleapis.com/earlyaccess/nanumgothic.css');
 
   /* Reset 기본 스타일 */
   html,
@@ -49,7 +49,7 @@ const reset = css`
 
   body {
     font-family:
-      'NanumGothic',
+      'Nanum Gothic',
       'Pretendard Variable',
       Pretendard,
       -apple-system,
