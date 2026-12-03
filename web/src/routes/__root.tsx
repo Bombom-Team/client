@@ -15,8 +15,8 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import GoogleAnalyticsTracker from '@/libs/googleAnalytics/GoogleAnalyticsTracker';
 import { useReferrerTracking } from '@/libs/googleAnalytics/useReferrerTracking';
 import { useWebViewAuth } from '@/libs/webview/useWebViewAuth';
-import { useWebViewRouting } from '@/libs/webview/useWebViewRouting';
 import WebViewReadyNotifier from '@/libs/webview/WebViewReadyNotifier';
+import WebViewRoutingHandler from '@/libs/webview/WebViewRoutingHandler';
 import { queryClient } from '@/main';
 import { isDevelopment, isLocal } from '@/utils/environment';
 import type { QueryClient } from '@tanstack/react-query';
@@ -29,7 +29,6 @@ interface BomBomRouterContext {
 const RootComponent = () => {
   useReferrerTracking();
   useWebViewAuth();
-  useWebViewRouting();
 
   const showDevtools = isLocal || isDevelopment;
 
@@ -40,6 +39,8 @@ const RootComponent = () => {
           <AuthProvider>
             <GoogleAnalyticsTracker />
             <LiteracyAttemptClaimer />
+            {/* 앱은 WEB_READY를 받은 뒤 알림 이동을 보내므로 그보다 먼저 listener를 등록한다 */}
+            <WebViewRoutingHandler />
             <WebViewReadyNotifier />
             <RouteTransition>
               <Outlet />
