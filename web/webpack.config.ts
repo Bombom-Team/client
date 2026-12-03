@@ -229,7 +229,7 @@ export default (env: Env, argv: Argv) => {
           },
           // 첫 로딩에 쓰는 라이브러리만 vendor로 묶는다.
           // 'all'로 바꾸면 일부 화면에서만 지연 로드하는 라이브러리까지 vendor에 들어가 첫 로딩에 실린다.
-          // 지연 로드하는 라이브러리는 webpack 기본 그룹이 따로 나눈다.
+          // 지연 로드하는 라이브러리는 vendor·common에 들어가지 않아, 그 라이브러리를 쓰는 화면만 받는다.
           vendor: {
             test: /[\\/]node_modules[\\/](?!(react|react-dom)[\\/])/,
             name: 'vendor',
