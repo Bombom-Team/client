@@ -13,7 +13,7 @@ export const useUnsubscribeMaeilMailSubscriptionMutations = () => {
         queryKey: queries.nativeMaeilMailSubscription().queryKey,
       });
       queryClient.invalidateQueries({
-        queryKey: queries.mySubscriptions().queryKey,
+        queryKey: queries.mySubscriptions.all(),
       });
 
       toast.success('구독이 취소되었습니다.');

@@ -13,6 +13,7 @@ import { useNewsletterHeroActions } from './hooks/useNewsletterHeroActions';
 import { queries } from '@/apis/queries';
 import Badge from '@/components/Badge/Badge';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { useLocale } from '@/libs/i18n/useLocale';
 import HomeIcon from '#/assets/svg/home.svg';
 import InfoIcon from '#/assets/svg/info-circle.svg';
 
@@ -23,8 +24,9 @@ interface NewsletterDetailDesktopProps {
 const NewsletterDetailDesktop = ({
   newsletterId,
 }: NewsletterDetailDesktopProps) => {
+  const language = useLocale();
   const { data: newsletterDetail } = useSuspenseQuery(
-    queries.newsletterDetail({ id: newsletterId }),
+    queries.newsletterDetail({ id: newsletterId, language }),
   );
   const { data: previousArticles } = useQuery({
     ...queries.previousArticles({ newsletterId, limit: 10 }),
