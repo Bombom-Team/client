@@ -1,4 +1,5 @@
 import { ApiError } from '@bombom/shared/apis';
+import { isWebView } from '@bombom/shared/ui-web';
 import { Global } from '@emotion/react';
 import Clarity from '@microsoft/clarity';
 import {
@@ -13,7 +14,7 @@ import { createRoot } from 'react-dom/client';
 import { ENV } from './apis/env';
 import { queries } from './apis/queries';
 import PageErrorFallback from './components/PageErrorFallback/PageErrorFallback';
-import { PRERENDERED_ATTRIBUTE } from './constants/prerender';
+import { STATIC_HEAD_ATTRIBUTE } from './constants/seo';
 import {
   DEV_GOOGLE_ANALYTICS_ID,
   GOOGLE_ANALYTICS_ID,
@@ -26,6 +27,7 @@ import {
   captureQueryError,
   SentryErrorBoundary,
 } from './libs/sentry/sentryUtils';
+import { initAppFontScale } from './libs/webview/appFontScale';
 import NotFound from './pages/system/components/NotFound';
 import { routeTree } from './routeTree.gen';
 import reset from './styles/reset';
@@ -38,6 +40,8 @@ if (isDevelopment) initGA(DEV_GOOGLE_ANALYTICS_ID);
 if (isProduction) initGA(GOOGLE_ANALYTICS_ID);
 
 initI18n();
+
+if (isWebView()) initAppFontScale();
 
 const EXPECTED_UNAUTHORIZED_QUERY_KEYS = [
   queries.userProfile().queryKey,
@@ -142,10 +146,9 @@ async function enableMocking() {
   }
 }
 
-// 빌드 때 상세 HTML에 미리 넣은 head 태그입니다(web/scripts/prerender.ts).
 // HeadContent가 같은 태그를 다시 넣어 중복되므로 렌더링 전에 지웁니다.
 document
-  .querySelectorAll(`[${PRERENDERED_ATTRIBUTE}]`)
+  .querySelectorAll(`[${STATIC_HEAD_ATTRIBUTE}]`)
   .forEach((element) => element.remove());
 
 enableMocking().then(() => {

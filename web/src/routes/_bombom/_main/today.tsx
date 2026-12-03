@@ -13,6 +13,7 @@ import {
 import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticlesMutation';
 import ArticleCardList from '@/pages/today/components/ArticleCardList/ArticleCardList';
 import ArticleCardListSkeleton from '@/pages/today/components/ArticleCardList/ArticleCardListSkeleton';
+import StreakWeekBar from '@/pages/today/components/StreakWeekBar/StreakWeekBar';
 import { formatDate } from '@/utils/date';
 import { createStorage } from '@/utils/localStorage';
 import type { LocalGuideMail } from '@/types/guide';
@@ -86,6 +87,8 @@ function Index() {
           </TitleWrapper>
         </>
       )}
+
+      <StreakWeekBar />
 
       <ListSection isEmpty={isEmpty}>
         {isArticlesLoading ? (

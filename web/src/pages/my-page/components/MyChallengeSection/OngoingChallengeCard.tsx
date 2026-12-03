@@ -28,16 +28,14 @@ const OngoingChallengeCard = ({ challenge }: OngoingChallengeCardProps) => {
       <Body>
         <HeaderZone>
           <TitleRow>
-            <Flex align="center" gap={8}>
-              <IconCircle>
-                <ChallengeIcon />
-              </IconCircle>
-              <ChallengeName>{title}</ChallengeName>
-            </Flex>
+            <IconCircle>
+              <ChallengeIcon />
+            </IconCircle>
+            <ChallengeName>{title}</ChallengeName>
           </TitleRow>
-          <Flex align="center" gap={8}>
+          <Flex align="center" gap={8} wrap="wrap">
             <Text font="t4Regular" color="textSecondary">
-              {startDate} ~ {endDate}
+              <DatePart>{startDate} ~</DatePart> <DatePart>{endDate}</DatePart>
             </Text>
             <DDayBadge>
               <Text font="t3Bold" color="primaryBomBom">
@@ -148,7 +146,7 @@ const HeaderZone = styled.div`
 const TitleRow = styled.div`
   display: flex;
   gap: 8px;
-  align-items: flex-start;
+  align-items: center;
 `;
 
 const ChallengeName = styled.h3`
@@ -162,6 +160,11 @@ const ChallengeName = styled.h3`
   white-space: nowrap;
 
   text-overflow: ellipsis;
+`;
+
+/* 날짜가 하이픈에서 끊기지 않고 시작일과 종료일 사이에서만 줄이 바뀐다. */
+const DatePart = styled.span`
+  white-space: nowrap;
 `;
 
 const DDayBadge = styled.div`
@@ -277,6 +280,7 @@ const AttendanceUnit = styled.span`
 
 const ComparisonRow = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
 `;
 

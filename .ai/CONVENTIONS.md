@@ -248,6 +248,9 @@ const Container = styled.div<{ isPC: boolean }>`
 - 글꼴은 `font: ${({ theme }) => theme.fonts.*}`로 지정하고 `font-size`를 직접 쓰지
   않습니다. 같은 선언 블록에서 `font-weight`·`line-height`를 다시 지정하지 않고, 필요한 굵기는
   theme의 굵기별 토큰으로 고릅니다.
+  - 예외: 칸 폭이 고정돼 앱의 큰 글자에서 낮은 상한까지만 키워야 하는 라벨(하단 탭, 차트 축)은
+    `@/libs/webview/appFontScale`의 `scaleByReducedFontScale`로 `font-size`를 직접 지정할 수
+    있습니다. `font` 토큰 문자열에는 비율을 곱할 수 없기 때문이며, 이유를 주석으로 남깁니다.
 - z-index는 `theme.zIndex`를 사용합니다.
 - styled template 안에서는 `${({ theme }) => ...}`로 theme에 접근합니다. import한
   `theme` 객체는 JSX prop에 값을 넘길 때만 사용합니다.
@@ -401,6 +404,15 @@ type GetChallengesParams = operations['getChallenges']['parameters']['query'];
 - 화면을 렌더링하는 route는 자신 또는 상위 layout route의 `head`에서
   `title: '봄봄 | {화면명}'`을 지정합니다.
 - 로그인이 필요한 화면은 `head`에 robots `noindex` meta를 둡니다.
+- `web/`의 `index.html`은 JS를 실행하지 않는 크롤러와 링크 미리보기를 위한 head 기본값을 둡니다.
+  `HeadContent`는 `index.html`의 태그를 지우지 않고 추가만 하므로 다음을 지킵니다.
+  - route `head`에서 지정할 수 있는 태그(title, description, `og:*`, `twitter:*` 등)는
+    `data-static-head`를 붙여 둡니다. 앱 시작 시 `main.tsx`가 이 태그를 지웁니다.
+  - `data-static-head` 없이 둔 태그(`og:site_name` 등)는 route `head`에서 지정하지 않습니다.
+    지정해야 하면 `index.html`의 해당 태그에 `data-static-head`를 붙이고 `__root`의 `head`에도 기본값을 둡니다.
+  - 모든 경로가 같은 `index.html`을 받으므로 canonical과 `og:url`은 `index.html`에 두지 않습니다.
+  - `__root`의 `head` 기본값을 바꾸면 `index.html`의 같은 태그도 함께 바꿉니다.
+  - `web/src/constants/seo.test.ts`가 위 규칙 중 앞의 세 가지를 검사합니다.
 
 ---
 

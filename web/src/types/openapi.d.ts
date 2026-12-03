@@ -2198,6 +2198,8 @@ export interface components {
       birthDate?: string;
       /** @enum {string} */
       gender?: 'MALE' | 'FEMALE' | 'NONE';
+      /** @description 비회원으로 문해력 평가를 푼 브라우저의 방문자 식별값. 없으면 보내지 않는다. */
+      literacyVisitorId?: string;
     };
     NativeLoginRequest: {
       identityToken: string;

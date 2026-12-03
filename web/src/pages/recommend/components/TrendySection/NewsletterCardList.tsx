@@ -69,7 +69,7 @@ const CardAnchor = styled.a`
 const CardLink = createLink(CardAnchor);
 
 const NewsletterCard = styled(ImageInfoCard)`
-  height: 80px;
+  min-height: 80px;
   padding: 12px;
   border-radius: 16px;
 

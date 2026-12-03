@@ -214,7 +214,8 @@ const Content = styled.p`
 
   white-space: pre-wrap;
 
-  word-break: break-all;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
 `;
 
 const ImageGrid = styled.div`

@@ -2,6 +2,7 @@ import { theme } from '@bombom/shared';
 import { Flex, Text } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { getDday } from '../../utils/date';
+import { textIconSize } from '@/libs/webview/appFontScale';
 import type { ComponentProps } from 'react';
 import PersonIcon from '#/assets/svg/person.svg';
 
@@ -22,7 +23,7 @@ export const Tag = styled.span`
 
 export const Applicant = (props: ComponentProps<typeof Text>) => (
   <ApplicantContainer gap={2} align="center">
-    <PersonIcon width={14} height={14} color={theme.colors.textSecondary} />
+    <PersonIcon color={theme.colors.textSecondary} />
     <Text font="t3Regular" color="textSecondary" {...props} />
   </ApplicantContainer>
 );
@@ -32,6 +33,10 @@ const ApplicantContainer = styled(Flex)`
   border-radius: 999px;
 
   background-color: ${({ theme }) => `${theme.colors.stroke}33`};
+
+  svg {
+    ${textIconSize(14)}
+  }
 `;
 
 interface DDayProps extends ComponentProps<typeof Text> {

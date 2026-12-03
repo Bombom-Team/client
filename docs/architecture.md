@@ -109,6 +109,9 @@ import 관계가 없는 기능이 깨질 수 있다. 리뷰에서 확인할 범�
   접근과 `isWebView()` guard를 제거하면 일반 브라우저에서 오류가 난다.
 - 앱 `MainScreen`은 `ENV.webUrl`을 로드하고 message switch를 실행한다. 공유 cookie와 DOM
   storage도 로그인·탐색 계약의 일부다.
+- 앱은 OS 글자 배율을 `<html>` 인라인 `font-size`(%)로 넣고, 웹
+  `web/src/libs/webview/appFontScale.ts`가 상한과 Android WebView 글자 확대 보정을 적용한
+  값으로 다시 쓴다. 앱의 주입 방식이나 Android `textZoom` 설정을 바꾸면 웹 보정도 함께 본다.
 - 로그인 성공 후 웹은 미가입 사용자를 `/signup`으로 보내고 가입 사용자는 reload한다.
   app은 overlay를 닫을 뿐 별도 인증 상태를 저장하지 않는다.
 

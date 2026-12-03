@@ -79,7 +79,7 @@ const CompletedChallengeCard = ({ challenge }: CompletedChallengeCardProps) => {
           <Info>
             <Title>{title}</Title>
             <DateText>
-              {startDate} ~ {endDate}
+              <DatePart>{startDate} ~</DatePart> <DatePart>{endDate}</DatePart>
             </DateText>
             <BottomRow>
               <AttendanceText>
@@ -186,6 +186,7 @@ const Info = styled.div`
 
 const Title = styled.h3`
   overflow: hidden;
+  max-width: 100%;
   margin: 0;
 
   color: ${({ theme }) => theme.colors.textPrimary};
@@ -198,6 +199,11 @@ const Title = styled.h3`
 const DateText = styled.span`
   color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t3Regular};
+`;
+
+/* 날짜가 하이픈에서 끊기지 않고 시작일과 종료일 사이에서만 줄이 바뀐다. */
+const DatePart = styled.span`
+  white-space: nowrap;
 `;
 
 const AttendanceText = styled.span`
@@ -221,6 +227,8 @@ const BottomRow = styled.div`
   width: 100%;
 
   display: flex;
+  gap: 4px 8px;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
 `;

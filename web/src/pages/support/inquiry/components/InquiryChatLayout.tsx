@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import { useElementHeight } from '../hooks/useElementHeight';
 import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
+import { textIconSize } from '@/libs/webview/appFontScale';
 import type { CSSProperties, PropsWithChildren, ReactNode } from 'react';
 import ClockIcon from '#/assets/svg/clock.svg';
 
@@ -60,11 +61,7 @@ const InquiryChatLayout = ({
 
         <ResponseTimeNotice>
           {/* clock.svg는 stroke 색이 하드코딩되어 있어 color 대신 stroke로 덮어쓴다 */}
-          <ClockIcon
-            width={16}
-            height={16}
-            stroke={theme.colors.textTertiary}
-          />
+          <ClockIcon stroke={theme.colors.textTertiary} />
           평일 10:00-18:00 운영, 보통 1영업일 안에 답변드려요
         </ResponseTimeNotice>
       </Header>
@@ -147,6 +144,10 @@ const ResponseTimeNotice = styled.p`
 
   color: ${({ theme }) => theme.colors.textTertiary};
   font: ${({ theme }) => theme.fonts.t3Regular};
+
+  svg {
+    ${textIconSize(16)}
+  }
 `;
 
 const FooterSpacer = styled.div<{ height: number }>`

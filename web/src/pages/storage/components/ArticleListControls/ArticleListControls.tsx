@@ -270,15 +270,20 @@ const ListViewControls = styled.div<{ isMobile: boolean }>`
 
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: ${({ isMobile }) =>
     isMobile ? 'space-between' : 'flex-start'};
 `;
 
 const FilterControls = styled.div`
+  margin-left: auto;
+
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
 `;
 
 const UnreadFilterButton = styled.button<{ isActive: boolean }>`
@@ -293,6 +298,7 @@ const UnreadFilterButton = styled.button<{ isActive: boolean }>`
   color: ${({ theme, isActive }) =>
     isActive ? theme.colors.primaryBomBom : theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t4Regular};
+  white-space: nowrap;
 
   transition: all 0.2s ease-in-out;
 
@@ -322,6 +328,5 @@ const SummaryBox = styled.div<{ isMobile: boolean }>`
 `;
 
 const StorageUsageBarWrapper = styled.div`
-  max-width: 160px;
   display: flex;
 `;
