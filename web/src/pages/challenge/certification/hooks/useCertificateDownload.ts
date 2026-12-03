@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useSaveElementAsImage } from '@/hooks/useSaveElementAsImage';
 
 export const useCertificateDownload = (nickname?: string) => {
@@ -10,5 +10,8 @@ export const useCertificateDownload = (nickname?: string) => {
     await saveAsImage(`${nickname}_수료증.png`);
   }, [nickname, saveAsImage]);
 
-  return { certificateRef, download };
+  return useMemo(
+    () => ({ certificateRef, download }),
+    [certificateRef, download],
+  );
 };
