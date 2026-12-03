@@ -9,6 +9,7 @@ import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
 import { navigateToOAuthLogin } from '@/utils/auth';
 import { isInAppBrowser } from '@/utils/inAppBrowser';
+import { withLiteracyVisitorId } from '@/utils/literacyVisitorId';
 import { savePostSignupRedirect } from '@/utils/postSignupRedirect';
 import type { Ref } from 'react';
 import AppleIcon from '#/assets/svg/apple.svg';
@@ -43,7 +44,10 @@ const LoginSheet = ({
       return;
     }
     if (isInAppBrowser()) {
-      navigate({ to: '/login-guide', search: { redirect: redirectPath } });
+      navigate({
+        to: '/login-guide',
+        search: withLiteracyVisitorId({ redirect: redirectPath }),
+      });
       return;
     }
     navigateToOAuthLogin({ provider: 'google', redirectPath });
