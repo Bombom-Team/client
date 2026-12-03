@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
 import { getRedirectPathFromSearch, navigateToOAuthLogin } from '@/utils/auth';
 import { isInAppBrowser } from '@/utils/inAppBrowser';
+import { withLiteracyVisitorId } from '@/utils/literacyVisitorId';
 import logo from '#/assets/avif/logo.avif';
 import AppleIcon from '#/assets/svg/apple.svg';
 import GoogleIcon from '#/assets/svg/google.svg';
@@ -17,7 +18,10 @@ const LoginCard = () => {
   const handleGoogleLogin = () => {
     // 인앱브라우저에서는 구글 OAuth가 차단되므로 안내 화면으로 이동시킨다.
     if (isInAppBrowser()) {
-      navigate({ to: '/login-guide', search: { redirect: redirectPath } });
+      navigate({
+        to: '/login-guide',
+        search: withLiteracyVisitorId({ redirect: redirectPath }),
+      });
       return;
     }
     navigateToOAuthLogin({ provider: 'google', redirectPath });
