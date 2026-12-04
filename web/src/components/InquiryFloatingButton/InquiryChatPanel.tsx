@@ -10,8 +10,10 @@ import PCInquiryRoomList from '@/pages/support/inquiry/components/InquiryRoomLis
 import { isModifiedClick } from '@/utils/mouseEvent';
 import type { InquiryPanelView } from '@/types/inquiry';
 import type { AnimationEvent, MouseEvent, Ref } from 'react';
+import ChatBubbleDotsFilledIcon from '#/assets/svg/chat-bubble-dots-filled.svg';
 import ChatBubbleDotsIcon from '#/assets/svg/chat-bubble-dots.svg';
 import CloseIcon from '#/assets/svg/close.svg';
+import HomeFilledIcon from '#/assets/svg/home-filled.svg';
 import HomeIcon from '#/assets/svg/home.svg';
 
 const PANEL_TITLE = '1:1 채팅 문의';
@@ -134,7 +136,12 @@ const InquiryChatPanel = ({
             isSelected={view.type === 'home'}
             onClick={() => onViewChange({ type: 'home' })}
           >
-            <HomeIcon width={20} height={20} />홈
+            {view.type === 'home' ? (
+              <HomeFilledIcon width={24} height={24} />
+            ) : (
+              <HomeIcon width={24} height={24} />
+            )}
+            홈
           </TabButton>
           <TabButton
             type="button"
@@ -142,8 +149,12 @@ const InquiryChatPanel = ({
             isSelected={view.type === 'list'}
             onClick={() => onViewChange({ type: 'list' })}
           >
-            <ChatBubbleDotsIcon width={20} height={20} />
-            대화
+            {view.type === 'list' ? (
+              <ChatBubbleDotsFilledIcon width={24} height={24} />
+            ) : (
+              <ChatBubbleDotsIcon width={24} height={24} />
+            )}
+            채팅
           </TabButton>
         </TabBar>
       )}
@@ -278,5 +289,6 @@ const TabButton = styled.button<{ isSelected: boolean }>`
 
   color: ${({ isSelected, theme }) =>
     isSelected ? theme.colors.textPrimary : theme.colors.textTertiary};
-  font: ${({ theme }) => theme.fonts.t3Regular};
+  font: ${({ theme, isSelected }) =>
+    isSelected ? theme.fonts.t3Bold : theme.fonts.t3Regular};
 `;
