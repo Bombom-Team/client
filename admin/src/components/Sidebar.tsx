@@ -160,8 +160,12 @@ const LogoText = styled.h1`
 `;
 
 const Nav = styled.nav`
+  min-height: 0;
   padding: ${({ theme }) => theme.spacing.md};
+
   flex: 1;
+
+  overflow-y: auto;
 `;
 
 const NavItem = styled(Link, {
