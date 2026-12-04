@@ -1,4 +1,3 @@
-import { css, type Theme } from '@emotion/react';
 import styled from '@emotion/styled';
 import { Link, useRouterState } from '@tanstack/react-router';
 import {
@@ -41,6 +40,7 @@ export const Sidebar = () => {
         </NavItem>
         {showMonitoring && (
           <ExternalNavItem
+            $isActive={false}
             href={monitoringUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -164,44 +164,37 @@ const Nav = styled.nav`
   flex: 1;
 `;
 
-const navItemStyles = ({
-  theme,
-  $isActive = false,
-}: {
-  theme: Theme;
-  $isActive?: boolean;
-}) => css`
-  margin-bottom: ${theme.spacing.sm};
-  padding: ${theme.spacing.md};
-  border-radius: ${theme.borderRadius.md};
+const NavItem = styled(Link, {
+  shouldForwardProp: (prop) => prop !== '$isActive',
+})<{ $isActive: boolean }>`
+  margin-bottom: ${({ theme }) => theme.spacing.sm};
+  padding: ${({ theme }) => theme.spacing.md};
+  border-radius: ${({ theme }) => theme.borderRadius.md};
 
   display: flex;
-  gap: ${theme.spacing.md};
+  gap: ${({ theme }) => theme.spacing.md};
   align-items: center;
 
-  background-color: ${$isActive ? theme.colors.gray50 : 'transparent'};
-  color: ${$isActive ? theme.colors.primary : theme.colors.gray700};
-  font-weight: ${
-    $isActive ? theme.fontWeight.semibold : theme.fontWeight.normal
-  };
+  background-color: ${({ theme, $isActive }) =>
+    $isActive ? theme.colors.gray50 : 'transparent'};
+  color: ${({ theme, $isActive }) =>
+    $isActive ? theme.colors.primary : theme.colors.gray700};
+  font-weight: ${({ theme, $isActive }) =>
+    $isActive ? theme.fontWeight.semibold : theme.fontWeight.normal};
 
   transition: all 0.2s;
 
   &:hover {
-    background-color: ${theme.colors.gray50};
-    color: ${theme.colors.primary};
+    background-color: ${({ theme }) => theme.colors.gray50};
+    color: ${({ theme }) => theme.colors.primary};
   }
 
   svg {
-    font-size: ${theme.fontSize.xl};
+    font-size: ${({ theme }) => theme.fontSize.xl};
   }
 `;
 
-const NavItem = styled(Link, {
-  shouldForwardProp: (prop) => prop !== '$isActive',
-})<{ $isActive: boolean }>(navItemStyles);
-
-const ExternalNavItem = styled.a(({ theme }) => navItemStyles({ theme }));
+const ExternalNavItem = NavItem.withComponent('a');
 
 const Footer = styled.div`
   padding: ${({ theme }) => theme.spacing.lg};
