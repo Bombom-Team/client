@@ -1,5 +1,10 @@
+import { translationLanguagesQueries } from '@/apis/translationLanguages/translationLanguages.query';
 import styled from '@emotion/styled';
-import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import {
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
 import { createFileRoute, useParams, Link } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import {
@@ -45,6 +50,10 @@ function NewsletterDetailView() {
   const { data: newsletter } = useSuspenseQuery(
     newslettersQueries.detail(Number(newsletterId)),
   );
+  const { data: languages = [] } = useQuery({
+    ...translationLanguagesQueries.list(),
+    enabled: Boolean(newsletter.translations?.length),
+  });
   const { mutate: updateStatus, isPending: isStatusUpdating } =
     useUpdateNewsletterStatusMutation();
   const [isStatusEditing, setIsStatusEditing] = useState(false);
@@ -294,6 +303,28 @@ function NewsletterDetailView() {
           )}
         </GridContainer>
 
+        {newsletter.translations?.map(({ language, name, description }) => (
+          <TranslationSection key={language}>
+            <SectionTitle>
+              {languages.find(({ code }) => code === language)?.label ??
+                language}{' '}
+              번역
+            </SectionTitle>
+            <GridItem>
+              <Label>이름</Label>
+              <Value lang={name ? language : 'ko'}>
+                {name || '이름 번역 없음'}
+              </Value>
+            </GridItem>
+            <GridItem>
+              <Label>설명</Label>
+              <Description lang={description ? language : 'ko'}>
+                {description || '설명 번역 없음'}
+              </Description>
+            </GridItem>
+          </TranslationSection>
+        ))}
+
         <Footer>
           <Link
             to="/newsletters/$newsletterId/previous"
@@ -396,6 +427,14 @@ const Divider = styled.hr`
   margin: 0;
   border: none;
   border-top: 1px solid ${({ theme }) => theme.colors.gray100};
+`;
+
+const TranslationSection = styled.section`
+  display: grid;
+  gap: ${({ theme }) => theme.spacing.lg};
+  padding-top: ${({ theme }) => theme.spacing.xl};
+  border-top: 1px solid ${({ theme }) => theme.colors.gray100};
+  overflow-wrap: anywhere;
 `;
 
 const GridContainer = styled.div`

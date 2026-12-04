@@ -1,26 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
+import { translationLanguagesQueries } from '@/apis/translationLanguages/translationLanguages.query';
+import { noticeExtensions } from './noticeExtensions';
 import styled from '@emotion/styled';
-import { Node, mergeAttributes } from '@tiptap/core';
-import HighlightExtension from '@tiptap/extension-highlight';
-import ImageExtension from '@tiptap/extension-image';
-import LinkExtension from '@tiptap/extension-link';
-import UnderlineExtension from '@tiptap/extension-underline';
 import { EditorContent, useEditor } from '@tiptap/react';
-import StarterKitExtension from '@tiptap/starter-kit';
 import { parseTiptapDoc } from './noticeContent';
 import { NOTICE_CATEGORY_LABELS, type Notice } from '@/types/notice';
-
-// 캡션 블럭 노드 — 에디터와 동일하게 등록해야 렌더 스타일이 맞음
-const Caption = Node.create({
-  name: 'caption',
-  group: 'block',
-  content: 'inline*',
-  parseHTML() {
-    return [{ tag: 'p[data-caption]' }];
-  },
-  renderHTML({ HTMLAttributes }) {
-    return ['p', mergeAttributes(HTMLAttributes, { 'data-caption': '' }), 0];
-  },
-});
 
 interface NoticeDetailViewProps {
   notice: Notice;
@@ -28,55 +12,89 @@ interface NoticeDetailViewProps {
 }
 
 export function NoticeDetailView({ notice, children }: NoticeDetailViewProps) {
-  const hasContent = Boolean(notice.content?.trim());
-  const richDoc = parseTiptapDoc(notice.content);
-
-  const editor = useEditor(
-    {
-      editable: false,
-      extensions: [
-        StarterKitExtension,
-        ImageExtension,
-        LinkExtension.configure({ openOnClick: true }),
-        UnderlineExtension,
-        HighlightExtension.configure({ multicolor: true }),
-        Caption,
-      ],
-      content: richDoc ?? '',
-    },
-    [notice.content],
-  );
-
+  const { data: languages = [] } = useQuery({
+    ...translationLanguagesQueries.list(),
+    enabled: Boolean(notice.translations?.length),
+  });
   return (
     <Container>
-      <HeaderContainer>
-        <CategoryBadge category={notice.noticeCategory}>
-          {NOTICE_CATEGORY_LABELS[notice.noticeCategory] ??
-            notice.noticeCategory}
-        </CategoryBadge>
-        <Title>{notice.title}</Title>
-        <DateText>{notice.createdAt}</DateText>
-      </HeaderContainer>
-
-      <Content>
-        {!hasContent ? (
-          <EmptyState>내용이 없습니다.</EmptyState>
-        ) : richDoc ? (
-          <EditorContent editor={editor} />
-        ) : (
-          // 기존 평문 공지 — 줄바꿈 보존(pre-wrap)
-          <PlainText>{notice.content}</PlainText>
+      <LanguageCard aria-label="한국어">
+        {Boolean(notice.translations?.length) && (
+          <LanguageLabel>한국어</LanguageLabel>
         )}
-      </Content>
+        <HeaderContainer>
+          <CategoryBadge category={notice.noticeCategory}>
+            {NOTICE_CATEGORY_LABELS[notice.noticeCategory] ??
+              notice.noticeCategory}
+          </CategoryBadge>
+          <Title>{notice.title}</Title>
+          <DateText>{notice.createdAt}</DateText>
+        </HeaderContainer>
+
+        <NoticeBody content={notice.content} />
+      </LanguageCard>
+      {notice.translations?.map(({ language, title, content }) => (
+        <LanguageCard key={language}>
+          <LanguageLabel>
+            {languages.find(({ code }) => code === language)?.label ?? language}
+          </LanguageLabel>
+          <HeaderContainer>
+            <Title as="h2" lang={title ? language : 'ko'}>
+              {title || '제목 번역 없음'}
+            </Title>
+          </HeaderContainer>
+          <NoticeBody content={content ?? undefined} />
+        </LanguageCard>
+      ))}
 
       {children}
     </Container>
   );
 }
 
+function NoticeBody({ content }: { content?: string }) {
+  const hasContent = Boolean(content?.trim());
+  const richDoc = parseTiptapDoc(content);
+
+  const editor = useEditor(
+    {
+      editable: false,
+      extensions: noticeExtensions({ editable: false }),
+      content: richDoc ?? '',
+    },
+    [content],
+  );
+
+  return (
+    <Content>
+      {!hasContent ? (
+        <EmptyState>내용이 없습니다.</EmptyState>
+      ) : richDoc ? (
+        <EditorContent editor={editor} />
+      ) : (
+        // 기존 평문 공지 — 줄바꿈 보존(pre-wrap)
+        <PlainText>{content}</PlainText>
+      )}
+    </Content>
+  );
+}
+
 const Container = styled.div`
   max-width: 800px;
   margin: 0 auto;
+  display: grid;
+  gap: ${({ theme }) => theme.spacing.lg};
+`;
+
+const LanguageLabel = styled.p`
+  margin: 0 0 ${({ theme }) => theme.spacing.md};
+  color: ${({ theme }) => theme.colors.gray600};
+  font-size: ${({ theme }) => theme.fontSize.sm};
+  font-weight: ${({ theme }) => theme.fontWeight.medium};
+`;
+
+const LanguageCard = styled.section`
+  min-width: 0;
   padding: ${({ theme }) => theme.spacing.xl};
   border-radius: ${({ theme }) => theme.borderRadius.lg};
   box-shadow: ${({ theme }) => theme.shadows.sm};
@@ -85,8 +103,6 @@ const Container = styled.div`
 `;
 
 const Content = styled.div`
-  margin-bottom: ${({ theme }) => theme.spacing.xl};
-
   /* stylelint-disable-next-line selector-class-pattern */
   .ProseMirror {
     outline: none;
