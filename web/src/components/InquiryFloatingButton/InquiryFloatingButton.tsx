@@ -2,20 +2,24 @@ import { theme } from '@bombom/shared';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useMatchRoute } from '@tanstack/react-router';
+import { useMatchRoute } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import InquiryChatPanel from './InquiryChatPanel';
 import { queries } from '@/apis/queries';
+import type { InquiryPanelView } from '@/types/inquiry';
 import ChatBubbleDotsIcon from '#/assets/svg/chat-bubble-dots.svg';
 import CloseIcon from '#/assets/svg/close.svg';
 
 const BUTTON_LABEL = '1:1 채팅 문의';
 const UNREAD_LABEL = '1:1 채팅 문의 (읽지 않은 문의 있음)';
+const CLOSE_LABEL = '문의 창 닫기';
+const PANEL_ID = 'inquiry-chat-panel';
 const UNREAD_NOTICE = '문의 답변이 도착했어요!';
 const NOTICE_DURATION = 5000;
 
 /**
- * PC에서 어느 화면에 있든 문의로 바로 들어갈 수 있도록 띄우는 버튼이다.
+ * PC에서 어느 화면에 있든 보던 화면을 떠나지 않고 문의할 수 있도록 띄우는 버튼과 문의 패널이다.
  * 모바일은 하단 네비게이션과 겹치고 헤더 진입점이 이미 가까워 노출하지 않는다.
  */
 const InquiryFloatingButton = () => {
@@ -30,6 +34,16 @@ const InquiryFloatingButton = () => {
   const isVisible = device === 'pc' && !isOnSupportPage && !isOnArticleDetail;
   const hasUnread = Boolean(unreadStatus?.hasUnread);
   const [isNoticeOpen, setIsNoticeOpen] = useState(false);
+  // 패널 상태를 레이아웃에 상주하는 이 컴포넌트가 가져, 화면을 옮겨 다니거나 패널이 숨겨져도 유지한다.
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [isPanelClosing, setIsPanelClosing] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const floatingButtonRef = useRef<HTMLButtonElement>(null);
+  // 사용자가 연 경우에만 포커스를 옮겨, 숨겨졌던 패널이 다시 보일 때 보던 화면의 포커스를 빼앗지 않는다.
+  const shouldFocusPanelRef = useRef(false);
+  const [panelView, setPanelView] = useState<InquiryPanelView>({
+    type: 'home',
+  });
   const hadUnreadRef = useRef(false);
 
   // 안읽음이 없다가 생긴 순간에만 안내해, 화면을 옮겨 다닐 때마다 말풍선이 다시 뜨지 않게 한다.
@@ -55,19 +69,77 @@ const InquiryFloatingButton = () => {
     return () => clearTimeout(timerId);
   }, [isNoticeOpen]);
 
+  // 키보드로 연 경우에도 바로 패널 안을 조작할 수 있도록 포커스를 패널로 옮긴다.
+  useEffect(() => {
+    if (!isPanelOpen || !shouldFocusPanelRef.current) return;
+
+    shouldFocusPanelRef.current = false;
+    panelRef.current?.focus();
+  }, [isPanelOpen]);
+
+  // 닫는 도중 패널이 숨겨지면 애니메이션 종료를 받을 수 없으므로 바로 닫힌 상태로 정리한다.
+  useEffect(() => {
+    if (isVisible || !isPanelClosing) return;
+
+    setIsPanelOpen(false);
+    setIsPanelClosing(false);
+  }, [isVisible, isPanelClosing]);
+
   if (!isVisible) {
     return null;
   }
+
+  const isPanelExpanded = isPanelOpen && !isPanelClosing;
+  const buttonLabel = hasUnread ? UNREAD_LABEL : BUTTON_LABEL;
 
   const handleCloseNotice = () => {
     setIsNoticeOpen(false);
   };
 
+  const handleTogglePanel = () => {
+    setIsNoticeOpen(false);
+
+    if (isPanelExpanded) {
+      setIsPanelClosing(true);
+      return;
+    }
+
+    shouldFocusPanelRef.current = true;
+    setIsPanelOpen(true);
+    setIsPanelClosing(false);
+  };
+
+  const handleClosePanel = () => {
+    setIsPanelClosing(true);
+  };
+
+  const handleClosePanelImmediately = () => {
+    setIsPanelOpen(false);
+    setIsPanelClosing(false);
+  };
+
+  // 패널 안의 닫기 버튼이 사라지면 포커스가 문서 처음으로 떨어지므로 패널을 연 버튼으로 돌려준다.
+  const handleCloseAnimationEnd = () => {
+    handleClosePanelImmediately();
+    floatingButtonRef.current?.focus();
+  };
+
+  // 답변 도착 안내를 누르면 답변을 확인할 수 있도록 대화 목록으로 연다.
+  const handleNoticeClick = () => {
+    setPanelView({ type: 'list' });
+    shouldFocusPanelRef.current = true;
+    setIsPanelOpen(true);
+    setIsPanelClosing(false);
+    setIsNoticeOpen(false);
+  };
+
   return createPortal(
     <Container>
-      {isNoticeOpen && (
+      {isNoticeOpen && !isPanelOpen && (
         <Notice role="status">
-          <NoticeLink to="/support/inquiry">{UNREAD_NOTICE}</NoticeLink>
+          <NoticeButton type="button" onClick={handleNoticeClick}>
+            {UNREAD_NOTICE}
+          </NoticeButton>
           <CloseButton
             type="button"
             aria-label="안내 닫기"
@@ -82,12 +154,33 @@ const InquiryFloatingButton = () => {
         </Notice>
       )}
 
-      <FloatingLink
-        to="/support/inquiry"
-        aria-label={hasUnread ? UNREAD_LABEL : BUTTON_LABEL}
+      {isPanelOpen && (
+        <InquiryChatPanel
+          ref={panelRef}
+          id={PANEL_ID}
+          view={panelView}
+          isClosing={isPanelClosing}
+          onViewChange={setPanelView}
+          onClose={handleClosePanel}
+          onCloseAnimationEnd={handleCloseAnimationEnd}
+          onLeave={handleClosePanelImmediately}
+        />
+      )}
+
+      <FloatingButton
+        ref={floatingButtonRef}
+        type="button"
+        aria-label={isPanelExpanded ? CLOSE_LABEL : buttonLabel}
+        aria-expanded={isPanelExpanded}
+        aria-controls={PANEL_ID}
+        onClick={handleTogglePanel}
       >
-        <ChatBubbleDotsIcon width={32} height={32} />
-      </FloatingLink>
+        {isPanelExpanded ? (
+          <CloseIcon width={28} height={28} fill={theme.colors.white} />
+        ) : (
+          <ChatBubbleDotsIcon width={32} height={32} />
+        )}
+      </FloatingButton>
     </Container>,
     document.body,
   );
@@ -99,7 +192,10 @@ const Container = styled.div`
   position: fixed;
   right: 48px;
   bottom: 48px;
-  z-index: ${({ theme }) => theme.zIndex.overlay};
+
+  /* 패널을 연 채 페이지 모달이 뜨면 모달이 패널을 덮도록 모달(overlay)보다 낮춘다.
+     패널 안 삭제·이미지 모달은 이 요소 안에서 그려지므로 여전히 패널 위에 뜬다. */
+  z-index: ${({ theme }) => theme.zIndex.floating};
 
   display: flex;
   gap: 12px;
@@ -135,7 +231,7 @@ const Notice = styled.div`
   }
 `;
 
-const NoticeLink = styled(Link)`
+const NoticeButton = styled.button`
   color: ${({ theme }) => theme.colors.textPrimary};
   font: ${({ theme }) => theme.fonts.t5Regular};
 `;
@@ -148,7 +244,7 @@ const CloseButton = styled.button`
   line-height: 0;
 `;
 
-const FloatingLink = styled(Link)`
+const FloatingButton = styled.button`
   width: 64px;
   height: 64px;
   border-radius: 50%;
