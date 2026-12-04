@@ -4,6 +4,7 @@ import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 import InquiryPanelChatLayout from './InquiryPanelChatLayout';
 import InquiryPanelHome from './InquiryPanelHome';
+import UnreadDot from '@/components/UnreadDot/UnreadDot';
 import InquiryChatRoom from '@/pages/support/inquiry/components/InquiryChatRoom';
 import InquiryNewChat from '@/pages/support/inquiry/components/InquiryNewChat';
 import PCInquiryRoomList from '@/pages/support/inquiry/components/InquiryRoomList/PCInquiryRoomList';
@@ -22,6 +23,7 @@ interface InquiryChatPanelProps {
   ref?: Ref<HTMLDivElement>;
   id: string;
   view: InquiryPanelView;
+  hasUnread: boolean;
   isClosing: boolean;
   onViewChange: (view: InquiryPanelView) => void;
   onClose: (isKeyboardClose: boolean) => void;
@@ -37,6 +39,7 @@ const InquiryChatPanel = ({
   ref,
   id,
   view,
+  hasUnread,
   isClosing,
   onViewChange,
   onClose,
@@ -155,14 +158,18 @@ const InquiryChatPanel = ({
           <TabButton
             type="button"
             aria-pressed={view.type === 'list'}
+            aria-label={hasUnread ? '채팅 (읽지 않은 문의 있음)' : undefined}
             isSelected={view.type === 'list'}
             onClick={() => onViewChange({ type: 'list' })}
           >
-            {view.type === 'list' ? (
-              <ChatBubbleDotsFilledIcon width={24} height={24} />
-            ) : (
-              <ChatBubbleDotsIcon width={24} height={24} />
-            )}
+            <TabIconWrapper>
+              {view.type === 'list' ? (
+                <ChatBubbleDotsFilledIcon width={24} height={24} />
+              ) : (
+                <ChatBubbleDotsIcon width={24} height={24} />
+              )}
+              {hasUnread && <UnreadDot />}
+            </TabIconWrapper>
             채팅
           </TabButton>
         </TabBar>
@@ -284,6 +291,11 @@ const ListArea = styled.div`
 
 const TabBar = styled.div`
   border-top: 1px solid ${({ theme }) => theme.colors.dividers};
+  display: flex;
+`;
+
+const TabIconWrapper = styled.span`
+  position: relative;
   display: flex;
 `;
 

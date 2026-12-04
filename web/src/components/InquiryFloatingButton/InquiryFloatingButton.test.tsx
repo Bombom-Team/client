@@ -46,14 +46,14 @@ const mockRouteMatch = (currentPath: string) => {
 const renderButton = ({
   device = 'pc',
   path = '/',
+  hasUnread = false,
 }: {
   device?: string;
   path?: string;
+  hasUnread?: boolean;
 } = {}) => {
   jest.mocked(useDevice).mockReturnValue(device as never);
-  jest
-    .mocked(useQuery)
-    .mockReturnValue({ data: { hasUnread: false } } as never);
+  jest.mocked(useQuery).mockReturnValue({ data: { hasUnread } } as never);
   mockRouteMatch(path);
 
   return render(
@@ -141,5 +141,17 @@ describe('InquiryFloatingButton', () => {
     expect(document.activeElement).not.toBe(
       screen.getByLabelText(BUTTON_LABEL),
     );
+  });
+
+  it('읽지 않은 문의가 있으면 패널의 채팅 탭 이름으로 읽지 않은 문의가 있음을 알린다.', () => {
+    renderButton({ path: '/challenge', hasUnread: true });
+
+    fireEvent.click(
+      screen.getByLabelText('1:1 채팅 문의 (읽지 않은 문의 있음)'),
+    );
+
+    expect(
+      screen.queryByRole('button', { name: '채팅 (읽지 않은 문의 있음)' }),
+    ).not.toBeNull();
   });
 });

@@ -168,6 +168,7 @@ const InquiryFloatingButton = () => {
           ref={panelRef}
           id={PANEL_ID}
           view={panelView}
+          hasUnread={hasUnread}
           isClosing={isPanelClosing}
           onViewChange={setPanelView}
           onClose={handleClosePanel}
