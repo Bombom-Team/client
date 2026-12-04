@@ -2,6 +2,7 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import BannerNavigation from './BannerNavigation';
 import LandingIntroBanner from '../LandingIntroBanner/LandingIntroBanner';
+import LiteracyQuizBanner from '../LiteracyQuizBanner/LiteracyQuizBanner';
 import BlogOpenBanner from '../PromotionBanner/BlogOpenBanner';
 import { Carousel } from '@/components/Carousel/Carousel';
 import CarouselNavButtons from '@/components/Carousel/CarouselNavButtons';
@@ -14,6 +15,11 @@ const SlideCardList = () => {
     <>
       <Carousel.Root loop autoPlay>
         <Carousel.Slides>
+          <Carousel.Slide>
+            <BannerWrapper device={device}>
+              <LiteracyQuizBanner />
+            </BannerWrapper>
+          </Carousel.Slide>
           <Carousel.Slide>
             <BannerWrapper device={device}>
               <BlogOpenBanner />
