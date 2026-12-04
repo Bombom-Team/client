@@ -108,7 +108,7 @@ describe('InquiryFloatingButton', () => {
     ).toBe(true);
   });
 
-  it('패널의 닫기 버튼을 누르면 닫는 애니메이션이 끝난 뒤 패널을 닫고 문의 버튼으로 포커스를 돌려준다.', () => {
+  it('키보드로 패널의 닫기 버튼을 누르면 닫는 애니메이션이 끝난 뒤 패널을 닫고 문의 버튼으로 포커스를 돌려준다.', () => {
     renderButton({ path: '/challenge' });
     fireEvent.click(screen.getByLabelText(BUTTON_LABEL));
     const panel = screen.getByRole('dialog', { name: PANEL_NAME });
@@ -116,12 +116,30 @@ describe('InquiryFloatingButton', () => {
       .getAllByLabelText(CLOSE_LABEL)
       .find((element) => !element.hasAttribute('aria-expanded'));
 
-    fireEvent.click(panelCloseButton!);
+    // 키보드로 누른 click은 detail이 0이다
+    fireEvent.click(panelCloseButton!, { detail: 0 });
     expect(screen.queryByRole('dialog', { name: PANEL_NAME })).not.toBeNull();
 
     fireEvent.animationEnd(panel);
 
     expect(screen.queryByRole('dialog', { name: PANEL_NAME })).toBeNull();
     expect(document.activeElement).toBe(screen.getByLabelText(BUTTON_LABEL));
+  });
+
+  it('마우스로 패널의 닫기 버튼을 누르면 패널을 닫되 문의 버튼으로 포커스를 옮기지 않는다.', () => {
+    renderButton({ path: '/challenge' });
+    fireEvent.click(screen.getByLabelText(BUTTON_LABEL));
+    const panel = screen.getByRole('dialog', { name: PANEL_NAME });
+    const panelCloseButton = screen
+      .getAllByLabelText(CLOSE_LABEL)
+      .find((element) => !element.hasAttribute('aria-expanded'));
+
+    fireEvent.click(panelCloseButton!, { detail: 1 });
+    fireEvent.animationEnd(panel);
+
+    expect(screen.queryByRole('dialog', { name: PANEL_NAME })).toBeNull();
+    expect(document.activeElement).not.toBe(
+      screen.getByLabelText(BUTTON_LABEL),
+    );
   });
 });

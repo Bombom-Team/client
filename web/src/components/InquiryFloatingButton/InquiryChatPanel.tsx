@@ -24,7 +24,7 @@ interface InquiryChatPanelProps {
   view: InquiryPanelView;
   isClosing: boolean;
   onViewChange: (view: InquiryPanelView) => void;
-  onClose: () => void;
+  onClose: (isKeyboardClose: boolean) => void;
   onCloseAnimationEnd: () => void;
   onLeave: () => void;
 }
@@ -65,6 +65,11 @@ const InquiryChatPanel = ({
     onLeave();
   };
 
+  // 키보드(Enter·Space)로 누른 click은 detail이 0이다. 마우스로 닫은 경우와 구분해 포커스 복귀 여부를 정한다.
+  const handleCloseClick = (event: MouseEvent<HTMLButtonElement>) => {
+    onClose(event.detail === 0);
+  };
+
   // 안쪽 요소의 애니메이션 종료도 전달되므로 패널 자신의 닫기 애니메이션만 처리한다.
   const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget || !isClosing) return;
@@ -91,7 +96,11 @@ const InquiryChatPanel = ({
         <Title>{PANEL_TITLE}</Title>
 
         <HeaderActions>
-          <IconButton type="button" aria-label="문의 창 닫기" onClick={onClose}>
+          <IconButton
+            type="button"
+            aria-label="문의 창 닫기"
+            onClick={handleCloseClick}
+          >
             <CloseIcon
               width={20}
               height={20}

@@ -41,6 +41,8 @@ const InquiryFloatingButton = () => {
   const floatingButtonRef = useRef<HTMLButtonElement>(null);
   // 사용자가 연 경우에만 포커스를 옮겨, 숨겨졌던 패널이 다시 보일 때 보던 화면의 포커스를 빼앗지 않는다.
   const shouldFocusPanelRef = useRef(false);
+  // 마우스로 닫았을 때 버튼에 포커스를 주면 포커스 테두리가 보이므로 키보드로 닫은 경우에만 돌려준다.
+  const shouldRestoreFocusRef = useRef(false);
   const [panelView, setPanelView] = useState<InquiryPanelView>({
     type: 'home',
   });
@@ -100,6 +102,8 @@ const InquiryFloatingButton = () => {
     setIsNoticeOpen(false);
 
     if (isPanelExpanded) {
+      // 플로팅 버튼으로 닫으면 포커스가 이미 이 버튼에 있으므로 돌려줄 필요가 없다.
+      shouldRestoreFocusRef.current = false;
       setIsPanelClosing(true);
       return;
     }
@@ -109,7 +113,8 @@ const InquiryFloatingButton = () => {
     setIsPanelClosing(false);
   };
 
-  const handleClosePanel = () => {
+  const handleClosePanel = (isKeyboardClose: boolean) => {
+    shouldRestoreFocusRef.current = isKeyboardClose;
     setIsPanelClosing(true);
   };
 
@@ -118,9 +123,13 @@ const InquiryFloatingButton = () => {
     setIsPanelClosing(false);
   };
 
-  // 패널 안의 닫기 버튼이 사라지면 포커스가 문서 처음으로 떨어지므로 패널을 연 버튼으로 돌려준다.
+  // 키보드로 패널 안 닫기 버튼을 누르면 포커스가 문서 처음으로 떨어지므로 패널을 연 버튼으로 돌려준다.
   const handleCloseAnimationEnd = () => {
     handleClosePanelImmediately();
+
+    if (!shouldRestoreFocusRef.current) return;
+
+    shouldRestoreFocusRef.current = false;
     floatingButtonRef.current?.focus();
   };
 
