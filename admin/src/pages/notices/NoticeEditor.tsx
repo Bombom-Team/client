@@ -1,4 +1,4 @@
-import { noticeExtensions } from './noticeExtensions';
+import { getNoticeBodyStyles } from '@bombom/shared/ui-web/notice-body-styles';
 import styled from '@emotion/styled';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
@@ -10,6 +10,7 @@ import {
   parseTiptapDoc,
   plainTextToTiptapHtml,
 } from './noticeContent';
+import { noticeExtensions } from './noticeExtensions';
 import {
   createNotice,
   updateNotice,
@@ -509,54 +510,15 @@ const EditorWrapper = styled.div`
   /* stylelint-disable-next-line selector-class-pattern */
   .ProseMirror {
     min-height: 300px;
+    max-width: 700px;
+    margin: 0 auto;
     outline: none;
 
-    color: ${({ theme }) => theme.colors.gray900};
-    font-size: ${({ theme }) => theme.fontSize.base};
-    line-height: 1.7;
+    ${getNoticeBodyStyles({ isMobile: false })}
 
-    p {
-      margin-bottom: 12px;
-    }
-
-    h1 {
-      margin: 20px 0 8px;
-
-      font-weight: bold;
-      font-size: 28px;
-    }
-
-    h2 {
-      margin: 18px 0 8px;
-
-      font-weight: bold;
-      font-size: 24px;
-    }
-
-    h3 {
-      margin: 16px 0 8px;
-
-      font-weight: bold;
-      font-size: 20px;
-    }
-
-    ul,
-    ol {
-      margin-bottom: 12px;
-      padding-left: 24px;
-    }
-
-    blockquote {
-      padding-left: 16px;
-      border-left: 3px solid ${({ theme }) => theme.colors.gray300};
-
-      color: ${({ theme }) => theme.colors.gray600};
-    }
-
-    img {
-      max-width: 100%;
-      margin: 8px 0;
-      border-radius: 8px;
+    /* 크기를 조절하지 않은 이미지는 web처럼 본문 폭을 채운다. 조절한 이미지는 img에 px width가 들어간다 */
+    [data-resize-wrapper]:not(:has(> img[style*='width'])) {
+      width: 100%;
     }
 
     [data-resize-handle] {
@@ -584,59 +546,6 @@ const EditorWrapper = styled.div`
     [data-resize-handle='bottom-left'],
     [data-resize-handle='top-right'] {
       cursor: nesw-resize;
-    }
-
-    a {
-      color: ${({ theme }) => theme.colors.primary};
-      text-decoration: underline;
-    }
-
-    p[data-caption] {
-      margin-bottom: 8px;
-
-      color: ${({ theme }) => theme.colors.gray400};
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    code {
-      padding: 1px 5px;
-      border-radius: 4px;
-
-      background: ${({ theme }) => theme.colors.gray100};
-      color: ${({ theme }) => theme.colors.gray700};
-      font-family: 'Courier New', Consolas, monospace;
-      font-size: 0.875em;
-    }
-
-    pre {
-      margin-bottom: 12px;
-      padding: 16px;
-      border-radius: 8px;
-
-      background: #1e1e2e;
-
-      overflow-x: auto;
-
-      code {
-        padding: 0;
-        border-radius: 0;
-
-        background: none;
-        color: #cdd6f4;
-        font-size: 14px;
-        line-height: 1.6;
-      }
-    }
-
-    hr {
-      margin: 24px 0;
-      border: none;
-      border-top: 1px solid ${({ theme }) => theme.colors.gray200};
-    }
-
-    s {
-      color: ${({ theme }) => theme.colors.gray400};
     }
 
     /* stylelint-disable-next-line selector-class-pattern */
