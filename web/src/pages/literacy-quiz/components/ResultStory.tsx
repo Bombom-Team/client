@@ -130,6 +130,7 @@ const ResultStory = ({
           <BarButton
             key={barIndex}
             type="button"
+            isDark={isDarkTop}
             aria-label={`${SLIDE_NAMES[barIndex]} 보기`}
             aria-current={barIndex === index ? 'step' : undefined}
             onClick={() => jumpTo(barIndex)}
@@ -228,7 +229,7 @@ const Bars = styled.div`
   grid-auto-flow: column;
 `;
 
-const BarButton = styled.button`
+const BarButton = styled.button<{ isDark: boolean }>`
   padding: 2.4cqw 0.7cqw;
   border: 0;
 
@@ -239,7 +240,8 @@ const BarButton = styled.button`
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primaryBomBom};
+    outline: 2px solid ${({ isDark, theme }) =>
+      isDark ? theme.colors.white : theme.colors.primaryBomBom};
     outline-offset: -2px;
   }
 `;
