@@ -12,7 +12,7 @@ import {
   type NoticeCategory,
 } from '@/pages/notice/constants/notice';
 import { isNoticeCategory } from '@/pages/notice/utils/noticeCategory';
-import MenuIcon from '#/assets/svg/menu.svg';
+import MegaphoneIcon from '#/assets/svg/megaphone.svg';
 
 const SKELETON_COUNT = 5;
 
@@ -81,7 +81,7 @@ function NoticePage() {
     <Container>
       <TitleWrapper>
         <TitleIconBox>
-          <StyledMenuIcon color={theme.colors.white} />
+          <StyledMegaphoneIcon color={theme.colors.white} />
         </TitleIconBox>
         <Title>공지사항</Title>
       </TitleWrapper>
@@ -131,7 +131,7 @@ const Container = styled.div`
   box-sizing: border-box;
 `;
 
-const StyledMenuIcon = styled(MenuIcon)`
+const StyledMegaphoneIcon = styled(MegaphoneIcon)`
   display: block;
 `;
 
