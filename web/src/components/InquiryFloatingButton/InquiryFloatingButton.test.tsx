@@ -3,13 +3,14 @@ import { useDevice } from '@bombom/shared/ui-web';
 import { ThemeProvider } from '@emotion/react';
 import { useQuery } from '@tanstack/react-query';
 import { useMatchRoute } from '@tanstack/react-router';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import InquiryFloatingButton from './InquiryFloatingButton';
 
 jest.mock('@bombom/shared/env', () => ({
   ENV: { baseUrl: 'https://api.example.com' },
 }));
 jest.mock('@bombom/shared/ui-web', () => ({
+  ...jest.requireActual('@bombom/shared/ui-web'),
   useDevice: jest.fn(),
 }));
 jest.mock('@tanstack/react-query', () => ({
@@ -24,6 +25,8 @@ jest.mock('@tanstack/react-router', () => ({
 }));
 
 const BUTTON_LABEL = '1:1 채팅 문의';
+const CLOSE_LABEL = '문의 창 닫기';
+const PANEL_NAME = '1:1 채팅 문의';
 
 /**
  * `$param` 자리를 실제 경로 조각으로 바꿔 비교해, 라우터의 경로 매칭을 흉내낸다.
@@ -43,14 +46,14 @@ const mockRouteMatch = (currentPath: string) => {
 const renderButton = ({
   device = 'pc',
   path = '/',
+  hasUnread = false,
 }: {
   device?: string;
   path?: string;
+  hasUnread?: boolean;
 } = {}) => {
   jest.mocked(useDevice).mockReturnValue(device as never);
-  jest
-    .mocked(useQuery)
-    .mockReturnValue({ data: { hasUnread: false } } as never);
+  jest.mocked(useQuery).mockReturnValue({ data: { hasUnread } } as never);
   mockRouteMatch(path);
 
   return render(
@@ -89,5 +92,66 @@ describe('InquiryFloatingButton', () => {
     renderButton({ path: '/articles/guide/5' });
 
     expect(screen.queryByLabelText(BUTTON_LABEL)).toBeNull();
+  });
+
+  it('문의 버튼을 누르면 화면 이동 없이 문의 패널을 열고 패널로 포커스를 옮긴다.', () => {
+    renderButton({ path: '/challenge' });
+
+    fireEvent.click(screen.getByLabelText(BUTTON_LABEL));
+
+    const panel = screen.getByRole('dialog', { name: PANEL_NAME });
+    expect(document.activeElement).toBe(panel);
+    expect(
+      screen
+        .getAllByLabelText(CLOSE_LABEL)
+        .some((element) => element.getAttribute('aria-expanded') === 'true'),
+    ).toBe(true);
+  });
+
+  it('키보드로 패널의 닫기 버튼을 누르면 닫는 애니메이션이 끝난 뒤 패널을 닫고 문의 버튼으로 포커스를 돌려준다.', () => {
+    renderButton({ path: '/challenge' });
+    fireEvent.click(screen.getByLabelText(BUTTON_LABEL));
+    const panel = screen.getByRole('dialog', { name: PANEL_NAME });
+    const panelCloseButton = screen
+      .getAllByLabelText(CLOSE_LABEL)
+      .find((element) => !element.hasAttribute('aria-expanded'));
+
+    // 키보드로 누른 click은 detail이 0이다
+    fireEvent.click(panelCloseButton!, { detail: 0 });
+    expect(screen.queryByRole('dialog', { name: PANEL_NAME })).not.toBeNull();
+
+    fireEvent.animationEnd(panel);
+
+    expect(screen.queryByRole('dialog', { name: PANEL_NAME })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByLabelText(BUTTON_LABEL));
+  });
+
+  it('마우스로 패널의 닫기 버튼을 누르면 패널을 닫되 문의 버튼으로 포커스를 옮기지 않는다.', () => {
+    renderButton({ path: '/challenge' });
+    fireEvent.click(screen.getByLabelText(BUTTON_LABEL));
+    const panel = screen.getByRole('dialog', { name: PANEL_NAME });
+    const panelCloseButton = screen
+      .getAllByLabelText(CLOSE_LABEL)
+      .find((element) => !element.hasAttribute('aria-expanded'));
+
+    fireEvent.click(panelCloseButton!, { detail: 1 });
+    fireEvent.animationEnd(panel);
+
+    expect(screen.queryByRole('dialog', { name: PANEL_NAME })).toBeNull();
+    expect(document.activeElement).not.toBe(
+      screen.getByLabelText(BUTTON_LABEL),
+    );
+  });
+
+  it('읽지 않은 문의가 있으면 패널의 채팅 탭 이름으로 읽지 않은 문의가 있음을 알린다.', () => {
+    renderButton({ path: '/challenge', hasUnread: true });
+
+    fireEvent.click(
+      screen.getByLabelText('1:1 채팅 문의 (읽지 않은 문의 있음)'),
+    );
+
+    expect(
+      screen.queryByRole('button', { name: '채팅 (읽지 않은 문의 있음)' }),
+    ).not.toBeNull();
   });
 });

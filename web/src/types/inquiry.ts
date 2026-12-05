@@ -30,3 +30,12 @@ export const INQUIRY_ROOM_STATUS_BADGE_VARIANTS: Record<
   DONE: 'default',
   ON_HOLD: 'default',
 };
+
+/**
+ * PC 문의 플로팅 패널에서 보여주는 화면이다.
+ */
+export type InquiryPanelView =
+  | { type: 'home' }
+  | { type: 'list' }
+  | { type: 'room'; roomId: number }
+  | { type: 'new' };
