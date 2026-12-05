@@ -1,14 +1,12 @@
-import { theme } from '@bombom/shared';
 import { ChevronIcon, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useRef } from 'react';
 import { useElementHeight } from '../hooks/useElementHeight';
 import { useKeyboardInset } from '../hooks/useKeyboardInset';
+import InquiryResponseTimeNotice from '@/components/InquiryResponseTimeNotice/InquiryResponseTimeNotice';
 import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
-import { textIconSize } from '@/libs/webview/appFontScale';
 import type { CSSProperties, PropsWithChildren, ReactNode } from 'react';
-import ClockIcon from '#/assets/svg/clock.svg';
 
 interface KeyboardInsetStyle extends CSSProperties {
   '--keyboard-inset'?: string;
@@ -59,11 +57,7 @@ const InquiryChatLayout = ({
 
         {header && <HeaderRow>{header}</HeaderRow>}
 
-        <ResponseTimeNotice>
-          {/* clock.svg는 stroke 색이 하드코딩되어 있어 color 대신 stroke로 덮어쓴다 */}
-          <ClockIcon stroke={theme.colors.textTertiary} />
-          평일 10:00-18:00 운영, 보통 1영업일 안에 답변드려요
-        </ResponseTimeNotice>
+        <InquiryResponseTimeNotice />
       </Header>
 
       {children}
@@ -132,22 +126,6 @@ const HeaderRow = styled.div`
   gap: 8px;
   align-items: center;
   justify-content: space-between;
-`;
-
-const ResponseTimeNotice = styled.p`
-  margin-top: 4px;
-
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  justify-content: center;
-
-  color: ${({ theme }) => theme.colors.textTertiary};
-  font: ${({ theme }) => theme.fonts.t3Regular};
-
-  svg {
-    ${textIconSize(16)}
-  }
 `;
 
 const FooterSpacer = styled.div<{ height: number }>`

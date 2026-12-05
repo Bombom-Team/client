@@ -4,9 +4,13 @@ import type { InquiryRoom } from '@/types/inquiry';
 
 interface InquiryRoomListContentProps {
   rooms: InquiryRoom[];
+  onSelectRoom?: (roomId: number) => void;
 }
 
-const InquiryRoomListContent = ({ rooms }: InquiryRoomListContentProps) => {
+const InquiryRoomListContent = ({
+  rooms,
+  onSelectRoom,
+}: InquiryRoomListContentProps) => {
   if (rooms.length === 0) {
     return <EmptyState>아직 문의 내역이 없어요</EmptyState>;
   }
@@ -14,7 +18,11 @@ const InquiryRoomListContent = ({ rooms }: InquiryRoomListContentProps) => {
   return (
     <RoomList>
       {rooms.map((room) => (
-        <InquiryRoomListItem key={room.id} room={room} />
+        <InquiryRoomListItem
+          key={room.id}
+          room={room}
+          onSelect={onSelectRoom}
+        />
       ))}
     </RoomList>
   );

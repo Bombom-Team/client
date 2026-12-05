@@ -190,10 +190,11 @@ const Bubble = styled.div<{
 }>`
   width: ${({ hasImages }) => (hasImages ? '272px' : 'fit-content')};
 
-  /* 어드민 답변은 길어지기 쉬워 폭을 넓게 쓰되, 반대편 끝에 닿지 않도록 여백을 남긴다 */
+  /* 어드민 답변은 길어지기 쉬워 폭을 넓게 쓰되, 반대편 끝에 닿지 않도록 여백을 남긴다.
+     내 메시지는 PC 플로팅 패널처럼 좁은 곳에서도 삭제 버튼이 밀려나지 않도록 줄 폭을 넘지 않게 한다. */
   max-width: ${({ isOwnMessage, isMobile }) => {
     if (!isOwnMessage) return 'calc(100% - 80px)';
-    return isMobile ? 'calc(100% - 60px)' : '520px';
+    return isMobile ? 'calc(100% - 60px)' : 'min(520px, calc(100% - 60px))';
   }};
   padding: 12px 16px;
   border-radius: ${({ isOwnMessage }) =>

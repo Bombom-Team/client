@@ -9,7 +9,9 @@ import {
   INQUIRY_ROOM_STATUS_LABELS,
 } from '@/types/inquiry';
 import { convertRelativeTime } from '@/utils/date';
+import { isModifiedClick } from '@/utils/mouseEvent';
 import type { InquiryRoom } from '@/types/inquiry';
+import type { MouseEvent } from 'react';
 
 const IMAGE_ONLY_MESSAGE = '사진을 보냈습니다.';
 const MY_MESSAGE_SENDER_NAME = '나';
@@ -18,9 +20,13 @@ const UNREAD_LABEL = '읽지 않은 메시지 있음';
 
 interface InquiryRoomListItemProps {
   room: InquiryRoom;
+  onSelect?: (roomId: number) => void;
 }
 
-const InquiryRoomListItem = ({ room }: InquiryRoomListItemProps) => {
+/**
+ * onSelect를 넘기면 문의 화면으로 이동하지 않고 콜백으로 채팅방을 알린다(PC 플로팅 패널).
+ */
+const InquiryRoomListItem = ({ room, onSelect }: InquiryRoomListItemProps) => {
   const device = useDevice();
   const isMobile = device !== 'pc';
   const matchRoute = useMatchRoute();
@@ -42,9 +48,19 @@ const InquiryRoomListItem = ({ room }: InquiryRoomListItemProps) => {
       : (lastMessage?.adminNickname ?? ADMIN_FALLBACK_NAME);
   const listDate = lastMessage?.createdAt ?? room.createdAt;
 
+  // 새 탭으로 열기 같은 수정 키 클릭은 링크 기본 동작에 맡기고, 일반 클릭만 콜백으로 처리한다.
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!onSelect || room.id === undefined) return;
+    if (isModifiedClick(event)) return;
+
+    event.preventDefault();
+    onSelect(room.id);
+  };
+
   return (
     <Container
       to={`/support/inquiry/${room.id}`}
+      onClick={handleClick}
       isSelected={isSelected}
       isMobile={isMobile}
     >
