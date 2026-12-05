@@ -1,8 +1,11 @@
 import styled from '@emotion/styled';
 import ChallengeCard from './ChallengeCard';
+import CountUpNumber from './CountUpNumber';
 import CoverRanking from './CoverRanking';
 import StopwatchIcon from './StopwatchIcon';
+import { STAMP_PRESS } from '../constants/keyframes';
 import { LITERACY_COLORS, LITERACY_FONTS } from '../constants/style';
+import { useCountUp } from '../hooks/useCountUp';
 import { getChallengerCount } from '../utils/getChallengerCount';
 import type {
   GetLiteracyQuizChallengeResponse,
@@ -27,6 +30,9 @@ const QuizCover = ({
   onStart,
 }: QuizCoverProps) => {
   const challengerCount = getChallengerCount(summary);
+  const { value: countedValue, isDone: isCounted } = useCountUp({
+    target: challengerCount,
+  });
 
   return (
     <Container>
@@ -63,9 +69,15 @@ const QuizCover = ({
                 <ParticipantLabel>응시 인원</ParticipantLabel>
                 <ParticipantValue>
                   <ParticipantNumber>
-                    {challengerCount.toLocaleString('ko-KR')}
+                    <CountUpNumber
+                      value={countedValue}
+                      finalValue={challengerCount}
+                    />
                   </ParticipantNumber>
                   명
+                  <StampSlot>
+                    {isCounted && <Stamp aria-hidden="true">돌파!</Stamp>}
+                  </StampSlot>
                 </ParticipantValue>
               </ParticipantRow>
             )}
@@ -244,6 +256,37 @@ const ParticipantValue = styled.span`
 const ParticipantNumber = styled.b`
   color: ${LITERACY_COLORS.stamp};
   font: 400 6.4cqw/1 ${LITERACY_FONTS.display};
+`;
+
+// 도장은 칸 높이를 바꾸지 않도록 폭만 차지하고, 숫자 줄 가운데에 겹쳐 찍는다.
+const StampSlot = styled.span`
+  position: relative;
+  width: 10cqw;
+  margin-left: 1cqw;
+
+  align-self: center;
+`;
+
+// 다 센 순간 나타나며 찍힌다. 동작 감소 설정이면 페이지 공통 규칙이 움직임을 없앤다.
+const Stamp = styled.span`
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 10cqw;
+  height: 10cqw;
+  margin-top: calc(10cqw / -2);
+  border: 0.6cqw solid ${LITERACY_COLORS.stamp};
+  border-radius: 50%;
+
+  display: grid;
+
+  color: ${LITERACY_COLORS.stamp};
+  font: 800 2.5cqw/1 ${LITERACY_FONTS.serif};
+
+  animation: ${STAMP_PRESS} 0.22s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+
+  place-items: center;
+  transform: rotate(-14deg);
 `;
 
 const Bottom = styled.div`
