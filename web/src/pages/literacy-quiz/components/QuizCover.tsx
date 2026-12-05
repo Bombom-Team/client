@@ -57,6 +57,17 @@ const QuizCover = ({
             <InfoCell>
               <InfoNumber>5</InfoNumber>분
             </InfoCell>
+            {participantCount > 0 && (
+              <ParticipantRow>
+                <ParticipantLabel>응시 인원</ParticipantLabel>
+                <ParticipantValue>
+                  <ParticipantNumber>
+                    {participantCount.toLocaleString('ko-KR')}
+                  </ParticipantNumber>
+                  명
+                </ParticipantValue>
+              </ParticipantRow>
+            )}
           </InfoRow>
           {!challenge && <CoverRanking ranking={ranking} />}
         </Paper>
@@ -67,11 +78,7 @@ const QuizCover = ({
           <StopwatchIcon />
           <StartTime>5:00</StartTime>
         </StartButton>
-        <Hint>
-          {participantCount > 0 &&
-            `${participantCount.toLocaleString('ko-KR')}명이 도전했어요 · `}
-          시작하면 바로 5분 타이머가 돌아가요
-        </Hint>
+        <Hint>시작하면 바로 5분 타이머가 돌아가요</Hint>
       </Bottom>
     </Container>
   );
@@ -200,6 +207,42 @@ const InfoCell = styled.span`
 
 const InfoNumber = styled.b`
   font: 400 8cqw/1 ${LITERACY_FONTS.display};
+`;
+
+// 안내 표의 두 칸 아래로 이어지는 한 줄
+const ParticipantRow = styled.div`
+  border-top: 1.5px solid ${LITERACY_COLORS.ink};
+
+  display: grid;
+
+  grid-column: 1 / -1;
+  grid-template-columns: 21cqw 1fr;
+`;
+
+const ParticipantLabel = styled.span`
+  padding: 2cqw 0;
+  border-right: 1px solid ${LITERACY_COLORS.ink};
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: ${LITERACY_COLORS.paperLabel};
+  font: 800 3.2cqw ${LITERACY_FONTS.head};
+  letter-spacing: 0.06em;
+`;
+
+const ParticipantValue = styled.span`
+  padding: 1.6cqw 4cqw;
+
+  display: flex;
+  gap: 1cqw;
+  align-items: baseline;
+`;
+
+const ParticipantNumber = styled.b`
+  color: ${LITERACY_COLORS.stamp};
+  font: 400 6.4cqw/1 ${LITERACY_FONTS.display};
 `;
 
 const Bottom = styled.div`

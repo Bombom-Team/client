@@ -150,9 +150,10 @@ function LiteracyPage() {
   const isPC = device === 'pc' && platform === 'WEB';
   const attemptCode = attempt?.attemptCode ?? '';
 
+  // 시작 화면 안내 표의 '응시 인원'에 쓴다.
   const { data: summary } = useQuery({
     ...queries.literacyQuizSummary(),
-    enabled: phase === 'cover' && !isPC,
+    enabled: phase === 'cover',
   });
   // 시작 화면은 시험지 안에 10위까지 순위표를 보여 준다.
   const { data: coverRanking } = useQuery({
@@ -333,6 +334,7 @@ function LiteracyPage() {
         <PcHeader />
         {phase === 'cover' && (
           <PcQuizCover
+            summary={summary}
             ranking={coverRanking}
             challenge={challenge}
             isStarting={isStarting}
