@@ -27,6 +27,7 @@
     ".": "./src/core/index.ts",
     "./core": "./src/core/index.ts",
     "./ui-web": "./src/ui-web/index.ts",
+    "./ui-web/notice-body-styles": "./src/ui-web/styles/noticeBodyStyles.ts",
     "./theme": "./src/core/theme.ts",
     "./webview": "./src/core/webview.ts",
     "./apis": "./src/core/apis/index.ts",
