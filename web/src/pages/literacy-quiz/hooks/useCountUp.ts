@@ -36,13 +36,14 @@ export const useCountUp = ({ target }: UseCountUpParams) => {
     const step = (now: number) => {
       startedAt ??= now;
       const progress = Math.min(1, (now - startedAt) / COUNT_UP_DURATION_MS);
-      setValue(Math.round(target * easeOutCubic(progress)));
-
       if (progress < 1) {
+        // 내림으로 세어 최종 숫자는 마지막 프레임에만 나온다. 숫자가 멈추는 순간 도장도 함께 찍힌다.
+        setValue(Math.floor(target * easeOutCubic(progress)));
         frameId = requestAnimationFrame(step);
         return;
       }
       hasPlayedRef.current = true;
+      setValue(target);
       setIsDone(true);
     };
 
