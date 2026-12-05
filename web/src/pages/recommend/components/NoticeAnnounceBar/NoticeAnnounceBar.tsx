@@ -36,7 +36,12 @@ const NoticeAnnounceBar = ({ notice }: { notice: NoticeAnnounceBarProps }) => {
       checked={announceChecked}
       onChangeChecked={setAnnounceChecked}
       onClose={handleCloseAnnounce}
-      onClick={() => navigate({ to: '/notice' })}
+      onClick={() =>
+        navigate({
+          to: '/notice/$noticeId',
+          params: { noticeId: String(notice.noticeId) },
+        })
+      }
     />
   );
 };
