@@ -29,10 +29,12 @@ import {
 } from '@/apis/newsletters/newsletters.query';
 import { Button } from '@/components/Button';
 import { Layout } from '@/components/Layout';
+import TranslationEditor from '@/components/TranslationEditor';
 import {
   type NewsletterCategoryType,
   PREVIOUS_STRATEGY_LABELS,
 } from '@/types/newsletter';
+import { newsletterFields, translationChanges } from '@/types/translation';
 
 export const Route = createFileRoute('/_admin/newsletters/$newsletterId/edit')({
   component: NewsletterEditPage,
@@ -40,6 +42,10 @@ export const Route = createFileRoute('/_admin/newsletters/$newsletterId/edit')({
 
 function NewsletterEditPage() {
   const { newsletterId } = useParams({ from: Route.id });
+  return <NewsletterEditForm key={newsletterId} newsletterId={newsletterId} />;
+}
+
+function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: newsletter } = useSuspenseQuery(
@@ -48,6 +54,8 @@ function NewsletterEditPage() {
   const { data: categories = [] } = useQuery(categoriesQueries.list());
   const { mutate: updateNewsletter, isPending } = useUpdateNewsletter();
 
+  const [original] = useState(() => newsletter.translations ?? []);
+  const [rows, setRows] = useState(original);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -109,6 +117,7 @@ function NewsletterEditPage() {
       {
         id: Number(newsletterId),
         ...formData,
+        translations: translationChanges(original, rows, newsletterFields),
         category: formData.category as string,
       },
       {
@@ -327,6 +336,12 @@ function NewsletterEditPage() {
             )}
           </Section>
 
+          <TranslationEditor
+            rows={rows}
+            fields={newsletterFields}
+            labels={['이름', '설명']}
+            onChange={setRows}
+          />
           <Footer>
             <Button
               type="button"

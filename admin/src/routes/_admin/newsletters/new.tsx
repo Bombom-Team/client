@@ -18,10 +18,16 @@ import { categoriesQueries } from '@/apis/categories/categories.query';
 import { useCreateNewsletter } from '@/apis/newsletters/newsletters.query';
 import { Button } from '@/components/Button';
 import { Layout } from '@/components/Layout';
+import TranslationEditor from '@/components/TranslationEditor';
 import {
   type NewsletterCategoryType,
   PREVIOUS_STRATEGY_LABELS,
 } from '@/types/newsletter';
+import {
+  newsletterFields,
+  translationChanges,
+  type NewsletterTranslation,
+} from '@/types/translation';
 
 export const Route = createFileRoute('/_admin/newsletters/new')({
   component: NewsletterCreatePage,
@@ -43,6 +49,7 @@ function NewsletterCreatePage() {
   const { data: categories = [] } = useQuery(categoriesQueries.list());
   const { mutate: createNewsletter, isPending } = useCreateNewsletter();
 
+  const [rows, setRows] = useState<NewsletterTranslation[]>([]);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -81,6 +88,7 @@ function NewsletterCreatePage() {
     createNewsletter(
       {
         ...formData,
+        translations: translationChanges([], rows, newsletterFields),
         category: formData.category as string,
       },
       {
@@ -296,6 +304,12 @@ function NewsletterCreatePage() {
             )}
           </Section>
 
+          <TranslationEditor
+            rows={rows}
+            fields={newsletterFields}
+            labels={['이름', '설명']}
+            onChange={setRows}
+          />
           <Footer>
             <Button
               type="button"
