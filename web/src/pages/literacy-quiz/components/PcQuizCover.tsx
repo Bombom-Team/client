@@ -2,6 +2,7 @@ import styled from '@emotion/styled';
 import ChallengeCard from './ChallengeCard';
 import CoverRanking from './CoverRanking';
 import { LITERACY_COLORS, LITERACY_FONTS } from '../constants/style';
+import { getChallengerCount } from '../utils/getChallengerCount';
 import type {
   GetLiteracyQuizChallengeResponse,
   GetLiteracyQuizRankingResponse,
@@ -25,7 +26,7 @@ const PcQuizCover = ({
   isStarting,
   onStart,
 }: PcQuizCoverProps) => {
-  const participantCount = summary?.participantCount ?? 0;
+  const challengerCount = getChallengerCount(summary);
 
   return (
     <Container>
@@ -58,12 +59,12 @@ const PcQuizCover = ({
           <InfoCell>
             <InfoNumber>5</InfoNumber>분
           </InfoCell>
-          {participantCount > 0 && (
+          {challengerCount > 0 && (
             <ParticipantRow>
               <ParticipantLabel>응시 인원</ParticipantLabel>
               <ParticipantValue>
                 <ParticipantNumber>
-                  {participantCount.toLocaleString('ko-KR')}
+                  {challengerCount.toLocaleString('ko-KR')}
                 </ParticipantNumber>
                 명
               </ParticipantValue>

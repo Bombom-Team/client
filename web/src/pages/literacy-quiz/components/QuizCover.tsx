@@ -3,6 +3,7 @@ import ChallengeCard from './ChallengeCard';
 import CoverRanking from './CoverRanking';
 import StopwatchIcon from './StopwatchIcon';
 import { LITERACY_COLORS, LITERACY_FONTS } from '../constants/style';
+import { getChallengerCount } from '../utils/getChallengerCount';
 import type {
   GetLiteracyQuizChallengeResponse,
   GetLiteracyQuizRankingResponse,
@@ -25,7 +26,7 @@ const QuizCover = ({
   isStarting,
   onStart,
 }: QuizCoverProps) => {
-  const participantCount = summary?.participantCount ?? 0;
+  const challengerCount = getChallengerCount(summary);
 
   return (
     <Container>
@@ -57,12 +58,12 @@ const QuizCover = ({
             <InfoCell>
               <InfoNumber>5</InfoNumber>분
             </InfoCell>
-            {participantCount > 0 && (
+            {challengerCount > 0 && (
               <ParticipantRow>
                 <ParticipantLabel>응시 인원</ParticipantLabel>
                 <ParticipantValue>
                   <ParticipantNumber>
-                    {participantCount.toLocaleString('ko-KR')}
+                    {challengerCount.toLocaleString('ko-KR')}
                   </ParticipantNumber>
                   명
                 </ParticipantValue>
