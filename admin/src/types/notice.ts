@@ -1,8 +1,11 @@
+import type { NoticeTranslation } from './translation';
+
 export type NoticeCategoryType = 'NOTICE' | 'UPDATE' | 'EVENT' | 'CHECK';
 
 export type NoticeVisibility = 'PUBLIC' | 'PRIVATE';
 
 export interface Notice {
+  translations?: NoticeTranslation[];
   id: number;
   title: string;
   content?: string;

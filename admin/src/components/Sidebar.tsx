@@ -1,7 +1,9 @@
 import styled from '@emotion/styled';
 import { Link, useRouterState } from '@tanstack/react-router';
 import {
+  FiActivity,
   FiBarChart2,
+  FiExternalLink,
   FiBell,
   FiCalendar,
   FiCode,
@@ -20,6 +22,11 @@ import {
 export const Sidebar = () => {
   const router = useRouterState();
   const currentPath = router.location.pathname;
+  const isProductionAdmin = window.location.hostname === 'admin.bombom.news';
+  const showMonitoring = isProductionAdmin || import.meta.env.DEV;
+  const monitoringUrl = isProductionAdmin
+    ? '/monitoring/'
+    : 'https://admin.bombom.news/monitoring/';
 
   return (
     <SidebarContainer>
@@ -31,6 +38,19 @@ export const Sidebar = () => {
           <FiHome />
           <span>대시보드</span>
         </NavItem>
+        {showMonitoring && (
+          <ExternalNavItem
+            $isActive={false}
+            href={monitoringUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="모니터링 (새 탭에서 열기)"
+          >
+            <FiActivity />
+            <span>모니터링</span>
+            <FiExternalLink aria-hidden="true" />
+          </ExternalNavItem>
+        )}
         <NavItem
           to="/notifications"
           $isActive={currentPath.startsWith('/notifications')}
@@ -140,8 +160,12 @@ const LogoText = styled.h1`
 `;
 
 const Nav = styled.nav`
+  min-height: 0;
   padding: ${({ theme }) => theme.spacing.md};
+
   flex: 1;
+
+  overflow-y: auto;
 `;
 
 const NavItem = styled(Link, {
@@ -173,6 +197,8 @@ const NavItem = styled(Link, {
     font-size: ${({ theme }) => theme.fontSize.xl};
   }
 `;
+
+const ExternalNavItem = NavItem.withComponent('a');
 
 const Footer = styled.div`
   padding: ${({ theme }) => theme.spacing.lg};
