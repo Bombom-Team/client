@@ -1,16 +1,27 @@
 import { theme } from '@bombom/shared/theme';
-import { Accordion } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
 import { queries } from '@/apis/queries';
-import Badge from '@/components/Badge/Badge';
 import EmptyNoticeCard from '@/pages/notice/components/EmptyNoticeCard';
-import NoticeContent from '@/pages/notice/components/NoticeContent';
+import NoticeCategoryFilter from '@/pages/notice/components/NoticeCategoryFilter';
+import NoticeListItem from '@/pages/notice/components/NoticeListItem';
+import NoticeListItemSkeleton from '@/pages/notice/components/NoticeListItemSkeleton';
+import {
+  NOTICE_LIST_SIZE,
+  type NoticeCategory,
+} from '@/pages/notice/constants/notice';
+import { isNoticeCategory } from '@/pages/notice/utils/noticeCategory';
 import MenuIcon from '#/assets/svg/menu.svg';
 
+const SKELETON_COUNT = 5;
+
 export const Route = createFileRoute('/_bombom/_main/notice')({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { category?: NoticeCategory } => ({
+    category: isNoticeCategory(search.category) ? search.category : undefined,
+  }),
   head: () => ({
     meta: [
       {
@@ -26,20 +37,44 @@ export const Route = createFileRoute('/_bombom/_main/notice')({
 });
 
 function NoticePage() {
-  const { data: notices } = useQuery(queries.notices());
-
-  const [openNoticeId, setOpenNoticeId] = useState<number | null | undefined>(
-    null,
+  const { category } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const { data: notices, isLoading } = useQuery(
+    queries.notices({ size: NOTICE_LIST_SIZE }),
+  );
+  const { data: representativeNotice } = useQuery(
+    queries.representativeNotice(),
   );
 
-  useEffect(() => {
-    if (notices?.content?.length) {
-      setOpenNoticeId(notices?.content[0]?.noticeId);
-    }
-  }, [notices]);
+  const noticeList = notices?.content ?? [];
+  const categoryCounts = noticeList.reduce<
+    Partial<Record<NoticeCategory, number>>
+  >(
+    (counts, { categoryName }) =>
+      isNoticeCategory(categoryName)
+        ? { ...counts, [categoryName]: (counts[categoryName] ?? 0) + 1 }
+        : counts,
+    {},
+  );
 
-  const handleToggle = (noticeId: number) => {
-    setOpenNoticeId((prev) => (prev === noticeId ? null : noticeId));
+  // 대표 공지는 상단에 고정하고 아래 목록에서는 뺀다
+  const pinnedNotice =
+    representativeNotice &&
+    (!category || representativeNotice.categoryName === category)
+      ? representativeNotice
+      : undefined;
+  const filteredNotices = noticeList.filter(
+    ({ noticeId, categoryName }) =>
+      noticeId !== pinnedNotice?.noticeId &&
+      (!category || categoryName === category),
+  );
+
+  const isEmpty = !isLoading && noticeList.length === 0 && !pinnedNotice;
+  const isFilteredEmpty =
+    !isLoading && !isEmpty && !pinnedNotice && filteredNotices.length === 0;
+
+  const handleCategorySelect = (nextCategory?: NoticeCategory) => {
+    navigate({ search: { category: nextCategory }, replace: true });
   };
 
   return (
@@ -51,46 +86,47 @@ function NoticePage() {
         <Title>공지사항</Title>
       </TitleWrapper>
 
-      <ContentWrapper>
-        {notices?.content?.length === 0 && <EmptyNoticeCard />}
-        {notices?.content?.map((content) => {
-          const isOpen = openNoticeId === content.noticeId;
+      {isEmpty ? (
+        <EmptyNoticeCard />
+      ) : (
+        <>
+          <NoticeCategoryFilter
+            totalCount={noticeList.length}
+            categoryCounts={categoryCounts}
+            selectedCategory={category}
+            onSelect={handleCategorySelect}
+          />
 
-          return (
-            <Accordion key={content.noticeId}>
-              <Accordion.Header
-                isOpen={isOpen}
-                onToggle={() => handleToggle(content.noticeId)}
-              >
-                <HeaderTextWrapper>
-                  <Badge text={content.categoryName} variant="outlineDefault" />
-                  <AccordionTitle>{content.title}</AccordionTitle>
-                  <AccordionDescription>
-                    {content.createdAt.split('T')[0]}
-                  </AccordionDescription>
-                </HeaderTextWrapper>
-              </Accordion.Header>
+          <NoticeList>
+            {isLoading &&
+              Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                <NoticeListItemSkeleton key={index} />
+              ))}
+            {pinnedNotice && <NoticeListItem notice={pinnedNotice} isPinned />}
+            {filteredNotices.map((notice) => (
+              <NoticeListItem key={notice.noticeId} notice={notice} />
+            ))}
+          </NoticeList>
 
-              <Accordion.Content isOpen={isOpen}>
-                <NoticeContent content={content.content} />
-              </Accordion.Content>
-            </Accordion>
-          );
-        })}
-      </ContentWrapper>
+          {isFilteredEmpty && (
+            <FilteredEmptyText>
+              이 카테고리의 공지가 아직 없어요
+            </FilteredEmptyText>
+          )}
+        </>
+      )}
     </Container>
   );
 }
 
 const Container = styled.div`
   width: 100%;
-  max-width: 1280px;
+  max-width: 700px;
   margin: 0 auto;
 
   display: flex;
   gap: 24px;
   flex-direction: column;
-  align-items: flex-start;
 
   box-sizing: border-box;
 `;
@@ -103,7 +139,6 @@ const TitleWrapper = styled.div`
   display: flex;
   gap: 8px;
   align-items: center;
-  justify-content: center;
 `;
 
 const TitleIconBox = styled.div`
@@ -123,25 +158,15 @@ const Title = styled.h1`
   font: ${({ theme }) => theme.fonts.t11Bold};
 `;
 
-const ContentWrapper = styled.div`
-  width: 100%;
-
+const NoticeList = styled.ul`
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  align-self: stretch;
 `;
 
-const HeaderTextWrapper = styled.div`
-  display: flex;
-  gap: 8px;
-  flex-direction: column;
-`;
+const FilteredEmptyText = styled.p`
+  padding: 40px 0;
 
-const AccordionTitle = styled.span`
-  font: ${({ theme }) => theme.fonts.t6Bold};
-`;
-
-const AccordionDescription = styled.span`
-  font: ${({ theme }) => theme.fonts.t3Regular};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t6Regular};
+  text-align: center;
 `;
