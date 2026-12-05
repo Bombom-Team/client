@@ -55,6 +55,7 @@ function NewsletterCreatePage() {
     description: '',
     imageUrl: '',
     email: '',
+    verificationEmails: '',
     category: '' as NewsletterCategoryType | '',
     mainPageUrl: '',
     subscribeUrl: '',
@@ -89,6 +90,10 @@ function NewsletterCreatePage() {
       {
         ...formData,
         translations: translationChanges([], rows, newsletterFields),
+        verificationEmails: formData.verificationEmails
+          .split(',')
+          .map((email) => email.trim())
+          .filter(Boolean),
         category: formData.category as string,
       },
       {
@@ -184,6 +189,18 @@ function NewsletterCreatePage() {
                 onChange={handleChange}
                 placeholder="sender@example.com"
                 required
+              />
+            </FormGroup>
+            <FormGroup>
+              <Label htmlFor="verificationEmails">인증 메일 발신 주소</Label>
+              <Input
+                id="verificationEmails"
+                name="verificationEmails"
+                type="email"
+                multiple
+                value={formData.verificationEmails}
+                onChange={handleChange}
+                placeholder="주소가 여러 개면 쉼표로 구분하세요"
               />
             </FormGroup>
             <FormGroup>

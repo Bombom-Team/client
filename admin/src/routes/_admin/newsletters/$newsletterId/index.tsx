@@ -156,6 +156,10 @@ function NewsletterDetailView() {
             <Label>발송자 이메일</Label>
             <Value>{newsletter.email}</Value>
           </GridItem>
+          <GridItem>
+            <Label>인증 메일 발신 주소</Label>
+            <Value>{newsletter.verificationEmails?.join(', ') || '등록된 주소 없음'}</Value>
+          </GridItem>
         </GridContainer>
 
         <Divider />

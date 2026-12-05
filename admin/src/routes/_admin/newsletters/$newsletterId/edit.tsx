@@ -61,6 +61,7 @@ function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
     description: '',
     imageUrl: '',
     email: '',
+    verificationEmails: '',
     category: '' as NewsletterCategoryType | '',
     mainPageUrl: '',
     subscribeUrl: '',
@@ -81,6 +82,7 @@ function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
         description: newsletter.description,
         imageUrl: newsletter.imageUrl,
         email: newsletter.email,
+        verificationEmails: newsletter.verificationEmails?.join(', ') ?? '',
         category: newsletter.categoryName || '',
         mainPageUrl: newsletter.mainPageUrl,
         subscribeUrl: newsletter.subscribeUrl,
@@ -118,6 +120,10 @@ function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
         id: Number(newsletterId),
         ...formData,
         translations: translationChanges(original, rows, newsletterFields),
+        verificationEmails: formData.verificationEmails
+          .split(',')
+          .map((email) => email.trim())
+          .filter(Boolean),
         category: formData.category as string,
       },
       {
@@ -216,6 +222,18 @@ function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
                 onChange={handleChange}
                 placeholder="sender@example.com"
                 required
+              />
+            </FormGroup>
+            <FormGroup>
+              <Label htmlFor="verificationEmails">인증 메일 발신 주소</Label>
+              <Input
+                id="verificationEmails"
+                name="verificationEmails"
+                type="email"
+                multiple
+                value={formData.verificationEmails}
+                onChange={handleChange}
+                placeholder="주소가 여러 개면 쉼표로 구분하세요"
               />
             </FormGroup>
             <FormGroup>
