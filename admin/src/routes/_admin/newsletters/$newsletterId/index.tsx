@@ -158,7 +158,11 @@ function NewsletterDetailView() {
           </GridItem>
           <GridItem>
             <Label>인증 메일 발신 주소</Label>
-            <Value>{newsletter.verificationEmails?.join(', ') || '등록된 주소 없음'}</Value>
+            <Value>
+              {Array.isArray(newsletter.verificationEmails)
+                ? newsletter.verificationEmails.join(', ') || '등록된 주소 없음'
+                : 'API에서 인증 주소 정보를 제공하지 않습니다'}
+            </Value>
           </GridItem>
         </GridContainer>
 

@@ -120,10 +120,12 @@ function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
         id: Number(newsletterId),
         ...formData,
         translations: translationChanges(original, rows, newsletterFields),
-        verificationEmails: formData.verificationEmails
-          .split(',')
-          .map((email) => email.trim())
-          .filter(Boolean),
+        verificationEmails: Array.isArray(newsletter?.verificationEmails)
+          ? formData.verificationEmails
+              .split(',')
+              .map((email) => email.trim())
+              .filter(Boolean)
+          : undefined,
         category: formData.category as string,
       },
       {
@@ -231,9 +233,14 @@ function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
                 name="verificationEmails"
                 type="email"
                 multiple
+                disabled={!Array.isArray(newsletter?.verificationEmails)}
                 value={formData.verificationEmails}
                 onChange={handleChange}
-                placeholder="주소가 여러 개면 쉼표로 구분하세요"
+                placeholder={
+                  Array.isArray(newsletter?.verificationEmails)
+                    ? '주소가 여러 개면 쉼표로 구분하세요'
+                    : 'API에서 인증 주소 정보를 제공하지 않습니다'
+                }
               />
             </FormGroup>
             <FormGroup>
