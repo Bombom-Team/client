@@ -1,31 +1,17 @@
-import { sendMessageToRN, isWebView } from '@bombom/shared/ui-web';
-import html2canvas from 'html2canvas';
-import { useRef } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useSaveElementAsImage } from '@/hooks/useSaveElementAsImage';
 
 export const useCertificateDownload = (nickname?: string) => {
-  const certificateRef = useRef<HTMLDivElement>(null);
+  const { elementRef: certificateRef, saveAsImage } = useSaveElementAsImage();
 
-  const download = async () => {
-    if (!certificateRef.current || !nickname) return;
+  const download = useCallback(async () => {
+    if (!nickname) return;
 
-    const canvas = await html2canvas(certificateRef.current, {
-      scale: window.devicePixelRatio || 1,
-    });
-    const fileName = `${nickname}_수료증.png`;
+    await saveAsImage(`${nickname}_수료증.png`);
+  }, [nickname, saveAsImage]);
 
-    if (isWebView()) {
-      const imageFileBase64 = canvas.toDataURL('image/png');
-      sendMessageToRN({
-        type: 'SAVE_IMAGE',
-        payload: { imageFileBase64, fileName },
-      });
-    } else {
-      const link = document.createElement('a');
-      link.download = fileName;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    }
-  };
-
-  return { certificateRef, download };
+  return useMemo(
+    () => ({ certificateRef, download }),
+    [certificateRef, download],
+  );
 };

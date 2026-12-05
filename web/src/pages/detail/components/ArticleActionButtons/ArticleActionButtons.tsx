@@ -1,6 +1,6 @@
 import { theme } from '@bombom/shared/theme';
 import { ChevronIcon } from '@bombom/shared/ui-web';
-import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+import ReadCompleteCheck from '../ReadCompleteCheck/ReadCompleteCheck';
 import FloatingActionPanel from '@/components/FloatingActionPanel/FloatingActionPanel';
 import ArticleFontSizeControl from '@/pages/detail/components/ArticleFontSizeControl/ArticleFontSizeControl';
 import type { ArticleFontSizePercentage } from '../../constants/articleFontSize';
@@ -32,14 +32,7 @@ const ArticleActionButtons = ({
         ...(isRead
           ? [
               {
-                icon: (
-                  <DotLottieReact
-                    src="/assets/lottie/success-check.lottie"
-                    style={{ width: '32px', height: '32px' }}
-                    loop={false}
-                    autoplay
-                  />
-                ),
+                icon: <ReadCompleteCheck size={32} />,
                 ariaLabel: '아티클 읽기 완료',
               },
             ]
