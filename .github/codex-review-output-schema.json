@@ -46,6 +46,23 @@
         "type": "string"
       }
     },
+    "previous_issues": {
+      "type": "array",
+      "description": "이전 리뷰 REVIEW_META의 open_issues 각각이 이번 head에서 고쳐졌는지. 이전 리뷰가 없으면 생략한다.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "type": "string", "enum": ["resolved", "open"] },
+          "severity": { "type": "string", "enum": ["critical", "major", "minor"] },
+          "file": { "type": "string" },
+          "line": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string" }
+        },
+        "required": ["id", "status", "severity", "file", "line", "title"]
+      }
+    },
     "findings": {
       "type": "array",
       "items": {
