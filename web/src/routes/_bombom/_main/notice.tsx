@@ -1,4 +1,5 @@
 import { theme } from '@bombom/shared/theme';
+import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
@@ -39,9 +40,12 @@ export const Route = createFileRoute('/_bombom/_main/notice')({
 function NoticePage() {
   const { category } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { data: notices, isLoading } = useQuery(
-    queries.notices({ size: NOTICE_LIST_SIZE }),
-  );
+  const {
+    data: notices,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery(queries.notices({ size: NOTICE_LIST_SIZE }));
   const { data: representativeNotice } = useQuery(
     queries.representativeNotice(),
   );
@@ -69,12 +73,18 @@ function NoticePage() {
       (!category || categoryName === category),
   );
 
-  const isEmpty = !isLoading && noticeList.length === 0 && !pinnedNotice;
+  // 빈 목록 안내는 조회에 성공했을 때만 보여준다
+  const isFetchFailed = isError && !notices;
+  const isEmpty = !!notices && noticeList.length === 0 && !pinnedNotice;
   const isFilteredEmpty =
-    !isLoading && !isEmpty && !pinnedNotice && filteredNotices.length === 0;
+    !!notices && !isEmpty && !pinnedNotice && filteredNotices.length === 0;
 
   const handleCategorySelect = (nextCategory?: NoticeCategory) => {
     navigate({ search: { category: nextCategory }, replace: true });
+  };
+
+  const handleRetryClick = () => {
+    refetch();
   };
 
   return (
@@ -86,9 +96,18 @@ function NoticePage() {
         <Title>공지사항</Title>
       </TitleWrapper>
 
-      {isEmpty ? (
-        <EmptyNoticeCard />
-      ) : (
+      {isFetchFailed && (
+        <FetchErrorWrapper role="alert">
+          <FetchErrorText>공지사항을 불러오지 못했어요</FetchErrorText>
+          <Button variant="outlined" onClick={handleRetryClick}>
+            다시 시도
+          </Button>
+        </FetchErrorWrapper>
+      )}
+
+      {isEmpty && <EmptyNoticeCard />}
+
+      {!isFetchFailed && !isEmpty && (
         <>
           <NoticeCategoryFilter
             totalCount={noticeList.length}
@@ -161,6 +180,20 @@ const Title = styled.h1`
 const NoticeList = styled.ul`
   display: flex;
   flex-direction: column;
+`;
+
+const FetchErrorWrapper = styled.div`
+  padding: 40px 0;
+
+  display: flex;
+  gap: 16px;
+  flex-direction: column;
+  align-items: center;
+`;
+
+const FetchErrorText = styled.p`
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t6Regular};
 `;
 
 const FilteredEmptyText = styled.p`
