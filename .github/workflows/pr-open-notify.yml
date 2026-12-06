@@ -40,7 +40,7 @@ jobs:
         with:
           configuration-path: .github/auto_assign_frontend.yml
 
-      # notify_ids.json frontend 그룹 상위 2명 기반 멘션 구성
+      # notify_ids.json frontend 그룹(첫 묶음) 기반 멘션 구성
       - name: Load Reviewers from JSON
         id: get-reviewers
         uses: actions/github-script@v6
@@ -49,7 +49,7 @@ jobs:
             const fs = require('fs');
             const mapping = JSON.parse(fs.readFileSync('.github/notify_ids.json', 'utf8'));
             const members = Object.keys(mapping);
-            const frontends = members.slice(0, 2);
+            const frontends = members.slice(0, 1);
 
             const author = context.payload.pull_request.user.login;
             const filtered = frontends.filter(member => member !== author);
