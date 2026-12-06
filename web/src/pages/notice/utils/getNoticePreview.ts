@@ -28,5 +28,8 @@ const readText = (content: string) => {
   }
 };
 
+// 이모지가 반쪽으로 잘리지 않도록 코드 포인트 단위로 자른다
 export const getNoticePreview = (content: string) =>
-  readText(content).replace(/\s+/g, ' ').trim().slice(0, PREVIEW_MAX_LENGTH);
+  Array.from(readText(content).replace(/\s+/g, ' ').trim())
+    .slice(0, PREVIEW_MAX_LENGTH)
+    .join('');

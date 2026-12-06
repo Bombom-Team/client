@@ -69,4 +69,15 @@ describe('getNoticePreview', () => {
 
     expect(getNoticePreview(content)).toHaveLength(150);
   });
+
+  it('최대 길이 경계에 이모지가 있으면 이모지를 자르지 않는다', () => {
+    const content = createDoc([
+      {
+        type: 'paragraph',
+        content: [{ type: 'text', text: `${'가'.repeat(149)}😀나` }],
+      },
+    ]);
+
+    expect(getNoticePreview(content)).toBe(`${'가'.repeat(149)}😀`);
+  });
 });
