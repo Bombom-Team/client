@@ -1,7 +1,7 @@
 # Review Guidelines
 
 리뷰 에이전트가 **무엇을 어떤 근거로 지적할지** 정하는 리뷰 정책 원본입니다.
-CodeRabbit과 `ai-review-workflow` skill이 이 문서를 읽습니다.
+CodeRabbit, `ai-review-workflow` skill, Claude 자동 리뷰의 검증자(`reviewers/verifier.md`)가 이 문서를 읽습니다.
 
 구현 규칙의 원본은 이 문서가 아닙니다. 규칙 위반을 지적할 때는 아래 원본의 해당 절을
 제목 링크로 인용하고, 규칙 본문을 이 문서에 복제하지 않습니다.
@@ -141,8 +141,8 @@ import 관계가 없는 기능이 깨질 수 있습니다. [화면 공통 구조
 - `**/generated/**`
 - `pnpm-lock.yaml`, `*.lock`
 
-`.coderabbit.yaml`의 `path_filters`는 설정 파일이라 이 문서를 참조할 수 없으므로, 목록을 바꿀 때
-함께 수정합니다.
+`.coderabbit.yaml`의 `path_filters`와 `.github/workflows/claude-pr-review.yml`의 `EXCLUDES`는
+설정 파일이라 이 문서를 참조할 수 없으므로, 목록을 바꿀 때 함께 수정합니다.
 
 ---
 

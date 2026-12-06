@@ -1,14 +1,19 @@
 ---
 name: ai-review-workflow
-description: Manage the Bombom client Claude PR review workflow (채팅 요청과 PR 이벤트 cloud routine 모두 포괄). This skill is the ONLY way to invoke a Claude PR review — the old `/codex-review` slash command and Codex review workflow have been removed. CodeRabbit auto-review is configured separately in `.coderabbit.yaml`. Use this skill whenever the user asks to review a PR with the team's standard format, post review comments, change review behavior, review comment format, inline review style, generated-file exclusions, approve/request-changes behavior, mock-test review output, resolve/unresolved tracking, or to diagnose review Action failures in this repository.
+description: Manage the Bombom client Claude PR review workflow (채팅 요청과 PR 이벤트로 도는 `.github/workflows/claude-pr-review.yml` 모두 포괄). This skill is the only way to request a Claude PR review from chat — the old `/codex-review` slash command and Codex review workflow have been removed. CodeRabbit auto-review is configured separately in `.coderabbit.yaml`. Use this skill whenever the user asks to review a PR with the team's standard format, post review comments, change review behavior, review comment format, inline review style, generated-file exclusions, approve/request-changes behavior, mock-test review output, resolve/unresolved tracking, or to diagnose review Action failures in this repository.
 ---
 
 # PR Review Workflow (skill-only)
 
-이 스킬은 Bombom client PR 리뷰의 **유일한 invocation 경로**다. `/codex-review`
-슬래시 커맨드와 `workflow_dispatch` 같은 수동 트리거는 제거되었다
-(`codex-review.yml` 파일도 삭제). PR 리뷰는 Claude(수동)가 이 스킬을 통해
-직접 진행하며, 게시는 `publish-codex-review.sh`를 로컬에서 실행해서 한다.
+Claude PR 리뷰는 두 경로로 돈다.
+
+- **자동**: `.github/workflows/claude-pr-review.yml`. PR이 열리거나 `claude-review` 라벨이
+  달리면 관점 리뷰어 3명(구조·목표 달성·영향 범위)이 프로젝트 문서 없이 리뷰하고, 검증자가
+  프로젝트 맥락으로 걸러 publisher로 게시한다. 리뷰어 지침 원본은 `.ai/review/reviewers/`다.
+- **수동**: 이 스킬. 채팅에서 요청하면 Claude가 직접 리뷰하고, 게시를 요청할 때만
+  `publish-codex-review.sh`를 로컬에서 실행한다.
+
+`/codex-review` 슬래시 커맨드와 `codex-review.yml`은 제거되었다.
 
 Use this skill for changes around:
 
@@ -49,7 +54,7 @@ formatting unless the user explicitly asks.
 
 ## Current Design
 
-- **Invocation**: 오직 이 스킬을 통해서만 리뷰가 시작된다. 단, 요청은 두 모드로
+- **Invocation(수동)**: 채팅 요청은 이 스킬로만 시작한다. 요청은 두 모드로
   구분한다.
   - **채팅 검토(기본)**: `이 PR 리뷰해줘`, `리뷰 포인트 봐줘`, PR URL만 전달 같은
     요청은 diff와 컨텍스트를 분석하고 결과를 이 채팅에만 전달한다. GitHub API write,
