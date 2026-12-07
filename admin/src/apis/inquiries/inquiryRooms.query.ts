@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import {
+  deleteInquiryRoom,
   deleteInquiryRoomAssignee,
   getInquiryRoomDetail,
   getInquiryRooms,
@@ -152,5 +153,27 @@ export const useUpdateInquiryRoomCategoryMutation = () => {
   return useMutation({
     mutationFn: updateInquiryRoomCategory,
     onSuccess: invalidateInquiryRooms,
+  });
+};
+
+/**
+ * 지운 방의 상세는 다시 조회하면 404라 무효화 대상에서 뺀다. 목록만 다시 조회해 지운 방을
+ * 빼고, 다시 조회를 기다리지 않아 호출부가 바로 선택을 풀고 상세 패널을 닫을 수 있게 한다.
+ * 실패 안내는 훅에 둔다. 응답 전에 다른 방으로 옮겨 패널이 사라져도 안내가 빠지지 않는다.
+ */
+export const useDeleteInquiryRoomMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deleteInquiryRoom,
+    onError: (error) => alert(`채팅방 삭제 실패: ${error.message}`),
+    onSuccess: (_, roomId) => {
+      const [, detailSegment] = inquiryRoomsQueries.detail(roomId).queryKey;
+      queryClient.invalidateQueries({
+        queryKey: inquiryRoomsQueries.all,
+        predicate: ({ queryKey }) =>
+          !(queryKey[1] === detailSegment && queryKey[2] === roomId),
+      });
+    },
   });
 };

@@ -5,7 +5,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { FiCheck } from 'react-icons/fi';
+import { FiCheck, FiTrash2 } from 'react-icons/fi';
 import { inquiryCategoriesQueries } from '@/apis/inquiries/inquiryCategories.query';
 import {
   inquiryMessagesQueries,
@@ -15,6 +15,7 @@ import {
 import {
   inquiryRoomsQueries,
   useAssignInquiryRoomMutation,
+  useDeleteInquiryRoomMutation,
   useIsInquiryRoomAssigneeChanging,
   useUnassignInquiryRoomMutation,
   useUpdateInquiryRoomCategoryMutation,
@@ -27,6 +28,7 @@ import { CopyableText } from '@/pages/inquiries/CopyableText';
 import { InquiryAvatar } from '@/pages/inquiries/InquiryAvatar';
 import { InquiryMessageBubble } from '@/pages/inquiries/InquiryMessageBubble';
 import { InquiryMessageInput } from '@/pages/inquiries/InquiryMessageInput';
+import { INQUIRY_SUPER_ADMIN } from '@/types/adminPermission';
 import {
   CLOSED_INQUIRY_STATUSES,
   INQUIRY_STATUS_COLORS,
@@ -42,6 +44,8 @@ interface InquiryRoomDetailPanelProps {
   // 목록 쿼리가 받아둔 방 정보. 상세 조회 응답에 문의자 닉네임·이메일이 없어
   // 필요하다. 목록이 갱신되면 이 값도 함께 바뀌어야 두 화면이 어긋나지 않는다.
   listRoom?: InquiryRoom;
+  // 방을 지운 뒤 호출한다. 지운 방은 다시 조회할 수 없으므로 부모가 선택을 풀어 패널을 닫는다.
+  onDeleted: () => void;
 }
 
 const STATUS_OPTIONS: InquiryStatus[] = [
@@ -56,6 +60,7 @@ const FLOATING_BUTTON_SPACE = 80;
 export function InquiryRoomDetailPanel({
   roomId,
   listRoom,
+  onDeleted,
 }: InquiryRoomDetailPanelProps) {
   const { data: room } = useSuspenseQuery(inquiryRoomsQueries.detail(roomId));
   const { data: categories } = useSuspenseQuery(
@@ -64,7 +69,7 @@ export function InquiryRoomDetailPanel({
   const { data: admins } = useSuspenseQuery(
     membersQueries.list({ role: 'ADMIN', size: 100 }),
   );
-  // 내 정보는 "내가 담당하기" 버튼에만 쓴다. 조회가 늦거나 실패해도 상세 화면은
+  // 내 정보는 "내가 담당하기"·삭제 버튼에만 쓴다. 조회가 늦거나 실패해도 상세 화면은
   // 그대로 보이고 버튼만 숨도록 Suspense로 기다리지 않는다.
   const { data: me } = useQuery(membersQueries.me());
 
@@ -84,6 +89,8 @@ export function InquiryRoomDetailPanel({
   const { mutate: changeCategory } = useUpdateInquiryRoomCategoryMutation();
   const { mutate: updateMessage } = useUpdateInquiryMessageMutation();
   const { mutate: deleteMessage } = useDeleteInquiryMessageMutation();
+  const { mutate: deleteRoom, isPending: isRoomDeleting } =
+    useDeleteInquiryRoomMutation();
 
   const topSentinelRef = useRef<HTMLDivElement | null>(null);
   const timelineRef = useRef<HTMLDivElement | null>(null);
@@ -111,6 +118,9 @@ export function InquiryRoomDetailPanel({
   // 답변할 수 없으므로 띄우지 않는다.
   const isAssignButtonVisible =
     me !== undefined && room.assigneeId === null && !isClosed;
+  // 채팅방 삭제는 문의 최고 권한이 있는 운영자에게만 보여준다. 서버도 403으로 막는다.
+  // 권한 목록이 없는 서버 응답(배포 전·롤백)에서도 화면이 깨지지 않게 permissions까지 확인한다.
+  const canDeleteRoom = me?.permissions?.includes(INQUIRY_SUPER_ADMIN) ?? false;
 
   // 상세 조회 응답에는 문의자 닉네임이 없다. 목록에서 받아온 값이 있으면 그것을 쓰고,
   // 없으면 상세 응답의 식별자만으로 표시한다.
@@ -218,6 +228,19 @@ export function InquiryRoomDetailPanel({
     handleStatusChange('DONE');
   };
 
+  const handleDeleteRoom = () => {
+    if (
+      !confirm(
+        '채팅방을 삭제하시겠습니까? 메시지와 사진이 모두 삭제되며 복구할 수 없습니다.',
+      )
+    ) {
+      return;
+    }
+
+    // 실패 안내는 mutation 훅이 맡는다.
+    deleteRoom(roomId, { onSuccess: onDeleted });
+  };
+
   const handleCategoryChange = (categoryId: number) => {
     changeCategory(
       { roomId, categoryId },
@@ -308,6 +331,17 @@ export function InquiryRoomDetailPanel({
               <FiCheck size={14} />
               종료
             </CloseRoomButton>
+          )}
+          {canDeleteRoom && (
+            <DeleteRoomButton
+              type="button"
+              aria-label="채팅방 삭제"
+              title="채팅방 삭제"
+              disabled={isRoomDeleting}
+              onClick={handleDeleteRoom}
+            >
+              <FiTrash2 size={16} />
+            </DeleteRoomButton>
           )}
         </HeaderControls>
       </DetailHeader>
@@ -486,6 +520,35 @@ const CloseRoomButton = styled.button`
 
   &:hover {
     background-color: ${({ theme }) => theme.colors.gray900};
+  }
+`;
+
+// 되돌릴 수 없는 동작이라 평소에는 흐리게 두고, 올렸을 때만 위험 색으로 드러낸다.
+const DeleteRoomButton = styled.button`
+  padding: ${({ theme }) => theme.spacing.xs};
+  border: none;
+  border-radius: ${({ theme }) => theme.borderRadius.full};
+
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+
+  background-color: transparent;
+  color: ${({ theme }) => theme.colors.gray500};
+
+  cursor: pointer;
+
+  transition: color 0.15s, background-color 0.15s;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: ${({ theme }) => theme.colors.gray100};
+    color: ${({ theme }) => theme.colors.error};
   }
 `;
 

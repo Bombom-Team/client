@@ -67,6 +67,14 @@ export const deleteInquiryRoomAssignee = async ({
   });
 };
 
+// INQUIRY_SUPER_ADMIN 권한이 있는 운영자만 지울 수 있고, 권한이 없으면 서버가 403으로 거절한다.
+// 방과 메시지를 모두 지우며 되돌릴 수 없다.
+export const deleteInquiryRoom = async (roomId: number) => {
+  return fetcher.delete<never, void>({
+    path: `/inquiries/rooms/${roomId}`,
+  });
+};
+
 export const updateInquiryRoomStatus = async ({
   roomId,
   status,

@@ -11,6 +11,7 @@ import {
   updateInquiryMessage,
 } from '../src/apis/inquiries/inquiryMessages.api';
 import {
+  deleteInquiryRoom,
   deleteInquiryRoomAssignee,
   getInquiryRoomDetail,
   getInquiryRooms,
@@ -27,6 +28,7 @@ vi.mock('../src/apis/inquiries/inquiryRooms.api', () => ({
   getInquiryRooms: vi.fn(),
   patchInquiryRoomAssignee: vi.fn(),
   deleteInquiryRoomAssignee: vi.fn(),
+  deleteInquiryRoom: vi.fn(),
   updateInquiryRoomStatus: vi.fn(),
   updateInquiryRoomCategory: vi.fn(),
 }));
@@ -46,6 +48,7 @@ vi.mock('../src/apis/members/members.api', () => ({
     id: 99,
     email: 'me@bombom.news',
     nickname: '나',
+    permissions: [],
   }),
 }));
 
@@ -85,7 +88,7 @@ class NoopIntersectionObserver {
 }
 vi.stubGlobal('IntersectionObserver', NoopIntersectionObserver);
 
-const renderPanel = (listRoom?: InquiryRoom) => {
+const renderPanel = (listRoom?: InquiryRoom, onDeleted = vi.fn()) => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -94,7 +97,11 @@ const renderPanel = (listRoom?: InquiryRoom) => {
     <ThemeProvider theme={theme}>
       <QueryClientProvider client={client}>
         <Suspense fallback={<div>로딩 중</div>}>
-          <InquiryRoomDetailPanel roomId={ROOM_ID} listRoom={listRoom} />
+          <InquiryRoomDetailPanel
+            roomId={ROOM_ID}
+            listRoom={listRoom}
+            onDeleted={onDeleted}
+          />
         </Suspense>
       </QueryClientProvider>
     </ThemeProvider>,
@@ -130,6 +137,10 @@ beforeEach(() => {
   vi.mocked(updateInquiryRoomStatus).mockReset();
   vi.mocked(patchInquiryRoomAssignee).mockReset();
   vi.mocked(deleteInquiryRoomAssignee).mockReset();
+  vi.mocked(deleteInquiryRoom).mockReset();
+  vi.mocked(deleteInquiryRoom).mockResolvedValue(
+    undefined as Awaited<ReturnType<typeof deleteInquiryRoom>>,
+  );
   vi.mocked(updateInquiryRoomStatus).mockResolvedValue(
     undefined as Awaited<ReturnType<typeof updateInquiryRoomStatus>>,
   );
@@ -146,6 +157,7 @@ beforeEach(() => {
     id: 99,
     email: 'me@bombom.news',
     nickname: '나',
+    permissions: [],
   });
 
   vi.mocked(getInquiryCategories).mockResolvedValue([
@@ -311,6 +323,103 @@ describe('문의 상세 패널', () => {
       '종료된 문의입니다. 상태를 변경한 뒤 답변할 수 있습니다.',
     );
     expect(screen.queryByRole('button', { name: /종료/ })).toBeNull();
+  });
+
+  it('문의 최고 권한이 없으면 채팅방 삭제 버튼을 보여주지 않는다', async () => {
+    vi.mocked(getInquiryRoomDetail).mockResolvedValue(assignedRoom);
+
+    renderPanel(memberListRoom);
+
+    await waitFor(() => expect(vi.mocked(getMe)).toHaveBeenCalled());
+    await screen.findByRole('combobox', { name: '담당자' });
+    expect(screen.queryByRole('button', { name: '채팅방 삭제' })).toBeNull();
+  });
+
+  it('문의 최고 권한이 있으면 확인 후 채팅방을 지우고 패널을 닫게 알린다', async () => {
+    vi.mocked(getMe).mockResolvedValue({
+      id: 99,
+      email: 'me@bombom.news',
+      nickname: '나',
+      permissions: ['INQUIRY_SUPER_ADMIN'],
+    });
+    vi.mocked(getInquiryRoomDetail).mockResolvedValue(assignedRoom);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const onDeleted = vi.fn();
+
+    renderPanel(memberListRoom, onDeleted);
+
+    fireEvent.click(await screen.findByRole('button', { name: '채팅방 삭제' }));
+
+    await waitFor(() => expect(onDeleted).toHaveBeenCalled());
+    expect(vi.mocked(deleteInquiryRoom).mock.calls[0]?.[0]).toBe(ROOM_ID);
+    // 지운 방의 상세는 다시 조회하면 404라 다시 조회하지 않는다.
+    expect(vi.mocked(getInquiryRoomDetail)).toHaveBeenCalledTimes(1);
+  });
+
+  it('채팅방 삭제 확인을 취소하면 삭제 요청을 보내지 않는다', async () => {
+    vi.mocked(getMe).mockResolvedValue({
+      id: 99,
+      email: 'me@bombom.news',
+      nickname: '나',
+      permissions: ['INQUIRY_SUPER_ADMIN'],
+    });
+    vi.mocked(getInquiryRoomDetail).mockResolvedValue(assignedRoom);
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    renderPanel(memberListRoom);
+
+    fireEvent.click(await screen.findByRole('button', { name: '채팅방 삭제' }));
+
+    expect(vi.mocked(deleteInquiryRoom)).not.toHaveBeenCalled();
+  });
+
+  it('채팅방 삭제 응답 전에 패널을 벗어나도 실패하면 알린다', async () => {
+    vi.mocked(getMe).mockResolvedValue({
+      id: 99,
+      email: 'me@bombom.news',
+      nickname: '나',
+      permissions: ['INQUIRY_SUPER_ADMIN'],
+    });
+    vi.mocked(getInquiryRoomDetail).mockResolvedValue(assignedRoom);
+    let rejectDelete: (error: Error) => void = () => {};
+    vi.mocked(deleteInquiryRoom).mockReturnValue(
+      new Promise((_, reject) => {
+        rejectDelete = reject;
+      }),
+    );
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+
+    renderPanel(memberListRoom);
+
+    fireEvent.click(await screen.findByRole('button', { name: '채팅방 삭제' }));
+    await waitFor(() =>
+      expect(vi.mocked(deleteInquiryRoom)).toHaveBeenCalled(),
+    );
+
+    cleanup();
+    rejectDelete(new Error('접근 권한이 없습니다.'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        '채팅방 삭제 실패: 접근 권한이 없습니다.',
+      ),
+    );
+  });
+
+  it('내 정보에 권한 목록이 없어도 상세는 그대로 보이고 삭제 버튼만 숨긴다', async () => {
+    vi.mocked(getMe).mockResolvedValue({
+      id: 99,
+      email: 'me@bombom.news',
+      nickname: '나',
+    } as Awaited<ReturnType<typeof getMe>>);
+    vi.mocked(getInquiryRoomDetail).mockResolvedValue(assignedRoom);
+
+    renderPanel(memberListRoom);
+
+    await waitFor(() => expect(vi.mocked(getMe)).toHaveBeenCalled());
+    await screen.findByRole('combobox', { name: '담당자' });
+    expect(screen.queryByRole('button', { name: '채팅방 삭제' })).toBeNull();
   });
 
   it('메시지를 수정하면 목록 미리보기가 쓰는 방 정보도 다시 조회한다', async () => {
@@ -545,6 +654,7 @@ describe('문의 상세 패널', () => {
       id: ADMIN_ID,
       email: 'me@bombom.news',
       nickname: '담당자몽',
+      permissions: [],
     });
     vi.mocked(getInquiryRoomDetail).mockResolvedValue(assignedRoom);
 

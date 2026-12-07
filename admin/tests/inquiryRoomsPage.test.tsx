@@ -23,6 +23,7 @@ vi.mock('../src/apis/inquiries/inquiryRooms.api', () => ({
   getInquiryRoomDetail: vi.fn(),
   patchInquiryRoomAssignee: vi.fn(),
   deleteInquiryRoomAssignee: vi.fn(),
+  deleteInquiryRoom: vi.fn(),
   updateInquiryRoomStatus: vi.fn(),
   updateInquiryRoomCategory: vi.fn(),
 }));
@@ -42,6 +43,7 @@ vi.mock('../src/apis/members/members.api', () => ({
     id: 99,
     email: 'me@bombom.news',
     nickname: '나',
+    permissions: [],
   }),
 }));
 

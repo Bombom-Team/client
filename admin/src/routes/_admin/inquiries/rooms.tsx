@@ -27,6 +27,12 @@ function InquiryRoomsPage() {
     setSelectedRoom(room);
   };
 
+  // 지운 방은 다시 조회할 수 없으므로 선택을 풀어 상세 패널을 닫는다.
+  const handleRoomDeleted = () => {
+    setSelectedRoomId(null);
+    setSelectedRoom(undefined);
+  };
+
   return (
     <Layout
       title="문의 채팅방"
@@ -49,6 +55,7 @@ function InquiryRoomsPage() {
                 key={selectedRoomId}
                 roomId={selectedRoomId}
                 listRoom={selectedRoom}
+                onDeleted={handleRoomDeleted}
               />
             ) : (
               <DetailPlaceholder>
