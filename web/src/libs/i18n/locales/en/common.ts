@@ -1,7 +1,11 @@
 import { EN_LOGIN } from './login';
+import { EN_SIGNUP } from './signup';
+import { EN_USER_INFO } from './userInfo';
 import type { Translation } from '../../types';
 import type { KO_COMMON } from '../ko/common';
 
 export const EN_COMMON: Translation<typeof KO_COMMON> = {
   login: EN_LOGIN,
+  signup: EN_SIGNUP,
+  userInfo: EN_USER_INFO,
 };
