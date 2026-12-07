@@ -1,6 +1,7 @@
 import { EN_DETAIL } from './detail';
 import { EN_HEADER } from './header';
 import { EN_LOGIN } from './login';
+import { EN_MY } from './my';
 import { EN_NEWSLETTER_DETAIL } from './newsletterDetail';
 import { EN_RECOMMEND } from './recommend';
 import { EN_SHARED } from './shared';
@@ -15,6 +16,7 @@ export const EN_COMMON: Translation<typeof KO_COMMON> = {
   detail: EN_DETAIL,
   header: EN_HEADER,
   login: EN_LOGIN,
+  my: EN_MY,
   newsletterDetail: EN_NEWSLETTER_DETAIL,
   recommend: EN_RECOMMEND,
   shared: EN_SHARED,
