@@ -45,6 +45,17 @@ describe('useAccountLocale', () => {
     expect(i18n.language).toBe('ko');
   });
 
+  it('계정에 저장된 언어가 지원하지 않는 값이면 한국어로 바꾼다', () => {
+    const profile = {
+      ...PROFILE,
+      preferredLocale: 'ja',
+    } as unknown as GetUserProfileResponse;
+
+    renderHook(() => useAccountLocale(profile));
+
+    expect(i18n.language).toBe('ko');
+  });
+
   it('로그인하지 않았으면 언어를 바꾸지 않는다', () => {
     renderHook(() => useAccountLocale(undefined));
 
