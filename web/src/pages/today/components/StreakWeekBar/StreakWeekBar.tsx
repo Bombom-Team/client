@@ -90,7 +90,7 @@ const StreakWeekBar = () => {
       .filter(({ status }) => status !== 'FUTURE')
       .map(({ weekday, status }) =>
         t('today.streak.dayStatus', {
-          weekday: t(`today.streak.weekdayNames.${weekday}`),
+          weekday: t(`shared.weekdayNames.${weekday}`),
           status: t(`today.streak.status.${status}`),
         }),
       )
@@ -130,7 +130,7 @@ const StreakWeekBar = () => {
               {status === 'SHIELD' ? (
                 <ShieldIcon width={12} height={12} />
               ) : (
-                t(`today.streak.weekdays.${weekday}`)
+                t(`shared.weekdays.${weekday}`)
               )}
             </DayCircle>
           ))}

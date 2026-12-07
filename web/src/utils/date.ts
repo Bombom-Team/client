@@ -14,6 +14,32 @@ export const formatDateToKorean = (date: Date) => {
   return `${year}년 ${month}월 ${day}일`;
 };
 
+// 화면 언어에 맞춘 월 이름. ko: '9월', en: 'Sep'
+export const formatMonthLabel = (month: number, locale: string) =>
+  new Intl.DateTimeFormat(locale, { month: 'short' }).format(
+    new Date(2000, month - 1, 1),
+  );
+
+// 화면 언어에 맞춘 연월. ko: '2026년 9월', en: 'Sep 2026'
+export const formatYearMonthLabel = (
+  year: number,
+  month: number,
+  locale: string,
+) =>
+  new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short' }).format(
+    new Date(year, month - 1, 1),
+  );
+
+// 화면 언어에 맞춘 월일. ko: '9월 7일', en: 'Sep 7'
+export const formatMonthDayLabel = (
+  month: number,
+  day: number,
+  locale: string,
+) =>
+  new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(
+    new Date(2000, month - 1, day),
+  );
+
 export const getDatesInRange = (
   startDate: string,
   endDate: string,

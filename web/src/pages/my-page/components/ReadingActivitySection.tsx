@@ -3,6 +3,7 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import FrequentNewsletters from './ReadingActivityStats/FrequentNewsletters';
 import MonthNavigator from './ReadingActivityStats/MonthNavigator';
 import ReadCategoryStats from './ReadingActivityStats/ReadCategoryStats';
@@ -19,6 +20,7 @@ import {
 import type { ViewMonth } from '../types/viewMonth';
 
 const ReadingActivitySection = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
   const [viewMonth, setViewMonth] = useState<ViewMonth>(getCurrentViewMonth);
@@ -39,10 +41,12 @@ const ReadingActivitySection = () => {
     <Container>
       <Header>
         <TitleWrapper>
-          <Title>읽기 활동</Title>
+          <Title>{t('my.activity.title')}</Title>
           {device === 'mobile' && joinDays && (
             <Description>
-              봄봄과 함께한 지 {joinDays.daysSinceJoined}일째
+              {t('my.activity.daysTogether', {
+                days: joinDays.daysSinceJoined,
+              })}
             </Description>
           )}
         </TitleWrapper>
