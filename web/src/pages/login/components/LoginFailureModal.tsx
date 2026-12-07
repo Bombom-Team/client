@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { captureMessage } from '@sentry/react';
 /* eslint-enable import/named */
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const SUPPORT_URL = 'https://e0pq0.channel.io/';
 
@@ -24,6 +25,7 @@ export const getOAuthLoginFailureReason = (
 };
 
 const LoginFailureModal = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const { modalRef, openModal, closeModal, isOpen } = useModal();
@@ -64,19 +66,19 @@ const LoginFailureModal = () => {
       showCloseButton={false}
     >
       <Container isMobile={isMobile}>
-        <Title>로그인을 완료하지 못했어요</Title>
-        <Description>
-          잠시 후 다시 시도해주세요. 같은 문제가 계속되면 문의하기로 알려주세요.
-        </Description>
+        <Title>{t('login.failure.title')}</Title>
+        <Description>{t('login.failure.description')}</Description>
         <ButtonGroup>
           <SupportLink
             href={SUPPORT_URL}
             target="_blank"
             rel="noopener noreferrer"
           >
-            문의하기
+            {t('login.failure.contact')}
           </SupportLink>
-          <ConfirmButton onClick={closeModal}>확인</ConfirmButton>
+          <ConfirmButton onClick={closeModal}>
+            {t('login.failure.confirm')}
+          </ConfirmButton>
         </ButtonGroup>
       </Container>
     </Modal>
