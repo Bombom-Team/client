@@ -6,6 +6,11 @@ export const KO_HEADER = {
     blog: '블로그',
     recommend: '둘러보기',
   },
+  footer: {
+    description: '읽고 남기고 쌓는 뉴스레터 리딩 플랫폼',
+    privacyPolicy: '개인정보 처리방침',
+    contact: '팀 문의: {{email}}',
+  },
   back: '뒤로가기',
   login: '로그인',
   inquiry: '1:1 채팅 문의',

@@ -9,6 +9,11 @@ export const EN_HEADER: Translation<typeof KO_HEADER> = {
     blog: 'Blog',
     recommend: 'Explore',
   },
+  footer: {
+    description: 'A newsletter reading platform to read, note, and keep',
+    privacyPolicy: 'Privacy Policy',
+    contact: 'Contact the team: {{email}}',
+  },
   back: 'Go back',
   login: 'Log in',
   inquiry: '1:1 chat support',
