@@ -17,6 +17,7 @@ import { useShareChallenge } from '../hooks/useShareChallenge';
 import { markLastResultNicknameRegistered } from '../utils/lastResult';
 import { trackLiteracyEvent } from '../utils/trackLiteracyEvent';
 import { queries } from '@/apis/queries';
+import { useLocale } from '@/libs/i18n/useLocale';
 import type {
   LiteracyQuizPlatform,
   PostLiteracyQuizSubmissionResponse,
@@ -45,7 +46,8 @@ const FinalSlide = ({
   const { data: ranking } = useQuery(
     queries.literacyQuizRanking({ attemptCode }),
   );
-  const { data: newsletterList } = useQuery(queries.newsletters());
+  const language = useLocale();
+  const { data: newsletterList } = useQuery(queries.newsletters({ language }));
 
   const logoById = useMemo(
     () =>

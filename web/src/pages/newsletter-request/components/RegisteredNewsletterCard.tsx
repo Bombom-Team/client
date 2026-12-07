@@ -7,6 +7,7 @@ import { queries } from '@/apis/queries';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { useLocale } from '@/libs/i18n/useLocale';
 import { openSubscribeLink } from '@/pages/newsletter-detail/utils';
 
 export type RegisteredCardVariant = 'card' | 'tinted' | 'row';
@@ -31,11 +32,12 @@ const RegisteredNewsletterCard = ({
 }: RegisteredNewsletterCardProps) => {
   const navigate = useNavigate();
   const { userProfile } = useAuth();
+  const language = useLocale();
   const {
     data: detail,
     isPending,
     isError,
-  } = useQuery(queries.newsletterDetail({ id: newsletterId }));
+  } = useQuery(queries.newsletterDetail({ id: newsletterId, language }));
 
   const displayName = detail?.name ?? name ?? '';
   const thumbnailUrl = detail?.imageUrl ?? imageUrl ?? null;

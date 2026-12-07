@@ -8,6 +8,7 @@ import MySubscriptionCard from './MySubscriptionCard';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
 import { useUnsubscribe } from '../../hooks/useUnsubscribe';
 import { queries } from '@/apis/queries';
+import { useLocale } from '@/libs/i18n/useLocale';
 import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
 import type { Device } from '@bombom/shared/ui-web';
 import InfoIcon from '#/assets/svg/info-circle.svg';
@@ -26,8 +27,9 @@ const SubscribedNewslettersSection = ({
     'UNSUBSCRIBE',
   );
 
+  const language = useLocale();
   const { data: newsletters = [] } = useQuery({
-    ...queries.mySubscriptions(),
+    ...queries.mySubscriptions.list({ language }),
     refetchInterval: () => {
       if (countRef.current >= 60) return false;
       countRef.current += 1;

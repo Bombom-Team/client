@@ -11,21 +11,29 @@ export type GetNewslettersResponse = {
   newsletters: components['schemas']['NewsletterResponse'][];
 };
 
-export const getNewsletters = async () => {
+export type GetNewslettersParams = NonNullable<
+  operations['getNewsletters']['parameters']['query']
+>;
+
+export const getNewsletters = async (params: GetNewslettersParams) => {
   return await fetcher.get<GetNewslettersResponse>({
     path: '/newsletters',
+    query: params,
   });
 };
 
 export type GetNewsletterDetailParams =
-  operations['getNewsletterWithDetail']['parameters']['path'];
+  operations['getNewsletterWithDetail']['parameters']['path'] &
+    NonNullable<operations['getNewsletterWithDetail']['parameters']['query']>;
 export type GetNewsletterWithDetailResponse =
   components['schemas']['NewsletterWithDetailResponse'];
 
 export const getNewsletterDetail = async ({
   id,
+  ...params
 }: GetNewsletterDetailParams) => {
   return await fetcher.get<GetNewsletterWithDetailResponse>({
     path: `/newsletters/${id}`,
+    query: params,
   });
 };
