@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import EmptySearchIcon from '#/assets/svg/empty-search.svg';
 
 interface EmptySearchCardProps {
@@ -6,19 +7,18 @@ interface EmptySearchCardProps {
 }
 
 function EmptySearchCard({ searchQuery }: EmptySearchCardProps) {
+  const { t } = useTranslation();
   return (
     <Container>
       <EmptySearchIconWrapper>
         <EmptySearchIcon width={100} height={100} />
       </EmptySearchIconWrapper>
 
-      <EmptyTitle>검색 결과가 없어요</EmptyTitle>
+      <EmptyTitle>{t('storage.search.emptyTitle')}</EmptyTitle>
 
       <DescriptionWrapper>
-        <Lead>{`"${searchQuery}"에 대한 검색 결과를 찾을 수 없습니다.`}</Lead>
-        <Support>
-          다른 검색어를 시도하거나 카테고리 필터를 조정해보세요.
-        </Support>
+        <Lead>{t('storage.search.emptyLead', { query: searchQuery })}</Lead>
+        <Support>{t('storage.search.emptySupport')}</Support>
       </DescriptionWrapper>
     </Container>
   );

@@ -1,5 +1,6 @@
 import { theme } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
+import { useTranslation } from 'react-i18next';
 import {
   Container,
   IconWrapper,
@@ -18,17 +19,22 @@ const SKELETON_LENGTH = {
 const TOTAL_COUNT_INDEX = 0;
 
 const NewsletterFilterSkeleton = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
 
   return (
-    <Container aria-label="뉴스레터" isPc={isPC} isMobile={device === 'mobile'}>
+    <Container
+      aria-label={t('storage.filter.title')}
+      isPc={isPC}
+      isMobile={device === 'mobile'}
+    >
       {isPC && (
         <TitleWrapper>
           <IconWrapper>
             <NewsIcon width={16} height={16} color={theme.colors.white} />
           </IconWrapper>
-          <Title>뉴스레터</Title>
+          <Title>{t('storage.filter.title')}</Title>
         </TitleWrapper>
       )}
       <StyledTabs
