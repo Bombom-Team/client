@@ -20,7 +20,8 @@ export const KO_TODAY = {
     remove: '북마크 해제',
   },
   streak: {
-    dayCount: '{{count}}일',
+    dayCount_one: '{{count}}일',
+    dayCount_other: '{{count}}일',
     summary:
       '연속 {{days}}일째 읽는 중. 보호막 {{shields}}개 남음. {{dayStatuses}}',
     dayStatus: '{{weekday}} {{status}}',

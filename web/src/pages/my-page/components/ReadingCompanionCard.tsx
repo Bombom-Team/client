@@ -43,7 +43,7 @@ const ReadingCompanionCard = () => {
 
       <Label>{t('my.activity.companion.label')}</Label>
       <Days>
-        {t('my.activity.companion.days', { days: data.daysSinceJoined })}
+        {t('my.activity.companion.days', { count: data.daysSinceJoined })}
       </Days>
 
       <Message>

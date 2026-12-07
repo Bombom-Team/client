@@ -32,7 +32,8 @@ export const KO_MY = {
     daysTogether: '봄봄과 함께한 지 {{days}}일째',
     companion: {
       label: '봄봄과 함께한 지',
-      days: '{{days}}일째',
+      days_one: '{{count}}일째',
+      days_other: '{{count}}일째',
       messageFirst: '꾸준한 읽기 습관이',
       messageSecond: '쌓이고 있어요!',
     },
@@ -97,7 +98,8 @@ export const KO_MY = {
     },
     calendar: {
       title: '읽은 날',
-      dayCount: '{{count}}일',
+      dayCount_one: '{{count}}일',
+      dayCount_other: '{{count}}일',
       less: '적게',
       more: '많이',
       failed: '읽은 날을 불러오지 못했어요.',
@@ -141,7 +143,7 @@ export const KO_MY = {
     loading: '선물을 불러오는 중이에요.',
     empty: '아직 받은 선물이 없어요.',
     couponAlt: '이벤트 쿠폰',
-    issuedAt: '{{date}} 발급',
+    issuedAt: '{{date}} {{time}} 발급',
   },
   notification: {
     permissionRequired:

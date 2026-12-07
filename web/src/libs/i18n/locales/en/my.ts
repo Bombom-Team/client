@@ -35,7 +35,8 @@ export const EN_MY: Translation<typeof KO_MY> = {
     daysTogether: 'Day {{days}} with BomBom',
     companion: {
       label: "You've been with BomBom for",
-      days: '{{days}} days',
+      days_one: '{{count}} day',
+      days_other: '{{count}} days',
       messageFirst: 'Your steady reading habit',
       messageSecond: 'is growing!',
     },
@@ -101,7 +102,8 @@ export const EN_MY: Translation<typeof KO_MY> = {
     },
     calendar: {
       title: 'Days read',
-      dayCount: '{{count}} days',
+      dayCount_one: '{{count}} day',
+      dayCount_other: '{{count}} days',
       less: 'Less',
       more: 'More',
       failed: "We couldn't load your reading days.",
@@ -145,7 +147,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
     loading: 'Loading your gifts.',
     empty: "You haven't received any gifts yet.",
     couponAlt: 'Event coupon',
-    issuedAt: 'Issued {{date}}',
+    issuedAt: 'Issued {{date}} at {{time}}',
   },
   notification: {
     permissionRequired:

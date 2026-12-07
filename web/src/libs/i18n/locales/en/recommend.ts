@@ -67,11 +67,12 @@ export const EN_RECOMMEND: Translation<typeof KO_RECOMMEND> = {
       toNextRank: 'To the next rank',
       readMore: '{{count}} more to read',
       streak: 'Reading streak',
-      streakDays: '{{count}} days',
+      streakDays_one: '{{count}} day',
+      streakDays_other: '{{count}} days',
       monthlySummary:
         'Your rank: #{{rank}}. Newsletters read: {{readCount}}. {{difference}} more to reach the next rank. Progress {{rate}}%',
       streakSummary:
-        'Your rank: #{{rank}}. Reading streak: {{days}} days. Streak shield: {{shieldStatus}}',
+        'Your rank: #{{rank}}. Reading streak days: {{days}}. Streak shield: {{shieldStatus}}',
       shieldUsed: 'used',
       shieldAvailable: 'available',
     },

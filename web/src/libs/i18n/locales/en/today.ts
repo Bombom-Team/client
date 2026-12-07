@@ -23,9 +23,10 @@ export const EN_TODAY: Translation<typeof KO_TODAY> = {
     remove: 'Remove bookmark',
   },
   streak: {
-    dayCount: '{{count}} days',
+    dayCount_one: '{{count}} day',
+    dayCount_other: '{{count}} days',
     summary:
-      'On a {{days}}-day reading streak. {{shields}} shields left. {{dayStatuses}}',
+      'On a {{days}}-day reading streak. Shields left: {{shields}}. {{dayStatuses}}',
     dayStatus: '{{weekday}}: {{status}}',
     activityLink: '{{summary}}. See my reading activity',
     status: {

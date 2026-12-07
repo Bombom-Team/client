@@ -9,7 +9,7 @@ export const EN_LOGIN: Translation<typeof KO_LOGIN> = {
   continueWithGoogle: 'Continue with Google',
   continueWithApple: 'Continue with Apple',
   terms:
-    "By logging in, you agree to BomBom's <highlight>Terms of Service</highlight> and\n<highlight>Privacy Policy</highlight>.",
+    "By logging in, you agree to BomBom's <highlight>Terms of Service</highlight> and <highlight>Privacy Policy</highlight>.",
   failure: {
     title: "We couldn't complete your login",
     description:

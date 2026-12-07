@@ -63,7 +63,8 @@ export const KO_RECOMMEND = {
       toNextRank: '다음 순위까지',
       readMore: '{{count}}개 더 읽기',
       streak: '연속 독서',
-      streakDays: '{{count}}일',
+      streakDays_one: '{{count}}일',
+      streakDays_other: '{{count}}일',
       monthlySummary:
         '현재 나의 순위 {{rank}}위. 읽은 뉴스레터 {{readCount}}개. 다음 순위까지 {{difference}}개 더 읽기. 진행률 {{rate}}%',
       streakSummary:

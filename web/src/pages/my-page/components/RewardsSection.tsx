@@ -2,12 +2,23 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
-import { formatEventDateTime } from '@/pages/event/utils/date';
+import { useLocale } from '@/libs/i18n/useLocale';
+import { formatMonthDayLabel } from '@/utils/date';
 
 const COUPON_IMAGE_BASE_URL = 'https://www.bombom.news/';
 
 const RewardsSection = () => {
   const { t } = useTranslation();
+  const locale = useLocale();
+
+  const getIssuedAtParams = (issuedAt: string) => {
+    const date = new Date(issuedAt);
+
+    return {
+      date: formatMonthDayLabel(date.getMonth() + 1, date.getDate(), locale),
+      time: `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`,
+    };
+  };
   const { data: coupons, isLoading } = useQuery(queries.myCoupons());
 
   if (isLoading) {
@@ -34,9 +45,7 @@ const RewardsSection = () => {
                   alt={t('my.rewards.couponAlt')}
                 />
                 <IssuedAt>
-                  {t('my.rewards.issuedAt', {
-                    date: formatEventDateTime(new Date(coupon.issuedAt)),
-                  })}
+                  {t('my.rewards.issuedAt', getIssuedAtParams(coupon.issuedAt))}
                 </IssuedAt>
               </CouponItem>
             );
