@@ -1,11 +1,11 @@
 import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { Suspense, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { FiMessageSquare } from 'react-icons/fi';
-import { Button } from '@/components/Button';
 import { Layout } from '@/components/Layout';
+import { InquiryNavLinks } from '@/pages/inquiries/InquiryNavLinks';
 import { InquiryRoomDetailPanel } from '@/pages/inquiries/InquiryRoomDetailPanel';
 import { InquiryRoomListPanel } from '@/pages/inquiries/InquiryRoomListPanel';
 import type { InquiryRoom } from '@/types/inquiry';
@@ -36,11 +36,7 @@ function InquiryRoomsPage() {
   return (
     <Layout
       title="문의 채팅방"
-      rightAction={
-        <Link to="/inquiries">
-          <Button variant="secondary">카테고리 관리</Button>
-        </Link>
-      }
+      rightAction={<InquiryNavLinks current="/inquiries/rooms" />}
     >
       <ErrorBoundary fallback={<div>에러가 발생했습니다.</div>}>
         <Suspense fallback={<RoomsSkeleton />}>
