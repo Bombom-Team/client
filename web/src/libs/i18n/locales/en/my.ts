@@ -30,6 +30,34 @@ export const EN_MY: Translation<typeof KO_MY> = {
     withdrawFailed: "We couldn't delete your account. Please try again.",
     privacyPolicy: 'Privacy Policy',
   },
+  subscriptions: {
+    noticeLabel: 'About subscriptions',
+    notice:
+      'A subscription appears here automatically once the first newsletter (or welcome email) arrives.',
+    empty: "You're not subscribed to any newsletters.",
+    unsubscribing: 'Unsubscribing...',
+    unsubscribeManually: 'Unsubscribe manually',
+    removeFromList: 'Unsubscribed (remove from list)',
+    unsubscribeUnsupported: "Unsubscribing isn't supported",
+    unsubscribe: 'Unsubscribe',
+    unsubscribed: "You've been unsubscribed.",
+    unsubscribeFailed: "We couldn't unsubscribe you. Please try again.",
+    keep: 'No, keep it',
+    modal: {
+      unsubscribe: {
+        title: 'Unsubscribe from this newsletter?',
+        description:
+          "If you unsubscribe, you won't receive\nnew issues of this newsletter.",
+        confirm: 'Yes, unsubscribe',
+      },
+      remove: {
+        title: 'Did you finish unsubscribing?',
+        description:
+          'If you remove it from the list without unsubscribing,\nthe newsletter may keep arriving.',
+        confirm: 'Yes, I unsubscribed',
+      },
+    },
+  },
   rewards: {
     title: 'Gifts',
     loading: 'Loading your gifts.',

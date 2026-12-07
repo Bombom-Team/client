@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import MaeilMailSubscriptionCard from './MaeilMailSubscriptionCard';
 import MySubscriptionCard from './MySubscriptionCard';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
@@ -22,6 +23,7 @@ interface SubscribedNewslettersSectionProps {
 const SubscribedNewslettersSection = ({
   device,
 }: SubscribedNewslettersSectionProps) => {
+  const { t } = useTranslation();
   const countRef = useRef(0);
   const [actionType, setActionType] = useState<'UNSUBSCRIBE' | 'REMOVE'>(
     'UNSUBSCRIBE',
@@ -64,12 +66,9 @@ const SubscribedNewslettersSection = ({
   return (
     <>
       <Container>
-        <NoticeBox as="aside" aria-label="구독 뉴스레터 안내">
+        <NoticeBox as="aside" aria-label={t('my.subscriptions.noticeLabel')}>
           <NoticeIcon aria-hidden="true" />
-          <NoticeText>
-            첫 번째 뉴스레터(또는 웰컴 메일)가 수신되는 시점부터 구독 목록에
-            자동으로 반영됩니다.
-          </NoticeText>
+          <NoticeText>{t('my.subscriptions.notice')}</NoticeText>
         </NoticeBox>
 
         {newsletters.length > 0 ? (
@@ -91,7 +90,7 @@ const SubscribedNewslettersSection = ({
             )}
           </NewsletterGrid>
         ) : (
-          <EmptyMessage>구독 중인 뉴스레터가 없습니다.</EmptyMessage>
+          <EmptyMessage>{t('my.subscriptions.empty')}</EmptyMessage>
         )}
       </Container>
       {createPortal(

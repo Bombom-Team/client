@@ -27,6 +27,34 @@ export const KO_MY = {
     withdrawFailed: '회원탈퇴에 실패했습니다. 다시 시도해주세요.',
     privacyPolicy: '개인정보 처리방침',
   },
+  subscriptions: {
+    noticeLabel: '구독 뉴스레터 안내',
+    notice:
+      '첫 번째 뉴스레터(또는 웰컴 메일)가 수신되는 시점부터 구독 목록에 자동으로 반영됩니다.',
+    empty: '구독 중인 뉴스레터가 없습니다.',
+    unsubscribing: '취소 중...',
+    unsubscribeManually: '직접 취소하러 가기',
+    removeFromList: '취소되었습니다 (목록 제거)',
+    unsubscribeUnsupported: '구독 취소를 지원하지 않아요',
+    unsubscribe: '구독 취소',
+    unsubscribed: '구독이 취소되었습니다.',
+    unsubscribeFailed: '구독 취소에 실패했습니다. 다시 시도해주세요.',
+    keep: '아니요, 유지할래요',
+    modal: {
+      unsubscribe: {
+        title: '구독을 취소하시겠습니까?',
+        description:
+          '구독을 취소하면 해당 뉴스레터의\n새로운 소식을 받아볼 수 없습니다.',
+        confirm: '네, 취소할래요',
+      },
+      remove: {
+        title: '구독 취소를 완료하셨나요?',
+        description:
+          '취소하지 않고 목록에서 제거하면\n뉴스레터가 계속 올 수 있어요.',
+        confirm: '네, 취소했어요',
+      },
+    },
+  },
   rewards: {
     title: '선물함',
     loading: '선물을 불러오는 중이에요.',
