@@ -4,6 +4,7 @@ import { KO_NEWSLETTER_DETAIL } from './newsletterDetail';
 import { KO_RECOMMEND } from './recommend';
 import { KO_SHARED } from './shared';
 import { KO_SIGNUP } from './signup';
+import { KO_TODAY } from './today';
 import { KO_USER_INFO } from './userInfo';
 
 export const KO_COMMON = {
@@ -13,5 +14,6 @@ export const KO_COMMON = {
   recommend: KO_RECOMMEND,
   shared: KO_SHARED,
   signup: KO_SIGNUP,
+  today: KO_TODAY,
   userInfo: KO_USER_INFO,
 } as const;

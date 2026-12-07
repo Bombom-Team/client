@@ -2,6 +2,7 @@ import { ChevronIcon } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
@@ -16,25 +17,27 @@ type WeekDayStatus = RecentStreakDayStatus | 'FUTURE' | 'UNKNOWN';
 
 // 이번 주 월요일은 오늘을 포함한 최근 7일 안에 항상 들어 있다.
 const RECENT_DAY_COUNT = 7;
-const WEEKDAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'] as const;
-const STATUS_LABEL: Record<WeekDayStatus, string> = {
-  READ: '읽음',
-  PENDING: '아직 안 읽음',
-  BEFORE_JOIN: '가입 전',
-  SHIELD: '보호막 사용',
-  REST: '쉬는 날',
-  NO_ARTICLE: '뉴스레터가 오지 않은 날',
-  MISSED: '안 읽음',
-  FUTURE: '아직 오지 않은 날',
-  UNKNOWN: '기록 없음',
-};
+const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+const WEEK_DAY_STATUSES: WeekDayStatus[] = [
+  'READ',
+  'PENDING',
+  'BEFORE_JOIN',
+  'SHIELD',
+  'REST',
+  'NO_ARTICLE',
+  'MISSED',
+  'FUTURE',
+  'UNKNOWN',
+];
 
 // 연속 기록이 끊기지 않고 이어진 날. 칸을 회색으로 채운다.
 const KEPT_STATUSES: WeekDayStatus[] = ['SHIELD', 'REST', 'NO_ARTICLE'];
 
 const toWeekDayStatus = (status: string | undefined): WeekDayStatus => {
   if (status === undefined) return 'FUTURE';
-  if (status in STATUS_LABEL) return status as WeekDayStatus;
+  if (WEEK_DAY_STATUSES.some((weekDayStatus) => weekDayStatus === status)) {
+    return status as WeekDayStatus;
+  }
   return 'UNKNOWN';
 };
 
@@ -46,15 +49,16 @@ const getThisWeekDates = (today: string) => {
   // getDay()는 일요일이 0이므로 월요일을 0으로 맞춘다.
   monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
 
-  return WEEKDAY_LABELS.map((_, index) => {
+  return WEEKDAYS.map((weekday, index) => {
     const date = new Date(monday);
     date.setDate(monday.getDate() + index);
 
-    return formatDate(date, '-');
+    return { date: formatDate(date, '-'), weekday };
   });
 };
 
 const StreakWeekBar = () => {
+  const { t } = useTranslation();
   const { data: recentStreak, isLoading } = useQuery(
     queries.recentStreak({ days: RECENT_DAY_COUNT }),
   );
@@ -73,21 +77,30 @@ const StreakWeekBar = () => {
   const statusByDate = new Map<string, string>(
     days.map(({ date, status }) => [date, status]),
   );
-  const dayList = getThisWeekDates(today).map((date, index) => ({
+  const dayList = getThisWeekDates(today).map(({ date, weekday }) => ({
     date,
     status: toWeekDayStatus(statusByDate.get(date)),
     isToday: date === today,
-    label: WEEKDAY_LABELS[index],
+    weekday,
   }));
-  const summary = `연속 ${dayCount}일째 읽는 중. 보호막 ${streakShield.remainingCount}개 남음. ${dayList
-    .filter(({ status }) => status !== 'FUTURE')
-    .map(({ label, status }) => `${label} ${STATUS_LABEL[status]}`)
-    .join(', ')}`;
+  const summary = t('today.streak.summary', {
+    days: dayCount,
+    shields: streakShield.remainingCount,
+    dayStatuses: dayList
+      .filter(({ status }) => status !== 'FUTURE')
+      .map(({ weekday, status }) =>
+        t('today.streak.dayStatus', {
+          weekday: t(`today.streak.weekdayNames.${weekday}`),
+          status: t(`today.streak.status.${status}`),
+        }),
+      )
+      .join(', '),
+  });
 
   return (
     <Container
       to="/my/reading-activity"
-      aria-label={`${summary}. 내 읽기 활동 보기`}
+      aria-label={t('today.streak.activityLink', { summary })}
       onClick={() =>
         trackEvent({
           category: 'ReadingActivity',
@@ -100,7 +113,7 @@ const StreakWeekBar = () => {
         <StatGroup>
           <StreakCount>
             <StreakIcon width={20} height={20} />
-            {dayCount}일
+            {t('today.streak.dayCount', { count: dayCount })}
           </StreakCount>
           <ShieldCount>
             {streakShield.remainingCount > 0 ? (
@@ -112,12 +125,12 @@ const StreakWeekBar = () => {
           </ShieldCount>
         </StatGroup>
         <DayList>
-          {dayList.map(({ date, status, isToday, label }) => (
+          {dayList.map(({ date, status, isToday, weekday }) => (
             <DayCircle key={date} status={status} isToday={isToday}>
               {status === 'SHIELD' ? (
                 <ShieldIcon width={12} height={12} />
               ) : (
-                label
+                t(`today.streak.weekdays.${weekday}`)
               )}
             </DayCircle>
           ))}
