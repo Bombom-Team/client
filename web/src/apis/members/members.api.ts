@@ -9,7 +9,7 @@ export const getUserInfo = async () => {
   });
 };
 
-// TODO(BOM-1253): 백엔드 배포 후 OpenAPI 타입으로 교체
+// TODO(BOM-1342): 백엔드 배포 후 OpenAPI 타입으로 교체
 export type GetUserProfileResponse =
   components['schemas']['MemberProfileResponse'] & {
     preferredLocale?: 'ko' | 'en';
