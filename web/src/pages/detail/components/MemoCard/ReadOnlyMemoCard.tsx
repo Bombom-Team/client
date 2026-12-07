@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import { formatDate } from '@/utils/date';
 import type { Highlight } from '../../types/highlight';
 import type { ElementType } from 'react';
@@ -12,6 +13,7 @@ interface ReadOnlyMemoCardProps {
 }
 
 const ReadOnlyMemoCard = ({ data, as, onClick }: ReadOnlyMemoCardProps) => {
+  const { t } = useTranslation();
   const {
     text,
     memo,
@@ -29,7 +31,7 @@ const ReadOnlyMemoCard = ({ data, as, onClick }: ReadOnlyMemoCardProps) => {
       <HeaderWrapper>
         <ArticleTitle disabled={deleted}>
           {articleTitle}
-          {deleted && <DeleteText>(삭제됨)</DeleteText>}
+          {deleted && <DeleteText>{t('detail.memo.deleted')}</DeleteText>}
         </ArticleTitle>
       </HeaderWrapper>
 
@@ -37,7 +39,7 @@ const ReadOnlyMemoCard = ({ data, as, onClick }: ReadOnlyMemoCardProps) => {
         <MemoContentText>{text}</MemoContentText>
       </MemoContent>
 
-      <MemoText>{memo || '메모가 없습니다.'}</MemoText>
+      <MemoText>{memo || t('detail.memo.empty')}</MemoText>
 
       <FooterWrapper>
         <NewsletterMeta>

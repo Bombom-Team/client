@@ -1,5 +1,6 @@
 import { theme } from '@bombom/shared/theme';
 import { ChevronIcon } from '@bombom/shared/ui-web';
+import { useTranslation } from 'react-i18next';
 import ReadCompleteCheck from '../ReadCompleteCheck/ReadCompleteCheck';
 import FloatingActionPanel from '@/components/FloatingActionPanel/FloatingActionPanel';
 import ArticleFontSizeControl from '@/pages/detail/components/ArticleFontSizeControl/ArticleFontSizeControl';
@@ -24,6 +25,7 @@ const ArticleActionButtons = ({
   onBookmarkClick,
   onFontSizeSelect,
 }: ArticleActionButtonsProps) => {
+  const { t } = useTranslation();
   return (
     <FloatingActionPanel
       top="80vh"
@@ -33,7 +35,7 @@ const ArticleActionButtons = ({
           ? [
               {
                 icon: <ReadCompleteCheck size={32} />,
-                ariaLabel: '아티클 읽기 완료',
+                ariaLabel: t('detail.actions.readComplete'),
               },
             ]
           : []),
@@ -45,7 +47,7 @@ const ArticleActionButtons = ({
               onSelect={onFontSizeSelect}
             />
           ),
-          ariaLabel: '글자 크기 조절',
+          ariaLabel: t('detail.actions.fontSize'),
         },
         {
           icon: bookmarked ? (
@@ -58,7 +60,7 @@ const ArticleActionButtons = ({
             />
           ),
           onClick: onBookmarkClick,
-          ariaLabel: '북마크',
+          ariaLabel: t('detail.actions.bookmark'),
         },
         {
           icon: (
@@ -70,7 +72,7 @@ const ArticleActionButtons = ({
             />
           ),
           onClick: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
-          ariaLabel: '맨 위로',
+          ariaLabel: t('detail.actions.scrollTop'),
         },
       ]}
     />

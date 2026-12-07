@@ -1,3 +1,4 @@
+import { EN_DETAIL } from './detail';
 import { EN_HEADER } from './header';
 import { EN_LOGIN } from './login';
 import { EN_NEWSLETTER_DETAIL } from './newsletterDetail';
@@ -11,6 +12,7 @@ import type { Translation } from '../../types';
 import type { KO_COMMON } from '../ko/common';
 
 export const EN_COMMON: Translation<typeof KO_COMMON> = {
+  detail: EN_DETAIL,
   header: EN_HEADER,
   login: EN_LOGIN,
   newsletterDetail: EN_NEWSLETTER_DETAIL,

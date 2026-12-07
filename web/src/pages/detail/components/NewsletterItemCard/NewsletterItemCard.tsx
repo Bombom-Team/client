@@ -1,6 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import Badge from '@/components/Badge/Badge';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import type { components } from '@/types/openapi';
@@ -11,6 +12,7 @@ interface NewsletterItemCardProps {
 }
 
 export default function NewsletterItemCard({ data }: NewsletterItemCardProps) {
+  const { t } = useTranslation();
   const device = useDevice();
   const {
     articleId,
@@ -44,10 +46,14 @@ export default function NewsletterItemCard({ data }: NewsletterItemCardProps) {
         <MetaContent>
           {device !== 'mobile' && <Badge text={newsletter?.category ?? ''} />}
           <MetaInfo>
-            <NewsletterName>from {newsletter?.name ?? ''}</NewsletterName>
+            <NewsletterName>
+              {t('today.card.from', { name: newsletter?.name ?? '' })}
+            </NewsletterName>
             <ReadTimeBox>
               <ClockIcon width={16} height={16} />
-              <SourceText>{`${expectedReadTime}분`}</SourceText>
+              <SourceText>
+                {t('detail.readTime', { minutes: expectedReadTime })}
+              </SourceText>
             </ReadTimeBox>
           </MetaInfo>
         </MetaContent>

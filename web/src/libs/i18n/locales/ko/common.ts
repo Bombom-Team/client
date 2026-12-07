@@ -1,3 +1,4 @@
+import { KO_DETAIL } from './detail';
 import { KO_HEADER } from './header';
 import { KO_LOGIN } from './login';
 import { KO_NEWSLETTER_DETAIL } from './newsletterDetail';
@@ -9,6 +10,7 @@ import { KO_TODAY } from './today';
 import { KO_USER_INFO } from './userInfo';
 
 export const KO_COMMON = {
+  detail: KO_DETAIL,
   header: KO_HEADER,
   login: KO_LOGIN,
   newsletterDetail: KO_NEWSLETTER_DETAIL,

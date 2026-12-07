@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import Chip from '@/components/Chip/Chip';
 import { textIconSize } from '@/libs/webview/appFontScale';
 import { formatDate } from '@/utils/date';
@@ -19,6 +20,7 @@ const ArticleHeader = ({
   arrivedDateTime,
   expectedReadTime,
 }: ArticleHeaderProps) => {
+  const { t } = useTranslation();
   return (
     <Container>
       <TitleRow>
@@ -30,7 +32,9 @@ const ArticleHeader = ({
         <MetaInfoText>{formatDate(arrivedDateTime)}</MetaInfoText>
         <ReadTimeBox>
           <ClockIcon />
-          <MetaInfoText>{expectedReadTime}분</MetaInfoText>
+          <MetaInfoText>
+            {t('detail.readTime', { minutes: expectedReadTime })}
+          </MetaInfoText>
         </ReadTimeBox>
       </MetaInfoRow>
     </Container>

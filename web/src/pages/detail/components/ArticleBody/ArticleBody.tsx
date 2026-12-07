@@ -2,8 +2,8 @@ import { useModal, toast } from '@bombom/shared/ui-web';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useFloatingToolbarSelection } from './useFloatingToolbarSelection';
-import { HIGHLIGHT_UNAVAILABLE_MESSAGE } from '../../constants/highlight';
 import {
   getMaeilMailAnswerUrl,
   MAEIL_MAIL_ANSWER_CHECK_BUTTON_ID,
@@ -48,6 +48,7 @@ const ArticleBody = ({
   articleContent,
   fontSizePercentage,
 }: ArticleBodyProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const {
     opened: toolbarOpened,
@@ -142,7 +143,7 @@ const ArticleBody = ({
     window.getSelection()?.removeAllRanges();
 
     if (!highlightData) {
-      toast.error(HIGHLIGHT_UNAVAILABLE_MESSAGE);
+      toast.error(t('detail.highlight.unavailable'));
       return false;
     }
 
