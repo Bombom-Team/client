@@ -1,7 +1,10 @@
 import { fetcher } from '@bombom/shared/apis';
 import type { components, operations } from '@/types/openapi';
 
-export type PostSignupParams = components['schemas']['MemberSignupRequest'];
+// TODO(BOM-1253): 백엔드 배포 후 OpenAPI 타입으로 교체
+export type PostSignupParams = components['schemas']['MemberSignupRequest'] & {
+  preferredLocale?: 'ko' | 'en';
+};
 
 export const postSignup = async (params: PostSignupParams) => {
   return await fetcher.post<PostSignupParams, never>({
