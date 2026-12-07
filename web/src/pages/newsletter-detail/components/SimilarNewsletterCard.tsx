@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { createLink } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { createSlug } from '@/utils/url';
@@ -10,6 +11,7 @@ interface SimilarNewsletterCardProps {
 }
 
 const SimilarNewsletterCard = ({ newsletter }: SimilarNewsletterCardProps) => {
+  const { t } = useTranslation();
   const newsletterId = String(newsletter.newsletterId);
 
   const handleClick = () => {
@@ -31,7 +33,7 @@ const SimilarNewsletterCard = ({ newsletter }: SimilarNewsletterCardProps) => {
     >
       <Thumbnail
         src={newsletter.imageUrl ?? ''}
-        alt={`${newsletter.name} 뉴스레터 이미지`}
+        alt={t('newsletterDetail.imageAlt', { name: newsletter.name })}
       />
       <TextBox>
         <Name>{newsletter.name}</Name>

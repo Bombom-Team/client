@@ -1,6 +1,7 @@
 import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import NewsletterSubscribeGuide from './components/NewsletterSubscribeGuide';
 import NewsletterTabs from './components/NewsletterTabs';
 import PreviousArticles from './components/PreviousArticles';
@@ -23,6 +24,7 @@ interface NewsletterDetailMobileProps {
 const NewsletterDetailMobile = ({
   newsletterId,
 }: NewsletterDetailMobileProps) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useSearchParamState<NewsletterTab>('tab', {
     defaultValue: 'detail',
   });
@@ -52,7 +54,7 @@ const NewsletterDetailMobile = ({
       />
       <Container>
         <VisuallyHidden aria-label={newsletterSummary}>
-          뉴스레터 정보
+          {t('newsletterDetail.info')}
         </VisuallyHidden>
         <HeroSection>
           <InfoWrapper aria-hidden="true">
@@ -62,7 +64,7 @@ const NewsletterDetailMobile = ({
                 <NewsletterTitle>{newsletterDetail.name}</NewsletterTitle>
                 <DetailLink
                   onClick={openMainSite}
-                  aria-description="클릭 시 뉴스레터 공식 페이지로 이동합니다."
+                  aria-description={t('newsletterDetail.mainSiteDescription')}
                 >
                   <StyledHomeIcon aria-hidden="true" />
                 </DetailLink>
@@ -70,7 +72,11 @@ const NewsletterDetailMobile = ({
 
               <NewsletterInfo>
                 <StyledBadge text={newsletterDetail.category} />
-                <IssueCycle>{`${newsletterDetail.issueCycle} 발행`}</IssueCycle>
+                <IssueCycle>
+                  {t('newsletterDetail.issueCycle', {
+                    issueCycle: newsletterDetail.issueCycle,
+                  })}
+                </IssueCycle>
               </NewsletterInfo>
             </InfoBox>
           </InfoWrapper>

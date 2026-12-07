@@ -1,5 +1,6 @@
 import { sendMessageToRN, isWebView } from '@bombom/shared/ui-web';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { openSubscribeLink } from '../utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
@@ -9,14 +10,15 @@ import type { GetNewsletterWithDetailResponse } from '@/apis/newsletters/newslet
 export const useNewsletterHeroActions = (
   newsletter: GetNewsletterWithDetailResponse,
 ) => {
+  const { t } = useTranslation();
   const { userProfile, isLoggedIn } = useAuth();
   const navigate = useNavigate();
 
   const subscribeButtonText = !isLoggedIn
-    ? '로그인 후 구독할 수 있어요'
+    ? t('newsletterDetail.subscribeButton.loginRequired')
     : newsletter.isSubscribed
-      ? '구독 중'
-      : '구독 하기';
+      ? t('newsletterDetail.subscribeButton.subscribed')
+      : t('newsletterDetail.subscribeButton.subscribe');
 
   const isSubscribeDisabled = Boolean(isLoggedIn && newsletter.isSubscribed);
 
@@ -61,7 +63,12 @@ export const useNewsletterHeroActions = (
     openSubscribeLink(newsletter.subscribeUrl, newsletter.name, userProfile);
   };
 
-  const newsletterSummary = `${newsletter.name}, ${newsletter.category} 카테고리, ${newsletter.issueCycle} 발행. ${newsletter.description}`;
+  const newsletterSummary = t('newsletterDetail.summary', {
+    name: newsletter.name,
+    category: newsletter.category,
+    issueCycle: newsletter.issueCycle,
+    description: newsletter.description,
+  });
 
   return {
     subscribeButtonText,

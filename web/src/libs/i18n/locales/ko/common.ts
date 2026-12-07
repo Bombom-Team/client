@@ -1,13 +1,17 @@
 import { KO_HEADER } from './header';
 import { KO_LOGIN } from './login';
+import { KO_NEWSLETTER_DETAIL } from './newsletterDetail';
 import { KO_RECOMMEND } from './recommend';
+import { KO_SHARED } from './shared';
 import { KO_SIGNUP } from './signup';
 import { KO_USER_INFO } from './userInfo';
 
 export const KO_COMMON = {
   header: KO_HEADER,
   login: KO_LOGIN,
+  newsletterDetail: KO_NEWSLETTER_DETAIL,
   recommend: KO_RECOMMEND,
+  shared: KO_SHARED,
   signup: KO_SIGNUP,
   userInfo: KO_USER_INFO,
 } as const;
