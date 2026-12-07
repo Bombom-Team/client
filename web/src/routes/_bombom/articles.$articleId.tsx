@@ -1,6 +1,5 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { useRef } from 'react';
@@ -16,6 +15,7 @@ import ArticleActionButtons from '@/pages/detail/components/ArticleActionButtons
 import ArticleBody from '@/pages/detail/components/ArticleBody/ArticleBody';
 import ArticleFontSizeControl from '@/pages/detail/components/ArticleFontSizeControl/ArticleFontSizeControl';
 import ArticleHeader from '@/pages/detail/components/ArticleHeader/ArticleHeader';
+import ReadCompleteCheck from '@/pages/detail/components/ReadCompleteCheck/ReadCompleteCheck';
 import TodayUnreadArticlesSection from '@/pages/detail/components/TodayUnreadArticlesSection/TodayUnreadArticlesSection';
 import useArticleAsReadMutation from '@/pages/detail/hooks/useArticleAsReadMutation';
 import { useArticleBookmark } from '@/pages/detail/hooks/useArticleBookmark';
@@ -92,14 +92,7 @@ function ArticleDetailPage() {
         <MobileDetailHeader
           right={
             <RightActions>
-              {currentArticle.isRead && (
-                <DotLottieReact
-                  src="/assets/lottie/success-check.lottie"
-                  style={{ width: '28px', height: '28px' }}
-                  loop={false}
-                  autoplay
-                />
-              )}
+              {currentArticle.isRead && <ReadCompleteCheck size={28} />}
               <ArticleFontSizeControl
                 percentage={percentage}
                 onSelect={selectFontSize}
