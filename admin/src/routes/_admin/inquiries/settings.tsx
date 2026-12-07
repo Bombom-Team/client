@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { Layout } from '@/components/Layout';
 import { InquiryNavLinks } from '@/pages/inquiries/InquiryNavLinks';
+import { InquiryPermissionManager } from '@/pages/inquiries/InquiryPermissionManager';
 import { InquiryVisibilitySetting } from '@/pages/inquiries/InquiryVisibilitySetting';
 
 export const Route = createFileRoute('/_admin/inquiries/settings')({
@@ -21,6 +22,11 @@ function InquirySettingsPage() {
         <ErrorBoundary fallback={<div>노출 기간을 불러오지 못했습니다.</div>}>
           <Suspense fallback={<div>로딩 중...</div>}>
             <InquiryVisibilitySetting />
+          </Suspense>
+        </ErrorBoundary>
+        <ErrorBoundary fallback={<div>권한 보유자를 불러오지 못했습니다.</div>}>
+          <Suspense fallback={<div>로딩 중...</div>}>
+            <InquiryPermissionManager />
           </Suspense>
         </ErrorBoundary>
       </Sections>
