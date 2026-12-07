@@ -1,4 +1,5 @@
 import { Suspense, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import MonthlyRankingContent from './MonthlyRankingContent';
 import {
   Container,
@@ -20,6 +21,7 @@ import HelpIcon from '#/assets/svg/help.svg';
 type RankingTab = 'monthly' | 'streak';
 
 const ReadingKingLeaderboard = () => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<RankingTab>('monthly');
   const [rankExplainOpened, setRankExplainOpened] = useState(false);
   const [streakInfoOpened, setStreakInfoOpened] = useState(false);
@@ -37,14 +39,17 @@ const ReadingKingLeaderboard = () => {
   return (
     <Container>
       <TitleWrapper>
-        <TabToggle role="tablist" aria-label="독서왕 랭킹 유형 선택">
+        <TabToggle
+          role="tablist"
+          aria-label={t('recommend.leaderboard.tabsLabel')}
+        >
           <TabButton
             role="tab"
             aria-selected={activeTab === 'monthly'}
             active={activeTab === 'monthly'}
             onClick={() => setActiveTab('monthly')}
           >
-            이달의 독서왕
+            {t('recommend.leaderboard.monthly')}
           </TabButton>
           <TabButton
             role="tab"
@@ -52,7 +57,7 @@ const ReadingKingLeaderboard = () => {
             active={activeTab === 'streak'}
             onClick={() => setActiveTab('streak')}
           >
-            연속 독서왕
+            {t('recommend.leaderboard.streak')}
           </TabButton>
         </TabToggle>
         {isMonthlyTab ? (
@@ -70,7 +75,7 @@ const ReadingKingLeaderboard = () => {
                 placement="bottom"
                 anchorRef={countdownRef}
               >
-                순위는 10분마다 갱신됩니다.
+                {t('recommend.leaderboard.monthlyUpdateInfo')}
               </Tooltip>
             </Countdown>
             {(isFetching || isCompleting) && <CountdownLoadingDots />}
@@ -83,7 +88,7 @@ const ReadingKingLeaderboard = () => {
             onFocus={openStreakInfo}
             onBlur={closeStreakInfo}
             tabIndex={0}
-            aria-label="연속 독서왕 순위 안내"
+            aria-label={t('recommend.leaderboard.streakInfoLabel')}
           >
             <HelpIcon width={20} height={20} />
             <Tooltip
@@ -91,7 +96,7 @@ const ReadingKingLeaderboard = () => {
               placement="bottom"
               anchorRef={streakInfoRef}
             >
-              매일 자정에 업데이트됩니다.
+              {t('recommend.leaderboard.streakUpdateInfo')}
             </Tooltip>
           </InfoIcon>
         )}

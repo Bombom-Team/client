@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   Container,
   MyRankInfo,
@@ -19,33 +20,57 @@ interface MonthlyMyRankProps {
 }
 
 const MonthlyMyRank = ({ userRank }: MonthlyMyRankProps) => {
+  const { t } = useTranslation();
   const progressRate = calculateRate(
     userRank.monthlyReadCount,
     userRank.monthlyReadCount + userRank.nextRankDifference,
   );
 
-  const rankSummary = `현재 나의 순위 ${userRank.rank}위. 읽은 뉴스레터 ${userRank.monthlyReadCount}개. 다음 순위까지 ${userRank.nextRankDifference}개 더 읽기. 진행률 ${progressRate}%`;
+  const rankSummary = t('recommend.leaderboard.my.monthlySummary', {
+    rank: userRank.rank,
+    readCount: userRank.monthlyReadCount,
+    difference: userRank.nextRankDifference,
+    rate: progressRate,
+  });
 
   return (
     <Container aria-label={rankSummary} tabIndex={0}>
       <MyRankInfo>
         <InfoWrapper>
           <NameWrapper>
-            <MyRankLabel>{userRank.nickname} 님</MyRankLabel>
+            <MyRankLabel>
+              {t('recommend.leaderboard.my.nickname', {
+                nickname: userRank.nickname,
+              })}
+            </MyRankLabel>
             <UserBadgeInfo badges={userRank.badges} />
           </NameWrapper>
-          <MyRankLabel>읽은 뉴스레터</MyRankLabel>
+          <MyRankLabel>
+            {t('recommend.leaderboard.my.readNewsletters')}
+          </MyRankLabel>
         </InfoWrapper>
         <InfoWrapper>
-          <MyRankValue>{userRank.rank}위</MyRankValue>
-          <MyReadValue>{userRank.monthlyReadCount}개</MyReadValue>
+          <MyRankValue>
+            {t('recommend.leaderboard.my.rank', { rank: userRank.rank })}
+          </MyRankValue>
+          <MyReadValue>
+            {t('recommend.leaderboard.my.readCount', {
+              count: userRank.monthlyReadCount,
+            })}
+          </MyReadValue>
         </InfoWrapper>
       </MyRankInfo>
 
       <ProgressBox>
         <InfoWrapper>
-          <ProgressLabel>다음 순위까지</ProgressLabel>
-          <ProgressLabel>{userRank.nextRankDifference}개 더 읽기</ProgressLabel>
+          <ProgressLabel>
+            {t('recommend.leaderboard.my.toNextRank')}
+          </ProgressLabel>
+          <ProgressLabel>
+            {t('recommend.leaderboard.my.readMore', {
+              count: userRank.nextRankDifference,
+            })}
+          </ProgressLabel>
         </InfoWrapper>
         <ProgressBar rate={progressRate} />
       </ProgressBox>

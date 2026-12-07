@@ -2,6 +2,7 @@ import { theme } from '@bombom/shared';
 import { Flex, useModal, Text, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import QRCodeModal from '@/pages/recommend/components/QRCodeModal/QRCodeModal';
 import { downloadApp } from '@/utils/downloadApp';
 import type { StoreType } from '@/pages/recommend/components/PromotionBanner/PromotionBanner.types';
@@ -9,6 +10,7 @@ import playStoreIcon from '#/assets/avif/play_store.avif';
 import AppStoreIcon from '#/assets/svg/apple.svg';
 
 const AppInstallSection = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const { modalRef, closeModal, isOpen, openModal } = useModal();
   const [storeType, setStoreType] = useState<StoreType | null>(null);
@@ -37,16 +39,14 @@ const AppInstallSection = () => {
               color="textPrimary"
               font={device === 'mobile' ? 't6Bold' : 't7Bold'}
             >
-              언제 어디서나 이어지는 인사이트
+              {t('recommend.appInstall.title')}
             </Text>
             <Text
               as="p"
               color="textTertiary"
               font={device === 'mobile' ? 't3Regular' : 't5Regular'}
             >
-              PC는 물론, 모바일 앱에서도
-              {'\n'}
-              언제 어디서나 뉴스레터를 편하게 읽어보세요.
+              {t('recommend.appInstall.description')}
             </Text>
           </Flex>
 

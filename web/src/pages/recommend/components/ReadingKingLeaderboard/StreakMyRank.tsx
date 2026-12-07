@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   Container,
   MyRankInfo,
@@ -17,23 +18,41 @@ interface StreakMyRankProps {
 }
 
 const StreakMyRank = ({ userRank }: StreakMyRankProps) => {
-  const rankSummary = `현재 나의 순위 ${userRank.rank}위. 연속 독서 ${userRank.dayCount}일. 연속 읽기 보호막 ${userRank.streakShield.status === 'USED' ? '사용 완료' : '사용 가능'}`;
+  const { t } = useTranslation();
+  const rankSummary = t('recommend.leaderboard.my.streakSummary', {
+    rank: userRank.rank,
+    days: userRank.dayCount,
+    shieldStatus:
+      userRank.streakShield.status === 'USED'
+        ? t('recommend.leaderboard.my.shieldUsed')
+        : t('recommend.leaderboard.my.shieldAvailable'),
+  });
 
   return (
     <Container aria-label={rankSummary} tabIndex={0}>
       <MyRankInfo>
         <InfoWrapper>
           <NameWrapper>
-            <MyRankLabel>{userRank.nickname} 님</MyRankLabel>
+            <MyRankLabel>
+              {t('recommend.leaderboard.my.nickname', {
+                nickname: userRank.nickname,
+              })}
+            </MyRankLabel>
             <UserBadgeInfo badges={userRank.badges} />
           </NameWrapper>
-          <MyRankLabel>연속 독서</MyRankLabel>
+          <MyRankLabel>{t('recommend.leaderboard.my.streak')}</MyRankLabel>
         </InfoWrapper>
         <InfoWrapper>
-          <MyRankValue>{userRank.rank}위</MyRankValue>
+          <MyRankValue>
+            {t('recommend.leaderboard.my.rank', { rank: userRank.rank })}
+          </MyRankValue>
           <StreakValueWrapper>
             <StreakShieldInfo status={userRank.streakShield.status} />
-            <MyReadValue>{userRank.dayCount}일</MyReadValue>
+            <MyReadValue>
+              {t('recommend.leaderboard.my.streakDays', {
+                count: userRank.dayCount,
+              })}
+            </MyReadValue>
           </StreakValueWrapper>
         </InfoWrapper>
       </MyRankInfo>
