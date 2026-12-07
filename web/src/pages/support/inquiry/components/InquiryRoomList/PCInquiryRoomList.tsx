@@ -4,7 +4,11 @@ import InquiryRoomListContent from './InquiryRoomListContent';
 import { queries } from '@/apis/queries';
 import Pagination from '@/components/Pagination/Pagination';
 
-const PCInquiryRoomList = () => {
+interface PCInquiryRoomListProps {
+  onSelectRoom?: (roomId: number) => void;
+}
+
+const PCInquiryRoomList = ({ onSelectRoom }: PCInquiryRoomListProps) => {
   const [page, setPage] = useState(1);
   const { data: roomsPage } = useQuery(
     queries.inquiryRooms({ page: page - 1 }),
@@ -13,7 +17,7 @@ const PCInquiryRoomList = () => {
 
   return (
     <>
-      <InquiryRoomListContent rooms={rooms} />
+      <InquiryRoomListContent rooms={rooms} onSelectRoom={onSelectRoom} />
       <Pagination
         currentPage={page}
         totalPages={roomsPage?.totalPages ?? 1}

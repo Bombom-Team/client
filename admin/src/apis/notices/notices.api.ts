@@ -23,6 +23,7 @@ export type NoticePayload = {
   content: string;
   noticeCategory: NoticeCategoryType;
   visibility: NoticeVisibility;
+  translations?: Notice['translations'];
   referencedImageIds?: number[];
   isRepresentative?: boolean;
 };

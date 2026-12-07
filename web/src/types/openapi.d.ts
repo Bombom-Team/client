@@ -325,13 +325,13 @@ export interface paths {
     };
     /**
      * 문의 채팅방 목록 조회
-     * @description 생성일 최신순으로 문의 채팅방 목록을 조회합니다. 종료된 채팅방도 포함됩니다.
+     * @description 마지막 메시지가 최신인 순(메시지 id 내림차순)으로 문의 채팅방 목록을 조회합니다. 메시지가 없는 채팅방은 맨 뒤에 방 id 내림차순으로 정렬됩니다. 종료된 채팅방도 포함됩니다.
      */
     get: operations['getRooms'];
     put?: never;
     /**
-     * 문의 채팅방 생성
-     * @description 카테고리를 지정해 새 문의 채팅방을 생성합니다. 비회원은 X-Guest-Id 헤더가 필요합니다.
+     * 첫 메시지와 함께 문의 채팅방 생성
+     * @description 카테고리와 첫 메시지(내용/이미지)를 함께 받아 문의 채팅방을 생성하고 첫 메시지를 작성합니다. 방 생성과 첫 메시지 작성은 하나의 트랜잭션으로 처리되어, 메시지 작성에 실패하면 방도 생성되지 않습니다. 내용(최대 500자)과 이미지(최대 4장) 중 하나 이상은 필수입니다. 응답의 lastMessage에 작성된 첫 메시지가 담깁니다. 비회원은 X-Guest-Id 헤더가 필요합니다.
      */
     post: operations['createRoom'];
     delete?: never;
@@ -375,7 +375,7 @@ export interface paths {
     put?: never;
     /**
      * 문의 이미지 업로드
-     * @description 메시지에 첨부할 이미지를 S3에 업로드합니다. 최대 4장까지 한 번에 업로드할 수 있습니다.
+     * @description 메시지에 첨부할 이미지를 S3에 업로드합니다. 최대 4장까지 한 번에 업로드할 수 있습니다. 문의방이 생기기 전(첫 메시지 작성 시)에도 업로드할 수 있도록 문의방 소유 검증은 하지 않으며, 무분별한 업로드는 회원/비회원 식별 검증과 요청자별 업로드 횟수 제한으로 막습니다.
      */
     post: operations['uploadImages'];
     delete?: never;
@@ -812,6 +812,26 @@ export interface paths {
      * @description 공지 목록을 조회합니다.
      */
     get: operations['getNotices'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/notices/{noticeId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 공지 단건 조회
+     * @description 공개 공지 1건을 조회합니다. 비공개이거나 존재하지 않는 공지는 404를 반환합니다.
+     */
+    get: operations['getNotice'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1388,7 +1408,7 @@ export interface paths {
     };
     /**
      * 시작 화면 요약 조회
-     * @description 참여자 수와 닉네임을 등록한 1등을 반환합니다. 1등이 없으면 topRanker는 null입니다.
+     * @description 참여자 수(participantCount: 첫 도전을 제출한 사람), 시작한 사람 수(challengerCount: 제출 여부와 관계없이 한 번이라도 시작한 사람), 닉네임을 등록한 1등을 반환합니다. 시작 화면의 응시 인원은 challengerCount를 씁니다. 1등이 없으면 topRanker는 null입니다. 값은 최대 15초 늦을 수 있습니다.
      */
     get: operations['getSummary'];
     put?: never;
@@ -2337,6 +2357,8 @@ export interface components {
     CreateInquiryRoomRequest: {
       /** Format: int64 */
       categoryId: number;
+      content?: string;
+      imageUrls?: string[];
     };
     InquiryRoomResponse: {
       /** Format: int64 */
@@ -2454,6 +2476,8 @@ export interface components {
       birthDate?: string;
       /** @enum {string} */
       gender?: 'MALE' | 'FEMALE' | 'NONE';
+      /** @description 비회원으로 문해력 평가를 푼 브라우저의 방문자 식별값. 없으면 보내지 않는다. */
+      literacyVisitorId?: string;
     };
     NativeLoginRequest: {
       identityToken: string;
@@ -2544,11 +2568,11 @@ export interface components {
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
+      pageable?: components['schemas']['PageableObject'];
       first?: boolean;
       last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     PageableObject: {
@@ -2556,10 +2580,10 @@ export interface components {
       offset?: number;
       sort?: components['schemas']['SortObject'];
       /** Format: int32 */
+      pageNumber?: number;
+      /** Format: int32 */
       pageSize?: number;
       paged?: boolean;
-      /** Format: int32 */
-      pageNumber?: number;
       unpaged?: boolean;
     };
     SortObject: {
@@ -3173,11 +3197,11 @@ export interface components {
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
+      pageable?: components['schemas']['PageableObject'];
       first?: boolean;
       last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     CategoryStatsItemResponse: {
@@ -3215,9 +3239,14 @@ export interface components {
     LiteracyQuizSummaryResponse: {
       /**
        * Format: int64
-       * @description 제출을 마친 순위 대상 시도 수
+       * @description 제출을 마친 순위 대상 시도 수. 결과·랭킹 화면의 "N명 중"과 같은 값
        */
       participantCount: number;
+      /**
+       * Format: int64
+       * @description 한 번이라도 시작한 사람 수(숨기지 않은 순위 대상 시도 수, 제출 여부 무관). 시작 화면의 응시 인원
+       */
+      challengerCount: number;
       /** @description 닉네임을 등록한 1등. 없으면 null */
       topRanker?: components['schemas']['LiteracyQuizRecordResponse'];
     };
@@ -3269,11 +3298,11 @@ export interface components {
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
+      pageable?: components['schemas']['PageableObject'];
       first?: boolean;
       last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     InquiryMessagePageResponse: {
@@ -3314,11 +3343,11 @@ export interface components {
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
+      pageable?: components['schemas']['PageableObject'];
       first?: boolean;
       last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     /** @description 뉴스레터 별 하이라이트 개수 통계 */
@@ -3363,11 +3392,11 @@ export interface components {
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
+      pageable?: components['schemas']['PageableObject'];
       first?: boolean;
       last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     CouponIssueSummaryResponse: {
@@ -3492,10 +3521,25 @@ export interface components {
       /** @enum {string} */
       challengeTodoStatus?: 'COMPLETE' | 'INCOMPLETE';
     };
+    ChallengeStreakDayResponse: {
+      /** Format: date */
+      date: string;
+      /** @enum {string} */
+      dayOfWeek:
+        | 'MONDAY'
+        | 'TUESDAY'
+        | 'WEDNESDAY'
+        | 'THURSDAY'
+        | 'FRIDAY'
+        | 'SATURDAY'
+        | 'SUNDAY';
+      isCompleted: boolean;
+      isShieldApplied: boolean;
+    };
     ChallengeStreakResponse: {
       /** Format: int32 */
       streak: number;
-      streakDays: components['schemas']['StreakDayResponse'][];
+      streakDays: components['schemas']['ChallengeStreakDayResponse'][];
     };
     ChallengeLandingNewsletterResponse: {
       /** Format: int64 */
@@ -3570,11 +3614,11 @@ export interface components {
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
+      pageable?: components['schemas']['PageableObject'];
       first?: boolean;
       last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     MyChallengeReviewResponse: {
@@ -3620,11 +3664,11 @@ export interface components {
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
+      pageable?: components['schemas']['PageableObject'];
       first?: boolean;
       last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     MyCommentResponse: {
@@ -3679,11 +3723,11 @@ export interface components {
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
+      pageable?: components['schemas']['PageableObject'];
       first?: boolean;
       last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     CommentReplyResponse: {
@@ -3708,11 +3752,11 @@ export interface components {
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
+      pageable?: components['schemas']['PageableObject'];
       first?: boolean;
       last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     ChallengeCommentHighlightResponse: {
@@ -3732,11 +3776,11 @@ export interface components {
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
+      pageable?: components['schemas']['PageableObject'];
       first?: boolean;
       last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     ChallengeCommentCandidateArticleResponse: {
@@ -3779,11 +3823,11 @@ export interface components {
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
+      pageable?: components['schemas']['PageableObject'];
       first?: boolean;
       last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     BookmarkStatusResponse: {
@@ -3823,11 +3867,11 @@ export interface components {
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
+      pageable?: components['schemas']['PageableObject'];
       first?: boolean;
       last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     BlogPostDetailResponse: {
@@ -3892,11 +3936,11 @@ export interface components {
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
+      pageable?: components['schemas']['PageableObject'];
       first?: boolean;
       last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     ArticleDetailResponse: {
@@ -4864,7 +4908,7 @@ export interface operations {
       };
     };
     responses: {
-      /** @description 채팅방 생성 성공 */
+      /** @description 채팅방 및 첫 메시지 생성 성공 */
       200: {
         headers: {
           [name: string]: unknown;
@@ -4873,8 +4917,17 @@ export interface operations {
           '*/*': components['schemas']['InquiryRoomResponse'];
         };
       };
-      /** @description 요청 값이 유효하지 않음 (회원/비회원 식별 불가 등) */
+      /** @description 요청 값이 유효하지 않음 (회원/비회원 식별 불가, 내용·이미지 모두 없음, 길이·개수 초과 등) */
       400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['InquiryRoomResponse'];
+        };
+      };
+      /** @description 존재하지 않는 카테고리 */
+      404: {
         headers: {
           [name: string]: unknown;
         };
@@ -4987,8 +5040,6 @@ export interface operations {
   uploadImages: {
     parameters: {
       query: {
-        /** @description 문의방 ID */
-        roomId: number;
         images: string[];
       };
       header?: never;
@@ -5015,17 +5066,8 @@ export interface operations {
           '*/*': components['schemas']['InquiryImageUploadResponse'];
         };
       };
-      /** @description 요청자가 소유하지 않은 문의방 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['InquiryImageUploadResponse'];
-        };
-      };
-      /** @description 존재하지 않는 문의방 */
-      404: {
+      /** @description 이미지 업로드 횟수 제한 초과 */
+      429: {
         headers: {
           [name: string]: unknown;
         };
@@ -6219,6 +6261,50 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['PageNoticeResponse'];
+        };
+      };
+    };
+  };
+  getNotice: {
+    parameters: {
+      query?: {
+        /** @description 응답 언어 */
+        language?: 'ko' | 'en';
+      };
+      header?: never;
+      path: {
+        /** @description 공지 ID */
+        noticeId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 공지 단건 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['NoticeResponse'];
+        };
+      };
+      /** @description 지원하지 않는 언어 코드 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['NoticeResponse'];
+        };
+      };
+      /** @description 존재하지 않거나 비공개인 공지 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['NoticeResponse'];
         };
       };
     };

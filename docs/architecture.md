@@ -86,7 +86,8 @@ import 관계가 없는 기능이 깨질 수 있다. 리뷰에서 확인할 범�
 - route 이동 시 스크롤 복원: `web/src/main.tsx`의 router 옵션
 - 읽기 진행률·읽음 처리: `web/src/hooks/useScrollProgress.ts`, `web/src/hooks/useScrollThreshold.ts`,
   `web/src/utils/scroll.ts`
-- 문의 채팅 스크롤 유지: `web/src/routes/_bombom/_main/support.inquiry.$roomId.tsx`
+- 문의 채팅 스크롤 유지: `web/src/pages/support/inquiry/components/InquiryChatRoom.tsx`
+  (문의 화면과 PC 문의 플로팅 패널 `web/src/components/InquiryFloatingButton/`이 함께 씀)
 - 화면 전환 스냅샷: `web/src/components/RouteTransition/RouteTransition.tsx`
 - 화면에 고정된 요소(모달, 헤더, 하단 내비게이션, 형광펜 툴바, 메모장):
   `shared/src/ui-web/Modal/Modal.tsx`, `web/src/components/Header/`,

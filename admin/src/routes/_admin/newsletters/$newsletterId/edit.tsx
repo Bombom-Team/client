@@ -29,10 +29,12 @@ import {
 } from '@/apis/newsletters/newsletters.query';
 import { Button } from '@/components/Button';
 import { Layout } from '@/components/Layout';
+import TranslationEditor from '@/components/TranslationEditor';
 import {
   type NewsletterCategoryType,
   PREVIOUS_STRATEGY_LABELS,
 } from '@/types/newsletter';
+import { newsletterFields, translationChanges } from '@/types/translation';
 
 export const Route = createFileRoute('/_admin/newsletters/$newsletterId/edit')({
   component: NewsletterEditPage,
@@ -40,6 +42,10 @@ export const Route = createFileRoute('/_admin/newsletters/$newsletterId/edit')({
 
 function NewsletterEditPage() {
   const { newsletterId } = useParams({ from: Route.id });
+  return <NewsletterEditForm key={newsletterId} newsletterId={newsletterId} />;
+}
+
+function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: newsletter } = useSuspenseQuery(
@@ -48,11 +54,14 @@ function NewsletterEditPage() {
   const { data: categories = [] } = useQuery(categoriesQueries.list());
   const { mutate: updateNewsletter, isPending } = useUpdateNewsletter();
 
+  const [original] = useState(() => newsletter.translations ?? []);
+  const [rows, setRows] = useState(original);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
     imageUrl: '',
     email: '',
+    verificationEmails: '',
     category: '' as NewsletterCategoryType | '',
     mainPageUrl: '',
     subscribeUrl: '',
@@ -73,6 +82,7 @@ function NewsletterEditPage() {
         description: newsletter.description,
         imageUrl: newsletter.imageUrl,
         email: newsletter.email,
+        verificationEmails: newsletter.verificationEmails?.join(', ') ?? '',
         category: newsletter.categoryName || '',
         mainPageUrl: newsletter.mainPageUrl,
         subscribeUrl: newsletter.subscribeUrl,
@@ -109,6 +119,13 @@ function NewsletterEditPage() {
       {
         id: Number(newsletterId),
         ...formData,
+        translations: translationChanges(original, rows, newsletterFields),
+        verificationEmails: Array.isArray(newsletter?.verificationEmails)
+          ? formData.verificationEmails
+              .split(',')
+              .map((email) => email.trim())
+              .filter(Boolean)
+          : undefined,
         category: formData.category as string,
       },
       {
@@ -207,6 +224,23 @@ function NewsletterEditPage() {
                 onChange={handleChange}
                 placeholder="sender@example.com"
                 required
+              />
+            </FormGroup>
+            <FormGroup>
+              <Label htmlFor="verificationEmails">인증 메일 발신 주소</Label>
+              <Input
+                id="verificationEmails"
+                name="verificationEmails"
+                type="email"
+                multiple
+                disabled={!Array.isArray(newsletter?.verificationEmails)}
+                value={formData.verificationEmails}
+                onChange={handleChange}
+                placeholder={
+                  Array.isArray(newsletter?.verificationEmails)
+                    ? '주소가 여러 개면 쉼표로 구분하세요'
+                    : 'API에서 인증 주소 정보를 제공하지 않습니다'
+                }
               />
             </FormGroup>
             <FormGroup>
@@ -327,6 +361,12 @@ function NewsletterEditPage() {
             )}
           </Section>
 
+          <TranslationEditor
+            rows={rows}
+            fields={newsletterFields}
+            labels={['이름', '설명']}
+            onChange={setRows}
+          />
           <Footer>
             <Button
               type="button"

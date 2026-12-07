@@ -2,13 +2,16 @@ import styled from '@emotion/styled';
 import ChallengeCard from './ChallengeCard';
 import CoverRanking from './CoverRanking';
 import { LITERACY_COLORS, LITERACY_FONTS } from '../constants/style';
+import { getChallengerCount } from '../utils/getChallengerCount';
 import type {
   GetLiteracyQuizChallengeResponse,
   GetLiteracyQuizRankingResponse,
+  GetLiteracyQuizSummaryResponse,
 } from '@/apis/literacyQuiz/literacyQuiz.api';
 import logo from '#/assets/avif/logo.avif';
 
 interface PcQuizCoverProps {
+  summary: GetLiteracyQuizSummaryResponse | undefined;
   ranking: GetLiteracyQuizRankingResponse | undefined;
   challenge: GetLiteracyQuizChallengeResponse | undefined;
   isStarting: boolean;
@@ -17,11 +20,14 @@ interface PcQuizCoverProps {
 
 // PC 시작 화면: 가로로 넓은 시험지 표지
 const PcQuizCover = ({
+  summary,
   ranking,
   challenge,
   isStarting,
   onStart,
 }: PcQuizCoverProps) => {
+  const challengerCount = getChallengerCount(summary);
+
   return (
     <Container>
       <Paper>
@@ -53,14 +59,22 @@ const PcQuizCover = ({
           <InfoCell>
             <InfoNumber>5</InfoNumber>분
           </InfoCell>
+          {challengerCount > 0 && (
+            <ParticipantRow>
+              <ParticipantLabel>응시 인원</ParticipantLabel>
+              <ParticipantValue>
+                <ParticipantNumber>
+                  {challengerCount.toLocaleString('ko-KR')}
+                </ParticipantNumber>
+                명
+              </ParticipantValue>
+            </ParticipantRow>
+          )}
         </InfoRow>
         <StartButton type="button" onClick={onStart} disabled={isStarting}>
           {challenge ? '도전 받고 시작하기' : '시험 시작하기'}
           <StartTime>5:00</StartTime>
         </StartButton>
-        <Hint>
-          키보드 숫자 1~4로 답을 고르고 Enter로 다음 문제로 넘어갈 수 있어요
-        </Hint>
         {!challenge && (
           <RankingWrapper>
             <CoverRanking ranking={ranking} />
@@ -194,6 +208,42 @@ const InfoNumber = styled.b`
   font: 400 36px/1 ${LITERACY_FONTS.display};
 `;
 
+// 안내 표의 두 칸 아래로 이어지는 한 줄
+const ParticipantRow = styled.div`
+  border-top: 1.5px solid ${LITERACY_COLORS.ink};
+
+  display: grid;
+
+  grid-column: 1 / -1;
+  grid-template-columns: 128px 1fr;
+`;
+
+const ParticipantLabel = styled.span`
+  padding: 12px 0;
+  border-right: 1px solid ${LITERACY_COLORS.ink};
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: ${LITERACY_COLORS.paperLabel};
+  font: 800 15px ${LITERACY_FONTS.head};
+  letter-spacing: 0.08em;
+`;
+
+const ParticipantValue = styled.span`
+  padding: 8px 20px;
+
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+`;
+
+const ParticipantNumber = styled.b`
+  color: ${LITERACY_COLORS.stamp};
+  font: 400 32px/1 ${LITERACY_FONTS.display};
+`;
+
 const StartButton = styled.button`
   padding: 16px;
   border: 0;
@@ -222,10 +272,4 @@ const StartTime = styled.em`
   color: ${LITERACY_COLORS.gold};
   font: 400 18px ${LITERACY_FONTS.display};
   font-style: normal;
-`;
-
-const Hint = styled.small`
-  color: ${LITERACY_COLORS.sub};
-  font-size: 13px;
-  text-align: center;
 `;

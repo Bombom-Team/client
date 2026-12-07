@@ -18,10 +18,16 @@ import { categoriesQueries } from '@/apis/categories/categories.query';
 import { useCreateNewsletter } from '@/apis/newsletters/newsletters.query';
 import { Button } from '@/components/Button';
 import { Layout } from '@/components/Layout';
+import TranslationEditor from '@/components/TranslationEditor';
 import {
   type NewsletterCategoryType,
   PREVIOUS_STRATEGY_LABELS,
 } from '@/types/newsletter';
+import {
+  newsletterFields,
+  translationChanges,
+  type NewsletterTranslation,
+} from '@/types/translation';
 
 export const Route = createFileRoute('/_admin/newsletters/new')({
   component: NewsletterCreatePage,
@@ -43,11 +49,13 @@ function NewsletterCreatePage() {
   const { data: categories = [] } = useQuery(categoriesQueries.list());
   const { mutate: createNewsletter, isPending } = useCreateNewsletter();
 
+  const [rows, setRows] = useState<NewsletterTranslation[]>([]);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
     imageUrl: '',
     email: '',
+    verificationEmails: '',
     category: '' as NewsletterCategoryType | '',
     mainPageUrl: '',
     subscribeUrl: '',
@@ -81,6 +89,11 @@ function NewsletterCreatePage() {
     createNewsletter(
       {
         ...formData,
+        translations: translationChanges([], rows, newsletterFields),
+        verificationEmails: formData.verificationEmails
+          .split(',')
+          .map((email) => email.trim())
+          .filter(Boolean),
         category: formData.category as string,
       },
       {
@@ -176,6 +189,18 @@ function NewsletterCreatePage() {
                 onChange={handleChange}
                 placeholder="sender@example.com"
                 required
+              />
+            </FormGroup>
+            <FormGroup>
+              <Label htmlFor="verificationEmails">인증 메일 발신 주소</Label>
+              <Input
+                id="verificationEmails"
+                name="verificationEmails"
+                type="email"
+                multiple
+                value={formData.verificationEmails}
+                onChange={handleChange}
+                placeholder="주소가 여러 개면 쉼표로 구분하세요"
               />
             </FormGroup>
             <FormGroup>
@@ -296,6 +321,12 @@ function NewsletterCreatePage() {
             )}
           </Section>
 
+          <TranslationEditor
+            rows={rows}
+            fields={newsletterFields}
+            labels={['이름', '설명']}
+            onChange={setRows}
+          />
           <Footer>
             <Button
               type="button"

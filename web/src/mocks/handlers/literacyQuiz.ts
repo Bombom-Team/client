@@ -194,6 +194,7 @@ export const literacyQuizHandlers = [
     const [topRanker] = getRankedList();
     return HttpResponse.json({
       participantCount: getParticipantCount(),
+      challengerCount: getAllAttempts().length,
       topRanker: topRanker
         ? {
             nickname: topRanker.nickname,

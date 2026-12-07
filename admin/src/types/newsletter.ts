@@ -1,3 +1,5 @@
+import type { NewsletterTranslation } from './translation';
+
 export type NewsletterCategoryType = string;
 
 export interface Newsletter {
@@ -56,11 +58,13 @@ export const NEWSLETTER_DETAIL_STATUS_LABELS: Record<
 };
 
 export interface NewsletterDetail {
+  translations?: NewsletterTranslation[];
   id: number;
   name: string;
   description: string;
   imageUrl: string;
   email: string;
+  verificationEmails?: string[];
   categoryName: string;
   mainPageUrl: string;
   subscribeUrl: string;
@@ -78,10 +82,12 @@ export interface NewsletterDetail {
 }
 
 export interface CreateNewsletterRequest {
+  translations?: NewsletterTranslation[];
   name: string;
   description: string;
   imageUrl: string;
   email: string;
+  verificationEmails?: string[];
   category: string;
   mainPageUrl: string;
   subscribeUrl: string;

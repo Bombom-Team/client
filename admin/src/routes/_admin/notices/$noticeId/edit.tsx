@@ -24,6 +24,8 @@ function NoticeEditPage() {
 
   return (
     <NoticeEditor
+      key={id}
+      initialTranslations={notice.translations}
       noticeId={id}
       initialTitle={notice.title}
       initialContent={notice.content}
