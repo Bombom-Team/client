@@ -11,6 +11,7 @@ import {
 import { useAddHighlightMutation } from '../../hooks/useAddHighlightMutation';
 import { useExternalLinkHandler } from '../../hooks/useExternalLinkHandler';
 import { useFloatingToolbarState } from '../../hooks/useFloatingToolbarState';
+import { useHighlightNavigation } from '../../hooks/useHighlightNavigation';
 import { useHighlights } from '../../hooks/useHighlights';
 import { useMaeilMailAnswerButton } from '../../hooks/useMaeilMailAnswerButton';
 import { useRemoveHighlightMutation } from '../../hooks/useRemoveHighlighMutation';
@@ -25,6 +26,7 @@ import FloatingToolbar from '../FloatingToolbar/FloatingToolbar';
 import MaeilMailAnswerModal from '../MaeilMailAnswerModal/MaeilMailAnswerModal';
 import MemoPanel from '../MemoPanel/MemoPanel';
 import { queries } from '@/apis/queries';
+import useScrollRestoration from '@/hooks/useScrollRestoration';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import type { ArticleFontSizePercentage } from '../../constants/articleFontSize';
 import type { Highlight } from '../../types/highlight';
@@ -35,6 +37,8 @@ interface ArticleBodyProps {
   contentRef: RefObject<HTMLDivElement | null>;
   articleId: number;
   articleTitle: string;
+  highlightId?: number;
+  hasSavedEntryPosition?: boolean;
   newsletterName: string;
   articleContent: GetArticleByIdResponse['contents'];
   fontSizePercentage: ArticleFontSizePercentage;
@@ -44,10 +48,14 @@ const ArticleBody = ({
   contentRef,
   articleId,
   articleTitle,
+  highlightId,
+  hasSavedEntryPosition = false,
   newsletterName,
   articleContent,
   fontSizePercentage,
 }: ArticleBodyProps) => {
+  // 현재 방문에서 생기는 스크롤 기록은 최초 진입 판단에 포함하지 않는다.
+  const [restoreHistoryPosition] = useState(hasSavedEntryPosition);
   const navigate = useNavigate();
   const {
     opened: toolbarOpened,
@@ -59,7 +67,10 @@ const ArticleBody = ({
   const [panelOpen, setPanelOpen] = useState(false);
   const previousFontSizePercentageRef = useRef(fontSizePercentage);
   const restoredHighlightsRef = useRef<Highlight[]>([]);
-  const { highlights, isHighlightLoaded } = useHighlights({ articleId });
+  const { highlights, isHighlightLoaded, isHighlightQuerySettled } =
+    useHighlights({
+      articleId,
+    });
   const { mutate: addHighlight } = useAddHighlightMutation({
     articleId,
     contentRef,
@@ -206,6 +217,19 @@ const ArticleBody = ({
     restoreHighlightAll(contentEl, highlights);
     restoredHighlightsRef.current = highlights;
   }, [articleContent, contentRef, highlights, isHighlightLoaded]);
+
+  const restoreSavedPosition = useScrollRestoration({
+    pathname: String(articleId),
+    enabled: highlightId === undefined,
+  });
+  useHighlightNavigation({
+    articleId,
+    highlightId: restoreHistoryPosition ? undefined : highlightId,
+    contentRef,
+    highlights,
+    isHighlightQuerySettled,
+    restoreSavedPosition,
+  });
 
   return (
     <>
