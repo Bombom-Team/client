@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { useAddHighlightMutation } from './useAddHighlightMutation';
 import { addHighlightToDOM } from '../utils/highlight';
 import { postHighlight } from '@/apis/highlight/highlight.api';
+import { logHighlight } from '@/libs/sentry/highlightLog';
 import type {
   PostHighlightParams,
   PostHighlightResponse,
@@ -21,6 +22,10 @@ jest.mock('@/apis/queries', () => ({
   },
 }));
 jest.mock('../utils/highlight', () => ({ addHighlightToDOM: jest.fn() }));
+jest.mock('@/libs/sentry/highlightLog', () => ({
+  ...jest.requireActual('@/libs/sentry/highlightLog'),
+  logHighlight: jest.fn(),
+}));
 
 const HIGHLIGHT_PARAMS: PostHighlightParams = {
   articleId: 1,
@@ -69,6 +74,49 @@ describe('useAddHighlightMutation', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(addHighlightToDOM).toHaveBeenCalledTimes(1);
+  });
+
+  it('저장 응답 뒤 본문에 그려졌는지 글자 내용 없이 기록한다', async () => {
+    const respond = mockPendingPostHighlight();
+    const { result } = renderAddHighlightMutation();
+
+    act(() => result.current.mutate(HIGHLIGHT_PARAMS));
+    await act(async () => respond());
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(logHighlight).toHaveBeenCalledWith(
+      'highlight.add.drawn',
+      expect.objectContaining({
+        articleId: 1,
+        highlightId: 10,
+        drawn: false,
+        markCount: 0,
+        isSameArticle: true,
+        hasContentRef: true,
+      }),
+    );
+    expect(JSON.stringify(jest.mocked(logHighlight).mock.calls)).not.toContain(
+      HIGHLIGHT_PARAMS.text,
+    );
+  });
+
+  it('저장에 실패하면 상태 코드를 기록한다', async () => {
+    jest
+      .mocked(postHighlight)
+      .mockRejectedValue(Object.assign(new Error('fail'), { status: 500 }));
+    const { result } = renderAddHighlightMutation();
+
+    act(() => result.current.mutate(HIGHLIGHT_PARAMS));
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(logHighlight).toHaveBeenCalledWith(
+      'highlight.add.error',
+      expect.objectContaining({
+        articleId: 1,
+        status: 500,
+        errorName: 'Error',
+      }),
+    );
   });
 
   it('저장 응답이 오기 전에 다른 글로 넘어가면 형광펜을 그리지 않는다', async () => {
