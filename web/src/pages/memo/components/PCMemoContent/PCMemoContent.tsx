@@ -53,7 +53,11 @@ export default function PCMemoContent({
               data={highlight}
               as="button"
               onClick={() =>
-                navigate({ to: `/articles/${highlight.articleId}` })
+                navigate({
+                  to: '/articles/$articleId',
+                  params: { articleId: String(highlight.articleId) },
+                  search: { highlightId: highlight.id },
+                })
               }
             />
           </li>
