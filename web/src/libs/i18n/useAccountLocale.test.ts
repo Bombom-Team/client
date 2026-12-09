@@ -12,7 +12,15 @@ const PROFILE: GetUserProfileResponse = {
   id: 1,
   email: 'a@bombom.news',
   nickname: '봄봄',
+  preferredLocale: 'ko',
 };
+
+// 운영 서버에 회원 언어가 배포되기 전에는 응답에 preferredLocale이 없다
+const PROFILE_WITHOUT_LOCALE = {
+  id: 1,
+  email: 'a@bombom.news',
+  nickname: '봄봄',
+} as GetUserProfileResponse;
 
 const mutableEnv = ENV as { enableI18n: string };
 
@@ -40,7 +48,7 @@ describe('useAccountLocale', () => {
   });
 
   it('계정에 저장된 언어가 없으면 한국어로 바꾼다', () => {
-    renderHook(() => useAccountLocale(PROFILE));
+    renderHook(() => useAccountLocale(PROFILE_WITHOUT_LOCALE));
 
     expect(i18n.language).toBe('ko');
   });
