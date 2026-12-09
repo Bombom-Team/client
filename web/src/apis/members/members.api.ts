@@ -9,7 +9,8 @@ export const getUserInfo = async () => {
   });
 };
 
-type GetUserProfileResponse = components['schemas']['MemberProfileResponse'];
+export type GetUserProfileResponse =
+  components['schemas']['MemberProfileResponse'];
 
 export const getUserProfile = async () => {
   const controller = new AbortController();
