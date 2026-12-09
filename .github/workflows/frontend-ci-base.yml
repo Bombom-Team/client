@@ -62,6 +62,7 @@ jobs:
           MONITORING_STATUS_URL: ${{ vars.MONITORING_STATUS_URL }}
           SERVER_TYPE: ${{ vars.SERVER_TYPE }}
           CAPTCHA_SITE_KEY: ${{ vars.CAPTCHA_SITE_KEY }}
+          ENABLE_I18N: ${{ vars.ENABLE_I18N }}
         run: pnpm run web:build
 
       - name: Upload dist artifact
