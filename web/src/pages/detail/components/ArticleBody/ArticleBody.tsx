@@ -77,6 +77,7 @@ const ArticleBody = ({
   const { mutate: addHighlight } = useAddHighlightMutation({
     articleId,
     contentRef,
+    onHighlightAdded: (id) => addedHighlightIdsRef.current.add(id),
   });
   const { mutate: updateHighlight } = useUpdateHighlightMutation({
     articleId,
@@ -171,9 +172,7 @@ const ArticleBody = ({
       return false;
     }
 
-    addHighlight(highlightData, {
-      onSuccess: ({ id }) => addedHighlightIdsRef.current.add(id),
-    });
+    addHighlight(highlightData);
     return true;
   };
 

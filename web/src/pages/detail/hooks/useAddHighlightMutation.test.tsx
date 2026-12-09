@@ -39,7 +39,9 @@ const HIGHLIGHT_PARAMS: PostHighlightParams = {
   },
 };
 
-const renderAddHighlightMutation = () => {
+const renderAddHighlightMutation = (
+  onHighlightAdded?: (highlightId: number) => void,
+) => {
   const queryClient = new QueryClient();
   const contentRef = { current: document.createElement('div') };
   const wrapper = ({ children }: PropsWithChildren) => (
@@ -47,7 +49,8 @@ const renderAddHighlightMutation = () => {
   );
 
   return renderHook(
-    ({ articleId }) => useAddHighlightMutation({ articleId, contentRef }),
+    ({ articleId }) =>
+      useAddHighlightMutation({ articleId, contentRef, onHighlightAdded }),
     { wrapper, initialProps: { articleId: 1 } },
   );
 };
@@ -117,6 +120,18 @@ describe('useAddHighlightMutation', () => {
         errorName: 'Error',
       }),
     );
+  });
+
+  it('보고 있는 글에 저장되면 저장된 형광펜 id를 알린다', async () => {
+    const respond = mockPendingPostHighlight();
+    const onHighlightAdded = jest.fn();
+    const { result } = renderAddHighlightMutation(onHighlightAdded);
+
+    act(() => result.current.mutate(HIGHLIGHT_PARAMS));
+    await act(async () => respond());
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(onHighlightAdded).toHaveBeenCalledWith(10);
   });
 
   it('저장 응답이 오기 전에 다른 글로 넘어가면 형광펜을 그리지 않는다', async () => {

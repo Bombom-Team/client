@@ -60,7 +60,7 @@ describe('logHighlight', () => {
   });
 
   it('기록 중 오류가 나도 던지지 않는다', () => {
-    jest.mocked(logger.info).mockImplementation(() => {
+    jest.mocked(logger.warn).mockImplementation(() => {
       throw new Error('fail');
     });
 
@@ -70,6 +70,7 @@ describe('logHighlight', () => {
         highlightId: 2,
       }),
     ).not.toThrow();
+    expect(logger.warn).toHaveBeenCalledTimes(1);
   });
 });
 

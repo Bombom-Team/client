@@ -15,11 +15,14 @@ import type { RefObject } from 'react';
 interface UseAddHighlightMutationParams {
   articleId: number;
   contentRef: RefObject<HTMLDivElement | null>;
+  // 보고 있는 글에 형광펜이 저장되면 목록을 다시 불러오기 전에 알린다.
+  onHighlightAdded?: (highlightId: number) => void;
 }
 
 export const useAddHighlightMutation = ({
   articleId,
   contentRef,
+  onHighlightAdded,
 }: UseAddHighlightMutationParams) => {
   const queryClient = useQueryClient();
 
@@ -34,6 +37,7 @@ export const useAddHighlightMutation = ({
       // 응답이 오기 전에 다른 글로 넘어갔으면 지금 보이는 글에는 그리지 않는다.
       if (contentEl && isSameArticle) {
         addHighlightToDOM(contentEl, addedHighlight as Highlight);
+        onHighlightAdded?.(addedHighlight.id);
       }
 
       const markCount = countHighlightMarks(contentEl, addedHighlight.id);
