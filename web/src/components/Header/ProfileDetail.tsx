@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '../ImageWithFallback/ImageWithFallback';
 import { postLogout } from '@/apis/auth/auth.api';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { accountLocaleStorage } from '@/libs/i18n/accountLocaleStorage';
 import { copyToClipboard } from '@/utils/copy';
 import type { UserProfile } from '@/types/me';
 import CopyIcon from '#/assets/svg/copy.svg';
@@ -24,6 +25,8 @@ const ProfileDetail = ({ userProfile, onClose }: ProfileDetailProps) => {
     mutationFn: postLogout,
     onSuccess: () => {
       window.gtag?.('set', { user_id: null });
+      // 로그아웃한 기기에는 계정 언어를 남기지 않는다
+      accountLocaleStorage.remove();
       window.location.reload();
     },
     onError: () => {

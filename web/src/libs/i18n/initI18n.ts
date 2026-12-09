@@ -4,6 +4,7 @@ import {
 } from '@bombom/shared/webview';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { accountLocaleStorage } from './accountLocaleStorage';
 import {
   DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
@@ -25,6 +26,7 @@ const getInitialLocale = () => {
   // 언어를 정하다 오류가 나면 한국어로 표시한다
   try {
     return resolveLocale({
+      accountLocale: accountLocaleStorage.get(),
       storedLocale: localeStorage.get(),
       preferredLanguages: getPreferredLanguages({
         deviceLanguages: (window as WindowWithDeviceLanguages)[
