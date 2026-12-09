@@ -22,15 +22,20 @@ const localeStorage = createStorage<string>(LOCALE_STORAGE_KEY);
 const getInitialLocale = () => {
   if (ENV.enableI18n !== 'true') return DEFAULT_LOCALE;
 
-  return resolveLocale({
-    storedLocale: localeStorage.get(),
-    preferredLanguages: getPreferredLanguages({
-      deviceLanguages: (window as WindowWithDeviceLanguages)[
-        DEVICE_LANGUAGES_KEY
-      ],
-      browserLanguages: navigator.languages,
-    }),
-  });
+  // 언어를 정하다 오류가 나면 한국어로 표시한다
+  try {
+    return resolveLocale({
+      storedLocale: localeStorage.get(),
+      preferredLanguages: getPreferredLanguages({
+        deviceLanguages: (window as WindowWithDeviceLanguages)[
+          DEVICE_LANGUAGES_KEY
+        ],
+        browserLanguages: navigator.languages,
+      }),
+    });
+  } catch {
+    return DEFAULT_LOCALE;
+  }
 };
 
 export const initI18n = () => {

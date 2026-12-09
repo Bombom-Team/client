@@ -11,6 +11,7 @@ import {
 import { useAddHighlightMutation } from '../../hooks/useAddHighlightMutation';
 import { useExternalLinkHandler } from '../../hooks/useExternalLinkHandler';
 import { useFloatingToolbarState } from '../../hooks/useFloatingToolbarState';
+import { useHighlightNavigation } from '../../hooks/useHighlightNavigation';
 import { useHighlights } from '../../hooks/useHighlights';
 import { useMaeilMailAnswerButton } from '../../hooks/useMaeilMailAnswerButton';
 import { useRemoveHighlightMutation } from '../../hooks/useRemoveHighlighMutation';
@@ -25,7 +26,9 @@ import FloatingToolbar from '../FloatingToolbar/FloatingToolbar';
 import MaeilMailAnswerModal from '../MaeilMailAnswerModal/MaeilMailAnswerModal';
 import MemoPanel from '../MemoPanel/MemoPanel';
 import { queries } from '@/apis/queries';
+import useScrollRestoration from '@/hooks/useScrollRestoration';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { countHighlightMarks, logHighlight } from '@/libs/sentry/highlightLog';
 import type { ArticleFontSizePercentage } from '../../constants/articleFontSize';
 import type { Highlight } from '../../types/highlight';
 import type { GetArticleByIdResponse } from '@/apis/articles/articles.api';
@@ -35,6 +38,8 @@ interface ArticleBodyProps {
   contentRef: RefObject<HTMLDivElement | null>;
   articleId: number;
   articleTitle: string;
+  highlightId?: number;
+  hasSavedEntryPosition?: boolean;
   newsletterName: string;
   articleContent: GetArticleByIdResponse['contents'];
   fontSizePercentage: ArticleFontSizePercentage;
@@ -44,11 +49,15 @@ const ArticleBody = ({
   contentRef,
   articleId,
   articleTitle,
+  highlightId,
+  hasSavedEntryPosition = false,
   newsletterName,
   articleContent,
   fontSizePercentage,
 }: ArticleBodyProps) => {
   const { t } = useTranslation();
+  // 현재 방문에서 생기는 스크롤 기록은 최초 진입 판단에 포함하지 않는다.
+  const [restoreHistoryPosition] = useState(hasSavedEntryPosition);
   const navigate = useNavigate();
   const {
     opened: toolbarOpened,
@@ -60,10 +69,16 @@ const ArticleBody = ({
   const [panelOpen, setPanelOpen] = useState(false);
   const previousFontSizePercentageRef = useRef(fontSizePercentage);
   const restoredHighlightsRef = useRef<Highlight[]>([]);
-  const { highlights, isHighlightLoaded } = useHighlights({ articleId });
+  // 방금 저장해 아직 목록으로 다시 그려 보지 않은 형광펜 id
+  const addedHighlightIdsRef = useRef<Set<number>>(new Set());
+  const { highlights, isHighlightLoaded, isHighlightQuerySettled } =
+    useHighlights({
+      articleId,
+    });
   const { mutate: addHighlight } = useAddHighlightMutation({
     articleId,
     contentRef,
+    onHighlightAdded: (id) => addedHighlightIdsRef.current.add(id),
   });
   const { mutate: updateHighlight } = useUpdateHighlightMutation({
     articleId,
@@ -135,11 +150,22 @@ const ArticleBody = ({
     updateHighlight({ id, memo });
   };
 
-  const addNewHighlight = (range: Range | null) => {
+  const addNewHighlight = (
+    range: Range | null,
+    trigger: 'highlight' | 'memo',
+  ) => {
     const contentEl = contentRef.current;
     if (!range || !contentEl) return false;
 
     const highlightData = saveSelection(contentEl, range, articleId);
+    logHighlight('highlight.add.click', {
+      articleId,
+      mode,
+      trigger,
+      selectionLength: window.getSelection()?.toString().length ?? 0,
+      savedTextLength: highlightData?.text.length ?? 0,
+      hasSavedSelection: highlightData !== null,
+    });
     window.getSelection()?.removeAllRanges();
 
     if (!highlightData) {
@@ -151,10 +177,17 @@ const ArticleBody = ({
     return true;
   };
 
+  const removeHighlightFrom =
+    (source: 'toolbar' | 'memo_panel') =>
+    ({ id }: { id: number }) => {
+      logHighlight('highlight.remove', { articleId, highlightId: id, source });
+      removeHighlight({ id });
+    };
+
   const handleHighlightClick = () => {
     const isNewMode = mode === 'new';
 
-    if (isNewMode && addNewHighlight(activeSelectionRange)) {
+    if (isNewMode && addNewHighlight(activeSelectionRange, 'highlight')) {
       trackEvent({
         category: 'Memo',
         action: 'FloatingToolbar - 하이라이트 추가',
@@ -162,7 +195,7 @@ const ArticleBody = ({
       });
     }
     if (!isNewMode && activeHighlightId) {
-      removeHighlight({ id: activeHighlightId });
+      removeHighlightFrom('toolbar')({ id: activeHighlightId });
 
       trackEvent({
         category: 'Memo',
@@ -181,7 +214,7 @@ const ArticleBody = ({
 
     if (isNewMode) {
       // 칠하지 못한 선택에는 메모를 달 수 없다.
-      if (!addNewHighlight(activeSelectionRange)) return;
+      if (!addNewHighlight(activeSelectionRange, 'memo')) return;
 
       trackEvent({
         category: 'Memo',
@@ -206,7 +239,34 @@ const ArticleBody = ({
     );
     restoreHighlightAll(contentEl, highlights);
     restoredHighlightsRef.current = highlights;
-  }, [articleContent, contentRef, highlights, isHighlightLoaded]);
+
+    // 방금 저장한 형광펜이 목록으로 다시 그렸는데도 본문에 없으면 남긴다.
+    const addedHighlightIds = addedHighlightIdsRef.current;
+    highlights.forEach(({ id }) => {
+      if (!addedHighlightIds.has(id)) return;
+
+      addedHighlightIds.delete(id);
+      if (countHighlightMarks(contentEl, id) === 0) {
+        logHighlight('highlight.restore.missing', {
+          articleId,
+          highlightId: id,
+        });
+      }
+    });
+  }, [articleContent, articleId, contentRef, highlights, isHighlightLoaded]);
+
+  const restoreSavedPosition = useScrollRestoration({
+    pathname: String(articleId),
+    enabled: highlightId === undefined,
+  });
+  useHighlightNavigation({
+    articleId,
+    highlightId: restoreHistoryPosition ? undefined : highlightId,
+    contentRef,
+    highlights,
+    isHighlightQuerySettled,
+    restoreSavedPosition,
+  });
 
   return (
     <>
@@ -226,7 +286,7 @@ const ArticleBody = ({
       <MemoPanel
         opened={panelOpen}
         memos={highlights ?? []}
-        removeHighlight={removeHighlight}
+        removeHighlight={removeHighlightFrom('memo_panel')}
         updateMemo={updateMemo}
         onCloseButtonClick={() => setPanelOpen(false)}
         onToggleButtonClick={() => setPanelOpen((prev) => !prev)}
