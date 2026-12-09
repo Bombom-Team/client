@@ -215,10 +215,10 @@
 
 ### Frontend 🎨
 
-| 제나 | 상추 |
-|:--------:|:------:|
-| <img src="https://avatars.githubusercontent.com/u/106021313?v=4" alt="제나" style="width:100px;height:100px;object-fit:cover;" /> | <img src="https://avatars.githubusercontent.com/u/80993302?v=4" alt="상추" style="width:100px;height:100px;object-fit:cover;" /> |
-| [@JeLee-river](https://github.com/JeLee-river) | [@sanghee01](https://github.com/sanghee01) |
+| 제나 
+|:--------:|
+| <img src="https://avatars.githubusercontent.com/u/106021313?v=4" alt="제나" style="width:100px;height:100px;object-fit:cover;" /> |
+| [@JeLee-river](https://github.com/JeLee-river) | |
 
 ### Backend 🔧
 
@@ -230,10 +230,10 @@
 <details>
 <summary>과거 멤버</summary>
 
-| 재오(FE) | 피터(FE) | 메이토(FE) | 조로(BE) |
-|:--------:|:------:|:------:|:------:|
-| <img src="https://avatars.githubusercontent.com/u/61729032?v=4" alt="재오" style="width:100px;height:100px;object-fit:cover;" /> | <img src="https://avatars.githubusercontent.com/u/62178788?v=4" alt="피터" style="width:100px;height:100px;object-fit:cover;" /> | <img src="https://avatars.githubusercontent.com/u/162319857?v=4" alt="메이토" style="width:100px;height:100px;object-fit:cover;" /> | <img src="https://avatars.githubusercontent.com/u/115832836?v=4" alt="조로" style="width:100px;height:100px;object-fit:cover;" /> |
-| [@jaeyoung-kwon](https://github.com/jaeyoung-kwon) | [@guesung](https://github.com/guesung) | [@Db0111](https://github.com/Db0111) | [@kysub99](https://github.com/kysub99) |
+| 재오(FE) | 피터(FE) | 메이토(FE) | 조로(BE) | 상추(FE) |
+|:--------:|:------:|:------:|:------:|:------:|
+| <img src="https://avatars.githubusercontent.com/u/61729032?v=4" alt="재오" width="100" height="100" /> | <img src="https://avatars.githubusercontent.com/u/62178788?v=4" alt="피터" width="100" height="100" /> | <img src="https://avatars.githubusercontent.com/u/162319857?v=4" alt="메이토" width="100" height="100" /> | <img src="https://avatars.githubusercontent.com/u/115832836?v=4" alt="조로" width="100" height="100" /> | <img src="https://avatars.githubusercontent.com/u/80993302?v=4" alt="상추" width="100" height="100" /> |
+| [@jaeyoung-kwon](https://github.com/jaeyoung-kwon) | [@guesung](https://github.com/guesung) | [@Db0111](https://github.com/Db0111) | [@kysub99](https://github.com/kysub99) | [@sanghee01](https://github.com/sanghee01) |
 
 </details>
 
