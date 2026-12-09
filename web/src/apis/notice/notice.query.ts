@@ -3,18 +3,19 @@ import {
   getNotices,
   getRepresentativeNotice,
   type GetNoticesParams,
+  type GetRepresentativeNoticeParams,
 } from './notice.api';
 
 export const noticeQueries = {
-  notices: (params?: GetNoticesParams) =>
+  notices: (params: GetNoticesParams) =>
     queryOptions({
       queryKey: ['notices', params],
-      queryFn: () => getNotices(params ?? {}),
+      queryFn: () => getNotices(params),
     }),
 
-  representativeNotice: () =>
+  representativeNotice: (params: GetRepresentativeNoticeParams) =>
     queryOptions({
-      queryKey: ['notices', 'representative'],
-      queryFn: getRepresentativeNotice,
+      queryKey: ['notices', 'representative', params],
+      queryFn: () => getRepresentativeNotice(params),
     }),
 };

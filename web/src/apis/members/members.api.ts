@@ -9,7 +9,8 @@ export const getUserInfo = async () => {
   });
 };
 
-type GetUserProfileResponse = components['schemas']['MemberProfileResponse'];
+export type GetUserProfileResponse =
+  components['schemas']['MemberProfileResponse'];
 
 export const getUserProfile = async () => {
   const controller = new AbortController();
@@ -163,9 +164,14 @@ export type SubscribedNewsletterResponse =
   components['schemas']['SubscribedNewsletterResponse'];
 export type GetMySubscriptionsResponse = SubscribedNewsletterResponse[];
 
-export const getMySubscriptions = async () => {
+export type GetMySubscriptionsParams = NonNullable<
+  operations['getSubscribedNewsletters']['parameters']['query']
+>;
+
+export const getMySubscriptions = async (params: GetMySubscriptionsParams) => {
   return await fetcher.get<GetMySubscriptionsResponse>({
     path: '/members/me/subscriptions',
+    query: params,
   });
 };
 

@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import NewsletterCard from './NewsletterCard';
 import { newslettersQueries } from '@/apis/newsletters/newsletters.query';
+import { useLocale } from '@/libs/i18n/useLocale';
 import type { Device } from '@bombom/shared/ui-web';
 
 const NEWSLETTER_RECOMMENDATIONS = [
@@ -24,7 +25,8 @@ const RecommendNewsletters = () => {
     number | null
   >(null);
 
-  const { data } = useQuery(newslettersQueries.newsletters());
+  const language = useLocale();
+  const { data } = useQuery(newslettersQueries.newsletters({ language }));
 
   const recommendNewsletters = data?.newsletters.filter((newsletter) =>
     NEWSLETTER_RECOMMENDATIONS.some(

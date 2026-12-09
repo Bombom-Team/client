@@ -6,6 +6,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { queries } from '@/apis/queries';
 import Badge from '@/components/Badge/Badge';
+import { useLocale } from '@/libs/i18n/useLocale';
 import EmptyNoticeCard from '@/pages/notice/components/EmptyNoticeCard';
 import NoticeContent from '@/pages/notice/components/NoticeContent';
 import MenuIcon from '#/assets/svg/menu.svg';
@@ -26,7 +27,8 @@ export const Route = createFileRoute('/_bombom/_main/notice')({
 });
 
 function NoticePage() {
-  const { data: notices } = useQuery(queries.notices());
+  const language = useLocale();
+  const { data: notices } = useQuery(queries.notices({ language }));
 
   const [openNoticeId, setOpenNoticeId] = useState<number | null | undefined>(
     null,

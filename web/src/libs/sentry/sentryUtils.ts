@@ -23,6 +23,10 @@ export const captureMutationError = ({ error }: { error: unknown }) => {
   captureException(error);
 };
 
+export const captureImageSaveError = ({ error }: { error: unknown }) => {
+  captureException(error);
+};
+
 export const captureChunkLoadError = ({
   error,
   isAutoReload,

@@ -9,6 +9,7 @@ import ImageInfoCardSkeleton from '@/components/ImageInfoCard/ImageInfoCardSkele
 import SearchInput from '@/components/SearchInput/SearchInput';
 import { NEWSLETTER_COUNT } from '@/constants/newsletter';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { useLocale } from '@/libs/i18n/useLocale';
 import type { Newsletter } from '@/types/newsletter';
 import type { Device } from '@bombom/shared/ui-web';
 import type { ChangeEvent } from 'react';
@@ -26,7 +27,8 @@ const TrendySection = () => {
   const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const { data, isLoading } = useQuery(queries.newsletters());
+  const language = useLocale();
+  const { data, isLoading } = useQuery(queries.newsletters({ language }));
 
   const categories = useMemo(() => data?.categories ?? [], [data?.categories]);
   const newsletters = useMemo(

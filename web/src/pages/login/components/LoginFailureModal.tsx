@@ -3,9 +3,8 @@ import styled from '@emotion/styled';
 /* eslint-disable import/named */
 import { captureMessage } from '@sentry/react';
 /* eslint-enable import/named */
+import { Link } from '@tanstack/react-router';
 import { useEffect } from 'react';
-
-const SUPPORT_URL = 'https://e0pq0.channel.io/';
 
 type OAuthLoginFailureReason =
   | 'server_error'
@@ -69,13 +68,7 @@ const LoginFailureModal = () => {
           잠시 후 다시 시도해주세요. 같은 문제가 계속되면 문의하기로 알려주세요.
         </Description>
         <ButtonGroup>
-          <SupportLink
-            href={SUPPORT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            문의하기
-          </SupportLink>
+          <SupportLink to="/support/inquiry">문의하기</SupportLink>
           <ConfirmButton onClick={closeModal}>확인</ConfirmButton>
         </ButtonGroup>
       </Container>
@@ -117,7 +110,7 @@ const ButtonGroup = styled.div`
   gap: 12px;
 `;
 
-const SupportLink = styled.a`
+const SupportLink = styled(Link)`
   min-height: 44px;
   padding: 8px 16px;
   border: 1px solid ${({ theme }) => theme.colors.stroke};

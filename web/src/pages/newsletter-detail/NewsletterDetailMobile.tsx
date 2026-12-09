@@ -11,6 +11,7 @@ import Badge from '@/components/Badge/Badge';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
+import { useLocale } from '@/libs/i18n/useLocale';
 import type { NewsletterTab } from './types';
 import HomeIcon from '#/assets/svg/home.svg';
 import InfoIcon from '#/assets/svg/info-circle.svg';
@@ -26,8 +27,9 @@ const NewsletterDetailMobile = ({
     defaultValue: 'detail',
   });
 
+  const language = useLocale();
   const { data: newsletterDetail } = useSuspenseQuery(
-    queries.newsletterDetail({ id: newsletterId }),
+    queries.newsletterDetail({ id: newsletterId, language }),
   );
   const { data: previousArticles } = useQuery({
     ...queries.previousArticles({ newsletterId, limit: 10 }),

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import SimilarNewsletterCard from './SimilarNewsletterCard';
 import { queries } from '@/apis/queries';
+import { useLocale } from '@/libs/i18n/useLocale';
 
 interface SimilarNewslettersSectionProps {
   currentNewsletterId: number;
@@ -13,7 +14,8 @@ const SimilarNewslettersSection = ({
   currentNewsletterId,
   currentCategory,
 }: SimilarNewslettersSectionProps) => {
-  const { data } = useQuery(queries.newsletters());
+  const language = useLocale();
+  const { data } = useQuery(queries.newsletters({ language }));
 
   const similarNewsletters = useMemo(() => {
     if (!data?.newsletters) return [];
