@@ -5,6 +5,7 @@ import { postSignup } from '@/apis/auth/auth.api';
 import { visitorIdStorage } from '@/constants/literacyQuiz';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { markSignUpPending } from '@/libs/googleAnalytics/retentionEvents';
+import { getCurrentLocale } from '@/libs/i18n/currentLocale';
 import { GUIDE_MAIL_STORAGE_KEY } from '@/pages/guide-detail/constants/guideMail';
 import { formatDate } from '@/utils/date';
 import { createStorage } from '@/utils/localStorage';
@@ -43,6 +44,7 @@ export const useSignupMutation = ({
         gender,
         birthDate,
         literacyVisitorId: visitorIdStorage.get() || undefined,
+        preferredLocale: getCurrentLocale(),
       }),
     onSuccess: () => {
       onSignupSuccess?.();

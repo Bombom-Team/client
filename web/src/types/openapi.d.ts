@@ -56,6 +56,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/literacy-quiz/attempts/{attemptCode}/nickname': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * 랭킹 닉네임 등록·변경
+     * @description 제출을 마친 순위 대상 시도만 등록할 수 있습니다. 다시 부르면 이름을 바꿉니다. visitorId가 시작할 때와 다르면 404입니다.
+     */
+    put: operations['registerNickname'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/challenges/{challengeId}/reviews/{reviewId}': {
     parameters: {
       query?: never;
@@ -230,6 +250,66 @@ export interface paths {
      * @description 회원이 매일메일 아티클에 대한 답변을 제출합니다.
      */
     post: operations['submitAnswer'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/literacy-quiz/attempts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 도전 시작
+     * @description 시도 코드를 발급합니다. 그 방문자(로그인했으면 회원 포함)의 첫 시도만 ranked가 true입니다. 없는 invitedByCode는 무시합니다.
+     */
+    post: operations['start'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/literacy-quiz/attempts/{attemptCode}/submission': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 답안 제출
+     * @description 채점 결과와 정답·해설을 반환합니다. 걸린 시간은 서버가 시작 시각부터 계산합니다(최대 3600초). 너무 빨리(기본 30초 미만) 제출하면 순위에서 빠집니다(ranked=false). visitorId가 시작할 때와 다르면 404입니다. 이미 제출한 시도에 같은 visitorId로 다시 보내면 새 답안은 무시하고 저장된 결과를 200으로 돌려줍니다.
+     */
+    post: operations['submit'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/literacy-quiz/attempts/claim': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 로그인 전 시도에 회원 연결
+     * @description 그 visitorId의 회원 없는 시도에 로그인한 회원을 채웁니다.
+     */
+    post: operations['claim'];
     delete?: never;
     options?: never;
     head?: never;
@@ -740,6 +820,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/notices/{noticeId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 공지 단건 조회
+     * @description 공개 공지 1건을 조회합니다. 비공개이거나 존재하지 않는 공지는 404를 반환합니다.
+     */
+    get: operations['getNotice'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/notices/representative': {
     parameters: {
       query?: never;
@@ -919,6 +1019,34 @@ export interface paths {
      * @description 현재 사용자의 주간/오늘/연속 읽기 정보를 조회합니다.
      */
     get: operations['getReadingInformation'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/members/me/reading/streak/recent': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 나의 최근 연속 읽기 기록 조회
+     * @description 오늘을 포함한 최근 days일의 날짜별 연속 읽기 상태와 현재 연속 일수·보호막 현황을 반환합니다.
+     *     dayCount는 실시간 값이고, streakShield는 /streak/rank/me와 같습니다. 순위가 필요하면 /streak/rank/me를 사용합니다.
+     *     날짜는 KST 기준이며 오름차순입니다.
+     *     status 판정 순서: READ → PENDING(오늘, 아직 안 읽음. 오늘이 주말·공휴일이면 REST) → BEFORE_JOIN(가입일 이전) → SHIELD(보호막 사용) → REST(주말·공휴일) → NO_ARTICLE(받은 아티클이 없는 평일) → MISSED.
+     *     READ는 연속 읽기 계산이 실제로 쓴 값입니다. 오늘은 today_reading, 지난 날짜는 매일 0시 초기화 때 기록한 결과(90일 보관)를 씁니다.
+     *     읽기 반영은 비동기라 방금 읽은 글은 반영이 끝난 뒤에 오늘이 READ로 보입니다. 읽기 제한에 걸린 읽기는 READ가 아닙니다.
+     *     기록이 시작되기 전 날짜는 읽은 기록으로 대신 판정하므로, 받은 아티클이 없던 평일도 MISSED로 보일 수 있습니다.
+     *     0시 초기화가 끝나기 전 잠깐 동안은 어제가 MISSED로 보일 수 있습니다.
+     *
+     */
+    get: operations['getRecentContinueReading'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1263,6 +1391,66 @@ export interface paths {
      * @description 아티클 id로 매일메일 컨텐츠 정보를 조회합니다.
      */
     get: operations['getInformationByArticle'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/literacy-quiz/summary': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 시작 화면 요약 조회
+     * @description 참여자 수(participantCount: 첫 도전을 제출한 사람), 시작한 사람 수(challengerCount: 제출 여부와 관계없이 한 번이라도 시작한 사람), 닉네임을 등록한 1등을 반환합니다. 시작 화면의 응시 인원은 challengerCount를 씁니다. 1등이 없으면 topRanker는 null입니다. 값은 최대 15초 늦을 수 있습니다.
+     */
+    get: operations['getSummary'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/literacy-quiz/ranking': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 랭킹 조회
+     * @description 20위까지와, attemptCode를 주면 내 순위를 반환합니다. 내가 20위 밖이면 around에 앞뒤 2명을 담습니다.
+     */
+    get: operations['getRanking'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/literacy-quiz/challenges/{attemptCode}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 도전장 조회
+     * @description 제출을 마친 시도의 닉네임과 기록을 반환합니다.
+     */
+    get: operations['getChallenge'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2034,6 +2222,19 @@ export interface components {
       /** Format: int32 */
       likeCount?: number;
     };
+    RegisterLiteracyQuizNicknameRequest: {
+      /** @description 시도를 시작할 때 보낸 방문자 식별값. 다르면 404 */
+      visitorId: string;
+      /** @description 랭킹에 보일 닉네임(2~10자) */
+      nickname: string;
+    };
+    LiteracyQuizNicknameResponse: {
+      /**
+       * Format: int32
+       * @description 등록한 뒤 순위
+       */
+      rank: number;
+    };
     UpdateChallengeReviewRequest: {
       comment: string;
       isPrivate?: boolean;
@@ -2075,6 +2276,83 @@ export interface components {
     MaeilMailSubmitAnswerRequest: {
       /** @description 사용자가 제출한 매일메일 답변 */
       answer: string;
+    };
+    StartLiteracyQuizAttemptRequest: {
+      /** @description 브라우저에 저장한 방문자 식별값(uuid) */
+      visitorId: string;
+      /** @description 도전장을 보낸 사람의 시도 코드. 없는 코드면 무시한다. */
+      invitedByCode?: string;
+      /** @description 유입 경로(utm_source 또는 인앱 브라우저 구분) */
+      entrySource?: string;
+      /** @enum {string} */
+      platform: 'WEB' | 'APP';
+    };
+    StartLiteracyQuizAttemptResponse: {
+      attemptCode: string;
+      /** Format: date-time */
+      startedAt: string;
+      /** @description 첫 시도면 true. 다시 풀기는 순위에서 빠진다. */
+      ranked: boolean;
+    };
+    SubmitLiteracyQuizAttemptRequest: {
+      /** @description 시도를 시작할 때 보낸 방문자 식별값. 다르면 404 */
+      visitorId: string;
+      /**
+       * @description 문항 순서대로 고른 번호. 빈 배열은 풀지 않은 문항
+       * @example [
+       *       [
+       *         1
+       *       ],
+       *       [
+       *         1,
+       *         3
+       *       ],
+       *       [
+       *         3
+       *       ],
+       *       [
+       *         2
+       *       ],
+       *       [
+       *         4
+       *       ]
+       *     ]
+       */
+      answers: number[][];
+    };
+    LiteracyQuizQuestionResultResponse: {
+      /** Format: int32 */
+      number: number;
+      /** @description 맞혔는지 */
+      correct: boolean;
+      /** @description 정답 번호 */
+      answer: number[];
+      /** @description 해설(일반 텍스트) */
+      explanation: string;
+    };
+    LiteracyQuizSubmissionResponse: {
+      /** Format: int32 */
+      correctCount: number;
+      /**
+       * Format: int32
+       * @description 서버가 계산한 걸린 시간(최대 3600초)
+       */
+      elapsedSeconds: number;
+      ranked: boolean;
+      /**
+       * Format: int32
+       * @description 닉네임을 등록하면 받을 순위. ranked가 false면 null
+       */
+      expectedRank?: number;
+      /**
+       * Format: int64
+       * @description 제출을 마친 순위 대상 시도 수
+       */
+      participantCount: number;
+      questions: components['schemas']['LiteracyQuizQuestionResultResponse'][];
+    };
+    ClaimLiteracyQuizAttemptsRequest: {
+      visitorId: string;
     };
     CreateInquiryRoomRequest: {
       /** Format: int64 */
@@ -2198,6 +2476,11 @@ export interface components {
       birthDate?: string;
       /** @enum {string} */
       gender?: 'MALE' | 'FEMALE' | 'NONE';
+      /**
+       * @description 서비스 언어. 대소문자를 구분하지 않으며, 보내지 않으면 ko로 가입한다.
+       * @enum {string}
+       */
+      preferredLocale?: 'ko' | 'en';
       /** @description 비회원으로 문해력 평가를 푼 브라우저의 방문자 식별값. 없으면 보내지 않는다. */
       literacyVisitorId?: string;
     };
@@ -2239,6 +2522,11 @@ export interface components {
       gender?: 'MALE' | 'FEMALE' | 'NONE';
       /** Format: date */
       birthDate?: string;
+      /**
+       * @description 회원에게 저장된 서비스 언어
+       * @enum {string}
+       */
+      preferredLocale: 'ko' | 'en';
     };
     WeeklyGoalCountResponse: {
       /** Format: int64 */
@@ -2280,32 +2568,32 @@ export interface components {
       createdAt: string;
     };
     PageNoticeResponse: {
-      /** Format: int32 */
-      totalPages?: number;
       /** Format: int64 */
       totalElements?: number;
-      first?: boolean;
-      last?: boolean;
+      /** Format: int32 */
+      totalPages?: number;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['NoticeResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      pageable?: components['schemas']['PageableObject'];
+      first?: boolean;
+      last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
+      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     PageableObject: {
       /** Format: int64 */
       offset?: number;
       sort?: components['schemas']['SortObject'];
+      /** Format: int32 */
+      pageSize?: number;
       paged?: boolean;
       /** Format: int32 */
       pageNumber?: number;
-      /** Format: int32 */
-      pageSize?: number;
       unpaged?: boolean;
     };
     SortObject: {
@@ -2451,6 +2739,52 @@ export interface components {
       /** Format: int32 */
       goalCount: number;
     };
+    RecentContinueReadingResponse: {
+      /**
+       * Format: int32
+       * @description 현재 연속 읽기 일수 (실시간)
+       */
+      dayCount: number;
+      streakShield: components['schemas']['StreakShieldResponse'];
+      /** @description 날짜별 상태 목록. 오늘을 포함한 최근 N일(쿼리 파라미터 days), 날짜 오름차순 */
+      days: components['schemas']['StreakDayResponse'][];
+    };
+    StreakDayResponse: {
+      /**
+       * Format: date
+       * @description 날짜 (KST)
+       * @example 2026-11-22
+       */
+      date: string;
+      /**
+       * @description 그날의 연속 읽기 상태 (위에서부터 먼저 맞는 값)
+       *     - READ: 그날 읽은 아티클이 있음
+       *     - PENDING: 오늘이고 아직 읽지 않음 (오늘이 주말·공휴일이면 REST)
+       *     - BEFORE_JOIN: 가입일 이전
+       *     - SHIELD: 그날을 놓쳐 보호막이 쓰임
+       *     - REST: 주말·공휴일 (연속 읽기가 끊기지 않는 날)
+       *     - NO_ARTICLE: 평일인데 받은 아티클이 없음 (연속 읽기가 끊기지 않는 날)
+       *     - MISSED: 읽지 않음
+       *
+       * @enum {string}
+       */
+      status:
+        | 'READ'
+        | 'PENDING'
+        | 'BEFORE_JOIN'
+        | 'SHIELD'
+        | 'REST'
+        | 'NO_ARTICLE'
+        | 'MISSED';
+    };
+    StreakShieldResponse: {
+      /** @enum {string} */
+      status?: 'AVAILABLE' | 'USED';
+      /** Format: int32 */
+      remainingCount: number;
+      /** Format: int32 */
+      monthlyLimit: number;
+    };
     BadgesResponse: {
       monthlyRanking?: components['schemas']['MonthlyRankingBadgeResponse'];
       challenge?: components['schemas']['ChallengeBadgeResponse'];
@@ -2509,14 +2843,6 @@ export interface components {
       dayCount: number;
       badges?: components['schemas']['BadgesResponse'];
       streakShield: components['schemas']['StreakShieldResponse'];
-    };
-    StreakShieldResponse: {
-      /** @enum {string} */
-      status?: 'AVAILABLE' | 'USED';
-      /** Format: int32 */
-      remainingCount: number;
-      /** Format: int32 */
-      monthlyLimit: number;
     };
     MemberMonthlyReadingCountResponse: {
       /** Format: int32 */
@@ -2616,6 +2942,11 @@ export interface components {
       label: string;
       /** Format: int64 */
       rank: number;
+      /**
+       * Format: int32
+       * @description 그 달의 값. reading은 그 달 읽은 아티클 수, streak는 다음 달 1일 0시 확정 시점의 연속 읽기 일수
+       */
+      value: number;
     };
     RankSummaryResponse: {
       cards: components['schemas']['RankCardResponse'][];
@@ -2626,6 +2957,11 @@ export interface components {
       email: string;
       nickname: string;
       profileImageUrl?: string;
+      /**
+       * @description 회원에게 저장된 서비스 언어
+       * @enum {string}
+       */
+      preferredLocale: 'ko' | 'en';
     };
     PetResponse: {
       /**
@@ -2866,21 +3202,21 @@ export interface components {
       grade?: 'GOLD' | 'SILVER' | 'BRONZE' | 'FAIL';
     };
     PageCompletedChallengeResponse: {
-      /** Format: int32 */
-      totalPages?: number;
       /** Format: int64 */
       totalElements?: number;
-      first?: boolean;
-      last?: boolean;
+      /** Format: int32 */
+      totalPages?: number;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['CompletedChallengeResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      pageable?: components['schemas']['PageableObject'];
+      first?: boolean;
+      last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
+      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     CategoryStatsItemResponse: {
@@ -2908,22 +3244,80 @@ export interface components {
     MaeilMailSubmittedAnswerResponse: {
       answer: string;
     };
-    PageInquiryRoomResponse: {
+    LiteracyQuizRecordResponse: {
+      nickname?: string;
       /** Format: int32 */
-      totalPages?: number;
+      correctCount: number;
+      /** Format: int32 */
+      elapsedSeconds: number;
+    };
+    LiteracyQuizSummaryResponse: {
+      /**
+       * Format: int64
+       * @description 제출을 마친 순위 대상 시도 수. 결과·랭킹 화면의 "N명 중"과 같은 값
+       */
+      participantCount: number;
+      /**
+       * Format: int64
+       * @description 한 번이라도 시작한 사람 수(숨기지 않은 순위 대상 시도 수, 제출 여부 무관). 시작 화면의 응시 인원
+       */
+      challengerCount: number;
+      /** @description 닉네임을 등록한 1등. 없으면 null */
+      topRanker?: components['schemas']['LiteracyQuizRecordResponse'];
+    };
+    LiteracyQuizMyRankResponse: {
+      /**
+       * Format: int32
+       * @description 순위. 닉네임이 없으면 등록했을 때의 순위
+       */
+      rank: number;
+      nickname?: string;
+      /** Format: int32 */
+      correctCount: number;
+      /** Format: int32 */
+      elapsedSeconds: number;
+    };
+    LiteracyQuizRankerResponse: {
+      /** Format: int32 */
+      rank: number;
+      /** @description 닉네임. 아직 등록하지 않은 내 기록이면 null */
+      nickname?: string;
+      /** Format: int32 */
+      correctCount: number;
+      /** Format: int32 */
+      elapsedSeconds: number;
+      /** @description 조회한 attemptCode의 기록인지 */
+      me: boolean;
+    };
+    LiteracyQuizRankingResponse: {
+      /**
+       * Format: int64
+       * @description 제출을 마친 순위 대상 시도 수
+       */
+      participantCount: number;
+      /** @description 20위까지 */
+      top: components['schemas']['LiteracyQuizRankerResponse'][];
+      /** @description attemptCode가 제출을 마친 순위 대상 시도일 때만 채운다 */
+      me?: components['schemas']['LiteracyQuizMyRankResponse'];
+      /** @description 내 순위가 20위 밖일 때 앞뒤 2명과 나. 아니면 빈 배열 */
+      around: components['schemas']['LiteracyQuizRankerResponse'][];
+    };
+    PageInquiryRoomResponse: {
       /** Format: int64 */
       totalElements?: number;
-      first?: boolean;
-      last?: boolean;
+      /** Format: int32 */
+      totalPages?: number;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['InquiryRoomResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      pageable?: components['schemas']['PageableObject'];
+      first?: boolean;
+      last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
+      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     InquiryMessagePageResponse: {
@@ -2954,21 +3348,21 @@ export interface components {
       createdAt?: string;
     };
     PageHighlightResponse: {
-      /** Format: int32 */
-      totalPages?: number;
       /** Format: int64 */
       totalElements?: number;
-      first?: boolean;
-      last?: boolean;
+      /** Format: int32 */
+      totalPages?: number;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['HighlightResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      pageable?: components['schemas']['PageableObject'];
+      first?: boolean;
+      last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
+      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     /** @description 뉴스레터 별 하이라이트 개수 통계 */
@@ -3003,21 +3397,21 @@ export interface components {
       answer: string;
     };
     PageFaqResponse: {
-      /** Format: int32 */
-      totalPages?: number;
       /** Format: int64 */
       totalElements?: number;
-      first?: boolean;
-      last?: boolean;
+      /** Format: int32 */
+      totalPages?: number;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['FaqResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      pageable?: components['schemas']['PageableObject'];
+      first?: boolean;
+      last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
+      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     CouponIssueSummaryResponse: {
@@ -3142,12 +3536,7 @@ export interface components {
       /** @enum {string} */
       challengeTodoStatus?: 'COMPLETE' | 'INCOMPLETE';
     };
-    ChallengeStreakResponse: {
-      /** Format: int32 */
-      streak: number;
-      streakDays: components['schemas']['StreakDayResponse'][];
-    };
-    StreakDayResponse: {
+    ChallengeStreakDayResponse: {
       /** Format: date */
       date: string;
       /** @enum {string} */
@@ -3161,6 +3550,11 @@ export interface components {
         | 'SUNDAY';
       isCompleted: boolean;
       isShieldApplied: boolean;
+    };
+    ChallengeStreakResponse: {
+      /** Format: int32 */
+      streak: number;
+      streakDays: components['schemas']['ChallengeStreakDayResponse'][];
     };
     ChallengeLandingNewsletterResponse: {
       /** Format: int64 */
@@ -3225,21 +3619,21 @@ export interface components {
       comment: string;
     };
     PageChallengeReviewResponse: {
-      /** Format: int32 */
-      totalPages?: number;
       /** Format: int64 */
       totalElements?: number;
-      first?: boolean;
-      last?: boolean;
+      /** Format: int32 */
+      totalPages?: number;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['ChallengeReviewResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      pageable?: components['schemas']['PageableObject'];
+      first?: boolean;
+      last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
+      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     MyChallengeReviewResponse: {
@@ -3275,21 +3669,21 @@ export interface components {
       createdAt: string;
     };
     PageDailyGuideCommentResponse: {
-      /** Format: int32 */
-      totalPages?: number;
       /** Format: int64 */
       totalElements?: number;
-      first?: boolean;
-      last?: boolean;
+      /** Format: int32 */
+      totalPages?: number;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['DailyGuideCommentResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      pageable?: components['schemas']['PageableObject'];
+      first?: boolean;
+      last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
+      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     MyCommentResponse: {
@@ -3334,21 +3728,21 @@ export interface components {
       replyCount: number;
     };
     PageChallengeCommentResponse: {
-      /** Format: int32 */
-      totalPages?: number;
       /** Format: int64 */
       totalElements?: number;
-      first?: boolean;
-      last?: boolean;
+      /** Format: int32 */
+      totalPages?: number;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['ChallengeCommentResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      pageable?: components['schemas']['PageableObject'];
+      first?: boolean;
+      last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
+      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     CommentReplyResponse: {
@@ -3363,21 +3757,21 @@ export interface components {
       isPrivate: boolean;
     };
     PageCommentReplyResponse: {
-      /** Format: int32 */
-      totalPages?: number;
       /** Format: int64 */
       totalElements?: number;
-      first?: boolean;
-      last?: boolean;
+      /** Format: int32 */
+      totalPages?: number;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['CommentReplyResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      pageable?: components['schemas']['PageableObject'];
+      first?: boolean;
+      last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
+      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     ChallengeCommentHighlightResponse: {
@@ -3387,21 +3781,21 @@ export interface components {
       memo?: string;
     };
     PageChallengeCommentHighlightResponse: {
-      /** Format: int32 */
-      totalPages?: number;
       /** Format: int64 */
       totalElements?: number;
-      first?: boolean;
-      last?: boolean;
+      /** Format: int32 */
+      totalPages?: number;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['ChallengeCommentHighlightResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      pageable?: components['schemas']['PageableObject'];
+      first?: boolean;
+      last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
+      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     ChallengeCommentCandidateArticleResponse: {
@@ -3434,21 +3828,21 @@ export interface components {
       category: string;
     };
     PageBookmarkResponse: {
-      /** Format: int32 */
-      totalPages?: number;
       /** Format: int64 */
       totalElements?: number;
-      first?: boolean;
-      last?: boolean;
+      /** Format: int32 */
+      totalPages?: number;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['BookmarkResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      pageable?: components['schemas']['PageableObject'];
+      first?: boolean;
+      last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
+      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     BookmarkStatusResponse: {
@@ -3478,21 +3872,21 @@ export interface components {
       publishedAt: string;
     };
     PageBlogPostResponse: {
-      /** Format: int32 */
-      totalPages?: number;
       /** Format: int64 */
       totalElements?: number;
-      first?: boolean;
-      last?: boolean;
+      /** Format: int32 */
+      totalPages?: number;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['BlogPostResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      pageable?: components['schemas']['PageableObject'];
+      first?: boolean;
+      last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
+      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     BlogPostDetailResponse: {
@@ -3547,21 +3941,21 @@ export interface components {
       newsletter: components['schemas']['NewsletterSummaryResponse'];
     };
     PageArticleResponse: {
-      /** Format: int32 */
-      totalPages?: number;
       /** Format: int64 */
       totalElements?: number;
-      first?: boolean;
-      last?: boolean;
+      /** Format: int32 */
+      totalPages?: number;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['ArticleResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      pageable?: components['schemas']['PageableObject'];
+      first?: boolean;
+      last?: boolean;
       /** Format: int32 */
       numberOfElements?: number;
+      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     ArticleDetailResponse: {
@@ -3848,6 +4242,53 @@ export interface operations {
         content: {
           '*/*': components['schemas']['NewsletterRequestLikeResponse'];
         };
+      };
+    };
+  };
+  registerNickname: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attemptCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RegisterLiteracyQuizNicknameRequest'];
+      };
+    };
+    responses: {
+      /** @description 등록 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['LiteracyQuizNicknameResponse'];
+        };
+      };
+      /** @description 길이·금칙어·보이지 않는 문자 위반 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 없는 시도 코드 또는 다른 방문자의 시도 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 미제출 또는 순위 제외 시도 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
@@ -4312,6 +4753,120 @@ export interface operations {
       };
       /** @description 존재하지 않는 매일메일 아티클 */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  start: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StartLiteracyQuizAttemptRequest'];
+      };
+    };
+    responses: {
+      /** @description 시작 성공 */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['StartLiteracyQuizAttemptResponse'];
+        };
+      };
+      /** @description 요청 형식 오류 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description IP당 시작 횟수 제한 초과 */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  submit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attemptCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubmitLiteracyQuizAttemptRequest'];
+      };
+    };
+    responses: {
+      /** @description 제출 성공 또는 이미 제출한 결과 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['LiteracyQuizSubmissionResponse'];
+        };
+      };
+      /** @description 답안 형식 오류 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 없는 시도 코드 또는 다른 방문자의 시도 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  claim: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ClaimLiteracyQuizAttemptsRequest'];
+      };
+    };
+    responses: {
+      /** @description 연결 성공 */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 요청 형식 오류 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 로그인하지 않음 */
+      401: {
         headers: {
           [name: string]: unknown;
         };
@@ -5696,6 +6251,8 @@ export interface operations {
     parameters: {
       query: {
         pageable: components['schemas']['Pageable'];
+        /** @description 응답 언어 */
+        language?: 'ko' | 'en';
       };
       header?: never;
       path?: never;
@@ -5712,11 +6269,67 @@ export interface operations {
           '*/*': components['schemas']['PageNoticeResponse'];
         };
       };
+      /** @description 지원하지 않는 언어 코드 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PageNoticeResponse'];
+        };
+      };
+    };
+  };
+  getNotice: {
+    parameters: {
+      query?: {
+        /** @description 응답 언어 */
+        language?: 'ko' | 'en';
+      };
+      header?: never;
+      path: {
+        /** @description 공지 ID */
+        noticeId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 공지 단건 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['NoticeResponse'];
+        };
+      };
+      /** @description 지원하지 않는 언어 코드 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['NoticeResponse'];
+        };
+      };
+      /** @description 존재하지 않거나 비공개인 공지 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['NoticeResponse'];
+        };
+      };
     };
   };
   getRepresentativeNotice: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description 응답 언어 */
+        language?: 'ko' | 'en';
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -5741,6 +6354,15 @@ export interface operations {
           '*/*': components['schemas']['NoticeResponse'];
         };
       };
+      /** @description 지원하지 않는 언어 코드 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['NoticeResponse'];
+        };
+      };
     };
   };
   getNewsletters: {
@@ -5750,6 +6372,8 @@ export interface operations {
         includeSuspended?: boolean;
         /** @description 카테고리 ID (미입력 시 전체) */
         categoryId?: number;
+        /** @description 응답 언어 */
+        language?: 'ko' | 'en';
       };
       header?: never;
       path?: never;
@@ -5766,11 +6390,23 @@ export interface operations {
           '*/*': components['schemas']['NewslettersResponse'];
         };
       };
+      /** @description 지원하지 않는 언어 코드 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['NewslettersResponse'];
+        };
+      };
     };
   };
   getNewsletterWithDetail: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description 응답 언어 */
+        language?: 'ko' | 'en';
+      };
       header?: never;
       path: {
         /** @description 뉴스레터 ID */
@@ -5789,7 +6425,7 @@ export interface operations {
           '*/*': components['schemas']['NewsletterWithDetailResponse'];
         };
       };
-      /** @description 잘못된 요청 (유효하지 않은 ID) */
+      /** @description 유효하지 않은 ID 또는 지원하지 않는 언어 코드 */
       400: {
         headers: {
           [name: string]: unknown;
@@ -5909,7 +6545,10 @@ export interface operations {
   };
   getSubscribedNewsletters: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description 응답 언어 */
+        language?: 'ko' | 'en';
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -5918,6 +6557,15 @@ export interface operations {
     responses: {
       /** @description 구독한 뉴스레터 목록 조회 성공 */
       200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['SubscribedNewsletterResponse'][];
+        };
+      };
+      /** @description 지원하지 않는 언어 코드 */
+      400: {
         headers: {
           [name: string]: unknown;
         };
@@ -5956,6 +6604,53 @@ export interface operations {
       };
       /** @description 인증 실패 (로그인 필요) */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getRecentContinueReading: {
+    parameters: {
+      query?: {
+        /**
+         * @description 조회할 일수, 오늘 포함 (기본 7, 1~31). 응답의 days 목록 길이가 된다
+         * @example 7
+         */
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 최근 연속 읽기 기록 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['RecentContinueReadingResponse'];
+        };
+      };
+      /** @description 잘못된 요청 값 (days는 1 이상 31 이하) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 연속 읽기 정보 없음 */
+      404: {
         headers: {
           [name: string]: unknown;
         };
@@ -6522,6 +7217,77 @@ export interface operations {
         };
       };
       /** @description 존재하지 않는 아티클 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getSummary: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['LiteracyQuizSummaryResponse'];
+        };
+      };
+    };
+  };
+  getRanking: {
+    parameters: {
+      query?: {
+        attemptCode?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['LiteracyQuizRankingResponse'];
+        };
+      };
+    };
+  };
+  getChallenge: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attemptCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['LiteracyQuizRecordResponse'];
+        };
+      };
+      /** @description 없거나 제출하지 않은 시도 */
       404: {
         headers: {
           [name: string]: unknown;

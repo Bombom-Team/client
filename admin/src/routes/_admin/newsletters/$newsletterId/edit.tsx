@@ -61,6 +61,7 @@ function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
     description: '',
     imageUrl: '',
     email: '',
+    verificationEmails: '',
     category: '' as NewsletterCategoryType | '',
     mainPageUrl: '',
     subscribeUrl: '',
@@ -81,6 +82,7 @@ function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
         description: newsletter.description,
         imageUrl: newsletter.imageUrl,
         email: newsletter.email,
+        verificationEmails: newsletter.verificationEmails?.join(', ') ?? '',
         category: newsletter.categoryName || '',
         mainPageUrl: newsletter.mainPageUrl,
         subscribeUrl: newsletter.subscribeUrl,
@@ -118,6 +120,12 @@ function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
         id: Number(newsletterId),
         ...formData,
         translations: translationChanges(original, rows, newsletterFields),
+        verificationEmails: Array.isArray(newsletter?.verificationEmails)
+          ? formData.verificationEmails
+              .split(',')
+              .map((email) => email.trim())
+              .filter(Boolean)
+          : undefined,
         category: formData.category as string,
       },
       {
@@ -216,6 +224,23 @@ function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
                 onChange={handleChange}
                 placeholder="sender@example.com"
                 required
+              />
+            </FormGroup>
+            <FormGroup>
+              <Label htmlFor="verificationEmails">인증 메일 발신 주소</Label>
+              <Input
+                id="verificationEmails"
+                name="verificationEmails"
+                type="email"
+                multiple
+                disabled={!Array.isArray(newsletter?.verificationEmails)}
+                value={formData.verificationEmails}
+                onChange={handleChange}
+                placeholder={
+                  Array.isArray(newsletter?.verificationEmails)
+                    ? '주소가 여러 개면 쉼표로 구분하세요'
+                    : 'API에서 인증 주소 정보를 제공하지 않습니다'
+                }
               />
             </FormGroup>
             <FormGroup>

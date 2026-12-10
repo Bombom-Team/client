@@ -36,6 +36,8 @@ type BarState = 'done' | 'now' | 'wait';
 
 const SLIDE_TONES: SlideTone[] = ['drum', 'peach', 'peach', 'white'];
 
+const SLIDE_NAMES = ['두구두구', '성장', '칭호', '마지막 장'];
+
 const PEACH_GRADIENT = `linear-gradient(180deg, ${LITERACY_COLORS.peach}, ${LITERACY_COLORS.cream})`;
 
 const getBarState = (
@@ -61,9 +63,17 @@ const ResultStory = ({
   onRestart,
 }: ResultStoryProps) => {
   const shouldReduceMotion = useReducedMotion() ?? false;
-  const { index, previousIndex, isLast, goNext, goPrevious } = useStoryPlayer({
-    startAtLast,
-  });
+  const {
+    index,
+    previousIndex,
+    playId,
+    isLast,
+    isPaused,
+    goNext,
+    goPrevious,
+    jumpTo,
+    resume,
+  } = useStoryPlayer({ startAtLast });
   const isDarkTop = index === 0;
   const tone = SLIDE_TONES[index] ?? 'white';
   const isPinFlying = previousIndex === 0 && index === 1 && !shouldReduceMotion;
@@ -100,20 +110,6 @@ const ResultStory = ({
 
   return (
     <Container>
-      <Bars isDark={isDarkTop} aria-hidden="true">
-        {Array.from({ length: STORY_SLIDE_COUNT }, (_, barIndex) => (
-          <Bar key={barIndex} isDark={isDarkTop}>
-            <BarFill
-              key={`${barIndex}-${index}`}
-              isDark={isDarkTop}
-              state={getBarState(barIndex, index, isLast)}
-              durationMs={
-                index === 0 ? DRUM_SLIDE_DURATION_MS : SLIDE_DURATION_MS
-              }
-            />
-          </Bar>
-        ))}
-      </Bars>
       <AppBar isDark={isDarkTop}>
         <Brand>
           <BrandLogo src={logo} alt="" />
@@ -128,6 +124,31 @@ const ResultStory = ({
           ×
         </CloseButton>
       </AppBar>
+      {/* 머리 막대(AppBar)의 빈 위쪽이 막대를 덮지 않도록 AppBar 뒤에 둔다. */}
+      <Bars>
+        {Array.from({ length: STORY_SLIDE_COUNT }, (_, barIndex) => (
+          <BarButton
+            key={barIndex}
+            type="button"
+            isDark={isDarkTop}
+            aria-label={`${SLIDE_NAMES[barIndex]} 보기`}
+            aria-current={barIndex === index ? 'step' : undefined}
+            onClick={() => jumpTo(barIndex)}
+          >
+            <Bar isDark={isDarkTop}>
+              <BarFill
+                key={`${barIndex}-${index}-${playId}`}
+                isDark={isDarkTop}
+                state={getBarState(barIndex, index, isLast)}
+                isPaused={isPaused}
+                durationMs={
+                  index === 0 ? DRUM_SLIDE_DURATION_MS : SLIDE_DURATION_MS
+                }
+              />
+            </Bar>
+          </BarButton>
+        ))}
+      </Bars>
       <Slide key={index} tone={tone} isTop={isLast}>
         {renderSlide()}
       </Slide>
@@ -155,7 +176,25 @@ const ResultStory = ({
             aria-label="다음 장"
             onClick={goNext}
           />
-          <Hint isDark={isDarkTop}>화면을 누르면 넘어가요</Hint>
+          {isPaused ? (
+            <PausedNotice role="status">
+              <PausedText>
+                <PauseIcon viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="6" y="5" width="4" height="14" rx="1" />
+                  <rect x="14" y="5" width="4" height="14" rx="1" />
+                </PauseIcon>
+                자동 넘김을 멈췄어요
+              </PausedText>
+              <ResumeButton type="button" onClick={resume}>
+                <PlayIcon viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 4.5v15l12-7.5z" />
+                </PlayIcon>
+                다시 재생
+              </ResumeButton>
+            </PausedNotice>
+          ) : (
+            <Hint isDark={isDarkTop}>화면을 누르면 넘어가요</Hint>
+          )}
         </>
       )}
     </Container>
@@ -177,23 +216,42 @@ const Container = styled.div`
   inset: 0;
 `;
 
-const Bars = styled.div<{ isDark: boolean }>`
+// 보이는 막대는 1cqw 두께 그대로 두고, 누르는 영역만 버튼 padding으로 위아래·사이까지 넓힌다.
+const Bars = styled.div`
   position: absolute;
-  top: calc(5cqw + ${({ theme }) => theme.safeArea.top});
-  right: 4cqw;
-  left: 4cqw;
+  top: calc(2.6cqw + ${({ theme }) => theme.safeArea.top});
+  right: 3.3cqw;
+  left: 3.3cqw;
   z-index: ${({ theme }) => theme.zIndex.panel};
 
   display: grid;
-  gap: 1.4cqw;
 
   grid-auto-flow: column;
+`;
+
+const BarButton = styled.button<{ isDark: boolean }>`
+  padding: 2.4cqw 0.7cqw;
+  border: 0;
+
+  display: block;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ${({ isDark, theme }) =>
+      isDark ? theme.colors.white : theme.colors.primaryBomBom};
+    outline-offset: -2px;
+  }
 `;
 
 const Bar = styled.span<{ isDark: boolean }>`
   overflow: hidden;
   height: 1cqw;
   border-radius: 1cqw;
+
+  display: block;
 
   background: ${({ isDark }) =>
     isDark ? 'rgb(255 255 255 / 35%)' : 'rgb(27 23 20 / 18%)'};
@@ -202,6 +260,7 @@ const Bar = styled.span<{ isDark: boolean }>`
 const BarFill = styled.i<{
   isDark: boolean;
   state: BarState;
+  isPaused: boolean;
   durationMs: number;
 }>`
   width: ${({ state }) => (state === 'done' ? '100%' : '0')};
@@ -215,6 +274,7 @@ const BarFill = styled.i<{
   animation: ${FILL} ${({ durationMs }) => durationMs}ms linear forwards;
 
   animation-name: ${({ state }) => (state === 'now' ? undefined : 'none')};
+  animation-play-state: ${({ isPaused }) => (isPaused ? 'paused' : 'running')};
 `;
 
 const AppBar = styled.div<{ isDark: boolean }>`
@@ -327,4 +387,66 @@ const Hint = styled.div<{ isDark: boolean }>`
   text-align: center;
 
   pointer-events: none;
+`;
+
+// 진행 막대로 장을 골라 자동 넘김이 멈췄을 때 '화면을 누르면 넘어가요' 대신 보여 준다.
+const PausedNotice = styled.div`
+  position: absolute;
+  right: 6cqw;
+  bottom: 6cqw;
+  left: 6cqw;
+  z-index: ${({ theme }) => theme.zIndex.elevated};
+  padding: 1.6cqw 1.6cqw 1.6cqw 4cqw;
+  border-radius: 999px;
+
+  display: flex;
+  gap: 2.4cqw;
+  align-items: center;
+  justify-content: space-between;
+
+  background: ${LITERACY_COLORS.ink};
+  color: ${({ theme }) => theme.colors.white};
+  font: 700 max(12px, 3.3cqw) ${LITERACY_FONTS.head};
+`;
+
+const PausedText = styled.span`
+  display: flex;
+  gap: 2cqw;
+  align-items: center;
+`;
+
+const PauseIcon = styled.svg`
+  width: 4cqw;
+  height: 4cqw;
+
+  fill: currentcolor;
+`;
+
+const ResumeButton = styled.button`
+  min-height: 9.2cqw;
+  padding: 0 3.6cqw;
+  border: 0;
+  border-radius: 999px;
+
+  display: flex;
+  gap: 1.4cqw;
+  align-items: center;
+
+  background: ${({ theme }) => theme.colors.primaryBomBom};
+  color: ${({ theme }) => theme.colors.white};
+  font: 800 max(12px, 3.3cqw) ${LITERACY_FONTS.head};
+
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.white};
+    outline-offset: 2px;
+  }
+`;
+
+const PlayIcon = styled.svg`
+  width: 3cqw;
+  height: 3cqw;
+
+  fill: currentcolor;
 `;

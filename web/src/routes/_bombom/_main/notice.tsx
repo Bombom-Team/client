@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { queries } from '@/apis/queries';
+import { useLocale } from '@/libs/i18n/useLocale';
 import EmptyNoticeCard from '@/pages/notice/components/EmptyNoticeCard';
 import NoticeCategoryFilter from '@/pages/notice/components/NoticeCategoryFilter';
 import NoticeListItem from '@/pages/notice/components/NoticeListItem';
@@ -40,14 +41,15 @@ export const Route = createFileRoute('/_bombom/_main/notice')({
 function NoticePage() {
   const { category } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const language = useLocale();
   const {
     data: notices,
     isLoading,
     isError,
     refetch,
-  } = useQuery(queries.notices({ size: NOTICE_LIST_SIZE }));
+  } = useQuery(queries.notices({ size: NOTICE_LIST_SIZE, language }));
   const { data: representativeNotice } = useQuery(
-    queries.representativeNotice(),
+    queries.representativeNotice({ language }),
   );
 
   const noticeList = notices?.content ?? [];

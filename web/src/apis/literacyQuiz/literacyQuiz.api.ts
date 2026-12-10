@@ -12,7 +12,10 @@ export interface LiteracyQuizRecord {
 
 // TODO(BOM-1329): 백엔드 배포 후 OpenAPI 타입으로 교체
 export interface GetLiteracyQuizSummaryResponse {
+  // 제출을 마친 순위 대상 시도 수
   participantCount: number;
+  // 한 번이라도 시험을 시작한 사람 수. 서버 배포 전에는 오지 않는다.
+  challengerCount?: number;
   topRanker: {
     nickname: string;
     correctCount: number;

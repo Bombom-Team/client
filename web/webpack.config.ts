@@ -214,7 +214,7 @@ export default (env: Env, argv: Argv) => {
       splitChunks: {
         chunks: 'all', // 모든 청크에 대해 코드 분할 적용
         minSize: 30000, // 최소 분할 크기 (30KB)
-        maxSize: 100000, // 최대 분할 크기 (50KB)
+        maxSize: 100000, // 최대 분할 크기 (100KB)
         minChunks: 1, // 최소 참조 횟수 (1회 이상 사용된 모듈 분리)
         maxAsyncRequests: 10, // 비동기 요청 최대 수
         maxInitialRequests: 5, // 초기 요청 최대 수
@@ -227,16 +227,22 @@ export default (env: Env, argv: Argv) => {
             chunks: 'all',
             priority: 30,
           },
-          // vendor 라이브러리 별도 분리
+          // 첫 로딩에 쓰는 라이브러리만 vendor로 묶는다.
+          // 'all'로 바꾸면 일부 화면에서만 지연 로드하는 라이브러리까지 vendor에 들어가 첫 로딩에 실린다.
+          // 지연 로드하는 라이브러리는 vendor·common에 들어가지 않아, 그 라이브러리를 쓰는 화면만 받는다.
           vendor: {
             test: /[\\/]node_modules[\\/](?!(react|react-dom)[\\/])/,
             name: 'vendor',
-            chunks: 'all',
+            chunks: 'initial',
             priority: 20,
             minSize: 50000,
           },
           // 공통 모듈 분리
+          // 라이브러리는 넣지 않는다. common은 거의 모든 화면이 받는 한 덩어리라,
+          // 지연 로드하는 라이브러리가 들어오면 쓰지 않는 화면에서도 받게 된다.
           common: {
+            test: (module: webpack.Module) =>
+              !/[\\/]node_modules[\\/]/.test(module.nameForCondition() ?? ''),
             name: 'common',
             minChunks: 3, // 3번 이상 사용된 모듈
             chunks: 'all',

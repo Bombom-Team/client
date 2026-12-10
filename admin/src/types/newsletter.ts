@@ -64,6 +64,7 @@ export interface NewsletterDetail {
   description: string;
   imageUrl: string;
   email: string;
+  verificationEmails?: string[];
   categoryName: string;
   mainPageUrl: string;
   subscribeUrl: string;
@@ -86,6 +87,7 @@ export interface CreateNewsletterRequest {
   description: string;
   imageUrl: string;
   email: string;
+  verificationEmails?: string[];
   category: string;
   mainPageUrl: string;
   subscribeUrl: string;

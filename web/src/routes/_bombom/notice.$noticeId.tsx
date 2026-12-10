@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { queries } from '@/apis/queries';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
+import { getCurrentLocale } from '@/libs/i18n/currentLocale';
+import { useLocale } from '@/libs/i18n/useLocale';
 import NoticeCategoryLabel from '@/pages/notice/components/NoticeCategoryLabel';
 import NoticeContent from '@/pages/notice/components/NoticeContent';
 import NoticeNeighborNav from '@/pages/notice/components/NoticeNeighborNav';
@@ -18,7 +20,10 @@ export const Route = createFileRoute('/_bombom/notice/$noticeId')({
   loader: async ({ context, params }) => {
     try {
       const notice = await context.queryClient.ensureQueryData(
-        queries.notice({ noticeId: Number(params.noticeId) }),
+        queries.notice({
+          noticeId: Number(params.noticeId),
+          language: getCurrentLocale(),
+        }),
       );
 
       return { notice };
@@ -44,8 +49,9 @@ function NoticeDetailPage() {
   const { notice } = Route.useLoaderData();
   const device = useDevice();
   const isMobile = device !== 'pc';
+  const language = useLocale();
   const { data: notices } = useQuery(
-    queries.notices({ size: NOTICE_LIST_SIZE }),
+    queries.notices({ size: NOTICE_LIST_SIZE, language }),
   );
 
   // 목록은 최신순이므로 앞이 더 최근 공지다
