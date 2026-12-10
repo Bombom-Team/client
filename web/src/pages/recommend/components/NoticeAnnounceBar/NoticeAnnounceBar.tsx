@@ -20,7 +20,7 @@ interface NoticeAnnounceBarProps {
 const NoticeAnnounceBar = ({ notice }: NoticeAnnounceBarProps) => {
   const device = useDevice();
   const isPC = device === 'pc';
-  const { isVisible, hide } = useAnnounceBar(notice.noticeId);
+  const { isVisible, hide, close } = useAnnounceBar(notice.noticeId);
   const categoryColor = isNoticeCategory(notice.categoryName)
     ? NOTICE_CATEGORY_COLORS[notice.categoryName]
     : 'textSecondary';
@@ -39,13 +39,21 @@ const NoticeAnnounceBar = ({ notice }: NoticeAnnounceBarProps) => {
           <Title isPC={isPC}>{notice.title}</Title>
           {isPC && <More>자세히</More>}
         </NoticeLink>
-        <CloseButton
-          variant="transparent"
-          aria-label="공지 닫기"
-          onClick={hide}
-        >
-          <CloseIcon width={16} height={16} aria-hidden />
-        </CloseButton>
+        <Actions>
+          {isPC && (
+            <DismissButton variant="transparent" onClick={hide}>
+              다시 보지 않기
+            </DismissButton>
+          )}
+          {/* PC는 이번 방문 동안만 닫고, 좁은 모바일은 X 하나로 다시 보지 않는다 */}
+          <CloseButton
+            variant="transparent"
+            aria-label="공지 닫기"
+            onClick={isPC ? close : hide}
+          >
+            <CloseIcon width={16} height={16} aria-hidden />
+          </CloseButton>
+        </Actions>
       </Content>
     </Container>
   );
@@ -71,11 +79,14 @@ const Content = styled.div<{ isPC: boolean }>`
   width: 100%;
   height: ${({ isPC }) => (isPC ? '44px' : '40px')};
   max-width: 1280px;
-  padding: ${({ isPC }) => (isPC ? '0 8px 0 48px' : '0 4px 0 16px')};
+  padding: ${({ isPC }) => (isPC ? '0 8px' : '0 4px 0 16px')};
 
-  display: flex;
+  display: ${({ isPC }) => (isPC ? 'grid' : 'flex')};
   gap: 8px;
   align-items: center;
+
+  /* PC는 공지를 띠 가운데에, 닫기 버튼들을 오른쪽 끝에 둔다 */
+  grid-template-columns: 1fr minmax(0, max-content) 1fr;
 `;
 
 const NoticeLink = styled(Link, {
@@ -87,9 +98,20 @@ const NoticeLink = styled(Link, {
   gap: 8px;
   flex: 1;
   align-items: center;
-  justify-content: ${({ isPC }) => (isPC ? 'center' : 'flex-start')};
 
   color: ${({ theme }) => theme.colors.white};
+
+  grid-column: 2;
+`;
+
+const Actions = styled.div`
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-self: end;
+
+  grid-column: 3;
 `;
 
 const Category = styled.span<{ isPC: boolean }>`
@@ -130,6 +152,19 @@ const More = styled.span`
 
   text-decoration: underline;
   text-underline-offset: 3px;
+`;
+
+const DismissButton = styled(Button)`
+  padding: 4px 8px;
+
+  color: ${({ theme }) => theme.colors.stroke};
+  font: ${({ theme }) => theme.fonts.t4SemiBold};
+  white-space: nowrap;
+
+  &:hover {
+    background-color: transparent;
+    color: ${({ theme }) => theme.colors.white};
+  }
 `;
 
 const CloseButton = styled(Button)`
