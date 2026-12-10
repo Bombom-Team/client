@@ -7,7 +7,13 @@ name: Claude PR Review
 
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review, labeled]
+    types: [opened, reopened, synchronize, ready_for_review, labeled]
+
+# 연속으로 push하면 이전 커밋의 리뷰를 취소하고 최신 커밋만 리뷰한다.
+# 리뷰와 관계없는 라벨 이벤트는 run마다 다른 group을 써서 진행 중인 리뷰를 취소하지 않게 한다.
+concurrency:
+  group: claude-pr-review-${{ github.event.pull_request.number }}-${{ (github.event.action == 'labeled' && github.event.label.name != 'claude-review') && github.run_id || 'review' }}
+  cancel-in-progress: true
 
 env:
   PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -16,7 +22,7 @@ env:
 
 jobs:
   prepare:
-    # draft가 아닌 PR이 열리면 자동으로, 이후에는 claude-review 라벨을 달 때 다시 리뷰한다.
+    # draft가 아닌 PR이 열리거나 push될 때마다 자동으로 리뷰하고, claude-review 라벨을 달면 다시 리뷰한다.
     # fork PR과 bot PR은 secret을 받을 수 없어 건너뛴다.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&

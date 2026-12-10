@@ -1,6 +1,6 @@
 name: PR Auto Approve
 
-# 머지 가능 규칙(CI 통과, CodeRabbit·Claude 리뷰의 Critical·Major 미해결 0)을 충족하면
+# 머지 가능 규칙(CI 통과, 최신 커밋의 Claude 리뷰와 CodeRabbit 리뷰의 Critical·Major 미해결 0)을 충족하면
 # github-actions[bot]으로 승인하고, 규칙이 깨지면 그 승인을 철회한다.
 # 판단 로직: .github/scripts/pr-auto-approve.cjs
 # check_run·workflow_run 트리거는 기본 브랜치(main)에 있는 이 파일로만 실행된다.
@@ -11,8 +11,6 @@ on:
     types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
   pull_request_review:
     types: [submitted, dismissed]
-  pull_request_review_thread:
-    types: [resolved, unresolved]
   check_run:
     types: [completed]
   workflow_run:

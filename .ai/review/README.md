@@ -13,7 +13,7 @@ AI 리뷰는 보조 도구입니다. 헛짚는 지적도, 놓치는 버그도 �
 | 하고 싶은 것 | 방법 |
 | --- | --- |
 | 자동 리뷰 받기·건너뛰기 | CodeRabbit이 PR을 자동 리뷰합니다. 대상 branch, 제외 조건(draft, 제목 키워드)은 `.coderabbit.yaml`의 `auto_review`를 확인합니다 |
-| Claude 자동 리뷰 받기 | draft가 아닌 PR을 열면 `claude-pr-review.yml`이 리뷰를 게시합니다. 다시 받으려면 PR에 `claude-review` 라벨을 답니다 |
+| Claude 자동 리뷰 받기 | draft가 아닌 PR을 열거나 push하면 `claude-pr-review.yml`이 리뷰를 게시합니다. push 없이 다시 받으려면 PR에 `claude-review` 라벨을 답니다 |
 | Claude 리뷰를 채팅으로 받기 | Claude Code에서 `ai-review-workflow` skill로 PR 리뷰를 요청합니다. GitHub 게시는 명시적으로 요청할 때만 합니다 |
 | 자동 승인 받기 | [3. 자동 승인](#3-자동-승인)의 조건을 채우면 `github-actions[bot]`이 승인합니다 |
 | 리뷰 정확도 높이기 | PR 본문 `👀 Review Point`에 확인할 지점을 구체적으로 적습니다 |
@@ -26,7 +26,7 @@ AI 리뷰는 보조 도구입니다. 헛짚는 지적도, 놓치는 버그도 �
 | 경로 | 트리거 | 게시 |
 | --- | --- | --- |
 | CodeRabbit | PR 자동 리뷰. 조건은 `.coderabbit.yaml` | `coderabbitai[bot]` 리뷰 |
-| Claude 자동 (`.github/workflows/claude-pr-review.yml`) | PR 열림·draft 해제, `claude-review` 라벨 | `.github/scripts/publish-codex-review.sh`가 `COMMENT`로 게시 |
+| Claude 자동 (`.github/workflows/claude-pr-review.yml`) | PR 열림·push·draft 해제, `claude-review` 라벨 | `.github/scripts/publish-codex-review.sh`가 `COMMENT`로 게시 |
 | Claude 수동 (`ai-review-workflow` skill) | 채팅 요청 | 기본은 채팅 결과만. 게시 요청 시 `.github/scripts/publish-codex-review.sh`가 게시 |
 
 Claude 리뷰의 게시 정책(COMMENT, 조건부 APPROVE, `ALLOW_APPROVE`)은 skill의
@@ -50,20 +50,25 @@ Claude 리뷰의 게시 정책(COMMENT, 조건부 APPROVE, `ALLOW_APPROVE`)은 s
 `github-actions[bot]`으로 승인합니다. 판단 로직의 원본은 `.github/scripts/pr-auto-approve.cjs`입니다.
 
 - 최신 커밋의 CI(리뷰·알림 workflow 제외)가 모두 통과했습니다.
-- CodeRabbit이 최신 커밋까지 리뷰했고, Critical·Major 코멘트 스레드가 모두 resolve되었습니다.
-- 가장 최근 Claude 리뷰의 Critical·Major 코멘트 스레드가 모두 resolve되었습니다. 이후 push는
-  CodeRabbit의 증분 리뷰가 확인합니다.
+- Claude가 최신 커밋을 리뷰했고, 그 리뷰의 Critical·Major 코멘트 스레드가 모두 resolve되었습니다.
+- CodeRabbit이 단 Critical·Major 코멘트 스레드가 모두 resolve되었습니다. CodeRabbit 리뷰가 끝나기를
+  기다리지는 않습니다.
 
-조건이 깨지면(새 push로 CI 대기·실패, 새 Critical·Major 지적 등) 봇이 자기 승인을 철회합니다.
-Minor 지적은 승인을 막지 않습니다. 지적을 고쳤거나 반박했다면 스레드를 resolve해야 다시 평가됩니다.
+조건이 깨지면(새 push로 CI·Claude 리뷰 대기, CI 실패, 새 Critical·Major 지적 등) 봇이 자기 승인을
+철회합니다. Minor 지적은 승인을 막지 않습니다.
+
+이 조건은 봇의 자동 승인 기준입니다. 사람이 직접 승인하면 조건과 관계없이 그 승인이 유효하고, 봇은
+사람의 승인을 철회하지 않습니다.
 
 알아둘 점:
 
 - 저장소 설정의 "Allow GitHub Actions to create and approve pull requests"가 켜져 있어야 승인할
   수 있습니다.
 - CI·CodeRabbit·Claude 리뷰가 끝났을 때의 재평가(`workflow_run`, `check_run`)는 이 workflow가
-  기본 브랜치(main)에 반영된 뒤부터 동작합니다. 그전에는 PR 갱신, 리뷰 게시, 스레드 resolve 때만
+  기본 브랜치(main)에 반영된 뒤부터 동작합니다. 그전에는 PR 갱신과 사람이 남긴 리뷰·답글 때만
   평가합니다.
+- 스레드 resolve는 GitHub Actions를 실행하지 않습니다. 지적을 반박하고 resolve했다면 답글을 달거나
+  다음 push 때 다시 평가됩니다.
 - 봇 승인은 `GITHUB_TOKEN`으로 남겨서 다른 workflow를 깨우지 않습니다. 그래서 디스코드 승인 알림
   (`pr-approved-notify.yml`)이 가지 않습니다.
 

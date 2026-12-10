@@ -116,17 +116,8 @@ const checkWorkflowRuns = async ({ github, owner, repo, headSha }) => {
   return failures;
 };
 
-const checkCodeRabbit = async ({ github, owner, repo, headSha, threads }) => {
-  const { data } = await github.request('GET /repos/{owner}/{repo}/commits/{ref}/check-runs', {
-    owner,
-    repo,
-    ref: headSha,
-    check_name: 'CodeRabbit',
-  });
-  const checkRun = data.check_runs.find((run) => run.app?.slug === 'coderabbitai');
-  if (!checkRun) return ['CodeRabbit이 아직 최신 커밋을 리뷰하지 않았습니다.'];
-  if (checkRun.status !== 'completed') return ['CodeRabbit 리뷰가 진행 중입니다.'];
-
+// CodeRabbit 리뷰는 기다리지 않는다. 이미 단 Critical·Major 지적만 승인을 막는다.
+const checkCodeRabbit = ({ threads }) => {
   const unresolvedCount = threads.filter(
     (thread) =>
       thread.author === 'coderabbitai' &&
@@ -149,13 +140,17 @@ const parseClaudeMeta = (review) => {
   }
 };
 
-const checkClaudeReview = ({ reviews, threads }) => {
+const checkClaudeReview = ({ reviews, threads, headSha }) => {
   // 자동 리뷰는 github-actions[bot], skill로 게시한 리뷰는 게시한 사람 계정으로 달린다.
   const claudeReviews = reviews
     .map((review) => ({ review, meta: parseClaudeMeta(review) }))
     .filter(({ meta }) => meta);
   const latest = claudeReviews.at(-1);
   if (!latest) return ['Claude 리뷰가 아직 없습니다.'];
+  // push마다 다시 리뷰하므로 최신 커밋을 리뷰한 결과만 인정한다. review_sha는 앞 7자리다.
+  if (!latest.meta.review_sha || !headSha.startsWith(latest.meta.review_sha)) {
+    return ['Claude가 최신 커밋을 아직 리뷰하지 않았습니다.'];
+  }
 
   const blockingCount = latest.meta.findings.filter(
     (finding) => finding.severity === 'critical' || finding.severity === 'major',
@@ -187,8 +182,8 @@ const approve = ({ github, owner, repo, number, headSha }) =>
       '✅ 머지 가능 규칙을 모두 충족해 자동으로 승인합니다.',
       '',
       '- CI가 모두 통과했습니다.',
+      '- 최신 커밋의 Claude 리뷰에 resolve되지 않은 Critical·Major 지적이 없습니다.',
       '- CodeRabbit의 Critical·Major 지적이 모두 resolve되었습니다.',
-      '- Claude 리뷰의 Critical·Major 지적이 모두 resolve되었습니다.',
       '',
       '<sub>조건이 깨지면 이 승인은 자동으로 철회됩니다.</sub>',
       '',
@@ -237,8 +232,8 @@ module.exports = async ({ github, context, core }) => {
     const threads = await getReviewThreads({ github, owner, repo, number });
     failures = [
       ...(await checkWorkflowRuns({ github, owner, repo, headSha })),
-      ...(await checkCodeRabbit({ github, owner, repo, headSha, threads })),
-      ...checkClaudeReview({ reviews, threads }),
+      ...checkClaudeReview({ reviews, threads, headSha }),
+      ...checkCodeRabbit({ threads }),
     ];
   }
 
