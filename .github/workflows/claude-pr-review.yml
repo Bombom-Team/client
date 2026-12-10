@@ -81,6 +81,38 @@ jobs:
               ' > "$CONTEXT_DIR/previous-review.json"
           [ -s "$CONTEXT_DIR/previous-review.json" ] || rm "$CONTEXT_DIR/previous-review.json"
 
+          # 이전 Claude 코드 줄 코멘트에 사람이 단 답글과 resolve 여부. 검증자가 반박이 합당한지 판단하는 데 쓴다.
+          gh api graphql \
+            -F owner="${GITHUB_REPOSITORY%/*}" -F repo="${GITHUB_REPOSITORY#*/}" -F number="$PR_NUMBER" \
+            -f query='
+              query($owner: String!, $repo: String!, $number: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  pullRequest(number: $number) {
+                    reviewThreads(first: 100) {
+                      nodes {
+                        isResolved
+                        path
+                        comments(first: 30) { nodes { author { login } body } }
+                      }
+                    }
+                  }
+                }
+              }' \
+            | jq '
+                [ .data.repository.pullRequest.reviewThreads.nodes[]
+                  | select(.comments.nodes[0].body | contains("<!-- CODEX_REVIEW_COMMENT -->"))
+                  | {
+                      title: ((.comments.nodes[0].body | capture("\\*\\*\\[[A-Za-z]+\\] (?<t>[^\\n]*?)\\*\\*")? | .t) // null),
+                      path,
+                      isResolved,
+                      replies: [ .comments.nodes[1:][]
+                        | select(.author.login != "github-actions")
+                        | { author: .author.login, body } ]
+                    }
+                  | select(.replies | length > 0) ]
+              ' > "$CONTEXT_DIR/previous-threads.json"
+          [ "$(jq length "$CONTEXT_DIR/previous-threads.json")" -gt 0 ] || rm "$CONTEXT_DIR/previous-threads.json"
+
           if [ -s "$CONTEXT_DIR/diff.patch" ]; then
             echo "has_diff=true" >> "$GITHUB_OUTPUT"
           else
@@ -133,9 +165,9 @@ jobs:
             echo "schema=$(jq -c --arg q "'" '(.. | strings) |= gsub($q; "’")' .github/claude-reviewer-output-schema.json)"
           } >> "$GITHUB_OUTPUT"
 
-          # PR 본문은 목표 달성 리뷰어만 본다. 이전 리뷰 결과는 검증자만 본다.
+          # PR 본문은 목표 달성 리뷰어만 본다. 이전 리뷰 결과와 답글은 검증자만 본다.
           [ "$REVIEWER" = goal ] || rm "$CONTEXT_DIR/pr.md"
-          rm -f "$CONTEXT_DIR/previous-review.json"
+          rm -f "$CONTEXT_DIR/previous-review.json" "$CONTEXT_DIR/previous-threads.json"
 
       - name: Hide project documents
         # 리뷰어가 이 저장소의 규칙·설계 문서를 모르는 상태로 리뷰하게 한다.

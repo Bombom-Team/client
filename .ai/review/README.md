@@ -39,6 +39,9 @@ Claude 리뷰의 게시 정책(COMMENT, 조건부 APPROVE, `ALLOW_APPROVE`)은 s
 - 지적이 맞다 → 고쳐서 push합니다.
 - 지적이 틀렸다 → 근거와 함께 답글로 반박합니다. 반복되는 오탐만 `false-positives.md`에
   추가합니다. 답글이 없다는 이유만으로 지적을 수용된 규칙으로 보지 않습니다.
+  - Claude 지적에 단 반박은 다음 Claude 리뷰(push 또는 `claude-review` 라벨)의 검증자가 읽습니다.
+    합당하면 "💬 반박 수용"으로 닫고 다시 지적하지 않으며, 자동 승인도 막지 않습니다. 받아들이지
+    않으면 리뷰의 "리뷰하면서 확인한 내용"에 이유를 적습니다. 스레드를 직접 resolve해도 됩니다.
 - 같은 문제가 반복된다 → 리뷰 규칙을 늘리기보다 테스트나
   [CONVENTIONS.md의 Frontend coding standards](../CONVENTIONS.md#frontend-coding-standards) 규칙으로 옮깁니다.
 

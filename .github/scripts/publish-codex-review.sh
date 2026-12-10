@@ -118,7 +118,7 @@ JQ_HELPERS='
       | .[]
       | "| " + .id
         + " | "
-        + (if .status == "resolved" then "✅ 고쳐짐" else "❌ 아직 남음" end)
+        + (if .status == "resolved" then "✅ 고쳐짐" elif .status == "dismissed" then "💬 반박 수용" else "❌ 아직 남음" end)
         + " | "
         + .severity
         + " | "

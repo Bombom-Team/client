@@ -54,7 +54,7 @@
         "additionalProperties": false,
         "properties": {
           "id": { "type": "string" },
-          "status": { "type": "string", "enum": ["resolved", "open"] },
+          "status": { "type": "string", "enum": ["resolved", "dismissed", "open"], "description": "resolved: head에서 고쳐짐. dismissed: 고치지 않았지만 사람의 반박이 합당해 받아들임. open: 아직 남음." },
           "severity": { "type": "string", "enum": ["critical", "major", "minor"] },
           "file": { "type": "string" },
           "line": { "type": "integer", "minimum": 1 },

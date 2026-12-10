@@ -17,6 +17,8 @@ GitHub Actions의 자동 PR 리뷰(`.github/workflows/claude-pr-review.yml`)의 
   - `pr.md`: PR 제목과 본문
   - `diff.patch`, `changed-files.txt`
   - `previous-review.json`: 이전 Claude 리뷰의 `REVIEW_META`. 없으면 첫 리뷰입니다.
+  - `previous-threads.json`: 이전 Claude 코드 줄 코멘트 중 사람이 답글을 단 것. 지적 제목(`title`),
+    파일, resolve 여부, 답글이 있습니다. 없으면 답글이 달린 지적이 없는 것입니다.
 - 프롬프트 끝의 "리뷰어 결과 디렉터리": `structure.json`, `goal.json`, `impact.json`. 파일이
   없으면 그 리뷰어는 실패한 것입니다.
 
@@ -34,8 +36,16 @@ GitHub Actions의 자동 PR 리뷰(`.github/workflows/claude-pr-review.yml`)의 
 5. `pr.md`에 `👀 Review Point`가 있으면 REVIEW.md에 따라 항목마다 직접 확인하고
    `review_points`에 적습니다. 이때 찾은 문제는 지적으로 추가할 수 있습니다. 그 밖에는 새 지적을
    만들지 않습니다.
-6. `previous-review.json`이 있으면 `open_issues`의 각 항목이 head에서 고쳐졌는지 확인해
-   `previous_issues`에 적습니다. `id`, `severity`, `file`, `line`, `title`은 이전 값을 그대로 씁니다.
+6. `previous-review.json`이 있으면 `open_issues`의 각 항목을 확인해 `previous_issues`에 적습니다.
+   `id`, `severity`, `file`, `line`, `title`은 이전 값을 그대로 씁니다. `status`는 아래 순서로 정합니다.
+   - head에서 고쳐졌으면 `resolved`입니다.
+   - 고쳐지지 않았지만 `previous-threads.json`에서 같은 지적(제목·파일)에 단 사람의 반박이 합당하면
+     `dismissed`입니다. 반박이 가리키는 코드·문서를 직접 열어 확인합니다. 의도한 동작이라는 설명,
+     지적의 전제가 틀렸다는 근거, 이 PR 범위 밖이라는 판단처럼 REVIEW.md 기준으로 지적을 유지할 이유가
+     없어지면 합당합니다. "나중에 고치겠다"처럼 문제는 인정하면서 미루는 답글은 반박이 아닙니다.
+   - 그 밖에는 `open`입니다. 반박이 있었는데 `open`으로 두면 받아들이지 않은 이유를
+     `verification`에 적습니다.
+   - `dismissed`로 닫은 지적과 같은 문제는 리뷰어가 다시 찾아도 새 지적으로 남기지 않습니다.
 7. `verification`에 다음을 적습니다.
    - 리뷰어별 후보 수와 남긴 수
    - 버린 이유 요약. 예: "구조 후보 3개 중 2개 제외: CONVENTIONS의 Modal 사용 방식과 같음"
