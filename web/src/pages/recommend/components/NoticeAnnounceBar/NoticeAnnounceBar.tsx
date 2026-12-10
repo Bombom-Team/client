@@ -127,8 +127,8 @@ const Category = styled.span<{ isPC: boolean }>`
 
 // 어두운 배경에서는 분류 색 글자가 잘 읽히지 않아 색은 점으로만 보여 준다
 const CategoryDot = styled.span<{ colorKey: keyof AppTheme['colors'] }>`
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
 
   background-color: ${({ theme, colorKey }) => theme.colors[colorKey]};
@@ -151,7 +151,7 @@ const More = styled.span`
   font: ${({ theme }) => theme.fonts.t4SemiBold};
 
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
 `;
 
 const DismissButton = styled(Button)`
