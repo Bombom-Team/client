@@ -61,9 +61,9 @@ jobs:
             ':(glob,exclude)**/pnpm-lock.yaml'
             ':(glob,exclude)**/*.lock'
           )
-          git diff --find-renames --diff-filter=ACMRTUXB "$BASE_SHA...$HEAD_SHA" -- . "${EXCLUDES[@]}" \
+          git diff --find-renames --diff-filter=ACDMRTUXB "$BASE_SHA...$HEAD_SHA" -- . "${EXCLUDES[@]}" \
             > "$CONTEXT_DIR/diff.patch"
-          git diff --find-renames --diff-filter=ACMRTUXB --name-status "$BASE_SHA...$HEAD_SHA" -- . "${EXCLUDES[@]}" \
+          git diff --find-renames --diff-filter=ACDMRTUXB --name-status "$BASE_SHA...$HEAD_SHA" -- . "${EXCLUDES[@]}" \
             > "$CONTEXT_DIR/changed-files.txt"
 
           gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body \
@@ -199,6 +199,15 @@ jobs:
           pattern: review-result-*
           merge-multiple: true
           path: ${{ runner.temp }}/review-results
+
+      - name: Require reviewer results
+        # 리뷰어가 모두 실패하면 검증할 후보가 없어 "지적 없음"으로 게시될 수 있다.
+        # 여기서 실패시켜 publisher가 "결과가 만들어지지 않았다"를 게시하고 자동 승인도 막는다.
+        run: |
+          if ! ls "$RUNNER_TEMP"/review-results/*.json >/dev/null 2>&1; then
+            echo "::error::리뷰어 결과가 하나도 없습니다."
+            exit 1
+          fi
 
       - name: Build prompt
         id: input

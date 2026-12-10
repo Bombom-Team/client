@@ -51,6 +51,8 @@ Claude 리뷰의 게시 정책(COMMENT, 조건부 APPROVE, `ALLOW_APPROVE`)은 s
 
 - 최신 커밋의 CI(리뷰·알림 workflow 제외)가 모두 통과했습니다.
 - Claude가 최신 커밋을 리뷰했고, 그 리뷰의 Critical·Major 코멘트 스레드가 모두 resolve되었습니다.
+  이전 리뷰의 Critical·Major 지적을 검증자가 아직 고쳐지지 않았다고 보면, 처음 지적한 스레드가
+  resolve될 때까지 승인하지 않습니다. 자동 리뷰(`github-actions[bot]`)만 이 조건에 씁니다.
 - CodeRabbit이 단 Critical·Major 코멘트 스레드가 모두 resolve되었습니다. CodeRabbit 리뷰가 끝나기를
   기다리지는 않습니다.
 
@@ -67,8 +69,10 @@ Claude 리뷰의 게시 정책(COMMENT, 조건부 APPROVE, `ALLOW_APPROVE`)은 s
 - CI·CodeRabbit·Claude 리뷰가 끝났을 때의 재평가(`workflow_run`, `check_run`)는 이 workflow가
   기본 브랜치(main)에 반영된 뒤부터 동작합니다. 그전에는 PR 갱신과 사람이 남긴 리뷰·답글 때만
   평가합니다.
-- 스레드 resolve는 GitHub Actions를 실행하지 않습니다. 지적을 반박하고 resolve했다면 답글을 달거나
-  다음 push 때 다시 평가됩니다.
+- 스레드 resolve는 GitHub Actions를 실행하지 않습니다. 지적을 반박하고 resolve했다면 그 스레드나
+  다른 코드 줄 코멘트에 답글을 달거나, 다음 push 때 다시 평가됩니다.
+- Claude 리뷰어가 모두 실패하면 리뷰 결과 대신 "만들어지지 않았다"는 코멘트가 달리고 자동 승인도
+  되지 않습니다. `claude-review` 라벨로 다시 리뷰받습니다.
 - 봇 승인은 `GITHUB_TOKEN`으로 남겨서 다른 workflow를 깨우지 않습니다. 그래서 디스코드 승인 알림
   (`pr-approved-notify.yml`)이 가지 않습니다.
 

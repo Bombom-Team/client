@@ -11,6 +11,9 @@ on:
     types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
   pull_request_review:
     types: [submitted, dismissed]
+  # 스레드 resolve는 Actions 이벤트가 없어서, resolve한 뒤 단 답글로 다시 평가한다
+  pull_request_review_comment:
+    types: [created]
   check_run:
     types: [completed]
   workflow_run:

@@ -35,3 +35,15 @@ block/flex 자식 요소에 붙은 불필요한 `width: 100%`는 제거 대상�
 실제로 필요**할 수 있습니다. 단순히 `width: 100%`가 보인다고 무조건 지적하지
 말고, 부모의 display/정렬 컨텍스트를 확인한 뒤에만 제안하세요. (출처:
 2025-bom-bom PR #30 — 제거 제안에 대한 반례가 실제로 나왔던 케이스.)
+
+### [CI] `pull_request_review_thread` 트리거 추가 제안 — Actions가 지원하지 않는 이벤트
+
+- **날짜**: 2026-12-10
+- **원래 심각도**: major
+- **조정**: ignore
+
+`pull_request_review_thread`(`resolved`/`unresolved`)는 GitHub webhook 이벤트이지만 GitHub
+Actions의 workflow 트리거 목록에는 없습니다. `on:`에 넣으면 workflow 파일 전체가 무효가 되어
+실행되지 않습니다(출처: PR #469 — `pr-auto-approve.yml`이 "workflow file issue"로 실패했고,
+트리거를 빼자 정상 실행됨). 스레드 resolve만으로 재평가되지 않는 한계는 트리거 추가로 풀 수
+없으므로 지적하지 않습니다.

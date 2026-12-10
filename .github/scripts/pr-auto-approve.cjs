@@ -140,26 +140,18 @@ const parseClaudeMeta = (review) => {
   }
 };
 
-const checkClaudeReview = ({ reviews, threads, headSha }) => {
-  // 자동 리뷰는 github-actions[bot], skill로 게시한 리뷰는 게시한 사람 계정으로 달린다.
-  const claudeReviews = reviews
-    .map((review) => ({ review, meta: parseClaudeMeta(review) }))
-    .filter(({ meta }) => meta);
-  const latest = claudeReviews.at(-1);
-  if (!latest) return ['Claude 리뷰가 아직 없습니다.'];
-  // push마다 다시 리뷰하므로 최신 커밋을 리뷰한 결과만 인정한다. review_sha는 앞 7자리다.
-  if (!latest.meta.review_sha || !headSha.startsWith(latest.meta.review_sha)) {
-    return ['Claude가 최신 커밋을 아직 리뷰하지 않았습니다.'];
-  }
+const isBlockingSeverity = (severity) => severity === 'critical' || severity === 'major';
 
-  const blockingCount = latest.meta.findings.filter(
-    (finding) => finding.severity === 'critical' || finding.severity === 'major',
+const isClaudeThreadOf = (thread, review) =>
+  thread.reviewId === review.id && thread.body.includes(CLAUDE_COMMENT_MARKER);
+
+const checkLatestFindings = ({ latest, threads }) => {
+  const blockingCount = latest.meta.findings.filter((finding) =>
+    isBlockingSeverity(finding.severity),
   ).length;
   if (blockingCount === 0) return [];
 
-  const reviewThreads = threads.filter(
-    (thread) => thread.reviewId === latest.review.id && thread.body.includes(CLAUDE_COMMENT_MARKER),
-  );
+  const reviewThreads = threads.filter((thread) => isClaudeThreadOf(thread, latest.review));
   if (reviewThreads.length < blockingCount) {
     return [
       `Claude의 Critical·Major 지적 ${blockingCount - reviewThreads.length}개가 코드 줄 코멘트로 달리지 않아 해결 여부를 확인할 수 없습니다. 고친 뒤 \`claude-review\` 라벨로 다시 리뷰받아 주세요.`,
@@ -169,6 +161,53 @@ const checkClaudeReview = ({ reviews, threads, headSha }) => {
   return unresolvedCount > 0
     ? [`Claude의 Critical·Major 지적 ${unresolvedCount}개가 resolve되지 않았습니다.`]
     : [];
+};
+
+// 검증자가 아직 고쳐지지 않았다고 본 이전 지적. 이번 리뷰어들이 다시 찾지 못해도 승인을 막는다.
+// 처음 지적한 리뷰의 스레드를 사람이 resolve(반박)했으면 막지 않는다.
+const checkPreviousIssues = ({ claudeReviews, threads }) => {
+  const latest = claudeReviews.at(-1);
+  const earlierReviews = claudeReviews.slice(0, -1).reverse();
+  const unresolvedCount = (latest.meta.previous_issues ?? [])
+    .filter((issue) => issue.status === 'open' && isBlockingSeverity(issue.severity))
+    .filter((issue) => {
+      const origin = earlierReviews.find(({ meta }) =>
+        meta.findings.some(
+          (finding) => finding.title === issue.title && finding.file === issue.file,
+        ),
+      );
+      const originThread = origin
+        ? threads.find(
+            (thread) => isClaudeThreadOf(thread, origin.review) && thread.body.includes(issue.title),
+          )
+        : undefined;
+      return !originThread?.isResolved;
+    }).length;
+
+  return unresolvedCount > 0
+    ? [
+        `이전 Claude 리뷰의 Critical·Major 지적 ${unresolvedCount}개가 아직 고쳐지지 않았습니다. 고쳤거나 반박했다면 처음 지적한 스레드를 resolve해 주세요.`,
+      ]
+    : [];
+};
+
+const checkClaudeReview = ({ reviews, threads, headSha }) => {
+  // 자동 리뷰(github-actions[bot])만 인정한다. 다른 계정이 REVIEW_META를 붙인 리뷰로 기존 지적을 덮어쓰지 못하게 한다.
+  const claudeReviews = reviews
+    .filter((review) => review.user?.login === BOT_LOGIN)
+    .map((review) => ({ review, meta: parseClaudeMeta(review) }))
+    .filter(({ meta }) => meta);
+  const latest = claudeReviews.at(-1);
+  if (!latest) return ['Claude 리뷰가 아직 없습니다.'];
+  // push마다 다시 리뷰하므로 최신 커밋을 리뷰한 결과만 인정한다. review_sha는 앞 7자리다.
+  if (!latest.meta.review_sha || !headSha.startsWith(latest.meta.review_sha)) {
+    return ['Claude가 최신 커밋을 아직 리뷰하지 않았습니다.'];
+  }
+
+  return [
+    ...checkLatestFindings({ latest, threads }),
+    ...checkPreviousIssues({ claudeReviews, threads }),
+  ];
 };
 
 const approve = ({ github, owner, repo, number, headSha }) =>
