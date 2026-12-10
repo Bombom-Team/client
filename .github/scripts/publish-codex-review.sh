@@ -197,7 +197,8 @@ JQ_HELPERS='
     --arg reviewer "$REVIEWER" \
     '
       (.findings | to_entries | map({
-        id: ($reviewer + "-" + ((.key + 1) | tostring)),
+        # 리뷰마다 번호가 1부터 다시 시작하므로 리뷰한 커밋을 붙여, 넘겨받은 이전 지적과 겹치지 않게 한다
+        id: ($reviewer + "-" + $sha[0:7] + "-" + ((.key + 1) | tostring)),
         severity: .value.severity,
         file: .value.code_location.relative_file_path,
         line: .value.code_location.line_range.start,
@@ -211,7 +212,8 @@ JQ_HELPERS='
         review_sha: $sha[0:7],
         previous_issues: (.previous_issues // []),
         findings: $meta_findings,
-        open_issues: $meta_findings
+        # 다음 리뷰가 확인할 목록. 아직 고쳐지지 않은 이전 지적도 넘겨야 재리뷰를 거쳐도 추적이 끊기지 않는다
+        open_issues: ($meta_findings + ((.previous_issues // []) | map(select(.status == "open") | del(.status))))
       }
     ' "$REVIEW_JSON"
   printf '%s\n' '-->'
