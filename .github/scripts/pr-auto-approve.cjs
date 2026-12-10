@@ -84,7 +84,7 @@ const checkPullRequest = ({ pull, owner, repo }) => {
   return failures;
 };
 
-const checkWorkflowRuns = async ({ github, owner, repo, headSha }) => {
+const checkWorkflowRuns = async ({ github, owner, repo, headSha, currentRunId }) => {
   const runs = await github.paginate('GET /repos/{owner}/{repo}/actions/runs', {
     owner,
     repo,
@@ -94,6 +94,8 @@ const checkWorkflowRuns = async ({ github, owner, repo, headSha }) => {
   });
   const latestRunByName = new Map();
   runs.forEach((run) => {
+    // Claude 리뷰 workflow 안에서 평가할 때는 아직 끝나지 않은 자기 자신을 기다리지 않는다
+    if (run.id === currentRunId) return;
     const latest = latestRunByName.get(run.name);
     if (!latest || new Date(run.created_at) > new Date(latest.created_at)) {
       latestRunByName.set(run.name, run);
@@ -270,7 +272,7 @@ module.exports = async ({ github, context, core }) => {
   if (failures.length === 0) {
     const threads = await getReviewThreads({ github, owner, repo, number });
     failures = [
-      ...(await checkWorkflowRuns({ github, owner, repo, headSha })),
+      ...(await checkWorkflowRuns({ github, owner, repo, headSha, currentRunId: context.runId })),
       ...checkClaudeReview({ reviews, threads, headSha }),
       ...checkCodeRabbit({ threads }),
     ];

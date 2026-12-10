@@ -69,9 +69,10 @@ Claude 리뷰의 게시 정책(COMMENT, 조건부 APPROVE, `ALLOW_APPROVE`)은 s
 
 - 저장소 설정의 "Allow GitHub Actions to create and approve pull requests"가 켜져 있어야 승인할
   수 있습니다.
-- CI·CodeRabbit·Claude 리뷰가 끝났을 때의 재평가(`workflow_run`, `check_run`)는 이 workflow가
-  기본 브랜치(main)에 반영된 뒤부터 동작합니다. 그전에는 PR 갱신과 사람이 남긴 리뷰·답글 때만
-  평가합니다.
+- Claude 리뷰가 끝나면 `claude-pr-review.yml`의 마지막 job이 바로 다시 평가합니다.
+- CI·CodeRabbit이 끝났을 때의 재평가(`workflow_run`, `check_run`)는 이 workflow가 기본
+  브랜치(main)에 반영된 뒤부터 동작합니다. 그전에는 PR 갱신, Claude 리뷰 완료, 사람이 남긴 리뷰·답글
+  때 평가합니다.
 - 스레드 resolve는 GitHub Actions를 실행하지 않습니다. 지적을 반박하고 resolve했다면 그 스레드나
   다른 코드 줄 코멘트에 답글을 달거나, 다음 push 때 다시 평가됩니다.
 - Claude 리뷰어가 모두 실패하면 리뷰 결과 대신 "만들어지지 않았다"는 코멘트가 달리고 자동 승인도
