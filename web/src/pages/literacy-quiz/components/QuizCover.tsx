@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import ChallengeCard from './ChallengeCard';
+import ChallengerCount from './ChallengerCount';
 import CoverRanking from './CoverRanking';
 import StopwatchIcon from './StopwatchIcon';
 import { LITERACY_COLORS, LITERACY_FONTS } from '../constants/style';
@@ -61,12 +62,7 @@ const QuizCover = ({
             {challengerCount > 0 && (
               <ParticipantRow>
                 <ParticipantLabel>응시 인원</ParticipantLabel>
-                <ParticipantValue>
-                  <ParticipantNumber>
-                    {challengerCount.toLocaleString('ko-KR')}
-                  </ParticipantNumber>
-                  명
-                </ParticipantValue>
+                <ChallengerCount count={challengerCount} />
               </ParticipantRow>
             )}
           </InfoRow>
@@ -231,19 +227,6 @@ const ParticipantLabel = styled.span`
   background: ${LITERACY_COLORS.paperLabel};
   font: 800 3.2cqw ${LITERACY_FONTS.head};
   letter-spacing: 0.06em;
-`;
-
-const ParticipantValue = styled.span`
-  padding: 1.6cqw 4cqw;
-
-  display: flex;
-  gap: 1cqw;
-  align-items: baseline;
-`;
-
-const ParticipantNumber = styled.b`
-  color: ${LITERACY_COLORS.stamp};
-  font: 400 6.4cqw/1 ${LITERACY_FONTS.display};
 `;
 
 const Bottom = styled.div`

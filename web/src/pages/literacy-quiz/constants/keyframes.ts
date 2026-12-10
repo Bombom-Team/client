@@ -60,3 +60,11 @@ export const PEN_CIRCLE = keyframes`
     transform: rotate(-10deg) scale(0.4);
   }
 `;
+
+// 응시 인원 옆 '돌파!' 도장이 크게 들렸다가 찍히는 움직임. 끝 모양(rotate(-14deg))은 도장 쪽 transform이 정한다.
+export const STAMP_PRESS = keyframes`
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(2.2);
+  }
+`;

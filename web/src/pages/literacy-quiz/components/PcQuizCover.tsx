@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import ChallengeCard from './ChallengeCard';
 import CoverRanking from './CoverRanking';
+import PcChallengerCount from './PcChallengerCount';
 import { LITERACY_COLORS, LITERACY_FONTS } from '../constants/style';
 import { getChallengerCount } from '../utils/getChallengerCount';
 import type {
@@ -62,12 +63,7 @@ const PcQuizCover = ({
           {challengerCount > 0 && (
             <ParticipantRow>
               <ParticipantLabel>응시 인원</ParticipantLabel>
-              <ParticipantValue>
-                <ParticipantNumber>
-                  {challengerCount.toLocaleString('ko-KR')}
-                </ParticipantNumber>
-                명
-              </ParticipantValue>
+              <PcChallengerCount count={challengerCount} />
             </ParticipantRow>
           )}
         </InfoRow>
@@ -229,19 +225,6 @@ const ParticipantLabel = styled.span`
   background: ${LITERACY_COLORS.paperLabel};
   font: 800 15px ${LITERACY_FONTS.head};
   letter-spacing: 0.08em;
-`;
-
-const ParticipantValue = styled.span`
-  padding: 8px 20px;
-
-  display: flex;
-  gap: 4px;
-  align-items: baseline;
-`;
-
-const ParticipantNumber = styled.b`
-  color: ${LITERACY_COLORS.stamp};
-  font: 400 32px/1 ${LITERACY_FONTS.display};
 `;
 
 const StartButton = styled.button`
