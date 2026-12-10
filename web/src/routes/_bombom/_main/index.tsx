@@ -39,7 +39,11 @@ function Index() {
   return (
     <Container device={device}>
       {representativeNotice && (
-        <NoticeAnnounceBar notice={representativeNotice} />
+        <NoticeAnnounceBar
+          // 공지별 숨김 상태를 마운트 때 읽으므로 대표 공지가 바뀌면 새로 마운트한다
+          key={representativeNotice.noticeId}
+          notice={representativeNotice}
+        />
       )}
 
       <MainContent device={device}>

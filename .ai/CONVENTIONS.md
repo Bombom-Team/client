@@ -26,7 +26,7 @@ UI를 새로 만들기 전에 해당 workspace의 공통 컴포넌트에서 쓸 
 | --- | --- | --- |
 | `web/` | `@bombom/shared/ui-web`, `web/src/components/` | shared 컴포넌트·훅·유틸을 직접 import합니다. web에 재-export 파일을 만들지 않습니다 |
 | `maeil-mail/` | `@bombom/shared/ui-web`, `maeil-mail/src/components/` | shared 컴포넌트를 직접 import합니다 |
-| `admin/` | `admin/src/components/` | `@bombom/shared/ui-web`을 사용하지 않는 별도 구성입니다 |
+| `admin/` | `admin/src/components/` | `@bombom/shared/ui-web`을 사용하지 않는 별도 구성입니다. 예외로 web과 같은 모양이어야 하는 공지 본문 스타일만 `@bombom/shared/ui-web/notice-body-styles`로 import합니다(index는 emotion Theme 타입이 달라 import할 수 없음) |
 | `app/` | `app/components/` | `@bombom/shared/ui-web`은 웹 전용이라 lint가 import를 막습니다 |
 
 여러 웹 workspace에서 함께 쓰는 UI는 `shared/src/ui-web`에 둡니다. shared 컴포넌트를

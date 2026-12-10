@@ -1,0 +1,163 @@
+import { ChevronIcon, useDevice } from '@bombom/shared/ui-web';
+import styled from '@emotion/styled';
+import { useQuery } from '@tanstack/react-query';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { queries } from '@/apis/queries';
+import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
+import { getCurrentLocale } from '@/libs/i18n/currentLocale';
+import { useLocale } from '@/libs/i18n/useLocale';
+import NoticeCategoryLabel from '@/pages/notice/components/NoticeCategoryLabel';
+import NoticeContent from '@/pages/notice/components/NoticeContent';
+import NoticeNeighborNav from '@/pages/notice/components/NoticeNeighborNav';
+import { NOTICE_LIST_SIZE } from '@/pages/notice/constants/notice';
+import { formatDateToKorean } from '@/utils/date';
+import { throwNotFoundForApiError } from '@/utils/routeError';
+
+// 기사 상세와 같은 읽기 폭. admin 공지 에디터도 이 폭으로 고정되어 있다
+const NOTICE_MAX_WIDTH = 700;
+
+export const Route = createFileRoute('/_bombom/notice/$noticeId')({
+  loader: async ({ context, params }) => {
+    try {
+      const notice = await context.queryClient.ensureQueryData(
+        queries.notice({
+          noticeId: Number(params.noticeId),
+          language: getCurrentLocale(),
+        }),
+      );
+
+      return { notice };
+    } catch (error) {
+      return throwNotFoundForApiError(error, [400, 404]);
+    }
+  },
+  head: () => ({
+    meta: [
+      {
+        title: '봄봄 | 공지사항',
+      },
+      {
+        name: 'robots',
+        content: 'noindex, nofollow',
+      },
+    ],
+  }),
+  component: NoticeDetailPage,
+});
+
+function NoticeDetailPage() {
+  const { notice } = Route.useLoaderData();
+  const device = useDevice();
+  const isMobile = device !== 'pc';
+  const language = useLocale();
+  const { data: notices } = useQuery(
+    queries.notices({ size: NOTICE_LIST_SIZE, language }),
+  );
+
+  // 목록은 최신순이므로 앞이 더 최근 공지다
+  const noticeList = notices?.content ?? [];
+  const currentIndex = noticeList.findIndex(
+    ({ noticeId }) => noticeId === notice.noticeId,
+  );
+  const newerNotice =
+    currentIndex > 0 ? noticeList[currentIndex - 1] : undefined;
+  const olderNotice =
+    currentIndex >= 0 ? noticeList[currentIndex + 1] : undefined;
+
+  return (
+    <>
+      {isMobile && <MobileDetailHeader />}
+
+      <Container isMobile={isMobile}>
+        {!isMobile && (
+          <BackLink to="/notice">
+            <ChevronIcon width={20} height={20} direction="left" />
+            공지사항
+          </BackLink>
+        )}
+
+        <Article isMobile={isMobile}>
+          <Header isMobile={isMobile}>
+            <NoticeCategoryLabel categoryName={notice.categoryName} />
+            <Title isMobile={isMobile}>{notice.title}</Title>
+            <DateText isMobile={isMobile} dateTime={notice.createdAt}>
+              {formatDateToKorean(new Date(notice.createdAt))}
+            </DateText>
+          </Header>
+
+          <NoticeContent content={notice.content} />
+        </Article>
+
+        <NoticeNeighborNav
+          newerNotice={newerNotice}
+          olderNotice={olderNotice}
+        />
+
+        {!isMobile && <ListLink to="/notice">목록으로</ListLink>}
+      </Container>
+    </>
+  );
+}
+
+const Container = styled.div<{ isMobile: boolean }>`
+  width: 100%;
+  max-width: ${NOTICE_MAX_WIDTH}px;
+  padding-bottom: ${({ isMobile }) => (isMobile ? '24px' : '56px')};
+
+  display: flex;
+  flex-direction: column;
+`;
+
+const BackLink = styled(Link)`
+  height: 44px;
+  margin-bottom: 24px;
+
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  align-self: flex-start;
+
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t5Regular};
+`;
+
+const Article = styled.article<{ isMobile: boolean }>`
+  margin-bottom: ${({ isMobile }) => (isMobile ? '32px' : '48px')};
+`;
+
+const Header = styled.header<{ isMobile: boolean }>`
+  margin-bottom: ${({ isMobile }) => (isMobile ? '24px' : '32px')};
+  padding-bottom: ${({ isMobile }) => (isMobile ? '24px' : '32px')};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
+
+  display: flex;
+  gap: ${({ isMobile }) => (isMobile ? '8px' : '12px')};
+  flex-direction: column;
+`;
+
+const Title = styled.h1<{ isMobile: boolean }>`
+  font: ${({ theme, isMobile }) =>
+    isMobile ? theme.fonts.t9Bold : theme.fonts.t11Bold};
+  word-break: keep-all;
+`;
+
+const DateText = styled.time<{ isMobile: boolean }>`
+  color: ${({ theme }) => theme.colors.textTertiary};
+  font: ${({ theme, isMobile }) =>
+    isMobile ? theme.fonts.t4Regular : theme.fonts.t5Regular};
+`;
+
+const ListLink = styled(Link)`
+  height: 48px;
+  margin-top: 32px;
+  padding: 0 28px;
+  border: 1px solid ${({ theme }) => theme.colors.stroke};
+  border-radius: 24px;
+
+  display: flex;
+  align-items: center;
+  align-self: center;
+
+  color: ${({ theme }) => theme.colors.textPrimary};
+  font: ${({ theme }) => theme.fonts.t6Regular};
+`;
