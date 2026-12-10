@@ -1,48 +1,155 @@
-import { useDevice } from '@bombom/shared/ui-web';
-import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { Button, useDevice } from '@bombom/shared/ui-web';
+import styled from '@emotion/styled';
+import { Link } from '@tanstack/react-router';
 import { useAnnounceBar } from '../../hooks/useAnnounceBar';
-import AnnounceBar from '@/components/AnnounceBar/AnnounceBar';
+import {
+  MOBILE_HORIZONTAL_PADDING,
+  PC_HORIZONTAL_PADDING,
+} from '@/components/PageLayout/PageLayout.constants';
+import { NOTICE_CATEGORY_COLORS } from '@/pages/notice/constants/notice';
+import { isNoticeCategory } from '@/pages/notice/utils/noticeCategory';
+import type { NoticeResponse } from '@/apis/notice/notice.api';
+import type { AppTheme } from '@bombom/shared/theme';
+import CloseIcon from '#/assets/svg/close.svg';
+import MegaphoneIcon from '#/assets/svg/megaphone.svg';
 
 interface NoticeAnnounceBarProps {
-  noticeId: number;
-  categoryName: string;
-  title: string;
-  content: string;
-  createdAt: string;
+  notice: NoticeResponse;
 }
 
-const NoticeAnnounceBar = ({ notice }: { notice: NoticeAnnounceBarProps }) => {
+const NoticeAnnounceBar = ({ notice }: NoticeAnnounceBarProps) => {
   const device = useDevice();
-  const navigate = useNavigate();
-  const [isAnnounceOpen, setIsAnnounceOpen] = useState(true);
+  const isPC = device === 'pc';
   const { isVisible, hide } = useAnnounceBar(notice.noticeId);
-  const [announceChecked, setAnnounceChecked] = useState(false);
+  const categoryColor = isNoticeCategory(notice.categoryName)
+    ? NOTICE_CATEGORY_COLORS[notice.categoryName]
+    : 'textSecondary';
 
-  const handleCloseAnnounce = () => {
-    if (announceChecked || device === 'mobile') {
-      hide();
-    }
-    setIsAnnounceOpen(false);
-  };
-
-  if (!isAnnounceOpen || !isVisible) {
-    return null;
-  }
+  if (!isVisible) return null;
 
   return (
-    <AnnounceBar
-      announceText={[notice.title]}
-      checked={announceChecked}
-      onChangeChecked={setAnnounceChecked}
-      onClose={handleCloseAnnounce}
-      onClick={() =>
-        navigate({
-          to: '/notice/$noticeId',
-          params: { noticeId: String(notice.noticeId) },
-        })
-      }
-    />
+    <Container isPC={isPC} aria-label="대표 공지">
+      <Content isPC={isPC}>
+        <NoticeLink to={`/notice/${notice.noticeId}`} isPC={isPC}>
+          {isPC && <MegaphoneIcon width={16} height={16} aria-hidden />}
+          <Category isPC={isPC}>
+            <CategoryDot colorKey={categoryColor} />
+            {notice.categoryName}
+          </Category>
+          <Title isPC={isPC}>{notice.title}</Title>
+          {isPC && <More>자세히</More>}
+        </NoticeLink>
+        <CloseButton
+          variant="transparent"
+          aria-label="공지 닫기"
+          onClick={hide}
+        >
+          <CloseIcon width={16} height={16} aria-hidden />
+        </CloseButton>
+      </Content>
+    </Container>
   );
 };
+
 export default NoticeAnnounceBar;
+
+// BomBomPageLayout의 위쪽·좌우 여백을 상쇄해 헤더 바로 아래에 화면 전체 폭으로 붙인다
+const Container = styled.aside<{ isPC: boolean }>`
+  width: 100vw;
+  margin-top: ${({ isPC }) =>
+    `-${isPC ? PC_HORIZONTAL_PADDING : MOBILE_HORIZONTAL_PADDING}px`};
+  margin-inline: calc(50% - 50vw);
+
+  display: flex;
+  justify-content: center;
+
+  background-color: ${({ theme }) => theme.colors.navy};
+  color: ${({ theme }) => theme.colors.white};
+`;
+
+const Content = styled.div<{ isPC: boolean }>`
+  width: 100%;
+  height: ${({ isPC }) => (isPC ? '44px' : '40px')};
+  max-width: 1280px;
+  padding: ${({ isPC }) => (isPC ? '0 8px 0 48px' : '0 4px 0 16px')};
+
+  display: flex;
+  gap: 8px;
+  align-items: center;
+`;
+
+const NoticeLink = styled(Link, {
+  shouldForwardProp: (prop) => prop !== 'isPC',
+})<{ isPC: boolean }>`
+  min-width: 0;
+
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  align-items: center;
+  justify-content: ${({ isPC }) => (isPC ? 'center' : 'flex-start')};
+
+  color: ${({ theme }) => theme.colors.white};
+`;
+
+const Category = styled.span<{ isPC: boolean }>`
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  align-items: center;
+
+  color: ${({ theme }) => theme.colors.stroke};
+  font: ${({ theme, isPC }) =>
+    isPC ? theme.fonts.t4Bold : theme.fonts.t3Bold};
+`;
+
+// 어두운 배경에서는 분류 색 글자가 잘 읽히지 않아 색은 점으로만 보여 준다
+const CategoryDot = styled.span<{ colorKey: keyof AppTheme['colors'] }>`
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+
+  background-color: ${({ theme, colorKey }) => theme.colors[colorKey]};
+`;
+
+const Title = styled.span<{ isPC: boolean }>`
+  overflow: hidden;
+
+  font: ${({ theme, isPC }) =>
+    isPC ? theme.fonts.t5SemiBold : theme.fonts.t4SemiBold};
+  white-space: nowrap;
+
+  text-overflow: ellipsis;
+`;
+
+const More = styled.span`
+  flex-shrink: 0;
+
+  color: ${({ theme }) => theme.colors.stroke};
+  font: ${({ theme }) => theme.fonts.t4SemiBold};
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+`;
+
+const CloseButton = styled(Button)`
+  width: 32px;
+  height: 32px;
+  padding: 0;
+
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+
+  color: ${({ theme }) => theme.colors.stroke};
+
+  svg {
+    fill: currentcolor;
+  }
+
+  &:hover {
+    background-color: transparent;
+    color: ${({ theme }) => theme.colors.white};
+  }
+`;
