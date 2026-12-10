@@ -25,6 +25,7 @@ const REVIEW_THREADS_QUERY = `
           pageInfo { hasNextPage endCursor }
           nodes {
             isResolved
+            path
             comments(first: 1) {
               nodes { body author { login } pullRequestReview { databaseId } }
             }
@@ -64,6 +65,7 @@ const getReviewThreads = async ({ github, owner, repo, number }) => {
         const firstComment = node.comments.nodes[0];
         return {
           isResolved: node.isResolved,
+          path: node.path,
           author: toLogin(firstComment?.author?.login),
           body: firstComment?.body ?? '',
           reviewId: firstComment?.pullRequestReview?.databaseId ?? null,
@@ -147,6 +149,10 @@ const isBlockingSeverity = (severity) => severity === 'critical' || severity ===
 const isClaudeThreadOf = (thread, review) =>
   thread.reviewId === review.id && thread.body.includes(CLAUDE_COMMENT_MARKER);
 
+// publisher가 inline 코멘트 첫 줄에 `**[Major] 제목**` 형식으로 제목을 쓴다
+const CLAUDE_THREAD_TITLE_PATTERN = /\*\*\[[A-Za-z]+\] ([^\n]*?)\*\*/;
+const getClaudeThreadTitle = (thread) => CLAUDE_THREAD_TITLE_PATTERN.exec(thread.body)?.[1] ?? null;
+
 const checkLatestFindings = ({ latest, threads }) => {
   const blockingCount = latest.meta.findings.filter((finding) =>
     isBlockingSeverity(finding.severity),
@@ -180,7 +186,10 @@ const checkPreviousIssues = ({ claudeReviews, threads }) => {
       );
       const originThread = origin
         ? threads.find(
-            (thread) => isClaudeThreadOf(thread, origin.review) && thread.body.includes(issue.title),
+            (thread) =>
+              isClaudeThreadOf(thread, origin.review) &&
+              thread.path === issue.file &&
+              getClaudeThreadTitle(thread) === issue.title,
           )
         : undefined;
       return !originThread?.isResolved;

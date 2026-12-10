@@ -82,24 +82,25 @@ jobs:
           [ -s "$CONTEXT_DIR/previous-review.json" ] || rm "$CONTEXT_DIR/previous-review.json"
 
           # 이전 Claude 코드 줄 코멘트에 사람이 단 답글과 resolve 여부. 검증자가 반박이 합당한지 판단하는 데 쓴다.
-          gh api graphql \
+          gh api graphql --paginate --slurp \
             -F owner="${GITHUB_REPOSITORY%/*}" -F repo="${GITHUB_REPOSITORY#*/}" -F number="$PR_NUMBER" \
             -f query='
-              query($owner: String!, $repo: String!, $number: Int!) {
+              query($owner: String!, $repo: String!, $number: Int!, $endCursor: String) {
                 repository(owner: $owner, name: $repo) {
                   pullRequest(number: $number) {
-                    reviewThreads(first: 100) {
+                    reviewThreads(first: 100, after: $endCursor) {
+                      pageInfo { hasNextPage endCursor }
                       nodes {
                         isResolved
                         path
-                        comments(first: 30) { nodes { author { login } body } }
+                        comments(first: 100) { nodes { author { login } body } }
                       }
                     }
                   }
                 }
               }' \
             | jq '
-                [ .data.repository.pullRequest.reviewThreads.nodes[]
+                [ .[].data.repository.pullRequest.reviewThreads.nodes[]
                   | select(.comments.nodes[0].body | contains("<!-- CODEX_REVIEW_COMMENT -->"))
                   | {
                       title: ((.comments.nodes[0].body | capture("\\*\\*\\[[A-Za-z]+\\] (?<t>[^\\n]*?)\\*\\*")? | .t) // null),
