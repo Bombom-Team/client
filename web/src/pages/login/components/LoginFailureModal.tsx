@@ -3,10 +3,9 @@ import styled from '@emotion/styled';
 /* eslint-disable import/named */
 import { captureMessage } from '@sentry/react';
 /* eslint-enable import/named */
+import { Link } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-
-const SUPPORT_URL = 'https://e0pq0.channel.io/';
 
 type OAuthLoginFailureReason =
   | 'server_error'
@@ -69,11 +68,7 @@ const LoginFailureModal = () => {
         <Title>{t('login.failure.title')}</Title>
         <Description>{t('login.failure.description')}</Description>
         <ButtonGroup>
-          <SupportLink
-            href={SUPPORT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <SupportLink to="/support/inquiry">
             {t('login.failure.contact')}
           </SupportLink>
           <ConfirmButton onClick={closeModal}>
@@ -119,7 +114,7 @@ const ButtonGroup = styled.div`
   gap: 12px;
 `;
 
-const SupportLink = styled.a`
+const SupportLink = styled(Link)`
   min-height: 44px;
   padding: 8px 16px;
   border: 1px solid ${({ theme }) => theme.colors.stroke};
