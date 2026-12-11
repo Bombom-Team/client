@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { useRef, useState } from 'react';
+import { trackRankingItemClick } from '../../utils/rankingAnalytics';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import ShieldOutlineIcon from '#/assets/svg/shield-outline.svg';
 import ShieldIcon from '#/assets/svg/shield.svg';
@@ -28,6 +29,7 @@ const StreakShieldInfo = ({ status }: StreakShieldInfoProps) => {
       onMouseLeave={closeTooltip}
       onFocus={openTooltip}
       onBlur={closeTooltip}
+      onClick={() => trackRankingItemClick('streak_shield')}
     >
       {isUsed ? (
         <ShieldOutlineIcon width={24} height={24} aria-hidden />

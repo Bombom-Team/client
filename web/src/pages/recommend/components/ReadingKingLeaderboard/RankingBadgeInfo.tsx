@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { useRef, useState } from 'react';
+import { trackRankingItemClick } from '../../utils/rankingAnalytics';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import type { Badges, MonthlyReadingBadgeGrade } from '../../types/badges';
 
@@ -46,6 +47,7 @@ const RankingBadgeInfo = ({ badges }: UserBadgeInfoProps) => {
           onMouseLeave={closeRankingTooltip}
           onFocus={openRankingTooltip}
           onBlur={closeRankingTooltip}
+          onClick={() => trackRankingItemClick('ranking_badge')}
         >
           <Badge
             src={rankingBadgeSrc}
