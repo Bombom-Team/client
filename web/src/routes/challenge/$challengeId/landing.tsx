@@ -107,7 +107,7 @@ function ChallengeLanding() {
   }, []);
 
   if (!isChallengeAvailable) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/challenge" replace />;
   }
 
   if (!challengeLandingInfo) {
