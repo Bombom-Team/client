@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { trackRankingItemClick } from '../../utils/rankingAnalytics';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import ShieldOutlineIcon from '#/assets/svg/shield-outline.svg';
@@ -10,12 +11,13 @@ interface StreakShieldInfoProps {
 }
 
 const StreakShieldInfo = ({ status }: StreakShieldInfoProps) => {
+  const { t } = useTranslation();
   const [tooltipOpened, setTooltipOpened] = useState(false);
   const shieldRef = useRef<HTMLDivElement>(null);
   const isUsed = status === 'USED';
   const tooltipText = isUsed
-    ? '연속 읽기 보호막 (월 1회 제공) - 사용 완료'
-    : '연속 읽기 보호막 (월 1회 제공)';
+    ? t('recommend.leaderboard.shield.tooltipUsed')
+    : t('recommend.leaderboard.shield.tooltip');
 
   const openTooltip = () => setTooltipOpened(true);
   const closeTooltip = () => setTooltipOpened(false);

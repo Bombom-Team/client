@@ -1,10 +1,12 @@
 import { Flex, Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import MailIcon from '#/assets/svg/mail.svg';
 import PlusIcon from '#/assets/svg/plus.svg';
 
 const RequestNewsletterButton = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const navigate = useNavigate();
 
@@ -24,7 +26,7 @@ const RequestNewsletterButton = () => {
           height={device === 'mobile' ? 20 : 24}
         />
       </Flex>
-      뉴스레터 등록 요청
+      {t('recommend.trendy.requestTitle')}
     </Container>
   );
 };

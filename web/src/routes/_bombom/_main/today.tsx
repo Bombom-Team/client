@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import RequireLogin from '@/hocs/RequireLogin';
 import {
@@ -39,6 +40,7 @@ export const Route = createFileRoute('/_bombom/_main/today')({
 });
 
 function Index() {
+  const { t } = useTranslation();
   const today = useMemo(() => new Date(), []);
   const todayDateStr = useMemo(() => formatDate(today, '-'), [today]);
 
@@ -83,7 +85,7 @@ function Index() {
             <TitleIconBox>
               <HomeIcon width={20} height={20} color={theme.colors.white} />
             </TitleIconBox>
-            <Title>오늘의 뉴스레터</Title>
+            <Title>{t('today.title')}</Title>
           </TitleWrapper>
         </>
       )}

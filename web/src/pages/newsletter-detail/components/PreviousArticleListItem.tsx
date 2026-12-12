@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import ClockIcon from '#/assets/svg/clock.svg';
 
 interface PreviousArticleListItemProps {
@@ -14,6 +15,7 @@ const PreviousArticleListItem = ({
   expectedReadTime,
   onClick,
 }: PreviousArticleListItemProps) => {
+  const { t } = useTranslation();
   return (
     <Container onClick={onClick}>
       <InfoWrapper>
@@ -22,7 +24,9 @@ const PreviousArticleListItem = ({
         <MetaInfoRow>
           <ReadTimeBox>
             <ClockIcon width={16} height={16} />
-            <MetaInfoText>{`${expectedReadTime}분 소요`}</MetaInfoText>
+            <MetaInfoText>
+              {t('shared.readTime', { minutes: expectedReadTime })}
+            </MetaInfoText>
           </ReadTimeBox>
         </MetaInfoRow>
       </InfoWrapper>

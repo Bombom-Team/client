@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import i18n from 'i18next';
+import { accountLocaleStorage } from './accountLocaleStorage';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from './locale';
 import { DEFAULT_NAMESPACE, RESOURCES } from './resources';
 import { useAccountLocale } from './useAccountLocale';
@@ -26,6 +27,7 @@ const mutableEnv = ENV as { enableI18n: string };
 
 describe('useAccountLocale', () => {
   beforeEach(async () => {
+    window.localStorage.clear();
     mutableEnv.enableI18n = 'true';
     await i18n.init({
       resources: RESOURCES,
@@ -64,10 +66,17 @@ describe('useAccountLocale', () => {
     expect(i18n.language).toBe('ko');
   });
 
+  it('로그인하면 다음 시작 때 먼저 쓰도록 계정 언어를 저장한다', () => {
+    renderHook(() => useAccountLocale({ ...PROFILE, preferredLocale: 'en' }));
+
+    expect(accountLocaleStorage.get()).toBe('en');
+  });
+
   it('로그인하지 않았으면 언어를 바꾸지 않는다', () => {
     renderHook(() => useAccountLocale(undefined));
 
     expect(i18n.language).toBe('en');
+    expect(accountLocaleStorage.get()).toBeUndefined();
   });
 
   it('ENABLE_I18N이 꺼져 있으면 언어를 바꾸지 않는다', () => {

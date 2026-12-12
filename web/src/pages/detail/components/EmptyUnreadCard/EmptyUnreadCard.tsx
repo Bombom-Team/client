@@ -1,15 +1,17 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import firecrackerIcon from '#/assets/avif/fire-cracker.avif';
 
 function EmptyUnreadCard() {
+  const { t } = useTranslation();
   return (
     <Container>
       <img src={firecrackerIcon} alt="firecracker" width={96} height={96} />
-      <EmptyTitle>축하합니다! 오늘 모든 뉴스레터를 읽으셨네요!</EmptyTitle>
+      <EmptyTitle>{t('detail.todayUnread.emptyTitle')}</EmptyTitle>
 
       <DescriptionWrapper>
-        <Lead>새로운 지식으로 가득한 하루를 보내셨습니다.</Lead>
-        <Support>내일도 봄봄과 함께해요!</Support>
+        <Lead>{t('detail.todayUnread.emptyLead')}</Lead>
+        <Support>{t('detail.todayUnread.emptySupport')}</Support>
       </DescriptionWrapper>
     </Container>
   );

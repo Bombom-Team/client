@@ -2,6 +2,7 @@ import { theme } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import DeleteIcon from '#/assets/svg/delete.svg';
@@ -21,6 +22,7 @@ const EditableMemoCard = ({
   onRemoveButtonClick,
   onMemoChange,
 }: EditableMemoCardProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const textAreaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -88,7 +90,7 @@ const EditableMemoCard = ({
         rows={1}
         value={localMemo}
         onChange={(e) => setLocalMemo(e.target.value)}
-        placeholder="메모를 입력해주세요"
+        placeholder={t('detail.memo.placeholder')}
       />
 
       <DeleteButton onClick={handleRemoveButtonClick}>

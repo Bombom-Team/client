@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import useArticles from '../../hooks/useArticles';
 import { useSelectedDeleteIds } from '../../hooks/useSelectedDeleteIds';
 import { isValidKeyword } from '../../utils/isValidKeyword';
@@ -34,6 +35,7 @@ export default function PCStorageContent({
   resetPage,
   totalStorageCount,
 }: PCStorageContentProps) {
+  const { t } = useTranslation();
   const queryParams = {
     ...baseQueryParams,
     page: (baseQueryParams.page ?? 1) - 1,
@@ -114,7 +116,7 @@ export default function PCStorageContent({
       ) : haveNoContent && baseQueryParams.keyword !== '' ? (
         <EmptySearchCard searchQuery={baseQueryParams.keyword ?? ''} />
       ) : haveNoContent ? (
-        <EmptyLetterCard title="보관된 뉴스레터가 없어요" />
+        <EmptyLetterCard title={t('storage.empty')} />
       ) : emptyKeyword || isValidKeyword(baseQueryParams.keyword) ? (
         <>
           <ArticleList

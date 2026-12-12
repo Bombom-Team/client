@@ -1,21 +1,22 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useClickOutsideRef } from '@/hooks/useClickOutsideRef';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import type { ArticleFontSizePercentage } from '../../constants/articleFontSize';
 import CloseIcon from '#/assets/svg/close.svg';
 
 const FONT_SIZE_OPTIONS: {
-  label: string;
+  labelKey: 'small' | 'normal' | 'large' | 'extraLarge' | 'largest';
   percentage: ArticleFontSizePercentage;
   sampleFontSize: number;
 }[] = [
-  { label: '작게', percentage: 90, sampleFontSize: 12 },
-  { label: '보통', percentage: 100, sampleFontSize: 14 },
-  { label: '크게', percentage: 115, sampleFontSize: 16 },
-  { label: '아주 크게', percentage: 130, sampleFontSize: 18 },
-  { label: '가장 크게', percentage: 150, sampleFontSize: 20 },
+  { labelKey: 'small', percentage: 90, sampleFontSize: 12 },
+  { labelKey: 'normal', percentage: 100, sampleFontSize: 14 },
+  { labelKey: 'large', percentage: 115, sampleFontSize: 16 },
+  { labelKey: 'extraLarge', percentage: 130, sampleFontSize: 18 },
+  { labelKey: 'largest', percentage: 150, sampleFontSize: 20 },
 ];
 
 interface ArticleFontSizeControlProps {
@@ -27,6 +28,7 @@ const ArticleFontSizeControl = ({
   percentage,
   onSelect,
 }: ArticleFontSizeControlProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const [isOpen, setIsOpen] = useState(false);
@@ -74,22 +76,28 @@ const ArticleFontSizeControl = ({
     <Container ref={controlRef}>
       <TriggerButton
         type="button"
-        aria-label="글자 크기 조절"
+        aria-label={t('detail.actions.fontSize')}
         aria-controls="article-font-size-options"
         aria-expanded={isOpen}
         onClick={handleTriggerClick}
       >
-        <SmallLetter aria-hidden="true">가</SmallLetter>
-        <LargeLetter aria-hidden="true">가</LargeLetter>
+        <SmallLetter aria-hidden="true">
+          {t('detail.fontSize.sampleLetter')}
+        </SmallLetter>
+        <LargeLetter aria-hidden="true">
+          {t('detail.fontSize.sampleLetter')}
+        </LargeLetter>
       </TriggerButton>
 
       {isOpen && (
         <OptionsPanel id="article-font-size-options" isMobile={isMobile}>
           <PanelHeader>
-            <PanelTitle id="article-font-size-title">글자 크기</PanelTitle>
+            <PanelTitle id="article-font-size-title">
+              {t('detail.fontSize.title')}
+            </PanelTitle>
             <CloseButton
               type="button"
-              aria-label="글자 크기 조절 닫기"
+              aria-label={t('detail.fontSize.close')}
               onClick={() => setIsOpen(false)}
             >
               <CloseIcon width={20} height={20} fill="currentColor" />
@@ -98,12 +106,16 @@ const ArticleFontSizeControl = ({
           <OptionList role="group" aria-labelledby="article-font-size-title">
             {FONT_SIZE_OPTIONS.map((option) => {
               const isSelected = option.percentage === percentage;
+              const label = t(`detail.fontSize.options.${option.labelKey}`);
 
               return (
                 <OptionButton
                   key={option.percentage}
                   type="button"
-                  aria-label={`${option.label} ${option.percentage}퍼센트`}
+                  aria-label={t('detail.fontSize.optionLabel', {
+                    label,
+                    percentage: option.percentage,
+                  })}
                   aria-pressed={isSelected}
                   onClick={() => handleSelect(option.percentage)}
                 >
@@ -111,11 +123,9 @@ const ArticleFontSizeControl = ({
                     fontSize={option.sampleFontSize}
                     isSelected={isSelected}
                   >
-                    가
+                    {t('detail.fontSize.sampleLetter')}
                   </SampleLetter>
-                  <OptionLabel isSelected={isSelected}>
-                    {option.label}
-                  </OptionLabel>
+                  <OptionLabel isSelected={isSelected}>{label}</OptionLabel>
                 </OptionButton>
               );
             })}

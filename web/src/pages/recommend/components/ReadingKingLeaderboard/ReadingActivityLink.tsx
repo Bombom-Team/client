@@ -1,9 +1,11 @@
 import { ChevronIcon } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 
 const ReadingActivityLink = () => {
+  const { t } = useTranslation();
   return (
     <Container
       to="/my/reading-activity"
@@ -15,7 +17,7 @@ const ReadingActivityLink = () => {
         })
       }
     >
-      내 읽기 활동 보기
+      {t('recommend.leaderboard.activityLink')}
       <ChevronIcon direction="right" width={16} height={16} />
     </Container>
   );

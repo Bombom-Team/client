@@ -22,6 +22,16 @@ describe('normalizeLocale', () => {
 });
 
 describe('resolveLocale', () => {
+  it('저장된 계정 언어가 있으면 직접 고른 언어와 선호 언어보다 먼저 사용한다', () => {
+    expect(
+      resolveLocale({
+        accountLocale: 'en',
+        storedLocale: 'ko',
+        preferredLanguages: ['ko-KR'],
+      }),
+    ).toBe('en');
+  });
+
   it('저장된 언어가 있으면 선호 언어보다 저장된 언어를 사용한다', () => {
     expect(
       resolveLocale({ storedLocale: 'ko', preferredLanguages: ['en-US'] }),

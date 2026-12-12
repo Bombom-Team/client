@@ -5,6 +5,7 @@ import { captureMessage } from '@sentry/react';
 /* eslint-enable import/named */
 import { Link } from '@tanstack/react-router';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 type OAuthLoginFailureReason =
   | 'server_error'
@@ -23,6 +24,7 @@ export const getOAuthLoginFailureReason = (
 };
 
 const LoginFailureModal = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const { modalRef, openModal, closeModal, isOpen } = useModal();
@@ -63,13 +65,15 @@ const LoginFailureModal = () => {
       showCloseButton={false}
     >
       <Container isMobile={isMobile}>
-        <Title>로그인을 완료하지 못했어요</Title>
-        <Description>
-          잠시 후 다시 시도해주세요. 같은 문제가 계속되면 문의하기로 알려주세요.
-        </Description>
+        <Title>{t('login.failure.title')}</Title>
+        <Description>{t('login.failure.description')}</Description>
         <ButtonGroup>
-          <SupportLink to="/support/inquiry">문의하기</SupportLink>
-          <ConfirmButton onClick={closeModal}>확인</ConfirmButton>
+          <SupportLink to="/support/inquiry">
+            {t('login.failure.contact')}
+          </SupportLink>
+          <ConfirmButton onClick={closeModal}>
+            {t('login.failure.confirm')}
+          </ConfirmButton>
         </ButtonGroup>
       </Container>
     </Modal>

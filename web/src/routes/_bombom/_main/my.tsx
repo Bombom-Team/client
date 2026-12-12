@@ -8,6 +8,7 @@ import {
   useNavigate,
 } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import Tab from '@/components/Tab/Tab';
 import Tabs from '@/components/Tabs/Tabs';
 import ReadingCompanionCard from '@/pages/my-page/components/ReadingCompanionCard';
@@ -16,15 +17,23 @@ import type { CSSObject, Theme } from '@emotion/react';
 import AvatarIcon from '#/assets/svg/avatar.svg';
 
 const DEFAULT_TABS = [
-  { id: 'profile', label: '내 정보', to: '/my/profile' },
-  { id: 'reading-activity', label: '읽기 활동', to: '/my/reading-activity' },
-  { id: 'challenges', label: '나의 챌린지', to: '/my/challenges' },
-  { id: 'newsletters', label: '구독 뉴스레터', to: '/my/newsletters' },
-  { id: 'rewards', label: '선물함', to: '/my/rewards' },
+  { id: 'profile', labelKey: 'profile', to: '/my/profile' },
+  {
+    id: 'reading-activity',
+    labelKey: 'readingActivity',
+    to: '/my/reading-activity',
+  },
+  { id: 'challenges', labelKey: 'challenges', to: '/my/challenges' },
+  { id: 'newsletters', labelKey: 'newsletters', to: '/my/newsletters' },
+  { id: 'rewards', labelKey: 'rewards', to: '/my/rewards' },
 ] as const;
 
 const WEBVIEW_TABS = [
-  { id: 'notification', label: '알림 설정', to: '/my/notification' },
+  {
+    id: 'notification',
+    labelKey: 'notification',
+    to: '/my/notification',
+  },
 ] as const;
 
 type MyPageTabTo =
@@ -47,6 +56,7 @@ export const Route = createFileRoute('/_bombom/_main/my')({
 });
 
 function MyPage() {
+  const { t } = useTranslation();
   const device = useDevice();
   const matchRoute = useMatchRoute();
   const navigate = useNavigate();
@@ -97,7 +107,7 @@ function MyPage() {
         <TitleIconBox>
           <AvatarIcon width={20} height={20} color={theme.colors.white} />
         </TitleIconBox>
-        <Title>마이페이지</Title>
+        <Title>{t('my.title')}</Title>
       </TitleWrapper>
 
       <ContentWrapper device={device}>
@@ -108,7 +118,7 @@ function MyPage() {
                 <Tab
                   key={tab.id}
                   value={tab.id}
-                  label={tab.label}
+                  label={t(`my.tabs.${tab.labelKey}`)}
                   onTabSelect={() => handleTabSelect(tab.to)}
                   selected={activeTabId === tab.id}
                   aria-controls={`panel-${tab.id}`}

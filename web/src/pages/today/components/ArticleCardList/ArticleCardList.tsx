@@ -2,6 +2,7 @@ import { theme } from '@bombom/shared/theme';
 import { useModal, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import ArticleCard from '../ArticleCard/ArticleCard';
 import EmptyLetterCard from '../EmptyLetterCard/EmptyLetterCard';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
@@ -23,6 +24,7 @@ const ArticleCardList = ({
   articles,
   onDeleteArticles,
 }: ArticleCardListProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device === 'mobile';
   const [pendingDeleteArticle, setPendingDeleteArticle] =
@@ -56,14 +58,16 @@ const ArticleCardList = ({
   };
 
   if (articles.length === 0)
-    return <EmptyLetterCard title="새로운 뉴스레터가 없어요" />;
+    return <EmptyLetterCard title={t('today.empty')} />;
 
   return (
     <Container>
       <LettersWrapper>
         <ListTitleBox>
           <LetterIcon width={32} height={32} color={theme.colors.white} />
-          <ListTitle>새로운 뉴스레터 ({grouped.unread.length}개)</ListTitle>
+          <ListTitle>
+            {t('today.unreadList', { count: grouped.unread.length })}
+          </ListTitle>
         </ListTitleBox>
         <CardList isMobile={isMobile}>
           {grouped.unread.map((article) => (
@@ -96,7 +100,9 @@ const ArticleCardList = ({
         {grouped.read.length > 0 && (
           <ListTitleBox>
             <CheckIcon width={32} height={32} color={theme.colors.black} />
-            <ListTitle>읽은 뉴스레터 ({grouped.read.length}개)</ListTitle>
+            <ListTitle>
+              {t('today.readList', { count: grouped.read.length })}
+            </ListTitle>
           </ListTitleBox>
         )}
         <CardList isMobile={isMobile}>

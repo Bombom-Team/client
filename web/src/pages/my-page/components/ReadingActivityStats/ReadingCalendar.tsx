@@ -3,6 +3,7 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import ActivityBlock from './ActivityBlock';
 import { trackReadingActivityInteraction } from '../../utils/trackReadingActivity';
 import {
@@ -11,6 +12,8 @@ import {
   toMonthKey,
 } from '../../utils/viewMonth';
 import { useClickOutsideRef } from '@/hooks/useClickOutsideRef';
+import { useLocale } from '@/libs/i18n/useLocale';
+import { formatMonthDayLabel } from '@/utils/date';
 import type { ViewMonth } from '../../types/viewMonth';
 
 type ReadLevel = 0 | 1 | 2 | 3;
@@ -19,7 +22,7 @@ interface ReadingCalendarProps {
   viewMonth: ViewMonth;
 }
 
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const;
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 const LEGEND_LEVELS: ReadLevel[] = [1, 2, 3];
 
 const getReadLevel = (readCount: number): ReadLevel => {
@@ -30,6 +33,8 @@ const getReadLevel = (readCount: number): ReadLevel => {
 };
 
 const ReadingCalendar = ({ viewMonth }: ReadingCalendarProps) => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const device = useDevice();
   const isPC = device === 'pc';
   const { year, month } = viewMonth;
@@ -70,28 +75,36 @@ const ReadingCalendar = ({ viewMonth }: ReadingCalendarProps) => {
     <ActivityBlock
       title={
         <>
-          읽은 날
+          {t('my.activity.calendar.title')}
           <TitleDivider aria-hidden="true" />
-          <ReadDayCount>{isFailed ? '-' : `${readDayCount}일`}</ReadDayCount>
+          <ReadDayCount>
+            {isFailed
+              ? '-'
+              : t('my.activity.calendar.dayCount', { count: readDayCount })}
+          </ReadDayCount>
         </>
       }
       action={
         <Legend aria-hidden="true">
-          적게
+          {t('my.activity.calendar.less')}
           {LEGEND_LEVELS.map((level) => (
             <LegendDot key={level} level={level} />
           ))}
-          많이
+          {t('my.activity.calendar.more')}
         </Legend>
       }
     >
       <Container>
-        {isFailed && <ErrorMessage>읽은 날을 불러오지 못했어요.</ErrorMessage>}
+        {isFailed && (
+          <ErrorMessage>{t('my.activity.calendar.failed')}</ErrorMessage>
+        )}
         {!isFailed && (
           <CalendarWrapper>
             <WeekdayRow aria-hidden="true">
               {WEEKDAYS.map((weekday) => (
-                <Weekday key={weekday}>{weekday}</Weekday>
+                <Weekday key={weekday}>
+                  {t(`shared.weekdays.${weekday}`)}
+                </Weekday>
               ))}
             </WeekdayRow>
             <DayGrid
@@ -112,7 +125,14 @@ const ReadingCalendar = ({ viewMonth }: ReadingCalendarProps) => {
                     type="button"
                     disabled={isFuture}
                     aria-pressed={day === selectedDay}
-                    aria-label={`${month}월 ${day}일, ${isFuture ? '아직 오지 않은 날' : `${readCount}개 읽음`}${isToday ? ', 오늘' : ''}`}
+                    aria-label={`${t('my.activity.calendar.dayLabel', {
+                      date: formatMonthDayLabel(month, day, locale),
+                      status: isFuture
+                        ? t('my.activity.calendar.future')
+                        : t('my.activity.calendar.readCount', {
+                            count: readCount,
+                          }),
+                    })}${isToday ? t('my.activity.calendar.todaySuffix') : ''}`}
                     onClick={() => {
                       if (day !== selectedDay) {
                         trackReadingActivityInteraction('달력 날짜 선택');
@@ -140,7 +160,11 @@ const ReadingCalendar = ({ viewMonth }: ReadingCalendarProps) => {
                     </DayCircle>
                     {day === activeDay && (
                       <DayTooltip role="tooltip">
-                        {readCount > 0 ? `${readCount}개 읽음` : '읽지 않음'}
+                        {readCount > 0
+                          ? t('my.activity.calendar.readCount', {
+                              count: readCount,
+                            })
+                          : t('my.activity.calendar.notRead')}
                       </DayTooltip>
                     )}
                   </DayButton>

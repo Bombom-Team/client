@@ -3,6 +3,7 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import ActivityBlock from './ActivityBlock';
 import { getRoundedPercents } from '../../utils/roundedPercents';
 import { trackReadingActivityInteraction } from '../../utils/trackReadingActivity';
@@ -26,6 +27,7 @@ const CATEGORY_COLORS = [
 const FADED_ALPHA = '40';
 
 const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -67,12 +69,12 @@ const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
   const activeCategory = categories.find(({ id }) => id === activeId);
 
   return (
-    <ActivityBlock title="읽은 카테고리">
+    <ActivityBlock title={t('my.activity.category.title')}>
       <Container isMobile={isMobile}>
-        {isLoading && <Message>카테고리 통계를 불러오는 중이에요.</Message>}
-        {isFailed && <Message>카테고리 통계를 불러오지 못했어요.</Message>}
+        {isLoading && <Message>{t('my.activity.category.loading')}</Message>}
+        {isFailed && <Message>{t('my.activity.category.failed')}</Message>}
         {!isLoading && !isFailed && categories.length === 0 && (
-          <Message>이 달에 읽은 카테고리가 없어요.</Message>
+          <Message>{t('my.activity.category.empty')}</Message>
         )}
         {categories.length > 0 && (
           <>
@@ -80,17 +82,27 @@ const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
               role="img"
               aria-label={
                 activeCategory
-                  ? `${activeCategory.name} ${activeCategory.percent}%, ${activeCategory.count}개`
-                  : `카테고리별 읽은 비율, 모두 ${total}개`
+                  ? t('my.activity.category.activeLabel', {
+                      name: activeCategory.name,
+                      percent: activeCategory.percent,
+                      count: activeCategory.count,
+                    })
+                  : t('my.activity.category.totalLabel', { count: total })
               }
               segments={categories.map(({ segment }) => segment).join(', ')}
             >
               <DonutCenter>
                 <DonutValue>
-                  {activeCategory ? `${activeCategory.percent}%` : `${total}개`}
+                  {activeCategory
+                    ? `${activeCategory.percent}%`
+                    : t('my.activity.category.count', { count: total })}
                 </DonutValue>
                 {activeCategory && (
-                  <DonutCaption>{activeCategory.count}개</DonutCaption>
+                  <DonutCaption>
+                    {t('my.activity.category.count', {
+                      count: activeCategory.count,
+                    })}
+                  </DonutCaption>
                 )}
               </DonutCenter>
             </DonutChart>
@@ -102,7 +114,11 @@ const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
                     type="button"
                     isActive={id === activeId}
                     aria-pressed={id === selectedId}
-                    aria-label={`${name}, ${count}개, ${percent}%`}
+                    aria-label={t('my.activity.category.itemLabel', {
+                      name,
+                      count,
+                      percent,
+                    })}
                     onClick={() => {
                       if (id !== selectedId) {
                         trackReadingActivityInteraction('카테고리 선택');
@@ -120,7 +136,9 @@ const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
                     <CategoryName isActive={id === activeId}>
                       {name}
                     </CategoryName>
-                    <CategoryCount>{count}개</CategoryCount>
+                    <CategoryCount>
+                      {t('my.activity.category.count', { count })}
+                    </CategoryCount>
                     <CategoryPercent>{percent}%</CategoryPercent>
                   </CategoryButton>
                 </li>

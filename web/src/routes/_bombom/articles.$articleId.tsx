@@ -7,6 +7,7 @@ import {
   useRouterState,
 } from '@tanstack/react-router';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
@@ -63,6 +64,7 @@ export const Route = createFileRoute('/_bombom/articles/$articleId')({
 });
 
 function ArticleDetailPage() {
+  const { t } = useTranslation();
   const { articleId } = Route.useParams();
   const { currentArticle: loadedArticle } = Route.useLoaderData();
   const { highlightId } = Route.useSearch();
@@ -158,10 +160,7 @@ function ArticleDetailPage() {
           <Spacing size={24} />
           <Divider />
 
-          <ContentDescription>
-            이 뉴스레터가 유용했다면 동료들과 공유해주세요. 피드백이나
-            제안사항이 있으시면 언제든 연락 주시기 바랍니다.
-          </ContentDescription>
+          <ContentDescription>{t('detail.shareMessage')}</ContentDescription>
 
           <TodayUnreadArticlesSection articleId={articleIdNumber} />
         </ArticleContent>

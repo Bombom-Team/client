@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import AnnounceBar from '@/components/AnnounceBar/AnnounceBar';
 import RequireLogin from '@/hocs/RequireLogin';
@@ -12,7 +13,6 @@ import NewsLetterFilter from '@/pages/storage/components/NewsletterFilter/Newsle
 import NewsletterFilterSkeleton from '@/pages/storage/components/NewsletterFilter/NewsletterFilterSkeleton';
 import PCStorageContent from '@/pages/storage/components/PCStorageContent/PCStorageContent';
 import QuickMenu from '@/pages/storage/components/QuickMenu/QuickMenu';
-import { warningVisible } from '@/pages/storage/constants/announceMessage';
 import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticlesMutation';
 import { useStorageArticleFreshness } from '@/pages/storage/hooks/useStorageArticleFreshness';
 import { useStorageFilters } from '@/pages/storage/hooks/useStorageFilters';
@@ -60,6 +60,11 @@ export const Route = createFileRoute('/_bombom/_main/storage')({
 });
 
 function Storage() {
+  const { t } = useTranslation();
+  const warningMessages = [
+    t('storage.warning.lowCapacity'),
+    t('storage.warning.autoDelete'),
+  ];
   const device = useDevice();
   const isPC = device === 'pc';
   const isMobile = device === 'mobile';
@@ -124,7 +129,7 @@ function Storage() {
         <>
           {isWarningVisible && (
             <AnnounceBar
-              announceText={warningVisible}
+              announceText={warningMessages}
               checked={warningChecked}
               onChangeChecked={setWarningChecked}
               onClose={handleCloseWarning}
@@ -134,7 +139,7 @@ function Storage() {
             <TitleIconBox>
               <StorageIcon color={theme.colors.white} />
             </TitleIconBox>
-            <Title>뉴스레터 보관함</Title>
+            <Title>{t('storage.title')}</Title>
           </TitleWrapper>
         </>
       )}
@@ -142,7 +147,7 @@ function Storage() {
       <ContentWrapper isPC={isPC}>
         {isMobile && isWarningVisible && (
           <AnnounceBar
-            announceText={warningVisible}
+            announceText={warningMessages}
             checked={warningChecked}
             onChangeChecked={setWarningChecked}
             onClose={handleCloseWarning}

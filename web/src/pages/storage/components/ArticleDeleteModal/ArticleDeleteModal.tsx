@@ -1,5 +1,6 @@
 import { Button, Modal, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 
 interface ArticleDeleteModalProps {
   modalRef: (node: HTMLDivElement) => void;
@@ -16,6 +17,7 @@ const ArticleDeleteModal = ({
   onDelete,
   hasBookmarkedArticles = false,
 }: ArticleDeleteModalProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device === 'mobile';
 
@@ -27,18 +29,18 @@ const ArticleDeleteModal = ({
       showCloseButton={false}
     >
       <Container isMobile={isMobile}>
-        <ModalTitle>선택한 아티클을 삭제하시겠습니까?</ModalTitle>
+        <ModalTitle>{t('storage.deleteModal.title')}</ModalTitle>
 
         {hasBookmarkedArticles && (
           <HighlightedWarning>
-            선택한 아티클 중 북마크된 항목이 포함되어 있습니다.
+            {t('storage.deleteModal.bookmarkWarning')}
           </HighlightedWarning>
         )}
 
         <ModalDescription>
           {hasBookmarkedArticles
-            ? `삭제하면 복구할 수 없으며, 북마크도 함께 사라집니다. \n 정말 삭제를 진행하시겠습니까?`
-            : `삭제된 아티클은 복구할 수 없습니다. \n 삭제를 진행하시겠습니까?`}
+            ? t('storage.deleteModal.descriptionWithBookmark')
+            : t('storage.deleteModal.description')}
         </ModalDescription>
 
         <ModalButtonGroup>
@@ -50,10 +52,10 @@ const ArticleDeleteModal = ({
             }}
             variant="outlined"
           >
-            삭제
+            {t('storage.deleteModal.delete')}
           </ModalButton>
           <ModalButton isMobile={isMobile} onClick={closeModal}>
-            취소
+            {t('storage.deleteModal.cancel')}
           </ModalButton>
         </ModalButtonGroup>
       </Container>

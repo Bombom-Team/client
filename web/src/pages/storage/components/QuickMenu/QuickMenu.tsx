@@ -2,6 +2,7 @@ import { theme } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useLocation, useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { MENU_ITEMS } from './QuickMenu.constants';
 import FloatingActionButton from '@/components/FloatingActionButton/FloatingActionButton';
 import Tab from '@/components/Tab/Tab';
@@ -10,6 +11,7 @@ import type { Device } from '@bombom/shared/ui-web';
 import MenuIcon from '#/assets/svg/menu.svg';
 
 const QuickMenu = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const device = useDevice();
@@ -26,7 +28,8 @@ const QuickMenu = () => {
         }
       >
         <Tabs direction="vertical">
-          {MENU_ITEMS.map(({ key, label, path, Icon }) => {
+          {MENU_ITEMS.map(({ key, path, Icon }) => {
+            const label = t(`storage.quickMenu.${key}`);
             const isSelected = location.pathname.startsWith(path);
 
             return (
@@ -54,10 +57,11 @@ const QuickMenu = () => {
         <QuickMenuIconWrapper>
           <StyledMenuIcon viewBox="0 0 28 28" />
         </QuickMenuIconWrapper>
-        <Title>바로 가기</Title>
+        <Title>{t('storage.quickMenu.title')}</Title>
       </TitleWrapper>
       <Tabs direction="vertical">
-        {MENU_ITEMS.map(({ key, label, path, Icon }) => {
+        {MENU_ITEMS.map(({ key, path, Icon }) => {
+          const label = t(`storage.quickMenu.${key}`);
           const isSelected = location.pathname.startsWith(path);
 
           return (

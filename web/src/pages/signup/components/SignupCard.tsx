@@ -2,6 +2,7 @@ import { useDevice, Checkbox } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useSearch } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { useSignupMutation } from '../hooks/useSignupMutation';
 import { ExternalLink } from '@/components/ExternalLink/ExternalLink';
 import InputField from '@/components/InputField/InputField';
@@ -22,6 +23,7 @@ type SignupAccount = {
 };
 
 const SignupCard = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const { email: emailParam, name: nameParam } = useSearch({ from: '/signup' });
   const termsUrl = `${window.location.origin}/privacy-policy?from=signup`;
@@ -114,16 +116,16 @@ const SignupCard = () => {
     <Container device={device}>
       <SignupForm onSubmit={handleSubmit}>
         <HeaderWrapper>
-          <Title>회원가입</Title>
-          <Description>봄봄과 함께 오늘의 뉴스레터를 시작해요.</Description>
+          <Title>{t('signup.title')}</Title>
+          <Description>{t('signup.description')}</Description>
         </HeaderWrapper>
 
         <AccountInfoSection>
-          <AccountInfoTitle>계정 정보</AccountInfoTitle>
+          <AccountInfoTitle>{t('signup.accountInfo')}</AccountInfoTitle>
 
           <AccountInfoBox>
             <AccountInfoRow>
-              <AccountInfoLabel>닉네임</AccountInfoLabel>
+              <AccountInfoLabel>{t('signup.nickname')}</AccountInfoLabel>
               <AccountInfoValue>{nickname}</AccountInfoValue>
             </AccountInfoRow>
 
@@ -131,10 +133,10 @@ const SignupCard = () => {
 
             <AccountInfoRow>
               <LabelRow>
-                <AccountInfoLabel>이메일</AccountInfoLabel>
+                <AccountInfoLabel>{t('signup.email')}</AccountInfoLabel>
                 <TooltipButton
                   type="button"
-                  aria-label="이메일을 수집하는 이유 안내"
+                  aria-label={t('signup.emailHelpLabel')}
                   aria-expanded={emailHelpOpened}
                   aria-describedby="email-why-tooltip"
                   onMouseEnter={openEmailHelp}
@@ -145,18 +147,18 @@ const SignupCard = () => {
                 >
                   <EmailHelpIcon aria-hidden="true" />
                 </TooltipButton>
-                <InfoText>이 주소로 뉴스레터가 도착해요!</InfoText>
+                <InfoText>{t('signup.emailInfo')}</InfoText>
 
                 <Tooltip
                   id="email-help-tooltip"
                   opened={emailHelpOpened}
                   anchorRef={emailHelpButtonRef}
                 >
-                  봄봄은 <b>개인 메일</b>이 아닌 <b>봄봄 전용 메일</b>(
-                  <b>{EMAIL_DOMAIN}</b>)로 뉴스레터를 <b>수신</b>해요.
-                  <br />- 뉴스레터 전용이라 깔끔하게 관리돼요.
-                  <br />- 구독/알림/차단 같은 관리 기능에 이 주소를 사용해요.
-                  <br />- 일반 메일 송수신은 지원하지 않아요. (수신 전용)
+                  <Trans
+                    i18nKey="signup.emailHelp"
+                    values={{ domain: EMAIL_DOMAIN }}
+                    components={{ b: <b />, br: <br /> }}
+                  />
                 </Tooltip>
               </LabelRow>
               <AccountInfoValue>{emailPart + EMAIL_DOMAIN}</AccountInfoValue>
@@ -165,8 +167,8 @@ const SignupCard = () => {
         </AccountInfoSection>
 
         <InputField
-          name="생년월일(선택)"
-          label="생년월일(선택)"
+          name={t('signup.birthDate')}
+          label={t('signup.birthDate')}
           inputValue={birthDate}
           onInputChange={handleBirthDateChange}
           onBlur={handleBirthDateBlur}
@@ -175,7 +177,7 @@ const SignupCard = () => {
         />
 
         <FieldGroup>
-          <Label as="p">성별(선택)</Label>
+          <Label as="p">{t('signup.gender')}</Label>
           <RadioGroup role="radiogroup" aria-describedby="gender-hint">
             <RadioItem>
               <HiddenRadio
@@ -190,7 +192,7 @@ const SignupCard = () => {
                 selected={gender === 'MALE'}
                 htmlFor="gender-male"
               >
-                남성
+                {t('signup.male')}
               </RadioButtonLabel>
             </RadioItem>
 
@@ -207,7 +209,7 @@ const SignupCard = () => {
                 selected={gender === 'FEMALE'}
                 htmlFor="gender-female"
               >
-                여성
+                {t('signup.female')}
               </RadioButtonLabel>
             </RadioItem>
           </RadioGroup>
@@ -219,18 +221,19 @@ const SignupCard = () => {
           onChange={handleTermsChange}
         >
           <TermsText>
-            이용약관 동의
+            {t('signup.terms')}
             <RequiredText>
-              (<RequiredMark>*</RequiredMark>필수)
+              (<RequiredMark>*</RequiredMark>
+              {t('signup.required')})
             </RequiredText>
             <ViewTermsLink to={termsUrl} openInNewTab>
-              내용보기
+              {t('signup.viewTerms')}
             </ViewTermsLink>
           </TermsText>
         </Checkbox>
 
         <SubmitButton type="submit" disabled={!isFormValid}>
-          시작하기
+          {t('signup.submit')}
         </SubmitButton>
       </SignupForm>
     </Container>

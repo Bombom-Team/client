@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import type { NewsletterTab } from '../types';
 
 interface NewsletterTabsProps {
@@ -7,19 +8,20 @@ interface NewsletterTabsProps {
 }
 
 const NewsletterTabs = ({ activeTab, onTabChange }: NewsletterTabsProps) => {
+  const { t } = useTranslation();
   return (
     <TabHeader>
       <TabButton
         isActive={activeTab === 'detail'}
         onClick={() => onTabChange('detail')}
       >
-        뉴스레터 소개
+        {t('newsletterDetail.introduction')}
       </TabButton>
       <TabButton
         isActive={activeTab === 'previous'}
         onClick={() => onTabChange('previous')}
       >
-        지난 뉴스레터
+        {t('newsletterDetail.previousNewsletters')}
       </TabButton>
     </TabHeader>
   );

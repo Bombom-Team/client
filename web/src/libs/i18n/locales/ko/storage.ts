@@ -1,0 +1,60 @@
+export const KO_STORAGE = {
+  title: '뉴스레터 보관함',
+  empty: '보관된 뉴스레터가 없어요',
+  loading: '로딩 중...',
+  warning: {
+    lowCapacity: '보관함 용량이 얼마 남지 않았어요.',
+    autoDelete: '500개 초과 시 오래된 컨텐츠가 자동으로 삭제돼요.',
+  },
+  announce: {
+    dontShowAgain: '다시 보지 않기',
+    close: '공지 닫기',
+  },
+  search: {
+    placeholder: '뉴스레터 제목으로 검색하세요...',
+    open: '검색 열기',
+    close: '검색 닫기',
+    emptyTitle: '검색 결과가 없어요',
+    emptyLead: '"{{query}}"에 대한 검색 결과를 찾을 수 없습니다.',
+    emptySupport: '다른 검색어를 시도하거나 카테고리 필터를 조정해보세요.',
+    tooShort: '더 정확한 검색을 위해\n두 글자 이상 입력해주세요.',
+  },
+  controls: {
+    unreadOnly: '안 읽은 뉴스레터만',
+    sortNewest: '최신순',
+    sortOldest: '오래된순',
+    selectDelete: '선택 삭제',
+    selectedCount: '{{count}}개 선택됨',
+  },
+  deleteModal: {
+    title: '선택한 아티클을 삭제하시겠습니까?',
+    bookmarkWarning: '선택한 아티클 중 북마크된 항목이 포함되어 있습니다.',
+    descriptionWithBookmark:
+      '삭제하면 복구할 수 없으며, 북마크도 함께 사라집니다. \n 정말 삭제를 진행하시겠습니까?',
+    description:
+      '삭제된 아티클은 복구할 수 없습니다. \n 삭제를 진행하시겠습니까?',
+    delete: '삭제',
+    cancel: '취소',
+  },
+  filter: {
+    title: '뉴스레터',
+    all: '전체',
+  },
+  quickMenu: {
+    title: '바로 가기',
+    bookmark: '북마크',
+    memo: '메모',
+    guide: '가이드',
+  },
+  usage: {
+    caption: '보관함 사용량 {{current}} / {{max}}',
+    helpLabel: '보관함 사용량 안내',
+    guideTitle: '보관함 사용량이란?',
+    autoDelete:
+      '아티클이 {{max}}개를 넘으면, 매일 새벽 3시에 오래된 아티클부터 자동으로 삭제돼요.',
+    keepReceiving: '{{max}}개가 넘어도 새 뉴스레터는 빠짐없이 받아요.',
+    bookmarkExcluded:
+      '북마크한 아티클은 {{max}}개에 포함되지 않고, 삭제되지도 않아요.',
+    deletedGone: '삭제된 아티클은 다시 볼 수 없어요.',
+  },
+} as const;

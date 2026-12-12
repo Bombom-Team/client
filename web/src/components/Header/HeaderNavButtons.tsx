@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
 import type { Nav } from '@/types/nav';
 import type { Device } from '@bombom/shared/ui-web';
@@ -9,20 +10,13 @@ import PenIcon from '#/assets/svg/pen.svg';
 import StorageIcon from '#/assets/svg/storage.svg';
 import ChallengeIcon from '#/assets/svg/trophy.svg';
 
-const NAV_LABEL = {
-  today: '투데이',
-  storage: '보관함',
-  challenge: '챌린지',
-  blog: '블로그',
-  recommend: '둘러보기',
-} as const;
-
 interface HeaderNavButtonsProps {
   activeNav: Nav;
   device: Device;
 }
 
 const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
+  const { t } = useTranslation();
   const isPC = device === 'pc';
 
   return (
@@ -38,7 +32,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'today' ? 'white' : 'black'}
         />
-        <NavLabel isPC={isPC}>{NAV_LABEL.today}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.today')}</NavLabel>
       </NavButton>
       <NavButton
         active={activeNav === 'storage'}
@@ -51,7 +45,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'storage' ? 'white' : 'black'}
         />
-        <NavLabel isPC={isPC}>{NAV_LABEL.storage}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.storage')}</NavLabel>
       </NavButton>
       <NavButton
         active={activeNav === 'challenge'}
@@ -64,7 +58,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'challenge' ? 'white' : 'black'}
         />
-        <NavLabel isPC={isPC}>{NAV_LABEL.challenge}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.challenge')}</NavLabel>
       </NavButton>
       {isPC && (
         <NavButton
@@ -78,7 +72,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
             height={20}
             color={activeNav === 'blog' ? 'white' : 'black'}
           />
-          <NavLabel isPC={isPC}>{NAV_LABEL.blog}</NavLabel>
+          <NavLabel isPC={isPC}>{t('header.nav.blog')}</NavLabel>
         </NavButton>
       )}
       <NavButton
@@ -92,7 +86,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'recommend' ? 'white' : 'black'}
         />
-        <NavLabel isPC={isPC}>{NAV_LABEL.recommend}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.recommend')}</NavLabel>
       </NavButton>
     </>
   );

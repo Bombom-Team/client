@@ -1,14 +1,16 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 
 const NewsletterSubscribeGuide = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device !== 'pc';
 
   return (
     <Container>
       <SubscribeHeader>
-        <SubscribeTitle>구독 방법</SubscribeTitle>
+        <SubscribeTitle>{t('newsletterDetail.guide.title')}</SubscribeTitle>
       </SubscribeHeader>
 
       <SubscribeContent>
@@ -16,40 +18,39 @@ const NewsletterSubscribeGuide = () => {
           <StepItem isMobile={isMobile}>
             <StepNumber>1</StepNumber>
             <StepContent>
-              <StepTitle>구독하기 버튼 클릭</StepTitle>
+              <StepTitle>{t('newsletterDetail.guide.clickTitle')}</StepTitle>
               <StepDescription>
-                {'위의 "구독하기" 버튼을 눌러주세요.'}
+                {t('newsletterDetail.guide.clickDescription')}
               </StepDescription>
             </StepContent>
           </StepItem>
           <StepItem isMobile={isMobile}>
             <StepNumber>2</StepNumber>
             <StepContent>
-              <StepTitle>구독 페이지 접속</StepTitle>
+              <StepTitle>{t('newsletterDetail.guide.visitTitle')}</StepTitle>
               <StepDescription>
-                뉴스레터 공식 구독 페이지로 이동합니다.
+                {t('newsletterDetail.guide.visitDescription')}
               </StepDescription>
             </StepContent>
           </StepItem>
           <StepItem isMobile={isMobile}>
             <StepNumber>3</StepNumber>
             <StepContent>
-              <StepTitle>봄봄 메일 붙여넣기</StepTitle>
+              <StepTitle>{t('newsletterDetail.guide.pasteTitle')}</StepTitle>
               <StepDescription>
-                이메일 칸에 봄봄 메일을 입력해주세요.
+                {t('newsletterDetail.guide.pasteDescription')}
               </StepDescription>
               <StepDescription>
-                봄봄을 통해 접속한 유저라면 즉시 붙여넣기가 가능합니다!
+                {t('newsletterDetail.guide.pasteTip')}
               </StepDescription>
             </StepContent>
           </StepItem>
           <StepItem isMobile={isMobile}>
             <StepNumber>4</StepNumber>
             <StepContent>
-              <StepTitle>구독 확인</StepTitle>
+              <StepTitle>{t('newsletterDetail.guide.confirmTitle')}</StepTitle>
               <StepDescription>
-                발행처로부터 첫 번째 뉴스레터(또는 웰컴 메일)가 봄봄에 수신되는
-                시점부터 구독 목록에 자동으로 반영됩니다.
+                {t('newsletterDetail.guide.confirmDescription')}
               </StepDescription>
             </StepContent>
           </StepItem>

@@ -1,5 +1,6 @@
 import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
 import { postNewsletterUnsubscribe } from '@/apis/members/members.api';
 import { queries } from '@/apis/queries';
 import type { PostNewsletterUnsubscribeParams } from '@/apis/members/members.api';
@@ -15,10 +16,10 @@ export const useUnsubscribeNewsletterMutation = () => {
         queryKey: queries.mySubscriptions.all(),
       });
 
-      toast.success('구독이 취소되었습니다.');
+      toast.success(t('my.subscriptions.unsubscribed'));
     },
     onError: () => {
-      toast.error('구독 취소에 실패했습니다. 다시 시도해주세요.');
+      toast.error(t('my.subscriptions.unsubscribeFailed'));
     },
   });
 };

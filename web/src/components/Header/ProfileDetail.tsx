@@ -2,9 +2,11 @@ import { toast, isWebView } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '../ImageWithFallback/ImageWithFallback';
 import { postLogout } from '@/apis/auth/auth.api';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { accountLocaleStorage } from '@/libs/i18n/accountLocaleStorage';
 import { copyToClipboard } from '@/utils/copy';
 import type { UserProfile } from '@/types/me';
 import CopyIcon from '#/assets/svg/copy.svg';
@@ -17,15 +19,18 @@ interface ProfileDetailProps {
 }
 
 const ProfileDetail = ({ userProfile, onClose }: ProfileDetailProps) => {
+  const { t } = useTranslation();
   const { mutate: mutateLogout } = useMutation({
     mutationKey: ['logout'],
     mutationFn: postLogout,
     onSuccess: () => {
       window.gtag?.('set', { user_id: null });
+      // 로그아웃한 기기에는 계정 언어를 남기지 않는다
+      accountLocaleStorage.remove();
       window.location.reload();
     },
     onError: () => {
-      toast.error('로그아웃에 실패했습니다.');
+      toast.error(t('header.profile.logoutFailed'));
     },
   });
 
@@ -33,7 +38,7 @@ const ProfileDetail = ({ userProfile, onClose }: ProfileDetailProps) => {
     if (!userProfile.email) return;
 
     copyToClipboard(userProfile.email);
-    toast.success('이메일이 복사되었습니다.');
+    toast.success(t('header.profile.emailCopied'));
   };
 
   const handleLogoutClick = () => {
@@ -59,7 +64,7 @@ const ProfileDetail = ({ userProfile, onClose }: ProfileDetailProps) => {
       <EmailWrapper>
         <EmailTitleWrapper>
           <StyledMailIcon />
-          <EmailTitle>봄봄 구독 이메일</EmailTitle>
+          <EmailTitle>{t('header.profile.emailTitle')}</EmailTitle>
         </EmailTitleWrapper>
         <ProfileEmail type="button" onClick={handleCopyEmail}>
           <EmailText>{userProfile.email}</EmailText>
@@ -70,7 +75,7 @@ const ProfileDetail = ({ userProfile, onClose }: ProfileDetailProps) => {
       <Divider />
 
       <MyPageButton to="/my/profile" onClick={onClose}>
-        내 정보
+        {t('header.profile.myInfo')}
       </MyPageButton>
 
       <MyPageButton
@@ -84,26 +89,26 @@ const ProfileDetail = ({ userProfile, onClose }: ProfileDetailProps) => {
           onClose?.();
         }}
       >
-        읽기 활동
+        {t('header.profile.readingActivity')}
       </MyPageButton>
 
       <MyPageButton to="/my/newsletters" onClick={onClose}>
-        구독 뉴스레터
+        {t('header.profile.subscribedNewsletters')}
       </MyPageButton>
 
       <MyPageButton to="/my/rewards" onClick={onClose}>
-        선물함
+        {t('header.profile.giftBox')}
       </MyPageButton>
 
       {isWebView() && (
         <MyPageButton to="/my/notification" onClick={onClose}>
-          알림 설정
+          {t('header.profile.notificationSettings')}
         </MyPageButton>
       )}
 
       <LogoutButton type="button" onClick={handleLogoutClick}>
         <LogoutIcon width={16} height={16} />
-        로그아웃
+        {t('header.profile.logout')}
       </LogoutButton>
     </Container>
   );

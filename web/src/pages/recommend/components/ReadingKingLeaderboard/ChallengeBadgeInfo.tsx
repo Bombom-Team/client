@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { trackRankingItemClick } from '../../utils/rankingAnalytics';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import type { Badges, MonthlyReadingBadgeGrade } from '../../types/badges';
@@ -15,6 +16,7 @@ interface UserBadgeInfoProps {
 }
 
 const ChallengeBadgeInfo = ({ badges }: UserBadgeInfoProps) => {
+  const { t } = useTranslation();
   const [challengeTooltipOpened, setChallengeTooltipOpened] = useState(false);
 
   const challengeBadgeRef = useRef<HTMLDivElement>(null);
@@ -24,7 +26,10 @@ const ChallengeBadgeInfo = ({ badges }: UserBadgeInfoProps) => {
     : null;
 
   const challengeTooltipText = badges?.challenge?.name
-    ? `${badges.challenge.name} ${badges.challenge.generation}기`
+    ? t('recommend.leaderboard.badge.challengeTooltip', {
+        name: badges.challenge.name,
+        generation: badges.challenge.generation,
+      })
     : '';
 
   const openChallengeTooltip = () => setChallengeTooltipOpened(true);
@@ -44,7 +49,11 @@ const ChallengeBadgeInfo = ({ badges }: UserBadgeInfoProps) => {
         >
           <Badge
             src={challengeBadgeSrc}
-            alt={`${badges.challenge.name} ${badges.challenge.generation}기 ${badges.challenge.grade}`}
+            alt={t('recommend.leaderboard.badge.challengeAlt', {
+              name: badges.challenge.name,
+              generation: badges.challenge.generation,
+              grade: badges.challenge.grade,
+            })}
             loading="lazy"
           />
           <Tooltip
