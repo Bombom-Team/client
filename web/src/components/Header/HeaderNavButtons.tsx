@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
 import type { Nav } from '@/types/nav';
 import type { Device } from '@bombom/shared/ui-web';
@@ -18,6 +19,7 @@ interface HeaderNavButtonsProps {
 const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
   const { t } = useTranslation();
   const isPC = device === 'pc';
+  const isChallengeAvailable = useIsChallengeAvailable();
 
   return (
     <>
@@ -47,19 +49,21 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
         />
         <NavLabel isPC={isPC}>{t('header.nav.storage')}</NavLabel>
       </NavButton>
-      <NavButton
-        active={activeNav === 'challenge'}
-        isPC={isPC}
-        to="/challenge"
-        className="nav-link"
-      >
-        <ChallengeIcon
-          width={24}
-          height={24}
-          color={activeNav === 'challenge' ? 'white' : 'black'}
-        />
-        <NavLabel isPC={isPC}>{t('header.nav.challenge')}</NavLabel>
-      </NavButton>
+      {isChallengeAvailable && (
+        <NavButton
+          active={activeNav === 'challenge'}
+          isPC={isPC}
+          to="/challenge"
+          className="nav-link"
+        >
+          <ChallengeIcon
+            width={24}
+            height={24}
+            color={activeNav === 'challenge' ? 'white' : 'black'}
+          />
+          <NavLabel isPC={isPC}>{t('header.nav.challenge')}</NavLabel>
+        </NavButton>
+      )}
       {isPC && (
         <NavButton
           active={activeNav === 'blog'}
