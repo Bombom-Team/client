@@ -3,10 +3,11 @@ import { Button, Modal, useModal, useDevice } from '@bombom/shared/ui-web';
 import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { createFileRoute, useParams } from '@tanstack/react-router';
+import { createFileRoute, Navigate, useParams } from '@tanstack/react-router';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { queries } from '@/apis/queries';
 import ArrowIcon from '@/components/icons/ArrowIcon';
+import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import ChallengeApplyModal from '@/pages/challenge/index/components/ChallengeApplyModal/ChallengeApplyModal';
 import LoadingModal from '@/pages/challenge/index/components/ChallengeApplyModal/modals/LoadingModal';
@@ -42,6 +43,7 @@ function ChallengeLanding() {
     from: '/challenge/$challengeId/landing',
   });
   const challengeId = Number(stringChallengeId);
+  const isChallengeAvailable = useIsChallengeAvailable();
   const heroRef = useRef<HTMLDivElement>(null);
   const challengeApplySectionRef = useRef<HTMLDivElement>(null);
   const [isFloatingApplyVisible, setIsFloatingApplyVisible] = useState(false);
@@ -103,6 +105,10 @@ function ChallengeLanding() {
       window.removeEventListener('resize', handleVisibility);
     };
   }, []);
+
+  if (!isChallengeAvailable) {
+    return <Navigate to="/" replace />;
+  }
 
   if (!challengeLandingInfo) {
     return null;
