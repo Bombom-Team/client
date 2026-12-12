@@ -1,6 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import ArticleBookmarkButton from '../ArticleBookmarkButton/ArticleBookmarkButton';
 import Badge from '@/components/Badge/Badge';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
@@ -28,6 +29,7 @@ const ArticleCard = ({
   onDelete,
   ...props
 }: ArticleCardProps) => {
+  const { t } = useTranslation();
   const {
     articleId,
     title,
@@ -61,13 +63,17 @@ const ArticleCard = ({
         <Description>{contentsSummary || title}</Description>
         <MetaBottomRow>
           <MetaInfoRow isMobile={isMobile}>
-            <MetaInfoText>from {newsletter?.name ?? ''}</MetaInfoText>
+            <MetaInfoText>
+              {t('today.card.from', { name: newsletter?.name ?? '' })}
+            </MetaInfoText>
             <MetaInfoText>
               {formatDate(new Date(arrivedDateTime ?? ''))}
             </MetaInfoText>
             <ReadTimeBox>
               <ClockIcon />
-              <MetaInfoText>{`${expectedReadTime}분`}</MetaInfoText>
+              <MetaInfoText>
+                {t('today.card.readTime', { minutes: expectedReadTime })}
+              </MetaInfoText>
             </ReadTimeBox>
           </MetaInfoRow>
           {canBookmark && (
@@ -82,11 +88,11 @@ const ArticleCard = ({
         <Thumbnail
           isMobile={isMobile}
           src={thumbnailUrl ?? newsletter?.imageUrl ?? ''}
-          alt="아티클 썸네일"
+          alt={t('today.card.thumbnailAlt')}
         />
         {isRead && readVariant === 'badge' && (
           <ReadingBadge
-            text="읽음"
+            text={t('today.card.read')}
             variant="outlinePrimary"
             isMobile={isMobile}
           />

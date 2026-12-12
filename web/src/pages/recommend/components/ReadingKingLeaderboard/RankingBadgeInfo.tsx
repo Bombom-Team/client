@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import type { Badges, MonthlyReadingBadgeGrade } from '../../types/badges';
 
@@ -9,17 +10,12 @@ const BADGE_RANKING_IMAGE_MAP: Record<MonthlyReadingBadgeGrade, string> = {
   BRONZE: '/assets/png/ranking_bronze.png',
 };
 
-const BADGE_RANKING_LABEL_MAP: Record<MonthlyReadingBadgeGrade, string> = {
-  GOLD: '1등',
-  SILVER: '2등',
-  BRONZE: '3등',
-};
-
 interface UserBadgeInfoProps {
   badges?: Badges;
 }
 
 const RankingBadgeInfo = ({ badges }: UserBadgeInfoProps) => {
+  const { t } = useTranslation();
   const [rankingTooltipOpened, setRankingTooltipOpened] = useState(false);
   const rankingBadgeRef = useRef<HTMLDivElement>(null);
 
@@ -28,9 +24,13 @@ const RankingBadgeInfo = ({ badges }: UserBadgeInfoProps) => {
     : null;
 
   const rankingTooltipText = badges?.monthlyRanking
-    ? `${badges.monthlyRanking.month}월 독서왕 ${
-        BADGE_RANKING_LABEL_MAP[badges.monthlyRanking.grade]
-      }`
+    ? t('recommend.leaderboard.badge.rankingTooltip', {
+        year: badges.monthlyRanking.year,
+        month: badges.monthlyRanking.month,
+        grade: t(
+          `recommend.leaderboard.badge.rankingGrade.${badges.monthlyRanking.grade}`,
+        ),
+      })
     : '';
 
   const openRankingTooltip = () => setRankingTooltipOpened(true);
@@ -49,7 +49,11 @@ const RankingBadgeInfo = ({ badges }: UserBadgeInfoProps) => {
         >
           <Badge
             src={rankingBadgeSrc}
-            alt={`${badges.monthlyRanking.year}년 ${badges.monthlyRanking.month}월 랭킹 ${badges.monthlyRanking.grade}`}
+            alt={t('recommend.leaderboard.badge.rankingAlt', {
+              year: badges.monthlyRanking.year,
+              month: badges.monthlyRanking.month,
+              grade: badges.monthlyRanking.grade,
+            })}
             loading="lazy"
           />
           <Tooltip

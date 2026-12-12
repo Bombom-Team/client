@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { createLink } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import ImageInfoCard from '@/components/ImageInfoCard/ImageInfoCard';
 import { createSlug } from '@/utils/url';
 import type { Newsletter } from '@/types/newsletter';
@@ -18,6 +19,7 @@ const NewsletterCardList = ({
   handleCardClick,
   trailing,
 }: NewsletterCardListProps) => {
+  const { t } = useTranslation();
   return (
     <>
       {newsletters.map((newsletter) => {
@@ -36,7 +38,9 @@ const NewsletterCardList = ({
             key={newsletter.newsletterId}
             href={MAEIL_MAIL_URL}
             onClick={() => handleCardClick(newsletter)}
-            aria-label={`${newsletter.name} 뉴스레터 상세보기`}
+            aria-label={t('recommend.trendy.cardLabel', {
+              name: newsletter.name,
+            })}
           >
             {card}
           </CardAnchor>
@@ -49,7 +53,9 @@ const NewsletterCardList = ({
               name: createSlug(newsletter.name, newsletterId),
             }}
             onClick={() => handleCardClick(newsletter)}
-            aria-label={`${newsletter.name} 뉴스레터 상세보기`}
+            aria-label={t('recommend.trendy.cardLabel', {
+              name: newsletter.name,
+            })}
           >
             {card}
           </CardLink>

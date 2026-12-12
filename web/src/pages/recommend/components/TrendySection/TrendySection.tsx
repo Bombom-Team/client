@@ -2,6 +2,7 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import NewsletterList from './NewsletterList';
 import { queries } from '@/apis/queries';
 import Chip from '@/components/Chip/Chip';
@@ -20,6 +21,7 @@ import TrendingUpIcon from '#/assets/svg/trending-up.svg';
 const ALL_NEWSLETTERS = '전체';
 
 const TrendySection = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const [selectedCategory, setSelectedCategory] =
     useState<string>(ALL_NEWSLETTERS);
@@ -78,18 +80,18 @@ const TrendySection = () => {
           <SectionIconBox>
             <TrendingUpIcon width={16} height={16} />
           </SectionIconBox>
-          <SectionTitle>트렌디한 뉴스레터</SectionTitle>
+          <SectionTitle>{t('recommend.trendy.title')}</SectionTitle>
         </HeaderLeft>
         <SearchIconButton
           onClick={() => setIsSearchExpanded(true)}
-          aria-label="검색 열기"
+          aria-label={t('recommend.trendy.openSearch')}
         >
           <ReadingGlassesIcon width={20} height={20} />
         </SearchIconButton>
         <ExpandableSearchContainer isExpanded={isSearchExpanded}>
           <SearchInput
             ref={searchInputRef}
-            placeholder="뉴스레터 이름으로 검색"
+            placeholder={t('recommend.trendy.searchPlaceholder')}
             value={searchQuery}
             onChange={handleSearchInputChange}
             onBlur={() => {
@@ -97,14 +99,14 @@ const TrendySection = () => {
 
               setIsSearchExpanded(false);
             }}
-            aria-label="뉴스레터 검색"
+            aria-label={t('recommend.trendy.searchLabel')}
           />
           <CloseButton
             onClick={() => {
               setIsSearchExpanded(false);
               setSearchQuery('');
             }}
-            aria-label="검색 닫기"
+            aria-label={t('recommend.trendy.closeSearch')}
           >
             <CloseIcon width={20} height={20} />
           </CloseButton>
@@ -113,10 +115,10 @@ const TrendySection = () => {
       <TagContainer>
         <Chip
           key="all"
-          text={ALL_NEWSLETTERS}
+          text={t('recommend.trendy.all')}
           selected={selectedCategory === ALL_NEWSLETTERS}
           onSelect={() => setSelectedCategory(ALL_NEWSLETTERS)}
-          aria-label={`${ALL_NEWSLETTERS} 카테고리`}
+          aria-label={t('recommend.trendy.allCategoryLabel')}
         />
         {categories.map(({ id, name }) => (
           <Chip
@@ -124,14 +126,19 @@ const TrendySection = () => {
             text={name}
             selected={selectedCategory === name}
             onSelect={() => setSelectedCategory(name)}
-            aria-label={`${name} 필터링`}
+            aria-label={t('recommend.trendy.categoryFilterLabel', { name })}
           />
         ))}
       </TagContainer>
       <TrendyGrid
         device={device}
         aria-live="polite"
-        aria-label={`${selectedCategory} 카테고리 뉴스레터 목록`}
+        aria-label={t('recommend.trendy.listLabel', {
+          category:
+            selectedCategory === ALL_NEWSLETTERS
+              ? t('recommend.trendy.all')
+              : selectedCategory,
+        })}
         hasContent={!!(filteredNewsletters && filteredNewsletters.length > 0)}
       >
         {isLoading ? (

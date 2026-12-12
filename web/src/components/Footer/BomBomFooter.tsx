@@ -1,5 +1,6 @@
 import { Flex, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import type { Device } from '@bombom/shared/ui-web';
 import InstagramIcon from '#/assets/svg/instagram.svg';
 import YoutubeIcon from '#/assets/svg/youtube.svg';
@@ -7,6 +8,7 @@ import YoutubeIcon from '#/assets/svg/youtube.svg';
 const TEAM_EMAIL = 'attractionmanager@gmail.com';
 
 const BomBomFooter = () => {
+  const { t } = useTranslation();
   const device = useDevice();
 
   if (device === 'mobile') return null;
@@ -16,7 +18,7 @@ const BomBomFooter = () => {
       <FooterWrapper device={device}>
         <Flex gap={8} direction="column">
           <LogoText>봄봄</LogoText>
-          <Description>읽고 남기고 쌓는 뉴스레터 리딩 플랫폼</Description>
+          <Description>{t('header.footer.description')}</Description>
         </Flex>
 
         <Flex gap={16} direction="column" align="flex-end">
@@ -26,7 +28,7 @@ const BomBomFooter = () => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              개인정보 처리방침
+              {t('header.footer.privacyPolicy')}
             </PolicyLink>
           </PolicyLinkWrapper>
           <Flex gap={24} align="center" justify="center">
@@ -48,7 +50,7 @@ const BomBomFooter = () => {
             </SocialLink>
           </Flex>
           <ContactLink href={`mailto:${TEAM_EMAIL}`}>
-            팀 문의: {TEAM_EMAIL}
+            {t('header.footer.contact', { email: TEAM_EMAIL })}
           </ContactLink>
           <Copyright>© 2026 BOMBOM. ALL RIGHTS RESERVED.</Copyright>
         </Flex>

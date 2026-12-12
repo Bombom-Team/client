@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { trackReadingActivityInteraction } from '../../utils/trackReadingActivity';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import { useClickOutsideRef } from '@/hooks/useClickOutsideRef';
@@ -10,16 +11,12 @@ import HelpIcon from '#/assets/svg/help.svg';
 
 const TOOLTIP_ID = 'streak-rule-tooltip';
 const CLOSE_DELAY_MS = 150;
-const STREAK_RULES = [
-  '주말·공휴일은 안 읽어도 연속 기록이 끊기지 않아요',
-  '뉴스레터가 오지 않은 평일도 연속 기록이 끊기지 않아요',
-  '평일에 못 읽으면 보호막 1개가 자동으로 쓰여 연속 기록이 이어져요',
-  '보호막이 없으면 연속 기록이 끊겨요',
-] as const;
+const STREAK_RULES = ['weekend', 'noNewsletter', 'shield', 'noShield'] as const;
 
 // 보관함 사용량 안내(StorageUsageBar)와 같은 방식으로 연다.
 // 마우스는 올리면, 터치는 탭하면, 키보드는 포커스하면 열고, 바깥 클릭·Esc·포커스 이동으로 닫는다.
 const StreakRuleHelp = () => {
+  const { t } = useTranslation();
   const [isOpened, setIsOpened] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -76,7 +73,7 @@ const StreakRuleHelp = () => {
       <HelpButton
         ref={buttonRef}
         type="button"
-        aria-label="연속 읽기 규칙"
+        aria-label={t('my.activity.streakRules.label')}
         aria-describedby={isOpened ? TOOLTIP_ID : undefined}
         onClick={handleClick}
         onPointerEnter={handlePointerEnter}
@@ -96,7 +93,9 @@ const StreakRuleHelp = () => {
       >
         <RuleList>
           {STREAK_RULES.map((rule) => (
-            <RuleItem key={rule}>{rule}</RuleItem>
+            <RuleItem key={rule}>
+              {t(`my.activity.streakRules.${rule}`)}
+            </RuleItem>
           ))}
         </RuleList>
       </Tooltip>

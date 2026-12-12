@@ -3,6 +3,7 @@ import { myPageQueries } from '@bombom/shared/apis/mypage';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
+import { Trans, useTranslation } from 'react-i18next';
 import RankHistoryNotice from './RankHistoryNotice';
 import StreakRuleHelp from './StreakRuleHelp';
 import {
@@ -18,7 +19,10 @@ import {
   toMonthKey,
 } from '../../utils/viewMonth';
 import Skeleton from '@/components/Skeleton/Skeleton';
+import { useLocale } from '@/libs/i18n/useLocale';
+import { formatMonthLabel } from '@/utils/date';
 import type { ViewMonth } from '../../types/viewMonth';
+import type { TFunction } from 'i18next';
 import CrownIcon from '#/assets/svg/crown.svg';
 import StreakIcon from '#/assets/svg/streak.svg';
 
@@ -38,28 +42,36 @@ const getComparison = (
   readCount: number,
   previousReadCount: number,
   isCurrentMonth: boolean,
-  previousMonth: ViewMonth,
+  previousMonthLabel: string,
+  t: TFunction,
 ): Comparison => {
   const difference = readCount - previousReadCount;
-  // 9월을 볼 때 "지난달"은 오늘 기준 지난달로 읽힐 수 있어 지난 달들은 월을 적는다.
-  const previousLabel = isCurrentMonth
-    ? '지난달 이맘때'
-    : `${previousMonth.month}월`;
 
   if (difference === 0) {
     return {
       tone: 'same',
-      text: `${previousLabel}${isCurrentMonth ? '와' : '과'} 같아요`,
+      text: isCurrentMonth
+        ? t('my.activity.summary.sameAsLastMonthToDate')
+        : t('my.activity.summary.sameAsMonth', { month: previousMonthLabel }),
     };
   }
 
+  // 9월을 볼 때 "지난달"은 오늘 기준 지난달로 읽힐 수 있어 지난 달들은 월을 적는다.
   return {
     tone: difference > 0 ? 'up' : 'down',
-    text: `${previousLabel}보다 ${difference > 0 ? '+' : '−'}${Math.abs(difference)}개`,
+    text: t('my.activity.summary.comparedTo', {
+      label: isCurrentMonth
+        ? t('my.activity.summary.lastMonthToDate')
+        : previousMonthLabel,
+      sign: difference > 0 ? '+' : '−',
+      count: Math.abs(difference),
+    }),
   };
 };
 
 const ReadingSummary = ({ viewMonth }: ReadingSummaryProps) => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const { year, month } = viewMonth;
@@ -99,27 +111,34 @@ const ReadingSummary = ({ viewMonth }: ReadingSummaryProps) => {
           dashboard.readArticleCount,
           previousReadCount,
           isCurrentMonth,
-          previousMonth,
+          formatMonthLabel(previousMonth.month, locale),
+          t,
         )
       : null;
 
   const readingRank = rankByMonth[monthKey]?.reading;
   const streakRank = rankByMonth[monthKey]?.streak;
 
-  let readingRankDescription = readingRank ? '최종 순위' : '순위 기록 없음';
+  let readingRankDescription: string = readingRank
+    ? t('my.activity.summary.finalRank')
+    : t('my.activity.summary.noRank');
   if (isCurrentMonth && myReadingRank) {
     // 1위는 앞 순위가 없어 차이가 0으로 내려온다.
     readingRankDescription =
       myReadingRank.rank === 1
-        ? '1위를 지키는 중'
-        : `다음 순위까지 ${myReadingRank.nextRankDifference}개`;
+        ? t('my.activity.summary.keepingFirst')
+        : t('my.activity.summary.toNextRank', {
+            count: myReadingRank.nextRankDifference,
+          });
   }
 
-  let streakRankDescription = streakRank
-    ? `월말 ${streakRank.value}일 연속`
-    : '순위 기록 없음';
+  let streakRankDescription: string = streakRank
+    ? t('my.activity.summary.monthEndStreak', { days: streakRank.value })
+    : t('my.activity.summary.noRank');
   if (isCurrentMonth && myStreakRank) {
-    streakRankDescription = `${myStreakRank.dayCount}일째 연속`;
+    streakRankDescription = t('my.activity.summary.currentStreak', {
+      days: myStreakRank.dayCount,
+    });
   }
 
   return (
@@ -127,11 +146,17 @@ const ReadingSummary = ({ viewMonth }: ReadingSummaryProps) => {
       <Headline>
         {dashboard && (
           <ReadCount>
-            <Highlight>{dashboard.readArticleCount}개</Highlight> 읽었어요
+            <Trans
+              i18nKey="my.activity.summary.readCount"
+              values={{ count: dashboard.readArticleCount }}
+              components={{ highlight: <Highlight /> }}
+            />
           </ReadCount>
         )}
         {!dashboard && isDashboardError && (
-          <ErrorMessage>읽은 수를 불러오지 못했어요.</ErrorMessage>
+          <ErrorMessage>
+            {t('my.activity.summary.readCountFailed')}
+          </ErrorMessage>
         )}
         {!dashboard && !isDashboardError && (
           <Skeleton width="160px" height="30px" />
@@ -154,20 +179,26 @@ const ReadingSummary = ({ viewMonth }: ReadingSummaryProps) => {
             <RankItem>
               <RankLabel>
                 <CrownIcon width={16} height={16} aria-hidden="true" />
-                다독왕
+                {t('my.activity.summary.readingKing')}
               </RankLabel>
               <RankValue>
-                {readingRank ? `${readingRank.rank}위` : '-'}
+                {readingRank
+                  ? t('my.activity.summary.rank', { rank: readingRank.rank })
+                  : '-'}
               </RankValue>
               <RankDescription>{readingRankDescription}</RankDescription>
             </RankItem>
             <RankItem hasDivider>
               <RankLabel>
                 <StreakIcon width={16} height={16} aria-hidden="true" />
-                연속왕
+                {t('my.activity.summary.streakKing')}
                 <StreakRuleHelp />
               </RankLabel>
-              <RankValue>{streakRank ? `${streakRank.rank}위` : '-'}</RankValue>
+              <RankValue>
+                {streakRank
+                  ? t('my.activity.summary.rank', { rank: streakRank.rank })
+                  : '-'}
+              </RankValue>
               <RankDescription>{streakRankDescription}</RankDescription>
             </RankItem>
           </>

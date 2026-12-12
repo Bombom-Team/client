@@ -1,10 +1,10 @@
 import { toast } from '@bombom/shared/ui-web';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import GuideArticleContent from './GuideArticleContent';
 import { useFloatingToolbarSelection } from '@/pages/detail/components/ArticleBody/useFloatingToolbarSelection';
 import FloatingToolbar from '@/pages/detail/components/FloatingToolbar/FloatingToolbar';
 import MemoPanel from '@/pages/detail/components/MemoPanel/MemoPanel';
-import { HIGHLIGHT_UNAVAILABLE_MESSAGE } from '@/pages/detail/constants/highlight';
 import { useArticleContentFontScale } from '@/pages/detail/hooks/useArticleContentFontScale';
 import { useFloatingToolbarState } from '@/pages/detail/hooks/useFloatingToolbarState';
 import { useHighlightHoverEffect } from '@/pages/detail/hooks/useHighlightHoverEffect';
@@ -24,6 +24,7 @@ const GuideArticleBody = ({
   articleId,
   fontSizePercentage,
 }: ArticleBodyProps) => {
+  const { t } = useTranslation();
   const contentRef = useRef<HTMLDivElement>(null);
   const previousFontSizePercentageRef = useRef(fontSizePercentage);
   const {
@@ -56,7 +57,7 @@ const GuideArticleBody = ({
     window.getSelection()?.removeAllRanges();
 
     if (!highlightData) {
-      toast.error(HIGHLIGHT_UNAVAILABLE_MESSAGE);
+      toast.error(t('detail.highlight.unavailable'));
       return false;
     }
 

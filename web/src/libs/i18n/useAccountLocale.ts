@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { useEffect } from 'react';
+import { accountLocaleStorage } from './accountLocaleStorage';
 import { DEFAULT_LOCALE } from './locale';
 import { ENV } from '@/apis/env';
 import type { GetUserProfileResponse } from '@/apis/members/members.api';
@@ -12,6 +13,9 @@ export const useAccountLocale = (userProfile?: GetUserProfileResponse) => {
 
   useEffect(() => {
     if (ENV.enableI18n !== 'true' || !isLoggedIn) return;
+
+    // 다음 시작 때 프로필 응답 전에도 계정 언어로 그리도록 저장한다
+    accountLocaleStorage.set(accountLocale);
     if (i18n.language === accountLocale) return;
 
     i18n.changeLanguage(accountLocale);

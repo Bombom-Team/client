@@ -1,10 +1,12 @@
 import { Flex, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import RequestNewsletterButton from './RequestNewsletterButton';
 import type { Device } from '@bombom/shared/ui-web';
 import EmptySearchIcon from '#/assets/svg/empty-search.svg';
 
 const EmptyNewsletter = () => {
+  const { t } = useTranslation();
   const device = useDevice();
 
   return (
@@ -17,8 +19,8 @@ const EmptyNewsletter = () => {
       </EmptySearchIconWrapper>
 
       <Flex direction="column" align="center" gap={8}>
-        <EmptyTitle>검색 결과가 없어요</EmptyTitle>
-        <Description>다른 검색어나 카테고리를 시도해보세요.</Description>
+        <EmptyTitle>{t('recommend.trendy.emptyTitle')}</EmptyTitle>
+        <Description>{t('recommend.trendy.emptyDescription')}</Description>
       </Flex>
 
       <RequestNewsletterButton />

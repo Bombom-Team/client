@@ -1,4 +1,5 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import LeaderboardItem from './LeaderboardItem';
 import MonthlyMyRank from './MonthlyMyRank';
 import ReadingActivityLink from './ReadingActivityLink';
@@ -10,6 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { chunk } from '@/utils/array';
 
 const MonthlyRankingContent = () => {
+  const { t } = useTranslation();
   const { isLoggedIn } = useAuth();
   const { data: monthlyReadingRank } = useSuspenseQuery(
     queries.monthlyReadingRank({ limit: RANKING.maxRank }),
@@ -31,14 +33,18 @@ const MonthlyRankingContent = () => {
                 <Carousel.Slide key={`slide-${leaderboardIndex}`}>
                   <LeaderboardList
                     role="list"
-                    aria-label={`이달의 독서왕 순위 ${leaderboardIndex + 1}페이지`}
+                    aria-label={t('recommend.leaderboard.monthlyPageLabel', {
+                      page: leaderboardIndex + 1,
+                    })}
                   >
                     {leaderboard.map((item, index) => (
                       <LeaderboardItem
                         key={`rank-${index}` + item.nickname}
                         rank={item.rank}
                         name={item.nickname}
-                        readCount={item.monthlyReadCount}
+                        countText={t('recommend.leaderboard.readCount', {
+                          count: item.monthlyReadCount,
+                        })}
                         badges={item.badges}
                       />
                     ))}

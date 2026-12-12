@@ -1,5 +1,6 @@
 import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
 import { patchArticleRead } from '@/apis/articles/articles.api';
 import {
   syncReadArticleUnreadOnlyStorageCaches,
@@ -24,7 +25,7 @@ const useArticleAsReadMutation = ({
     onSuccess: (data) => {
       // 너무 빠른 읽기로 읽기 카운트가 적립되지 않은 경우 천천히 읽기를 안내한다.
       if (data?.readCountTokenConsumed === false) {
-        toast.info('너무 빠르게 읽으면 읽기 활동에 반영되지 않아요');
+        toast.info(t('detail.readTooFast'));
       }
 
       if (data?.readCountTokenConsumed === true) {

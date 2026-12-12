@@ -1,5 +1,6 @@
 import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
 import { patchNotificationSetting } from '@/apis/notification/notification.api';
 import { queries } from '@/apis/queries';
 
@@ -27,9 +28,7 @@ const useCategoryNotificationMutation = ({
       });
     },
     onError: (_, { category }) => {
-      toast.error(
-        `${category} 알림 설정 변경에 실패했습니다. 다시 시도해주세요.`,
-      );
+      toast.error(t('my.notification.categoryUpdateFailed', { category }));
     },
   });
 };

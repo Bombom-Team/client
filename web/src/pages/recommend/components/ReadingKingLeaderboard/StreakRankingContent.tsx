@@ -1,4 +1,5 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import LeaderboardItem from './LeaderboardItem';
 import ReadingActivityLink from './ReadingActivityLink';
 import { RANKING } from './ReadingKingLeaderboard.constants';
@@ -10,6 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { chunk } from '@/utils/array';
 
 const StreakRankingContent = () => {
+  const { t } = useTranslation();
   const { isLoggedIn } = useAuth();
   const { data: streakReadingRank } = useSuspenseQuery(
     queries.streakReadingRank({ limit: RANKING.maxRank }),
@@ -31,15 +33,18 @@ const StreakRankingContent = () => {
                 <Carousel.Slide key={`slide-${leaderboardIndex}`}>
                   <LeaderboardList
                     role="list"
-                    aria-label={`연속 독서왕 순위 ${leaderboardIndex + 1}페이지`}
+                    aria-label={t('recommend.leaderboard.streakPageLabel', {
+                      page: leaderboardIndex + 1,
+                    })}
                   >
                     {leaderboard.map((item, index) => (
                       <LeaderboardItem
                         key={`rank-${index}` + item.nickname}
                         rank={item.rank}
                         name={item.nickname}
-                        readCount={item.dayCount}
-                        readCountLabel="일 연속"
+                        countText={t('recommend.leaderboard.streakDays', {
+                          count: item.dayCount,
+                        })}
                         badges={item.badges}
                       />
                     ))}

@@ -1,6 +1,7 @@
 import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import NewsletterSubscribeGuide from './components/NewsletterSubscribeGuide';
 import PreviousArticles from './components/PreviousArticles';
 import SimilarNewslettersSection from './components/SimilarNewslettersSection';
@@ -24,6 +25,7 @@ interface NewsletterDetailDesktopProps {
 const NewsletterDetailDesktop = ({
   newsletterId,
 }: NewsletterDetailDesktopProps) => {
+  const { t } = useTranslation();
   const language = useLocale();
   const { data: newsletterDetail } = useSuspenseQuery(
     queries.newsletterDetail({ id: newsletterId, language }),
@@ -56,7 +58,7 @@ const NewsletterDetailDesktop = ({
     <Layout>
       <Main>
         <VisuallyHidden aria-label={newsletterSummary}>
-          뉴스레터 정보
+          {t('newsletterDetail.info')}
         </VisuallyHidden>
         <HeroSection>
           <InfoWrapper aria-hidden="true">
@@ -66,7 +68,7 @@ const NewsletterDetailDesktop = ({
                 <NewsletterTitle>{newsletterDetail.name}</NewsletterTitle>
                 <DetailLink
                   onClick={openMainSite}
-                  aria-description="클릭 시 뉴스레터 공식 페이지로 이동합니다."
+                  aria-description={t('newsletterDetail.mainSiteDescription')}
                 >
                   <StyledHomeIcon aria-hidden="true" />
                 </DetailLink>
@@ -74,7 +76,11 @@ const NewsletterDetailDesktop = ({
 
               <NewsletterInfo>
                 <StyledBadge text={newsletterDetail.category} />
-                <IssueCycle>{`${newsletterDetail.issueCycle} 발행`}</IssueCycle>
+                <IssueCycle>
+                  {t('newsletterDetail.issueCycle', {
+                    issueCycle: newsletterDetail.issueCycle,
+                  })}
+                </IssueCycle>
               </NewsletterInfo>
             </InfoBox>
           </InfoWrapper>
@@ -95,14 +101,16 @@ const NewsletterDetailDesktop = ({
         </HeroSection>
 
         <Section>
-          <SectionHeading>뉴스레터 소개</SectionHeading>
+          <SectionHeading>{t('newsletterDetail.introduction')}</SectionHeading>
           <Description>{newsletterDetail.description}</Description>
         </Section>
 
         <SectionDivider />
 
         <Section>
-          <SectionHeading>지난 뉴스레터</SectionHeading>
+          <SectionHeading>
+            {t('newsletterDetail.previousNewsletters')}
+          </SectionHeading>
           <PreviousArticles
             previousArticles={previousArticles}
             newsletterName={newsletterDetail.name}

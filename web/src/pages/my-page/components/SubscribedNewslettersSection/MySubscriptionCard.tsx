@@ -1,6 +1,7 @@
 import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import { openExternalLink } from '@/utils/externalLink';
 import type { SubscribedNewsletterResponse } from '@/apis/members/members.api';
@@ -16,6 +17,7 @@ const MySubscriptionCard = ({
   onUnsubscribeRequest,
   onRemoveRequest,
 }: MySubscriptionCardProps) => {
+  const { t } = useTranslation();
   const [isUrlVisited, setIsUrlVisited] = useState(false);
 
   const handleExternalLinkClick = () => {
@@ -30,7 +32,7 @@ const MySubscriptionCard = ({
       case 'UNSUBSCRIBING':
         return (
           <ActionButton variant="filled" disabled>
-            취소 중...
+            {t('my.subscriptions.unsubscribing')}
           </ActionButton>
         );
 
@@ -38,7 +40,7 @@ const MySubscriptionCard = ({
         if (!isUrlVisited) {
           return (
             <ActionButton variant="filled" onClick={handleExternalLinkClick}>
-              직접 취소하러 가기
+              {t('my.subscriptions.unsubscribeManually')}
             </ActionButton>
           );
         }
@@ -47,7 +49,7 @@ const MySubscriptionCard = ({
             variant="filled"
             onClick={() => onRemoveRequest(newsletter.subscriptionId)}
           >
-            취소되었습니다 (목록 제거)
+            {t('my.subscriptions.removeFromList')}
           </ActionButton>
         );
 
@@ -57,7 +59,7 @@ const MySubscriptionCard = ({
         if (!newsletter.unsubscribeUrl) {
           return (
             <UnsubscribeInfoText>
-              구독 취소를 지원하지 않아요
+              {t('my.subscriptions.unsubscribeUnsupported')}
             </UnsubscribeInfoText>
           );
         }
@@ -67,7 +69,7 @@ const MySubscriptionCard = ({
             variant="filled"
             onClick={() => onUnsubscribeRequest(newsletter.subscriptionId)}
           >
-            구독 취소
+            {t('my.subscriptions.unsubscribe')}
           </ActionButton>
         );
     }

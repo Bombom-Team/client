@@ -2,6 +2,7 @@ import { theme } from '@bombom/shared/theme';
 import { ChevronIcon, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMemoPanelViewport } from '../../hooks/useMemoPanelViewport';
 import EditableMemoCard from '../MemoCard/EditableMemoCard';
 import type { Highlight } from '../../types/highlight';
@@ -25,6 +26,7 @@ const MemoPanel = ({
   onCloseButtonClick,
   onToggleButtonClick,
 }: MemoPanelProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
   const notesId = useId();
@@ -37,7 +39,9 @@ const MemoPanel = ({
         opened={opened}
         isPC={isPC}
         onClick={onToggleButtonClick}
-        aria-label={opened ? '읽기 노트 접기' : '읽기 노트 펼치기'}
+        aria-label={
+          opened ? t('detail.memo.collapse') : t('detail.memo.expand')
+        }
         aria-expanded={opened}
         aria-controls={notesId}
       >
@@ -59,12 +63,17 @@ const MemoPanel = ({
             />
           </IconWrapper>
           <HeaderTitleBox>
-            <HeaderTitleText>읽기 노트</HeaderTitleText>
-            <HeaderTitleCaption>{memos.length}개의 메모</HeaderTitleCaption>
+            <HeaderTitleText>{t('detail.memo.panelTitle')}</HeaderTitleText>
+            <HeaderTitleCaption>
+              {t('detail.memo.panelCount', { count: memos.length })}
+            </HeaderTitleCaption>
           </HeaderTitleBox>
         </HeaderLeft>
 
-        <CloseButton onClick={onCloseButtonClick} aria-label="읽기 노트 닫기">
+        <CloseButton
+          onClick={onCloseButtonClick}
+          aria-label={t('detail.memo.close')}
+        >
           <CloseIcon fill={theme.colors.black} />
         </CloseButton>
       </Header>
@@ -79,9 +88,11 @@ const MemoPanel = ({
                 fill={theme.colors.primaryBomBom}
               />
             </EmptyIconWrapper>
-            <HeaderTitleText>아직 메모가 없어요</HeaderTitleText>
+            <HeaderTitleText>
+              {t('detail.memo.panelEmptyTitle')}
+            </HeaderTitleText>
             <HeaderTitleCaption>
-              중요한 내용을 메모로 기록해보세요
+              {t('detail.memo.panelEmptyDescription')}
             </HeaderTitleCaption>
           </EmptyWrapper>
         ) : (

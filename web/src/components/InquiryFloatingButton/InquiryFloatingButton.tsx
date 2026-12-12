@@ -5,14 +5,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useMatchRoute } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import InquiryChatPanel from './InquiryChatPanel';
 import { queries } from '@/apis/queries';
 import type { InquiryPanelView } from '@/types/inquiry';
 import ChatBubbleDotsIcon from '#/assets/svg/chat-bubble-dots.svg';
 import CloseIcon from '#/assets/svg/close.svg';
 
-const BUTTON_LABEL = '1:1 채팅 문의';
-const UNREAD_LABEL = '1:1 채팅 문의 (읽지 않은 문의 있음)';
 const CLOSE_LABEL = '문의 창 닫기';
 const PANEL_ID = 'inquiry-chat-panel';
 const UNREAD_NOTICE = '문의 답변이 도착했어요!';
@@ -23,6 +22,7 @@ const NOTICE_DURATION = 5000;
  * 모바일은 하단 네비게이션과 겹치고 헤더 진입점이 이미 가까워 노출하지 않는다.
  */
 const InquiryFloatingButton = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const matchRoute = useMatchRoute();
   const { data: unreadStatus } = useQuery(queries.inquiryUnreadStatus());
@@ -92,7 +92,9 @@ const InquiryFloatingButton = () => {
   }
 
   const isPanelExpanded = isPanelOpen && !isPanelClosing;
-  const buttonLabel = hasUnread ? UNREAD_LABEL : BUTTON_LABEL;
+  const buttonLabel = hasUnread
+    ? t('header.inquiryUnread')
+    : t('header.inquiry');
 
   const handleCloseNotice = () => {
     setIsNoticeOpen(false);

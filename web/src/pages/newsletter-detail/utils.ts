@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { MAILY_DOMAIN, STIBEE_DOMAIN } from './constants';
 import { copyToClipboard } from '@/utils/copy';
 import { openExternalLink } from '@/utils/externalLink';
@@ -39,7 +40,7 @@ export const openSubscribeLink = (
 
   if (!isStibee(link) && !isMaily(link)) {
     copyToClipboard(userProfile.email);
-    alert('이메일이 복사되었습니다. 이 이메일로 뉴스레터를 구독해주세요.');
+    alert(t('newsletterDetail.emailCopiedAlert'));
   }
 
   const subscribeUrl = buildSubscribeUrl(link, userProfile);

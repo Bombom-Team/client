@@ -1,6 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import ActivityBlock from './ActivityBlock';
 import RankHistoryNotice from './RankHistoryNotice';
 import { TREND_MONTH_COUNT } from '../../constants/readingActivity';
@@ -12,7 +13,9 @@ import {
   shiftViewMonth,
   toMonthKey,
 } from '../../utils/viewMonth';
+import { useLocale } from '@/libs/i18n/useLocale';
 import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
+import { formatMonthLabel } from '@/utils/date';
 import type { ViewMonth } from '../../types/viewMonth';
 
 type TrendMetric = 'reading' | 'streak';
@@ -21,6 +24,7 @@ interface ReadingTrendProps {
   viewMonth: ViewMonth;
 }
 
+// 분석 이벤트 이름에만 쓴다. 화면 문구는 번역 파일(my.activity.trend.metrics)에 있다.
 const METRIC_LABEL: Record<TrendMetric, string> = {
   reading: '다독왕',
   streak: '연속왕',
@@ -30,15 +34,6 @@ const METRICS: TrendMetric[] = ['reading', 'streak'];
 const RANK_LABEL_SPACE = 40;
 const RANK_BOTTOM_SPACE = 40;
 const POINT_GAP = 100;
-
-const formatValue = (metric: TrendMetric, value: number) => {
-  return metric === 'reading' ? `${value}개 읽음` : `${value}일 연속`;
-};
-
-// 그래프 라벨에는 짧게 쓴다. 화면 낭독기는 formatValue의 긴 문구로 읽는다.
-const formatShortValue = (metric: TrendMetric, value: number) => {
-  return metric === 'reading' ? `${value}개` : `${value}일`;
-};
 
 // 기록이 없는 달에서 선을 끊는다. 빈 달을 건너 양옆 달을 바로 이으면 없는 추세가 보이기 때문이다.
 const splitLineSegments = (points: (string | null)[]) => {
@@ -58,6 +53,19 @@ const splitLineSegments = (points: (string | null)[]) => {
 };
 
 const ReadingTrend = ({ viewMonth }: ReadingTrendProps) => {
+  const { t } = useTranslation();
+  const locale = useLocale();
+
+  const formatValue = (valueMetric: TrendMetric, value: number) =>
+    valueMetric === 'reading'
+      ? t('my.activity.trend.readCount', { count: value })
+      : t('my.activity.trend.streakDays', { count: value });
+
+  // 그래프 라벨에는 짧게 쓴다. 화면 낭독기는 formatValue의 긴 문구로 읽는다.
+  const formatShortValue = (valueMetric: TrendMetric, value: number) =>
+    valueMetric === 'reading'
+      ? t('my.activity.trend.readCountShort', { count: value })
+      : t('my.activity.trend.streakDaysShort', { count: value });
   const device = useDevice();
   const isPC = device === 'pc';
   const viewMonthKey = toMonthKey(viewMonth);
@@ -110,9 +118,12 @@ const ReadingTrend = ({ viewMonth }: ReadingTrendProps) => {
 
   return (
     <ActivityBlock
-      title="순위"
+      title={t('my.activity.trend.title')}
       action={
-        <MetricToggle role="group" aria-label="순위 기준">
+        <MetricToggle
+          role="group"
+          aria-label={t('my.activity.trend.metricLabel')}
+        >
           {METRICS.map((item) => (
             <MetricButton
               key={item}
@@ -128,7 +139,7 @@ const ReadingTrend = ({ viewMonth }: ReadingTrendProps) => {
                 setMetric(item);
               }}
             >
-              {METRIC_LABEL[item]}
+              {t(`my.activity.trend.metrics.${item}`)}
             </MetricButton>
           ))}
         </MetricToggle>
@@ -158,6 +169,7 @@ const ReadingTrend = ({ viewMonth }: ReadingTrendProps) => {
 
           {trends.map(({ monthKey, month, record }, index) => {
             const isHighlighted = monthKey === highlightedMonthKey;
+            const monthLabel = formatMonthLabel(month, locale);
             // 양옆보다 낮은 점(골짜기)은 라벨을 점 아래에 둔다. 위에 두면 양옆에서 올라오는 선이 라벨을 가로지른다.
             const neighborRanks = [trends[index - 1], trends[index + 1]]
               .map((trend) => trend?.record?.rank)
@@ -171,8 +183,12 @@ const ReadingTrend = ({ viewMonth }: ReadingTrendProps) => {
               <MonthItem key={monthKey}>
                 <ScreenReaderText>
                   {record
-                    ? `${month}월, ${record.rank}위, ${formatValue(metric, record.value)}`
-                    : `${month}월, 기록 없음`}
+                    ? t('my.activity.trend.record', {
+                        month: monthLabel,
+                        rank: record.rank,
+                        value: formatValue(metric, record.value),
+                      })
+                    : t('my.activity.trend.noRecord', { month: monthLabel })}
                 </ScreenReaderText>
                 <RankTrack trackHeight={rankTrackHeight} aria-hidden="true">
                   {record && (
@@ -183,14 +199,14 @@ const ReadingTrend = ({ viewMonth }: ReadingTrendProps) => {
                           {formatShortValue(metric, record.value)}
                         </ValueText>
                         <RankChip isHighlighted={isHighlighted}>
-                          {record.rank}위
+                          {t('my.activity.trend.rank', { rank: record.rank })}
                         </RankChip>
                       </PointLabel>
                     </RankPoint>
                   )}
                 </RankTrack>
                 <MonthLabel isHighlighted={isHighlighted} aria-hidden="true">
-                  {month}월
+                  {monthLabel}
                 </MonthLabel>
               </MonthItem>
             );
