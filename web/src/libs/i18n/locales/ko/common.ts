@@ -1,3 +1,4 @@
+import { KO_CHALLENGE } from './challenge';
 import { KO_DETAIL } from './detail';
 import { KO_HEADER } from './header';
 import { KO_LOGIN } from './login';
@@ -11,6 +12,7 @@ import { KO_TODAY } from './today';
 import { KO_USER_INFO } from './userInfo';
 
 export const KO_COMMON = {
+  challenge: KO_CHALLENGE,
   detail: KO_DETAIL,
   header: KO_HEADER,
   login: KO_LOGIN,
