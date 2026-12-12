@@ -18,7 +18,7 @@ AI가 읽는 문서의 원본은 모두 `.ai/`에 둡니다. 이 문서에 적�
 | `.ai/RULES.md` | 진입점, workspace 선택, AI 행동 규칙(이 문서) |
 | `.ai/CONVENTIONS.md` | 코드 컨벤션 |
 | `.ai/workspaces/{workspace}.md` | workspace별 경로·명령·생성 규칙 |
-| `.ai/review/` | PR 리뷰 정책(`REVIEW.md`), 알려진 오탐(`false-positives.md`), 팀 안내(`README.md`) |
+| `.ai/review/` | PR 리뷰 정책(`REVIEW.md`), 알려진 오탐(`false-positives.md`), 팀 안내(`README.md`), 자동 리뷰어 지침(`reviewers/`) |
 | `.ai/skills/` | skill |
 | `.ai/subagents/` | sub-agent 정의 |
 
