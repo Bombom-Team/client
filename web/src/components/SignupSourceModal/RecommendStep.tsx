@@ -2,6 +2,7 @@ import { Button, ChevronIcon } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import RecommendItem from './RecommendItem';
 import { queries } from '@/apis/queries';
 import Skeleton from '@/components/Skeleton/Skeleton';
@@ -30,6 +31,7 @@ interface RecommendStepProps {
 }
 
 const RecommendStep = ({ onFinish }: RecommendStepProps) => {
+  const { t } = useTranslation();
   const { userProfile } = useAuth();
   const { data, isPending, isError, refetch } = useQuery(
     queries.signupRecommendations(),
@@ -177,10 +179,13 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
 
   return (
     <Container>
-      <Title>첫 뉴스레터를 골라볼까요?</Title>
+      <Title>{t('signupSource.recommend.title')}</Title>
 
       {hasAnyRecommendation && (
-        <ChipRow role="tablist" aria-label="카테고리">
+        <ChipRow
+          role="tablist"
+          aria-label={t('signupSource.recommend.categoryLabel')}
+        >
           {categories.map((name) => (
             <CategoryChip
               key={name}
@@ -190,14 +195,19 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
               isSelected={category === name}
               onClick={() => handleCategoryClick(name)}
             >
-              {name}
+              {name === ALL_CATEGORY
+                ? t('signupSource.recommend.allCategory')
+                : name}
             </CategoryChip>
           ))}
         </ChipRow>
       )}
 
       {isPending && (
-        <LoadingList aria-busy="true" aria-label="추천 목록 불러오는 중">
+        <LoadingList
+          aria-busy="true"
+          aria-label={t('signupSource.recommend.loading')}
+        >
           {[0, 1, 2, 3].map((index) => (
             <Skeleton
               key={index}
@@ -211,9 +221,9 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
 
       {isLoadFailed && (
         <StatusBox role="alert">
-          <StatusText>추천 목록을 불러오지 못했어요.</StatusText>
+          <StatusText>{t('signupSource.recommend.loadFailed')}</StatusText>
           <RetryButton variant="outlined" onClick={() => refetch()}>
-            다시 불러오기
+            {t('signupSource.recommend.retry')}
           </RetryButton>
         </StatusBox>
       )}
@@ -222,8 +232,8 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
         <StatusBox>
           <StatusText>
             {hasAnyRecommendation
-              ? '이 카테고리에는 추천할 뉴스레터가 없어요.'
-              : '지금은 추천할 뉴스레터가 없어요.'}
+              ? t('signupSource.recommend.emptyCategory')
+              : t('signupSource.recommend.empty')}
           </StatusText>
         </StatusBox>
       )}
@@ -233,14 +243,17 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
           <ListHeader>
             <RankLabel>
               <strong>
-                {firstRank}~{lastRank}위
+                {t('signupSource.recommend.rankRange', {
+                  first: firstRank,
+                  last: lastRank,
+                })}
               </strong>{' '}
-              · 많이 읽는 순서
+              {t('signupSource.recommend.rankOrder')}
             </RankLabel>
             <ArrowGroup>
               <ArrowButton
                 type="button"
-                aria-label="이전 4개"
+                aria-label={t('signupSource.recommend.prevPage')}
                 disabled={pageIndex === 0}
                 onClick={() => goToPage(pageIndex - 1)}
               >
@@ -248,7 +261,7 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
               </ArrowButton>
               <ArrowButton
                 type="button"
-                aria-label="다음 4개"
+                aria-label={t('signupSource.recommend.nextPage')}
                 disabled={pageIndex >= pageCount - 1}
                 onClick={() => goToPage(pageIndex + 1)}
               >
@@ -305,10 +318,10 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
 
       <ActionGroup>
         <StartButton disabled={openedIds.length === 0} onClick={handleStart}>
-          구독 마치고 시작하기
+          {t('signupSource.recommend.start')}
         </StartButton>
         <SkipButton variant="transparent" onClick={handleSkip}>
-          건너뛰기
+          {t('signupSource.recommend.skip')}
         </SkipButton>
       </ActionGroup>
     </Container>

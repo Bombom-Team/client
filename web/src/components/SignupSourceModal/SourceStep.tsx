@@ -1,23 +1,24 @@
 import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import SourceIcon from './SourceIcon';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePostSignupSourceMutation } from '@/hooks/usePostSignupSourceMutation';
 import { trackSignupSourceEvent } from '@/utils/trackSignupSourceEvent';
 import type { SignupSource } from '@/apis/signupSource/signupSource.api';
 
-const SOURCE_OPTIONS: { source: SignupSource; label: string }[] = [
-  { source: 'INSTAGRAM', label: '인스타그램' },
-  { source: 'THREADS', label: '스레드' },
-  { source: 'X', label: 'X' },
-  { source: 'YOUTUBE', label: '유튜브' },
-  { source: 'SEARCH', label: '검색' },
-  { source: 'FRIEND', label: '지인 추천' },
-  { source: 'BLOG_CAFE', label: '블로그·카페' },
-  { source: 'NEWSLETTER', label: '다른 뉴스레터' },
-  { source: 'APP_STORE', label: '앱 마켓' },
-  { source: 'ETC', label: '기타' },
+const SOURCE_OPTIONS: SignupSource[] = [
+  'INSTAGRAM',
+  'THREADS',
+  'X',
+  'YOUTUBE',
+  'SEARCH',
+  'FRIEND',
+  'BLOG_CAFE',
+  'NEWSLETTER',
+  'APP_STORE',
+  'ETC',
 ];
 
 const DETAIL_MAX_LENGTH = 50;
@@ -27,6 +28,7 @@ interface SourceStepProps {
 }
 
 const SourceStep = ({ onSaved }: SourceStepProps) => {
+  const { t } = useTranslation();
   const { userProfile } = useAuth();
   const [selectedSource, setSelectedSource] = useState<SignupSource | null>(
     null,
@@ -63,21 +65,26 @@ const SourceStep = ({ onSaved }: SourceStepProps) => {
   return (
     <Container>
       <Title>
-        가입 완료!
+        {t('signupSource.source.completeTitle')}
         <br />
-        {userProfile?.nickname}님 이메일이 생겼어요
+        {t('signupSource.source.emailCreated', {
+          nickname: userProfile?.nickname ?? '',
+        })}
       </Title>
 
       <MailCard>
         <MailLabel>BOMBOM MAIL</MailLabel>
         <MailAddress>{userProfile?.email}</MailAddress>
-        <MailHint>구독한 뉴스레터가 모두 이 주소로 와요</MailHint>
+        <MailHint>{t('signupSource.source.mailHint')}</MailHint>
       </MailCard>
 
       <QuestionSection>
-        <Question>봄봄은 어디서 알게 되셨어요?</Question>
-        <OptionGrid role="radiogroup" aria-label="가입 경로">
-          {SOURCE_OPTIONS.map(({ source, label }) => {
+        <Question>{t('signupSource.source.question')}</Question>
+        <OptionGrid
+          role="radiogroup"
+          aria-label={t('signupSource.source.groupLabel')}
+        >
+          {SOURCE_OPTIONS.map((source) => {
             const isSelected = selectedSource === source;
             return (
               <OptionTile
@@ -91,7 +98,7 @@ const SourceStep = ({ onSaved }: SourceStepProps) => {
                 <IconBox isSelected={isSelected}>
                   <SourceIcon source={source} />
                 </IconBox>
-                {label}
+                {t(`signupSource.source.options.${source}`)}
               </OptionTile>
             );
           })}
@@ -102,14 +109,16 @@ const SourceStep = ({ onSaved }: SourceStepProps) => {
             value={detail}
             onChange={(e) => setDetail(e.target.value)}
             maxLength={DETAIL_MAX_LENGTH}
-            placeholder="어디서 봤는지 알려주세요"
-            aria-label="가입 경로 직접 입력"
+            placeholder={t('signupSource.source.detailPlaceholder')}
+            aria-label={t('signupSource.source.detailLabel')}
           />
         )}
       </QuestionSection>
 
       <NextButton disabled={!canSubmit} onClick={handleSubmit}>
-        {isPending ? '저장 중…' : '다음'}
+        {isPending
+          ? t('signupSource.source.saving')
+          : t('signupSource.source.next')}
       </NextButton>
     </Container>
   );

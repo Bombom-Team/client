@@ -8,6 +8,7 @@ import { KO_NEWSLETTER_DETAIL } from './newsletterDetail';
 import { KO_RECOMMEND } from './recommend';
 import { KO_SHARED } from './shared';
 import { KO_SIGNUP } from './signup';
+import { KO_SIGNUP_SOURCE } from './signupSource';
 import { KO_STORAGE } from './storage';
 import { KO_TODAY } from './today';
 import { KO_USER_INFO } from './userInfo';
@@ -23,6 +24,7 @@ export const KO_COMMON = {
   recommend: KO_RECOMMEND,
   shared: KO_SHARED,
   signup: KO_SIGNUP,
+  signupSource: KO_SIGNUP_SOURCE,
   storage: KO_STORAGE,
   today: KO_TODAY,
   userInfo: KO_USER_INFO,
