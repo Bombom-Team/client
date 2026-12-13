@@ -29,10 +29,16 @@ export default function PCMemoContent({
     data: highlightContent = [],
     isLoading,
     isLoadingError,
+    isRefetchError,
+    isFetching,
     refetch,
   } = useQuery(queries.memoArchive(newsletterId));
-  if (isLoadingError)
-    return <Button onClick={() => void refetch()}>메모를 다시 불러오기</Button>;
+  if (isLoadingError || (isRefetchError && !highlightContent.length))
+    return (
+      <Button disabled={isFetching} onClick={() => void refetch()}>
+        메모를 다시 불러오기
+      </Button>
+    );
   if (!isLoading && !highlightContent.length)
     return <EmptyLetterCard title="메모한 뉴스레터가 없어요" />;
 
@@ -66,6 +72,16 @@ export default function PCMemoContent({
           <ResultsInfo>총 {highlightContent.length}개의 메모</ResultsInfo>
         )}
       </SummaryBar>
+      {isRefetchError && (
+        <RefreshNotice>
+          <span role="status">
+            최신 메모를 불러오지 못했어요. 이전 내용을 표시하고 있어요.
+          </span>
+          <Button disabled={isFetching} onClick={() => void refetch()}>
+            다시 시도
+          </Button>
+        </RefreshNotice>
+      )}
 
       {!isLoading && (
         <Workspace isMobile={isMobile}>
@@ -192,6 +208,16 @@ export default function PCMemoContent({
   );
 }
 
+const RefreshNotice = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t5Regular};
+`;
+
 const SummaryBar = styled.div`
   width: 100%;
   margin-bottom: 24px;
@@ -242,7 +268,7 @@ const SourceIcon = styled.i`
 `;
 const Choice = styled.button`
   grid-template-columns: 20px minmax(0, 1fr);
-  small { grid-column: 2; align-self: center; color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t3Regular}; font-weight: 600; }
+  small { grid-column: 2; align-self: center; color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t3SemiBold}; }
   strong, span { grid-column: 1 / -1; }
   display: grid;
   gap: 8px;
