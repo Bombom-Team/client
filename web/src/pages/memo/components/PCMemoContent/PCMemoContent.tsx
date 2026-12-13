@@ -69,51 +69,49 @@ export default function PCMemoContent({
 
       {!isLoading && (
         <Workspace isMobile={isMobile}>
-          {(!isMobile || !selected) && (
-            <List>
-              <Search
-                type="search"
-                name="memo-search"
-                autoComplete="off"
-                aria-label="아티클 제목, 메모, 하이라이트 검색"
-                placeholder="제목·메모·하이라이트 검색"
-                value={keyword}
-                onChange={(event) => {
-                  search(event.target.value);
-                  select(null);
-                  onPageChange(0);
-                }}
-              />
-              <ul aria-label="메모 목록">
-                {visible.map((item) => (
-                  <li key={item.id}>
-                    <Choice
-                      type="button"
-                      aria-pressed={active?.id === item.id}
-                      onClick={() => select(item.id)}
-                    >
-                      <strong>{item.articleTitle || '제목 없음'}</strong>
-                      <span>{item.memo?.trim() || item.text}</span>
-                      <SourceIcon aria-hidden="true">
-                        {item.newsletterImageUrl ? (
-                          <img
-                            src={item.newsletterImageUrl}
-                            alt=""
-                            width={20}
-                            height={20}
-                          />
-                        ) : (
-                          item.newsletterName?.slice(0, 1) || '✉'
-                        )}
-                      </SourceIcon>
-                      <small>{item.newsletterName || '뉴스레터'}</small>
-                    </Choice>
-                  </li>
-                ))}
-              </ul>
-              {!visible.length && <p>검색 결과가 없어요.</p>}
-            </List>
-          )}
+          <List hidden={isMobile && Boolean(selected)}>
+            <Search
+              type="search"
+              name="memo-search"
+              autoComplete="off"
+              aria-label="아티클 제목, 메모, 하이라이트 검색"
+              placeholder="제목·메모·하이라이트 검색"
+              value={keyword}
+              onChange={(event) => {
+                search(event.target.value);
+                select(null);
+                onPageChange(0);
+              }}
+            />
+            <ul aria-label="메모 목록">
+              {visible.map((item) => (
+                <li key={item.id}>
+                  <Choice
+                    type="button"
+                    aria-pressed={active?.id === item.id}
+                    onClick={() => select(item.id)}
+                  >
+                    <strong>{item.articleTitle || '제목 없음'}</strong>
+                    <span>{item.memo?.trim() || item.text}</span>
+                    <SourceIcon aria-hidden="true">
+                      {item.newsletterImageUrl ? (
+                        <img
+                          src={item.newsletterImageUrl}
+                          alt=""
+                          width={20}
+                          height={20}
+                        />
+                      ) : (
+                        item.newsletterName?.slice(0, 1) || '✉'
+                      )}
+                    </SourceIcon>
+                    <small>{item.newsletterName || '뉴스레터'}</small>
+                  </Choice>
+                </li>
+              ))}
+            </ul>
+            {!visible.length && <p>검색 결과가 없어요.</p>}
+          </List>
           {article && (!isMobile || selected) && (
             <Paper>
               {isMobile && (
