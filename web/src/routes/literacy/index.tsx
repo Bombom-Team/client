@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { queries } from '@/apis/queries';
 import { useIsLiteracyQuizAvailable } from '@/hooks/useIsLiteracyQuizAvailable';
 import { classifyByUA } from '@/libs/googleAnalytics/useReferrerTracking';
+import { useIsAccountLocaleApplied } from '@/libs/i18n/useIsAccountLocaleApplied';
 import ExamSheet from '@/pages/literacy-quiz/components/ExamSheet';
 import LiteracyScreen from '@/pages/literacy-quiz/components/LiteracyScreen';
 import PcExamSheet from '@/pages/literacy-quiz/components/PcExamSheet';
@@ -93,8 +94,14 @@ export const Route = createFileRoute('/literacy/')({
 // 영어 화면에서는 배너를 숨겨도 공유 링크로 들어올 수 있어 홈으로 보낸다
 function LiteracyRoute() {
   const isLiteracyQuizAvailable = useIsLiteracyQuizAvailable();
+  const isAccountLocaleApplied = useIsAccountLocaleApplied();
 
-  if (!isLiteracyQuizAvailable) return <Navigate to="/" replace />;
+  if (!isLiteracyQuizAvailable) {
+    // 계정 언어가 한국어일 수 있어, 적용될 때까지 이동하지 않는다
+    if (!isAccountLocaleApplied) return null;
+
+    return <Navigate to="/" replace />;
+  }
 
   return <LiteracyPage />;
 }
