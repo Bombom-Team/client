@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { useRef, useState } from 'react';
-import { trackRankingItemClick } from '../../utils/rankingAnalytics';
 import Tooltip from '@/components/Tooltip/Tooltip';
+import { trackRankingItemClick } from '@/libs/googleAnalytics/rankingAnalytics';
 import ShieldOutlineIcon from '#/assets/svg/shield-outline.svg';
 import ShieldIcon from '#/assets/svg/shield.svg';
 

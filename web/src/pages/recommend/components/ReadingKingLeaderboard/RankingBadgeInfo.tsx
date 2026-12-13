@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { useRef, useState } from 'react';
-import { trackRankingItemClick } from '../../utils/rankingAnalytics';
 import Tooltip from '@/components/Tooltip/Tooltip';
+import { trackRankingItemClick } from '@/libs/googleAnalytics/rankingAnalytics';
 import type { Badges, MonthlyReadingBadgeGrade } from '../../types/badges';
 
 const BADGE_RANKING_IMAGE_MAP: Record<MonthlyReadingBadgeGrade, string> = {

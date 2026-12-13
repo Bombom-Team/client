@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { trackRankingMenuClick } from '@/libs/googleAnalytics/rankingAnalytics';
 import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
 import type { Nav } from '@/types/nav';
 import type { Device } from '@bombom/shared/ui-web';
@@ -29,6 +30,8 @@ interface HeaderNavButtonsProps {
 
 const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
   const isPC = device === 'pc';
+
+  const handleRankingClick = () => trackRankingMenuClick(device);
 
   return (
     <>
@@ -63,6 +66,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
         isPC={isPC}
         to="/ranking"
         className="nav-link"
+        onClick={handleRankingClick}
       >
         <IconWrapper>
           <RankingIcon
