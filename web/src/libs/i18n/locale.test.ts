@@ -53,13 +53,13 @@ describe('resolveLocale', () => {
     ).toBe('en');
   });
 
-  it('지원하는 언어를 찾지 못하면 한국어를 사용한다', () => {
+  it('지원하는 언어를 찾지 못하면 영어를 사용한다', () => {
     expect(
       resolveLocale({ storedLocale: undefined, preferredLanguages: ['ja-JP'] }),
-    ).toBe('ko');
+    ).toBe('en');
     expect(
       resolveLocale({ storedLocale: undefined, preferredLanguages: [] }),
-    ).toBe('ko');
+    ).toBe('en');
   });
 });
 

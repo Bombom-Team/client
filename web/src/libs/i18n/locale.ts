@@ -4,6 +4,9 @@ export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = 'ko';
 
+// 기기·브라우저 언어에 한국어도 영어도 없으면 영어로 표시한다
+const UNSUPPORTED_LANGUAGE_LOCALE: Locale = 'en';
+
 const isSupportedLocale = (value: string): value is Locale =>
   SUPPORTED_LOCALES.some((locale) => locale === value);
 
@@ -49,6 +52,6 @@ export const resolveLocale = ({
 
   return (
     languageTags.map(normalizeLocale).find((locale) => locale !== null) ??
-    DEFAULT_LOCALE
+    UNSUPPORTED_LANGUAGE_LOCALE
   );
 };
