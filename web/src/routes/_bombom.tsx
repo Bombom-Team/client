@@ -32,7 +32,11 @@ function RouteComponent() {
     select: (state) => state.location.pathname,
   });
   const isFirstVisitRef = useRef(true);
-  const isGuestAccessible = pathname === '/' || pathname.startsWith('/support');
+  // 영어 화면의 챌린지 준비 중 안내는 비로그인으로 챌린지 링크를 연 사용자도 볼 수 있게 한다
+  const isGuestAccessible =
+    pathname === '/' ||
+    pathname.startsWith('/support') ||
+    (!isChallengeAvailable && pathname === '/challenge');
   const isWaitingForAuth =
     isFirstVisitRef.current && !isGuestAccessible && !isLoggedIn;
 
