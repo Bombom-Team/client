@@ -4,7 +4,7 @@ import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   GUIDE_MAIL_STORAGE_KEY,
-  GUIDE_MAILS,
+  getGuideMails,
 } from '@/pages/guide-detail/constants/guideMail';
 import QuickMenu from '@/pages/storage/components/QuickMenu/QuickMenu';
 import ArticleCard from '@/pages/today/components/ArticleCard/ArticleCard';
@@ -33,7 +33,7 @@ function GuidePage() {
     createStorage<LocalGuideMail>(GUIDE_MAIL_STORAGE_KEY).get()?.readMailIds ??
     [];
 
-  const guideArticles = GUIDE_MAILS.map((article) => {
+  const guideArticles = getGuideMails().map((article) => {
     return {
       ...article,
       isRead: guideMailReadMailIds.includes(article.articleId),

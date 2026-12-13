@@ -1,5 +1,6 @@
 import { KO_COMPONENTS } from './components';
 import { KO_DETAIL } from './detail';
+import { KO_GUIDE } from './guide';
 import { KO_HEADER } from './header';
 import { KO_LOGIN } from './login';
 import { KO_META } from './meta';
@@ -19,6 +20,7 @@ import { KO_USER_INFO } from './userInfo';
 export const KO_COMMON = {
   components: KO_COMPONENTS,
   detail: KO_DETAIL,
+  guide: KO_GUIDE,
   header: KO_HEADER,
   login: KO_LOGIN,
   meta: KO_META,

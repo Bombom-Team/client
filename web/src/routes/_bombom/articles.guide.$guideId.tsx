@@ -1,6 +1,8 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import FloatingActionPanel from '@/components/FloatingActionPanel/FloatingActionPanel';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import Spacing from '@/components/Spacing/Spacing';
@@ -13,7 +15,7 @@ import { useArticleFontSize } from '@/pages/detail/hooks/useArticleFontSize';
 import GuideArticleBody from '@/pages/guide-detail/components/GuideArticleBody';
 import {
   GUIDE_MAIL_STORAGE_KEY,
-  GUIDE_MAILS,
+  getGuideMails,
 } from '@/pages/guide-detail/constants/guideMail';
 import { useGuideAsReadMutation } from '@/pages/guide-detail/hooks/useGuideAsReadMutation';
 import { formatDate } from '@/utils/date';
@@ -27,7 +29,7 @@ export const Route = createFileRoute('/_bombom/articles/guide/$guideId')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 가이드 메일 상세',
+        title: t('meta.title.guideArticleDetail'),
       },
     ],
   }),
@@ -35,6 +37,7 @@ export const Route = createFileRoute('/_bombom/articles/guide/$guideId')({
 });
 
 function GuideMailPage() {
+  const { t } = useTranslation();
   const device = useDevice();
   const { percentage, selectFontSize } = useArticleFontSize();
   const { guideId } = Route.useParams();
@@ -42,7 +45,7 @@ function GuideMailPage() {
   const [guideArticles, setGuideArticles] =
     useLocalStorageState<LocalGuideMail>(GUIDE_MAIL_STORAGE_KEY);
 
-  const guideArticle = GUIDE_MAILS.find(
+  const guideArticle = getGuideMails().find(
     (article) => article.articleId === guideIdNumber,
   );
   const isRead = guideArticles?.readMailIds?.includes(guideIdNumber) ?? false;
@@ -110,10 +113,7 @@ function GuideMailPage() {
       <Spacing size={24} />
       <Divider />
 
-      <ContentDescription>
-        이 뉴스레터가 유용했다면 동료들과 공유해주세요. 피드백이나 제안사항이
-        있으시면 언제든 연락 주시기 바랍니다.
-      </ContentDescription>
+      <ContentDescription>{t('detail.shareMessage')}</ContentDescription>
 
       <TodayUnreadArticlesSection articleId={guideIdNumber} />
 
@@ -130,7 +130,7 @@ function GuideMailPage() {
                   onSelect={selectFontSize}
                 />
               ),
-              ariaLabel: '글자 크기 조절',
+              ariaLabel: t('detail.actions.fontSize'),
             },
           ]}
         />
