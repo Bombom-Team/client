@@ -1,6 +1,7 @@
 import { theme } from '@bombom/shared/theme';
+import { toast } from '@bombom/shared/ui-web';
 import { ThemeProvider } from '@emotion/react';
-import { render } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import ArticleBody from './ArticleBody';
 import { useHighlights } from '../../hooks/useHighlights';
@@ -30,15 +31,28 @@ jest.mock('@/apis/queries', () => ({
   },
 }));
 jest.mock('@/libs/googleAnalytics/gaEvents', () => ({ trackEvent: jest.fn() }));
+const mockGetSelectionRange = jest.fn<Range | null, []>(() => null);
+const mockAddHighlight = jest.fn();
+let mockShowToolbar: (params: {
+  position: { x: number; y: number };
+  mode: 'new';
+}) => void = () => {};
 jest.mock('./useFloatingToolbarSelection', () => ({
-  useFloatingToolbarSelection: () => ({
-    activeSelectionRange: null,
-    activeHighlightId: null,
-  }),
+  useFloatingToolbarSelection: ({
+    onShow,
+  }: {
+    onShow: typeof mockShowToolbar;
+  }) => {
+    mockShowToolbar = onShow;
+    return {
+      getSelectionRange: mockGetSelectionRange,
+      activeHighlightId: null,
+    };
+  },
 }));
 jest.mock('../../hooks/useHighlights', () => ({ useHighlights: jest.fn() }));
 jest.mock('../../hooks/useAddHighlightMutation', () => ({
-  useAddHighlightMutation: () => ({ mutate: jest.fn() }),
+  useAddHighlightMutation: () => ({ mutate: mockAddHighlight }),
 }));
 jest.mock('../../hooks/useRemoveHighlighMutation', () => ({
   useRemoveHighlightMutation: () => ({ mutate: jest.fn() }),
@@ -52,7 +66,21 @@ jest.mock('../../hooks/useExternalLinkHandler', () => ({
 jest.mock('../../hooks/useMaeilMailAnswerButton', () => ({
   useMaeilMailAnswerButton: jest.fn(),
 }));
-jest.mock('../FloatingToolbar/FloatingToolbar', () => () => null);
+jest.mock('../FloatingToolbar/FloatingToolbar', () => ({
+  __esModule: true,
+  default: ({
+    onHighlightButtonClick,
+    onMemoButtonClick,
+  }: {
+    onHighlightButtonClick: () => void;
+    onMemoButtonClick: () => void;
+  }) => (
+    <>
+      <button onClick={onHighlightButtonClick}>하이라이트</button>
+      <button onClick={onMemoButtonClick}>메모</button>
+    </>
+  ),
+}));
 jest.mock('../MaeilMailAnswerModal/MaeilMailAnswerModal', () => () => null);
 jest.mock('../MemoPanel/MemoPanel', () => () => null);
 
@@ -201,5 +229,55 @@ describe('ArticleBody 형광펜 복원', () => {
     rerender(renderArticleBody(contentRef));
 
     expect(getHighlightIds(contentRef)).toEqual([2]);
+  });
+});
+
+describe('ArticleBody 형광펜 추가', () => {
+  const openNewToolbar = () =>
+    act(() => mockShowToolbar({ position: { x: 0, y: 0 }, mode: 'new' }));
+
+  const selectWholeParagraph = (
+    contentRef: RefObject<HTMLDivElement | null>,
+  ) => {
+    const paragraph = contentRef.current?.querySelector('p');
+    const range = document.createRange();
+    if (paragraph) range.selectNodeContents(paragraph);
+    return range;
+  };
+
+  beforeEach(() => {
+    mockHighlightList([]);
+  });
+
+  it.each([
+    ['하이라이트', '하이라이트'],
+    ['메모', '메모'],
+  ])(
+    '%s 버튼을 누르면 누른 시점의 선택 범위 전체를 저장한다',
+    (_, buttonName) => {
+      const contentRef = createRef<HTMLDivElement>();
+      render(renderArticleBody(contentRef));
+      mockGetSelectionRange.mockReturnValue(selectWholeParagraph(contentRef));
+      openNewToolbar();
+
+      fireEvent.click(screen.getByRole('button', { name: buttonName }));
+
+      expect(mockGetSelectionRange).toHaveBeenCalled();
+      expect(mockAddHighlight).toHaveBeenCalledWith(
+        expect.objectContaining({ text: '첫 번째 문단입니다.' }),
+      );
+    },
+  );
+
+  it('저장된 선택이 없으면 요청을 보내지 않고 안내만 한다', () => {
+    const contentRef = createRef<HTMLDivElement>();
+    render(renderArticleBody(contentRef));
+    mockGetSelectionRange.mockReturnValue(null);
+    openNewToolbar();
+
+    fireEvent.click(screen.getByRole('button', { name: '하이라이트' }));
+
+    expect(mockAddHighlight).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledTimes(1);
   });
 });
