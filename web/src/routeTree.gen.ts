@@ -33,6 +33,7 @@ import { Route as BombomArticlesArticleIdRouteImport } from './routes/_bombom/ar
 import { Route as BombomMainTodayRouteImport } from './routes/_bombom/_main/today';
 import { Route as BombomMainSupportRouteImport } from './routes/_bombom/_main/support';
 import { Route as BombomMainStorageRouteImport } from './routes/_bombom/_main/storage';
+import { Route as BombomMainRankingRouteImport } from './routes/_bombom/_main/ranking';
 import { Route as BombomMainNoticeRouteImport } from './routes/_bombom/_main/notice';
 import { Route as BombomMainNewsletterRequestsRouteImport } from './routes/_bombom/_main/newsletter-requests';
 import { Route as BombomMainMyRouteImport } from './routes/_bombom/_main/my';
@@ -184,6 +185,11 @@ const BombomMainSupportRoute = BombomMainSupportRouteImport.update({
 const BombomMainStorageRoute = BombomMainStorageRouteImport.update({
   id: '/storage',
   path: '/storage',
+  getParentRoute: () => BombomMainRoute,
+} as any);
+const BombomMainRankingRoute = BombomMainRankingRouteImport.update({
+  id: '/ranking',
+  path: '/ranking',
   getParentRoute: () => BombomMainRoute,
 } as any);
 const BombomMainNoticeRoute = BombomMainNoticeRouteImport.update({
@@ -373,6 +379,7 @@ export interface FileRoutesByFullPath {
   '/my': typeof BombomMainMyRouteWithChildren;
   '/newsletter-requests': typeof BombomMainNewsletterRequestsRoute;
   '/notice': typeof BombomMainNoticeRoute;
+  '/ranking': typeof BombomMainRankingRoute;
   '/storage': typeof BombomMainStorageRoute;
   '/support': typeof BombomMainSupportRouteWithChildren;
   '/today': typeof BombomMainTodayRoute;
@@ -424,6 +431,7 @@ export interface FileRoutesByTo {
   '/memo': typeof BombomMainMemoRoute;
   '/newsletter-requests': typeof BombomMainNewsletterRequestsRoute;
   '/notice': typeof BombomMainNoticeRoute;
+  '/ranking': typeof BombomMainRankingRoute;
   '/storage': typeof BombomMainStorageRoute;
   '/today': typeof BombomMainTodayRoute;
   '/articles/$articleId': typeof BombomArticlesArticleIdRoute;
@@ -478,6 +486,7 @@ export interface FileRoutesById {
   '/_bombom/_main/my': typeof BombomMainMyRouteWithChildren;
   '/_bombom/_main/newsletter-requests': typeof BombomMainNewsletterRequestsRoute;
   '/_bombom/_main/notice': typeof BombomMainNoticeRoute;
+  '/_bombom/_main/ranking': typeof BombomMainRankingRoute;
   '/_bombom/_main/storage': typeof BombomMainStorageRoute;
   '/_bombom/_main/support': typeof BombomMainSupportRouteWithChildren;
   '/_bombom/_main/today': typeof BombomMainTodayRoute;
@@ -534,6 +543,7 @@ export interface FileRouteTypes {
     | '/my'
     | '/newsletter-requests'
     | '/notice'
+    | '/ranking'
     | '/storage'
     | '/support'
     | '/today'
@@ -585,6 +595,7 @@ export interface FileRouteTypes {
     | '/memo'
     | '/newsletter-requests'
     | '/notice'
+    | '/ranking'
     | '/storage'
     | '/today'
     | '/articles/$articleId'
@@ -638,6 +649,7 @@ export interface FileRouteTypes {
     | '/_bombom/_main/my'
     | '/_bombom/_main/newsletter-requests'
     | '/_bombom/_main/notice'
+    | '/_bombom/_main/ranking'
     | '/_bombom/_main/storage'
     | '/_bombom/_main/support'
     | '/_bombom/_main/today'
@@ -860,6 +872,13 @@ declare module '@tanstack/react-router' {
       path: '/storage';
       fullPath: '/storage';
       preLoaderRoute: typeof BombomMainStorageRouteImport;
+      parentRoute: typeof BombomMainRoute;
+    };
+    '/_bombom/_main/ranking': {
+      id: '/_bombom/_main/ranking';
+      path: '/ranking';
+      fullPath: '/ranking';
+      preLoaderRoute: typeof BombomMainRankingRouteImport;
       parentRoute: typeof BombomMainRoute;
     };
     '/_bombom/_main/notice': {
@@ -1182,6 +1201,7 @@ interface BombomMainRouteChildren {
   BombomMainMyRoute: typeof BombomMainMyRouteWithChildren;
   BombomMainNewsletterRequestsRoute: typeof BombomMainNewsletterRequestsRoute;
   BombomMainNoticeRoute: typeof BombomMainNoticeRoute;
+  BombomMainRankingRoute: typeof BombomMainRankingRoute;
   BombomMainStorageRoute: typeof BombomMainStorageRoute;
   BombomMainSupportRoute: typeof BombomMainSupportRouteWithChildren;
   BombomMainTodayRoute: typeof BombomMainTodayRoute;
@@ -1196,6 +1216,7 @@ const BombomMainRouteChildren: BombomMainRouteChildren = {
   BombomMainMyRoute: BombomMainMyRouteWithChildren,
   BombomMainNewsletterRequestsRoute: BombomMainNewsletterRequestsRoute,
   BombomMainNoticeRoute: BombomMainNoticeRoute,
+  BombomMainRankingRoute: BombomMainRankingRoute,
   BombomMainStorageRoute: BombomMainStorageRoute,
   BombomMainSupportRoute: BombomMainSupportRouteWithChildren,
   BombomMainTodayRoute: BombomMainTodayRoute,
