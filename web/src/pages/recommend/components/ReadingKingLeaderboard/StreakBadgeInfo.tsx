@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { useRef, useState } from 'react';
+import { trackRankingItemClick } from '../../utils/rankingAnalytics';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import type { Badges, StreakBadgeTier } from '../../types/badges';
 
@@ -56,6 +57,7 @@ const StreakBadgeInfo = ({ badges }: StreakBadgeInfoProps) => {
           onMouseLeave={closeTooltip}
           onFocus={openTooltip}
           onBlur={closeTooltip}
+          onClick={() => trackRankingItemClick('streak_badge')}
         >
           <Badge
             src={streakBadgeSrc}
