@@ -1,6 +1,9 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useImpressionOnce } from '@/hooks/useImpressionOnce';
+import { trackRankingComingSoonImpression } from '@/libs/googleAnalytics/rankingAnalytics';
 import LockIcon from '#/assets/svg/lock.svg';
 
 // 가려진 순위표 한 줄의 이름·설명 막대 너비(%). 실제 순위 데이터가 아니다.
@@ -18,13 +21,22 @@ const PREVIEW_ROW_WIDTHS = [
 // 두 언어에서 같은 글자를 쓴다.
 const COMING_SOON_LABEL = 'COMING SOON';
 
+const COMING_SOON_IMPRESSION_THRESHOLD = 0.5;
+
 const RankingComingSoon = () => {
   const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
+  const containerRef = useRef<HTMLElement>(null);
+
+  useImpressionOnce({
+    targetRef: containerRef,
+    threshold: COMING_SOON_IMPRESSION_THRESHOLD,
+    onImpression: () => trackRankingComingSoonImpression(device),
+  });
 
   return (
-    <Container>
+    <Container ref={containerRef}>
       <PreviewTabs aria-hidden="true">
         <PreviewTab selected>
           {t('ranking.comingSoon.preview.readingKing')}

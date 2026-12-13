@@ -1,4 +1,4 @@
-import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackEvent } from './gaEvents';
 import type { Device } from '@bombom/shared/ui-web';
 
 const RANKING_EVENT_CATEGORY = 'Ranking';
@@ -40,5 +40,21 @@ export const trackRankingItemClick = (target: RankingItemClickLabel) => {
     category: RANKING_EVENT_CATEGORY,
     action: '랭킹 항목 클릭',
     label: target,
+  });
+};
+
+export const trackRankingMenuClick = (device: Device) => {
+  trackEvent({
+    category: RANKING_EVENT_CATEGORY,
+    action: '랭킹 메뉴 클릭',
+    label: DEVICE_LABEL_MAP[device],
+  });
+};
+
+export const trackRankingComingSoonImpression = (device: Device) => {
+  trackEvent({
+    category: RANKING_EVENT_CATEGORY,
+    action: '랭킹 예고 화면 노출',
+    label: DEVICE_LABEL_MAP[device],
   });
 };
