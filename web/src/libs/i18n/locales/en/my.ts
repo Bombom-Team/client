@@ -142,6 +142,19 @@ export const EN_MY: Translation<typeof KO_MY> = {
       },
     },
   },
+  maeilMail: {
+    editTitle: 'Edit subscription topics',
+    tracks: {
+      FE: 'Frontend',
+      BE: 'Backend',
+    },
+    selectAtLeastOne: '* Please select at least one topic.',
+    appliesNextIssue: 'Changes apply from the next issue.',
+    edit: 'Edit',
+    cancel: 'Cancel',
+    updated: 'Your subscription has been updated.',
+    updateFailed: 'Couldn’t update. Please try again.',
+  },
   rewards: {
     title: 'Gifts',
     loading: 'Loading your gifts.',
