@@ -10,6 +10,7 @@ import { EN_MY } from './my';
 import { EN_NEWSLETTER_DETAIL } from './newsletterDetail';
 import { EN_NEWSLETTER_REQUEST } from './newsletterRequest';
 import { EN_NOTICE } from './notice';
+import { EN_PRIVACY_POLICY } from './privacyPolicy';
 import { EN_RECOMMEND } from './recommend';
 import { EN_SHARED } from './shared';
 import { EN_SIGNUP } from './signup';
@@ -34,6 +35,7 @@ export const EN_COMMON: Translation<typeof KO_COMMON> = {
   newsletterDetail: EN_NEWSLETTER_DETAIL,
   newsletterRequest: EN_NEWSLETTER_REQUEST,
   notice: EN_NOTICE,
+  privacyPolicy: EN_PRIVACY_POLICY,
   recommend: EN_RECOMMEND,
   shared: EN_SHARED,
   signup: EN_SIGNUP,
