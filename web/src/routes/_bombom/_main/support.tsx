@@ -5,6 +5,7 @@ import {
   useMatches,
   useNavigate,
 } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 
 type SupportTab = 'FAQ' | 'INQUIRY';
 
@@ -13,6 +14,7 @@ export const Route = createFileRoute('/_bombom/_main/support')({
 });
 
 function SupportLayout() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const matches = useMatches();
   const isInquiryTabActive = matches.some((match) =>
@@ -27,7 +29,7 @@ function SupportLayout() {
 
   return (
     <Container>
-      <Title>고객센터</Title>
+      <Title>{t('support.title')}</Title>
 
       <TabList role="tablist">
         <TabButton
@@ -46,7 +48,7 @@ function SupportLayout() {
           selected={activeTab === 'INQUIRY'}
           onClick={() => handleTabSelect('INQUIRY')}
         >
-          1:1 채팅 문의
+          {t('support.inquiryLink')}
         </TabButton>
       </TabList>
 

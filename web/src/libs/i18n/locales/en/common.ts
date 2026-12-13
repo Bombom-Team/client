@@ -5,11 +5,13 @@ import { EN_LOGIN } from './login';
 import { EN_META } from './meta';
 import { EN_MY } from './my';
 import { EN_NEWSLETTER_DETAIL } from './newsletterDetail';
+import { EN_NOTICE } from './notice';
 import { EN_RECOMMEND } from './recommend';
 import { EN_SHARED } from './shared';
 import { EN_SIGNUP } from './signup';
 import { EN_SIGNUP_SOURCE } from './signupSource';
 import { EN_STORAGE } from './storage';
+import { EN_SUPPORT } from './support';
 import { EN_TODAY } from './today';
 import { EN_USER_INFO } from './userInfo';
 import type { Translation } from '../../types';
@@ -23,11 +25,13 @@ export const EN_COMMON: Translation<typeof KO_COMMON> = {
   meta: EN_META,
   my: EN_MY,
   newsletterDetail: EN_NEWSLETTER_DETAIL,
+  notice: EN_NOTICE,
   recommend: EN_RECOMMEND,
   shared: EN_SHARED,
   signup: EN_SIGNUP,
   signupSource: EN_SIGNUP_SOURCE,
   storage: EN_STORAGE,
+  support: EN_SUPPORT,
   today: EN_TODAY,
   userInfo: EN_USER_INFO,
 };

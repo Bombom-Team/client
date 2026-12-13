@@ -3,6 +3,8 @@ import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import { useLocale } from '@/libs/i18n/useLocale';
 import EmptyNoticeCard from '@/pages/notice/components/EmptyNoticeCard';
@@ -27,7 +29,7 @@ export const Route = createFileRoute('/_bombom/_main/notice')({
   head: () => ({
     meta: [
       {
-        title: '봄봄 | 공지사항',
+        title: t('meta.title.notice'),
       },
       {
         name: 'robots',
@@ -39,6 +41,7 @@ export const Route = createFileRoute('/_bombom/_main/notice')({
 });
 
 function NoticePage() {
+  const { t } = useTranslation();
   const { category } = Route.useSearch();
   const navigate = Route.useNavigate();
   const language = useLocale();
@@ -95,14 +98,14 @@ function NoticePage() {
         <TitleIconBox>
           <StyledMegaphoneIcon color={theme.colors.white} />
         </TitleIconBox>
-        <Title>공지사항</Title>
+        <Title>{t('notice.title')}</Title>
       </TitleWrapper>
 
       {isFetchFailed && (
         <FetchErrorWrapper role="alert">
-          <FetchErrorText>공지사항을 불러오지 못했어요</FetchErrorText>
+          <FetchErrorText>{t('notice.loadFailed')}</FetchErrorText>
           <Button variant="outlined" onClick={handleRetryClick}>
-            다시 시도
+            {t('notice.retry')}
           </Button>
         </FetchErrorWrapper>
       )}
@@ -130,9 +133,7 @@ function NoticePage() {
           </NoticeList>
 
           {isFilteredEmpty && (
-            <FilteredEmptyText>
-              이 카테고리의 공지가 아직 없어요
-            </FilteredEmptyText>
+            <FilteredEmptyText>{t('notice.emptyCategory')}</FilteredEmptyText>
           )}
         </>
       )}

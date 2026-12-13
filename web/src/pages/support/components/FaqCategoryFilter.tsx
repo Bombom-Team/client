@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { FAQ_CATEGORY_LABELS } from '@/types/faq';
+import { useTranslation } from 'react-i18next';
 import type { FaqCategoryType } from '@/types/faq';
 
 interface FaqCategoryFilterProps {
@@ -7,30 +7,36 @@ interface FaqCategoryFilterProps {
   onCategoryChange: (category: FaqCategoryType | 'ALL') => void;
 }
 
-const CATEGORY_OPTIONS: Array<{
-  value: FaqCategoryType | 'ALL';
-  label: string;
-}> = [
-  { value: 'ALL', label: '전체' },
-  ...(
-    Object.entries(FAQ_CATEGORY_LABELS) as Array<[FaqCategoryType, string]>
-  ).map(([value, label]) => ({ value, label })),
+const FAQ_CATEGORIES: FaqCategoryType[] = [
+  'INTRODUCTION',
+  'FEATURE',
+  'ACCOUNT',
+  'NEWSLETTER',
+  'ETC',
 ];
 
 const FaqCategoryFilter = ({
   activeCategory,
   onCategoryChange,
 }: FaqCategoryFilterProps) => {
+  const { t } = useTranslation();
   return (
     <Container>
-      {CATEGORY_OPTIONS.map((option) => (
+      <FilterButton
+        type="button"
+        isActive={activeCategory === 'ALL'}
+        onClick={() => onCategoryChange('ALL')}
+      >
+        {t('support.faq.all')}
+      </FilterButton>
+      {FAQ_CATEGORIES.map((category) => (
         <FilterButton
-          key={option.value}
+          key={category}
           type="button"
-          isActive={activeCategory === option.value}
-          onClick={() => onCategoryChange(option.value)}
+          isActive={activeCategory === category}
+          onClick={() => onCategoryChange(category)}
         >
-          {option.label}
+          {t(`support.faq.categories.${category}`)}
         </FilterButton>
       ))}
     </Container>

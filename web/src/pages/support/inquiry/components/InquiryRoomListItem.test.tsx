@@ -9,8 +9,6 @@ import {
 } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import InquiryRoomListItem from './InquiryRoomListItem';
-import { ADMIN_FALLBACK_NAME } from '../constants/inquiry';
-import { INQUIRY_ROOM_STATUS_LABELS } from '@/types/inquiry';
 import type { InquiryRoom } from '@/types/inquiry';
 
 jest.mock('@bombom/shared/env', () => ({
@@ -51,7 +49,7 @@ const renderRoomListItem = async (room: Partial<InquiryRoom>) => {
   });
 
   render(<RouterProvider router={router} />);
-  await screen.findByText(INQUIRY_ROOM_STATUS_LABELS.IN_PROGRESS);
+  await screen.findByText('답변중');
 };
 
 describe('InquiryRoomListItem', () => {
@@ -89,7 +87,7 @@ describe('InquiryRoomListItem', () => {
       },
     });
 
-    expect(screen.queryByText(`${ADMIN_FALLBACK_NAME}:`)).not.toBeNull();
+    expect(screen.queryByText('봄봄 운영자:')).not.toBeNull();
   });
 
   it('senderType이 없으면 내 메시지가 아닌 어드민 메시지로 표시한다', async () => {

@@ -2,6 +2,7 @@ import { theme } from '@bombom/shared';
 import { Button, toast, isWebView } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useInquiryImagesUploadMutation } from '@/pages/support/inquiry/hooks/useInquiryImagesUploadMutation';
 import type { SendInquiryMessageBody } from '@/apis/inquiry/inquiry.api';
 import type { ChangeEvent, ClipboardEvent, KeyboardEvent } from 'react';
@@ -42,6 +43,7 @@ const InquiryMessageInput = ({
   isSubmitting = false,
   onSubmit,
 }: InquiryMessageInputProps) => {
+  const { t } = useTranslation();
   const [content, setContent] = useState('');
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const { mutate: mutateUploadImages, isPending: isUploading } =
@@ -60,7 +62,9 @@ const InquiryMessageInput = ({
 
   const uploadImages = (files: File[]) => {
     if (imageUrls.length + files.length > MAX_IMAGE_COUNT) {
-      toast.error(`이미지는 최대 ${MAX_IMAGE_COUNT}장까지 첨부할 수 있어요.`);
+      toast.error(
+        t('support.inquiry.message.maxImages', { count: MAX_IMAGE_COUNT }),
+      );
       return;
     }
 
@@ -94,7 +98,7 @@ const InquiryMessageInput = ({
 
     e.preventDefault();
     if (isUploading) {
-      toast.error('이미지를 올리는 중이에요. 잠시 후 다시 붙여넣어 주세요.');
+      toast.error(t('support.inquiry.message.uploading'));
       return;
     }
 
@@ -143,7 +147,10 @@ const InquiryMessageInput = ({
         <PreviewRow>
           {imageUrls.map((url) => (
             <PreviewImageWrapper key={url}>
-              <PreviewImage src={url} alt="첨부 미리보기" />
+              <PreviewImage
+                src={url}
+                alt={t('support.inquiry.message.attachPreview')}
+              />
               <RemoveButton
                 type="button"
                 onClick={() => handleRemoveImage(url)}
@@ -172,14 +179,14 @@ const InquiryMessageInput = ({
         }
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}
-        placeholder="문의 내용을 입력해주세요"
+        placeholder={t('support.inquiry.message.placeholder')}
         disabled={disabled}
       />
 
       <ActionBar>
         <AttachButton
           type="button"
-          aria-label="이미지 첨부"
+          aria-label={t('support.inquiry.message.attachImage')}
           disabled={
             disabled || isUploading || imageUrls.length >= MAX_IMAGE_COUNT
           }
@@ -202,7 +209,7 @@ const InquiryMessageInput = ({
               (!content.trim() && imageUrls.length === 0)
             }
           >
-            전송
+            {t('support.inquiry.message.send')}
           </Button>
         </ActionBarRight>
       </ActionBar>

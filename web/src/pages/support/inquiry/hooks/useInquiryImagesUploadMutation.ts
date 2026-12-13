@@ -1,6 +1,7 @@
 import { ApiError } from '@bombom/shared/apis';
 import { toast } from '@bombom/shared/ui-web';
 import { useMutation } from '@tanstack/react-query';
+import { t } from 'i18next';
 import { uploadInquiryImages } from '@/apis/inquiry/inquiry.api';
 
 export const useInquiryImagesUploadMutation = () =>
@@ -10,7 +11,7 @@ export const useInquiryImagesUploadMutation = () =>
       toast.error(
         error instanceof ApiError && error.message
           ? error.message
-          : '이미지 업로드에 실패했습니다.',
+          : t('support.inquiry.message.uploadFailed'),
       );
     },
   });

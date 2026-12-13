@@ -1,7 +1,9 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { formatNoticeDate } from '../utils/noticeDate';
+import { useLocale } from '@/libs/i18n/useLocale';
 import type { NoticeResponse } from '@/apis/notice/notice.api';
 
 interface NoticeNeighborNavProps {
@@ -13,18 +15,20 @@ const NoticeNeighborNav = ({
   newerNotice,
   olderNotice,
 }: NoticeNeighborNavProps) => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const device = useDevice();
   const isMobile = device !== 'pc';
 
   if (!newerNotice && !olderNotice) return null;
 
   const neighbors = [
-    { label: '다음 글', notice: newerNotice },
-    { label: '이전 글', notice: olderNotice },
+    { label: t('notice.next'), notice: newerNotice },
+    { label: t('notice.prev'), notice: olderNotice },
   ];
 
   return (
-    <Container aria-label="다른 공지">
+    <Container aria-label={t('notice.neighbors')}>
       {neighbors.map(
         ({ label, notice }) =>
           notice && (
@@ -35,7 +39,9 @@ const NoticeNeighborNav = ({
             >
               <Label>{label}</Label>
               <Title>{notice.title}</Title>
-              {!isMobile && <Label>{formatNoticeDate(notice.createdAt)}</Label>}
+              {!isMobile && (
+                <Label>{formatNoticeDate(notice.createdAt, locale)}</Label>
+              )}
             </NeighborLink>
           ),
       )}
