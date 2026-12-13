@@ -1,10 +1,11 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
-import { queries } from '@/apis/queries';
+import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { getHighlights } from '@/apis/highlight/highlight.api';
+import { useMemoSamples, memoSamples } from '@/mocks/datas/memoArchive';
 import Pagination from '@/components/Pagination/Pagination';
 import Skeleton from '@/components/Skeleton/Skeleton';
-import ReadOnlyMemoCard from '@/pages/detail/components/MemoCard/ReadOnlyMemoCard';
 import EmptyLetterCard from '@/pages/today/components/EmptyLetterCard/EmptyLetterCard';
 import type { GetHighlightsParams } from '@/apis/highlight/highlight.api';
 
@@ -20,55 +21,191 @@ export default function PCMemoContent({
   onPageChange,
   page,
 }: PCMemoContentProps) {
-  const navigate = useNavigate();
-
-  const { data: highlights, isLoading } = useQuery(
-    queries.highlights(baseQueryParams),
-  );
-
-  const totalPages = highlights?.totalPages ?? 1;
-  const totalElements = highlights?.totalElements ?? 0;
-
-  const highlightContent = highlights?.content ?? [];
-
-  const haveNoContent = !isLoading && highlightContent.length === 0;
-
-  if (haveNoContent)
+  const [selectedId, select] = useState<number | null>(null);
+  const [keyword, search] = useState('');
+  const { newsletterId } = baseQueryParams;
+  const {
+    data: highlightContent = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ['highlights', 'by-article', useMemoSamples, newsletterId],
+    queryFn: async ({ signal }) => {
+      if (useMemoSamples)
+        return memoSamples.filter(
+          (item) => !newsletterId || newsletterId === item.newsletterId,
+        );
+      const fetchPage = (page: number) => {
+        signal.throwIfAborted();
+        const params = { newsletterId, page, size: 100 };
+        return getHighlights(params);
+      };
+      const first = await fetchPage(0);
+      const result = [...(first.content ?? [])];
+      for (let index = 1; index < (first.totalPages ?? 1); index++) {
+        const next = await fetchPage(index);
+        result.push(...(next.content ?? []));
+      }
+      return Array.from(
+        new Map(result.map((item) => [item.id, item])).values(),
+      );
+    },
+  });
+  if (isError)
+    return <button onClick={() => void refetch()}>메모를 다시 불러오기</button>;
+  if (!isLoading && !highlightContent.length)
     return <EmptyLetterCard title="메모한 뉴스레터가 없어요" />;
 
+  const term = keyword.trim().toLocaleLowerCase();
+  const matches = highlightContent
+    .filter(
+      (item) =>
+        !term ||
+        [item.memo, item.text, item.articleTitle].some((value) =>
+          value?.toLocaleLowerCase().includes(term),
+        ),
+    )
+    .sort((a, b) => timestamp(b.createdAt) - timestamp(a.createdAt));
+  const totalPages = Math.ceil(matches.length / 12);
+  const currentPage = Math.min(page, Math.max(0, totalPages - 1));
+  const visible = matches.slice(currentPage * 12, (currentPage + 1) * 12);
+  const selected = visible.find((item) => item.id === selectedId);
+  const active = selected ?? visible[0];
+  const article = active;
+  const activeIndex = active ? matches.indexOf(active) : -1;
+  const neighbors = [
+    { label: '이전 메모', index: activeIndex - 1 },
+    { label: '다음 메모', index: activeIndex + 1 },
+  ];
   return (
     <>
       <SummaryBar>
         {isLoading ? (
           <Skeleton width="80px" height="20px" />
         ) : (
-          <ResultsInfo>총 {totalElements}개의 메모</ResultsInfo>
+          <ResultsInfo>총 {highlightContent.length}개의 메모</ResultsInfo>
         )}
       </SummaryBar>
 
-      <MemoList>
-        {highlightContent.map((highlight) => (
-          <li key={highlight.id}>
-            <ReadOnlyMemoCard
-              data={highlight}
-              as="button"
-              onClick={() =>
-                navigate({
-                  to: '/articles/$articleId',
-                  params: { articleId: String(highlight.articleId) },
-                  search: { highlightId: highlight.id },
-                })
-              }
+      {!isLoading && (
+        <Workspace data-detail={Boolean(selected)}>
+          <List>
+            <Search
+              type="search"
+              name="memo-search"
+              autoComplete="off"
+              aria-label="메모 검색"
+              placeholder="메모 검색"
+              value={keyword}
+              onChange={(event) => {
+                search(event.target.value);
+                select(null);
+                onPageChange(0);
+              }}
             />
-          </li>
-        ))}
-      </MemoList>
+            <ul aria-label="메모 목록">
+              {visible.map((item) => (
+                <li key={item.id}>
+                  <Choice
+                    type="button"
+                    aria-pressed={active?.id === item.id}
+                    onClick={() => select(item.id)}
+                  >
+                    <strong>{item.articleTitle || '제목 없음'}</strong>
+                    <span>{item.memo?.trim() || item.text}</span>
+                    <SourceIcon aria-hidden="true">
+                      {item.newsletterImageUrl ? (
+                        <img
+                          src={item.newsletterImageUrl}
+                          alt=""
+                          width={20}
+                          height={20}
+                        />
+                      ) : (
+                        item.newsletterName?.slice(0, 1) || '✉'
+                      )}
+                    </SourceIcon>
+                    <small>{item.newsletterName || '뉴스레터'}</small>
+                  </Choice>
+                </li>
+              ))}
+            </ul>
+            {!visible.length && <p>검색 결과가 없어요.</p>}
+          </List>
+          {article && (
+            <Paper>
+              <Back type="button" onClick={() => select(null)}>
+                ‹ 메모 목록
+              </Back>
+              <h2>
+                {useMemoSamples ? (
+                  article.articleTitle
+                ) : article.articleId ? (
+                  <Link
+                    to="/articles/$articleId"
+                    params={{ articleId: String(article.articleId) }}
+                  >
+                    {article.articleTitle || '제목 없음'}
+                  </Link>
+                ) : (
+                  '삭제된 아티클'
+                )}
+              </h2>
+              <ArticleMeta>
+                {article.newsletterImageUrl && (
+                  <img
+                    src={article.newsletterImageUrl}
+                    alt=""
+                    width={22}
+                    height={22}
+                  />
+                )}
+                {article.newsletterName && <b>{article.newsletterName}</b>}
+                {article.createdAt && (
+                  <time dateTime={article.createdAt}>
+                    {dateLabel(article.createdAt)}
+                  </time>
+                )}
+              </ArticleMeta>
+              <Entry data-has-memo={Boolean(article.memo?.trim())}>
+                <blockquote>{article.text}</blockquote>
+                {article.memo?.trim() && <p>{article.memo}</p>}
+              </Entry>
+              {matches.length > 1 && (
+                <RecordNav aria-label="메모 이동">
+                  {neighbors.map(({ label, index }) => {
+                    const row = matches[index];
+                    if (!row) return null;
+                    return (
+                      <button
+                        key={label}
+                        type="button"
+                        onClick={() => {
+                          onPageChange(Math.floor(index / 12));
+                          select(row.id);
+                        }}
+                      >
+                        <small>{label}</small>
+                        <span>{row.memo?.trim() || row.text}</span>
+                      </button>
+                    );
+                  })}
+                </RecordNav>
+              )}
+            </Paper>
+          )}
+        </Workspace>
+      )}
 
       {totalPages > 1 && (
         <Pagination
-          currentPage={page + 1}
+          currentPage={currentPage + 1}
           totalPages={totalPages}
-          onPageChange={(pageNum) => onPageChange(pageNum - 1)}
+          onPageChange={(pageNum) => {
+            select(null);
+            onPageChange(pageNum - 1);
+          }}
         />
       )}
     </>
@@ -89,12 +226,125 @@ const ResultsInfo = styled.div`
   font: ${({ theme }) => theme.fonts.t5Regular};
 `;
 
-const MemoList = styled.ul`
-  width: 100%;
-  margin-bottom: 32px;
+const timestamp = (value?: string) => (value ? Date.parse(value) : 0);
+const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'Asia/Seoul',
+});
+const dateLabel = (value: string) => dateFormatter.format(new Date(value));
 
+const Workspace = styled.div`
   display: grid;
+  grid-template-columns: minmax(180px, 34%) minmax(0, 1fr);
   gap: 16px;
+  margin-bottom: 24px;
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+    &[data-detail='true'] > aside, &[data-detail='false'] > article { display: none; }
+  }
+`;
+const Search = styled.input`
+  width: 100%; padding: 9px 12px; margin-bottom: 8px; border: 1px solid #dededb; border-radius: 7px; background: white;
+`;
+const List = styled.aside`
+  min-width: 0; max-height: 70vh; overflow-y: auto; padding: 16px;
+  align-self: start;
+  border: 1px solid ${({ theme }) => theme.colors.stroke};
+  border-radius: 20px;
+  background: ${({ theme }) => theme.colors.white};
 
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+`;
+const SourceIcon = styled.i`
+  grid-column: 1;
+  width: 20px; height: 20px; border-radius: 5px; overflow: hidden;
+  display: grid; place-items: center; background: #ece8e3;
+  color: #51483e; font: ${({ theme }) => theme.fonts.t3Regular};
+  img { object-fit: cover; }
+`;
+const Choice = styled.button`
+  grid-template-columns: 20px minmax(0, 1fr);
+  small { grid-column: 2; align-self: center; color: #605b55; font: ${({ theme }) => theme.fonts.t3Regular}; font-weight: 600; }
+  strong, span { grid-column: 1 / -1; }
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+  padding: 10px 12px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: ${({ theme }) => theme.colors.white};
+  color: inherit;
+  strong, span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: ${({ theme }) => theme.fonts.t5SemiBold}; }
+  span { color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t3Regular}; }
+  &:hover { background: ${({ theme }) => theme.colors.disabledBackground}; }
+  &[aria-pressed='true'] {
+    background: #fff0e5;
+    color: ${({ theme }) => theme.colors.textPrimary};
+    box-shadow: inset 3px 0 #da601c;
+    span { color: #605047; }
+  }
+  &:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+
+`;
+const Paper = styled.article`
+  padding: clamp(18px, 3vw, 36px);
+  align-self: start;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid ${({ theme }) => theme.colors.stroke};
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+  background: white;
+  h2 { font: ${({ theme }) => theme.fonts.t9Bold}; }
+  a { color: inherit; }
+  a:hover { text-decoration: underline; }
+`;
+const ArticleMeta = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e8e6de;
+  color: #62625d;
+  font: ${({ theme }) => theme.fonts.t3Regular};
+  img { border-radius: 5px; object-fit: cover; }
+  b { font-weight: 700; }
+`;
+const RecordNav = styled.nav`
+  display: flex;
+  gap: 16px;
+  border-top: 1px solid #e8e6de;
+  margin-top: 12px;
+  padding-top: 12px;
+  button {
+    display: grid; gap: 4px; flex: 1; min-width: 0;
+    padding: 8px 0; background: transparent; border: 0;
+    cursor: pointer; text-align: left; color: inherit;
+  }
+  small { color: #66645e; }
+  span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  button:hover span { text-decoration: underline; }
+`;
+const Back = styled.button`
+  display: none;
+  @media (max-width: 768px) {
+    display: block; padding: 8px 0; margin-bottom: 12px;
+    background: transparent; border: 0; color: #795a00; cursor: pointer;
+  }
+`;
+const Entry = styled.section`
+  padding: 18px 0;
+  &:last-child { padding-bottom: 0; }
+  & + & { border-top: 1px solid #ebebe8; }
+  blockquote { margin: 0; padding: 4px 0 4px 14px; border-inline-start: 3px solid #e5c965; }
+  blockquote, p { white-space: pre-wrap; font: ${({ theme }) => theme.fonts.t6Regular}; }
+  &[data-has-memo='true'] blockquote { color: #62625d; font: ${({ theme }) => theme.fonts.t5Regular}; }
+  p { margin: 12px 0 0; line-height: 1.65; }
+  time { display: block; margin-top: 8px; color: #70706c; font: ${({ theme }) => theme.fonts.t3Regular}; }
 `;

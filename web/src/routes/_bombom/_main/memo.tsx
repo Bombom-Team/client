@@ -51,13 +51,12 @@ function MemoPage() {
 
         <ContentWrapper isPC={isPC}>
           <SidebarSection isPC={isPC}>
-            {isPC && <QuickMenu />}
             {!newsletterCounts ? (
               <NewsletterFilterSkeleton />
             ) : (
               <NewsLetterFilter filters={newsletterCounts} />
             )}
-            {!isPC && <QuickMenu />}
+            <QuickMenu />
           </SidebarSection>
 
           <MainContentSection isPC={isPC}>
@@ -76,7 +75,8 @@ function MemoPage() {
 
 const Container = styled.div`
   width: 100%;
-  max-width: 1280px;
+  max-width: 1050px;
+  margin-inline: auto;
 
   display: flex;
   align-items: flex-start;
@@ -112,16 +112,17 @@ const ContentWrapper = styled.div<{ isPC: boolean }>`
 `;
 
 const SidebarSection = styled.div<{ isPC: boolean }>`
-  width: ${({ isPC }) => (isPC ? '320px' : '100%')};
+  width: ${({ isPC }) => (isPC ? '215px' : '100%')};
 
   display: flex;
   gap: 20px;
   flex-direction: column;
 
-  order: ${({ isPC }) => (isPC ? 2 : 0)};
+  order: 0;
 `;
 
 const MainContentSection = styled.div<{ isPC: boolean }>`
+  min-width: 0;
   width: 100%;
 
   display: flex;
