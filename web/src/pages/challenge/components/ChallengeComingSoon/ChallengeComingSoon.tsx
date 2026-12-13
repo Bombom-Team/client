@@ -23,7 +23,7 @@ const ChallengeComingSoon = () => {
 
   if (isMobile) {
     return (
-      <MobileContainer>
+      <Container isMobile>
         <TrophyIcon
           width={48}
           height={48}
@@ -39,12 +39,12 @@ const ChallengeComingSoon = () => {
         <ExploreLink to="/" isMobile>
           {t('challenge.comingSoon.explore')}
         </ExploreLink>
-      </MobileContainer>
+      </Container>
     );
   }
 
   return (
-    <Container>
+    <Container isMobile={false}>
       <TitleWrapper>
         <TitleIconBox>
           <TrophyIcon
@@ -89,13 +89,25 @@ const ChallengeComingSoon = () => {
 
 export default ChallengeComingSoon;
 
-const Container = styled.div`
+// 모바일은 헤더와 하단 탭 사이에 스크롤 없이 들어오도록 BomBomPageLayout의 위아래 여백을 뺀 높이를 쓴다
+const Container = styled.div<{ isMobile: boolean }>`
   width: 100%;
+  min-height: ${({ isMobile, theme }) =>
+    isMobile
+      ? `calc(100dvh - ${theme.heights.headerMobile} - ${theme.heights.bottomNav} - ${theme.safeArea.top} - ${theme.safeArea.bottom} - ${MOBILE_HORIZONTAL_PADDING * 2}px)`
+      : 'auto'};
   max-width: 1280px;
+  padding: ${({ isMobile }) => (isMobile ? '24px 8px' : '0')};
 
   display: flex;
-  gap: 24px;
+  gap: ${({ isMobile }) => (isMobile ? '0' : '24px')};
   flex-direction: column;
+  align-items: ${({ isMobile }) => (isMobile ? 'center' : 'stretch')};
+  justify-content: ${({ isMobile }) => (isMobile ? 'center' : 'flex-start')};
+
+  text-align: ${({ isMobile }) => (isMobile ? 'center' : 'start')};
+
+  box-sizing: border-box;
 `;
 
 const TitleWrapper = styled.div`
@@ -127,28 +139,6 @@ const Content = styled.section`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-`;
-
-// 헤더와 하단 탭 사이에 스크롤 없이 들어오도록 BomBomPageLayout의 위아래 여백을 뺀 높이를 쓴다
-const MobileContainer = styled.section`
-  width: 100%;
-  min-height: calc(
-    100dvh - ${({ theme }) => theme.heights.headerMobile} -
-      ${({ theme }) => theme.heights.bottomNav} -
-      ${({ theme }) => theme.safeArea.top} -
-      ${({ theme }) => theme.safeArea.bottom} -
-      ${MOBILE_HORIZONTAL_PADDING * 2}px
-  );
-  padding: 24px 8px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-  text-align: center;
-
-  box-sizing: border-box;
 `;
 
 const Heading = styled.h2<{ isMobile: boolean }>`
