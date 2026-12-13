@@ -46,6 +46,12 @@ export const EN_RECOMMEND: Translation<typeof KO_RECOMMEND> = {
     playStoreTitle: 'Install from Google Play',
     description: 'Scan the QR code to install the app',
   },
+  noticeBar: {
+    label: 'Featured notice',
+    more: 'More',
+    dontShowAgain: 'Don’t show again',
+    close: 'Close notice',
+  },
   leaderboard: {
     tabsLabel: 'Choose a reading ranking',
     monthly: 'Top readers this month',
