@@ -2,7 +2,9 @@ import { theme } from '@bombom/shared';
 import { Button, ChevronIcon, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createFileRoute, useRouterState } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import { useAuth } from '@/contexts/AuthContext';
@@ -35,7 +37,7 @@ export const Route = createFileRoute('/_bombom/articles/previous/$articleId')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 지난 뉴스레터 상세',
+        title: t('meta.title.previousArticleDetail'),
       },
     ],
   }),
@@ -43,6 +45,7 @@ export const Route = createFileRoute('/_bombom/articles/previous/$articleId')({
 });
 
 function RouteComponent() {
+  const { t } = useTranslation();
   const device = useDevice();
   const { percentage, selectFontSize } = useArticleFontSize();
   const { userProfile, isLoggedIn } = useAuth();
@@ -79,10 +82,10 @@ function RouteComponent() {
   };
 
   const getSubscribeButtonText = () => {
-    if (!isLoggedIn) return '로그인 후 구독할 수 있어요';
+    if (!isLoggedIn) return t('article.previous.loginToSubscribe');
 
-    if (article.isSubscribed) return '구독 중';
-    return '구독 하러 가기';
+    if (article.isSubscribed) return t('article.previous.subscribed');
+    return t('article.previous.goSubscribe');
   };
 
   return (
@@ -95,7 +98,9 @@ function RouteComponent() {
                 percentage={percentage}
                 onSelect={selectFontSize}
               />
-              <Button onClick={handleSubscribeClick}>구독하기</Button>
+              <Button onClick={handleSubscribeClick}>
+                {t('article.previous.subscribeNow')}
+              </Button>
             </MobileHeaderActions>
           }
         />
@@ -121,7 +126,7 @@ function RouteComponent() {
       {shouldShowSubscribePrompt && (
         <SubscribePrompt>
           <SubscribePromptText>
-            뉴스레터가 마음에 드셨다면, 구독으로 계속 만나보세요!
+            {t('article.previous.prompt')}
           </SubscribePromptText>
           <SubscribePromptButton
             onClick={handleSubscribeClick}
@@ -145,7 +150,7 @@ function RouteComponent() {
             onClick={handleSubscribeClick}
             disabled={!isLoggedIn || (isLoggedIn && article.isSubscribed)}
           >
-            구독
+            {t('article.previous.subscribe')}
           </SubscribeButton>
 
           <ActionButton type="button" onClick={handleScrollUp}>

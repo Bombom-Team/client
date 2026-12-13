@@ -1,4 +1,5 @@
 import { KO_ARCHIVE } from './archive';
+import { KO_ARTICLE } from './article';
 import { KO_BLOG } from './blog';
 import { KO_COMPONENTS } from './components';
 import { KO_DETAIL } from './detail';
@@ -23,6 +24,7 @@ import { KO_USER_INFO } from './userInfo';
 
 export const KO_COMMON = {
   archive: KO_ARCHIVE,
+  article: KO_ARTICLE,
   blog: KO_BLOG,
   components: KO_COMPONENTS,
   detail: KO_DETAIL,

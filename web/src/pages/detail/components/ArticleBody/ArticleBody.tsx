@@ -116,7 +116,7 @@ const ArticleBody = ({
 
   const checkMaeilMailAnswer = () => {
     if (contentId === undefined) {
-      toast.error('정답을 확인할 수 없어요. 잠시 후 다시 시도해주세요.');
+      toast.error(t('article.answerCheckFailed'));
       return;
     }
     if (hasSubmittedAnswer) {
