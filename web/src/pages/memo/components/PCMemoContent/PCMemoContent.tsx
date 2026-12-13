@@ -25,6 +25,13 @@ export default function PCMemoContent({
   const [selectedId, select] = useState<number | null>(null);
   const [keyword, search] = useState('');
   const { newsletterId } = baseQueryParams;
+  const [previousNewsletterId, setPreviousNewsletterId] =
+    useState(newsletterId);
+  if (previousNewsletterId !== newsletterId) {
+    setPreviousNewsletterId(newsletterId);
+    select(null);
+  }
+
   const {
     data: highlightContent = [],
     isLoading,
