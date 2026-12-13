@@ -1,5 +1,6 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import FeatureContent from '@/pages/landing/components/FeatureContent';
 import type { Device } from '@bombom/shared/ui-web';
@@ -15,68 +16,89 @@ import EditIcon from '#/assets/svg/edit.svg';
 import MailIcon from '#/assets/svg/mail.svg';
 
 const LandingFeatures = () => {
+  const { t } = useTranslation();
   const device = useDevice();
 
   return (
     <Container device={device}>
       <FeatureContent
         Icon={CompassIcon}
-        title="취향에 맞는 뉴스레터를 찾아드려요"
+        title={t('landing.features.discover.title')}
         description={
           <>
-            <p>다양한 카테고리에서 원하는 콘텐츠를 발견하고,</p>
-            <p>새로운 주제의 뉴스레터도 탐색해보세요.</p>
+            <p>{t('landing.features.discover.line1')}</p>
+            <p>{t('landing.features.discover.line2')}</p>
           </>
         }
         previewComponent={
           <MultipleImageWrapper>
-            <img src={recommendNewsletters} alt="뉴스레터 추천" width={360} />
-            <CategoryImage src={newslettersCategory} alt="뉴스레터 카테고리" />
+            <img
+              src={recommendNewsletters}
+              alt={t('landing.features.discover.imageAlt')}
+              width={360}
+            />
+            <CategoryImage
+              src={newslettersCategory}
+              alt={t('landing.features.discover.categoryAlt')}
+            />
           </MultipleImageWrapper>
         }
         componentPosition="right"
       />
       <FeatureContent
         Icon={MailIcon}
-        title="쌓인 뉴스레터는 걱정하지 마세요"
+        title={t('landing.features.archive.title')}
         description={
           <>
-            <p>오늘 도착한 뉴스레터만 모아 보고,</p>
-            <p>지난 뉴스레터를 안전하게 보관해요.</p>
-            <p>스팸함에 묻히지 않도록, 빠짐없이 모아드려요.</p>
+            <p>{t('landing.features.archive.line1')}</p>
+            <p>{t('landing.features.archive.line2')}</p>
+            <p>{t('landing.features.archive.line3')}</p>
           </>
         }
         previewComponent={
           <MultipleImageWrapper>
-            <img src={todayNewsletters} alt="오늘의 뉴스레터" />
-            <NavBarImage src={navBar} alt="네비게이션 바" />
+            <img
+              src={todayNewsletters}
+              alt={t('landing.features.archive.imageAlt')}
+            />
+            <NavBarImage
+              src={navBar}
+              alt={t('landing.features.archive.navAlt')}
+            />
           </MultipleImageWrapper>
         }
         componentPosition="left"
       />
       <FeatureContent
         Icon={EditIcon}
-        title="중요한 내용은 바로 기록하세요"
+        title={t('landing.features.note.title')}
         description={
           <>
-            <p>읽다가 중요한 부분을 하이라이트로 표시하고,</p>
-            <p>떠오르는 생각과 아이디어를 메모로 남겨보세요.</p>
+            <p>{t('landing.features.note.line1')}</p>
+            <p>{t('landing.features.note.line2')}</p>
           </>
         }
-        previewComponent={<img src={highlight} alt="하이라이트 & 메모" />}
+        previewComponent={
+          <img src={highlight} alt={t('landing.features.note.imageAlt')} />
+        }
         componentPosition="right"
       />
       <FeatureContent
         Icon={BellIcon}
-        title="꼭 읽어야 할 소식을 놓치지 마세요"
+        title={t('landing.features.notification.title')}
         description={
           <>
-            <p>중요한 뉴스레터가 도착하면 즉시 알림을 받아보세요.</p>
-            <p>바쁜 일상에서 관심 있는 소식을 빠르게 확인하고,</p>
-            <p>읽고 싶은 타이밍을 놓치지 않도록 알려드려요.</p>
+            <p>{t('landing.features.notification.line1')}</p>
+            <p>{t('landing.features.notification.line2')}</p>
+            <p>{t('landing.features.notification.line3')}</p>
           </>
         }
-        previewComponent={<img src={notification} alt="뉴스레터 알림" />}
+        previewComponent={
+          <img
+            src={notification}
+            alt={t('landing.features.notification.imageAlt')}
+          />
+        }
         componentPosition="left"
       />
     </Container>

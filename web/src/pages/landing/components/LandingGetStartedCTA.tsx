@@ -1,21 +1,20 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import type { Device } from '@bombom/shared/ui-web';
 
 const LandingGetStartedCTA = () => {
+  const { t } = useTranslation();
   const device = useDevice();
 
   return (
     <Container>
       <ContentWrapper device={device}>
-        <Title device={device}>필요한 정보만 깔끔하게</Title>
-        <Description>
-          흩어진 메일은 정리하고 중요한 뉴스레터에 집중해, 매일 조금씩
-          성장해보세요.
-        </Description>
+        <Title device={device}>{t('landing.cta.title')}</Title>
+        <Description>{t('landing.cta.description')}</Description>
         <GetStartedLink to="/" device={device}>
-          지금 시작하기
+          {t('landing.cta.start')}
         </GetStartedLink>
       </ContentWrapper>
     </Container>
