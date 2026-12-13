@@ -5,6 +5,7 @@ import { KO_LOGIN } from './login';
 import { KO_META } from './meta';
 import { KO_MY } from './my';
 import { KO_NEWSLETTER_DETAIL } from './newsletterDetail';
+import { KO_NEWSLETTER_REQUEST } from './newsletterRequest';
 import { KO_NOTICE } from './notice';
 import { KO_RECOMMEND } from './recommend';
 import { KO_SHARED } from './shared';
@@ -23,6 +24,7 @@ export const KO_COMMON = {
   meta: KO_META,
   my: KO_MY,
   newsletterDetail: KO_NEWSLETTER_DETAIL,
+  newsletterRequest: KO_NEWSLETTER_REQUEST,
   notice: KO_NOTICE,
   recommend: KO_RECOMMEND,
   shared: KO_SHARED,

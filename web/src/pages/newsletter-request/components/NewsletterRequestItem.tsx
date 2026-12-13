@@ -1,8 +1,6 @@
 import styled from '@emotion/styled';
-import {
-  getRequestCount,
-  NEWSLETTER_REQUEST_STATUS_LABELS,
-} from '../utils/newsletterRequestDisplay';
+import { useTranslation } from 'react-i18next';
+import { getRequestCount } from '../utils/newsletterRequestDisplay';
 import type {
   NewsletterRequest,
   NewsletterRequestStatus,
@@ -22,6 +20,7 @@ const NewsletterRequestItem = ({
   onLikeToggle,
   isLikePending,
 }: NewsletterRequestItemProps) => {
+  const { t } = useTranslation();
   const canLike =
     request.status === 'RECEIVED' || request.status === 'REVIEWING';
   const showLikeButton = canLike && !request.mine;
@@ -38,8 +37,11 @@ const NewsletterRequestItem = ({
       <InfoWrapper>
         <Name>{request.name}</Name>
         <Meta>
-          {request.categoryName ?? '정보 수집 중'} · 신청{' '}
-          {getRequestCount(request)}명
+          {t('newsletterRequest.item.meta', {
+            category:
+              request.categoryName ?? t('newsletterRequest.item.collecting'),
+            count: getRequestCount(request),
+          })}
         </Meta>
       </InfoWrapper>
       {showLikeButton ? (
@@ -55,11 +57,11 @@ const NewsletterRequestItem = ({
           ) : (
             <HeartIcon width={12} height={12} />
           )}
-          나도
+          {t('newsletterRequest.item.metoo')}
         </LikeButton>
       ) : (
         <StatusBadge status={request.status}>
-          {NEWSLETTER_REQUEST_STATUS_LABELS[request.status]}
+          {t(`newsletterRequest.status.${request.status}`)}
         </StatusBadge>
       )}
     </Container>

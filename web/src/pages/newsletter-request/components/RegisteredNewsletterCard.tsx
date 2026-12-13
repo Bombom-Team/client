@@ -2,6 +2,7 @@ import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import HighlightedText from './HighlightedText';
 import { queries } from '@/apis/queries';
 import Skeleton from '@/components/Skeleton/Skeleton';
@@ -30,6 +31,7 @@ const RegisteredNewsletterCard = ({
   keyword = '',
   variant = 'card',
 }: RegisteredNewsletterCardProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { userProfile } = useAuth();
   const language = useLocale();
@@ -74,8 +76,8 @@ const RegisteredNewsletterCard = ({
   };
 
   const detailLabel = displayName
-    ? `${displayName} 자세히 보기`
-    : '뉴스레터 자세히 보기';
+    ? t('newsletterRequest.registered.viewDetailNamed', { name: displayName })
+    : t('newsletterRequest.registered.viewDetail');
 
   if (isPending) {
     return (
@@ -107,27 +109,35 @@ const RegisteredNewsletterCard = ({
   if (isError || !detail) {
     return (
       <Container variant={variant}>
-        <Name>{displayName || '이미 봄봄에 있는 뉴스레터예요'}</Name>
+        <Name>
+          {displayName || t('newsletterRequest.registered.alreadyExists')}
+        </Name>
         <ActionButton
           variant="outlined"
           onClick={goToDetail}
           aria-label={detailLabel}
         >
-          자세히 보기
+          {t('newsletterRequest.registered.detail')}
         </ActionButton>
       </Container>
     );
   }
 
   const subscribeButton = detail.isSubscribed ? (
-    <ActionButton disabled>구독 중</ActionButton>
+    <ActionButton disabled>
+      {t('newsletterRequest.registered.subscribed')}
+    </ActionButton>
   ) : (
     canSubscribe && (
       <ActionButton
         onClick={subscribe}
-        aria-label={`${detail.name} 구독하러 가기`}
+        aria-label={t('newsletterRequest.registered.goSubscribeNamed', {
+          name: detail.name,
+        })}
       >
-        {isRow ? '구독하기' : '구독하러 가기'}
+        {isRow
+          ? t('newsletterRequest.registered.subscribe')
+          : t('newsletterRequest.registered.goSubscribe')}
       </ActionButton>
     )
   );
@@ -161,7 +171,7 @@ const RegisteredNewsletterCard = ({
               onClick={goToDetail}
               aria-label={detailLabel}
             >
-              자세히
+              {t('newsletterRequest.registered.detailShort')}
             </ActionButton>
             {subscribeButton}
           </RowActions>
@@ -177,7 +187,7 @@ const RegisteredNewsletterCard = ({
             onClick={goToDetail}
             aria-label={detailLabel}
           >
-            자세히 보기
+            {t('newsletterRequest.registered.detail')}
           </ActionButton>
           {subscribeButton}
         </ActionGrid>
