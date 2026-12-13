@@ -6,20 +6,24 @@ import LiteracyQuizBanner from '../LiteracyQuizBanner/LiteracyQuizBanner';
 import BlogOpenBanner from '../PromotionBanner/BlogOpenBanner';
 import { Carousel } from '@/components/Carousel/Carousel';
 import CarouselNavButtons from '@/components/Carousel/CarouselNavButtons';
+import { useIsLiteracyQuizAvailable } from '@/hooks/useIsLiteracyQuizAvailable';
 import type { Device } from '@bombom/shared/ui-web';
 
 const SlideCardList = () => {
   const device = useDevice();
+  const isLiteracyQuizAvailable = useIsLiteracyQuizAvailable();
 
   return (
     <>
       <Carousel.Root loop autoPlay>
         <Carousel.Slides>
-          <Carousel.Slide>
-            <BannerWrapper device={device}>
-              <LiteracyQuizBanner />
-            </BannerWrapper>
-          </Carousel.Slide>
+          {isLiteracyQuizAvailable && (
+            <Carousel.Slide>
+              <BannerWrapper device={device}>
+                <LiteracyQuizBanner />
+              </BannerWrapper>
+            </Carousel.Slide>
+          )}
           <Carousel.Slide>
             <BannerWrapper device={device}>
               <BlogOpenBanner />
