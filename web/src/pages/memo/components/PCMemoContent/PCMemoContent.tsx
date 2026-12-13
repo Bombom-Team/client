@@ -1,8 +1,9 @@
+import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { getHighlights } from '@/apis/highlight/highlight.api';
+import { useState } from 'react';
+import { queries } from '@/apis/queries';
 import Pagination from '@/components/Pagination/Pagination';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import EmptyLetterCard from '@/pages/today/components/EmptyLetterCard/EmptyLetterCard';
@@ -26,29 +27,11 @@ export default function PCMemoContent({
   const {
     data: highlightContent = [],
     isLoading,
-    isError,
+    isLoadingError,
     refetch,
-  } = useQuery({
-    queryKey: ['highlights', 'memo-archive', newsletterId],
-    queryFn: async ({ signal }) => {
-      const fetchPage = (page: number) => {
-        signal.throwIfAborted();
-        const params = { newsletterId, page, size: 100 };
-        return getHighlights(params);
-      };
-      const first = await fetchPage(0);
-      const result = [...(first.content ?? [])];
-      for (let index = 1; index < (first.totalPages ?? 1); index++) {
-        const next = await fetchPage(index);
-        result.push(...(next.content ?? []));
-      }
-      return Array.from(
-        new Map(result.map((item) => [item.id, item])).values(),
-      );
-    },
-  });
-  if (isError)
-    return <button onClick={() => void refetch()}>메모를 다시 불러오기</button>;
+  } = useQuery(queries.memoArchive(newsletterId));
+  if (isLoadingError)
+    return <Button onClick={() => void refetch()}>메모를 다시 불러오기</Button>;
   if (!isLoading && !highlightContent.length)
     return <EmptyLetterCard title="메모한 뉴스레터가 없어요" />;
 
@@ -138,6 +121,7 @@ export default function PCMemoContent({
                   <Link
                     to="/articles/$articleId"
                     params={{ articleId: String(article.articleId) }}
+                    search={{ highlightId: article.id }}
                   >
                     {article.articleTitle || '제목 없음'}
                   </Link>
