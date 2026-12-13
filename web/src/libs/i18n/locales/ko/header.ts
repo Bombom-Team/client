@@ -2,6 +2,7 @@ export const KO_HEADER = {
   nav: {
     today: '투데이',
     storage: '보관함',
+    ranking: '랭킹',
     challenge: '챌린지',
     blog: '블로그',
     recommend: '둘러보기',

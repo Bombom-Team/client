@@ -3,6 +3,7 @@ import { EN_HEADER } from './header';
 import { EN_LOGIN } from './login';
 import { EN_MY } from './my';
 import { EN_NEWSLETTER_DETAIL } from './newsletterDetail';
+import { EN_RANKING } from './ranking';
 import { EN_RECOMMEND } from './recommend';
 import { EN_SHARED } from './shared';
 import { EN_SIGNUP } from './signup';
@@ -18,6 +19,7 @@ export const EN_COMMON: Translation<typeof KO_COMMON> = {
   login: EN_LOGIN,
   my: EN_MY,
   newsletterDetail: EN_NEWSLETTER_DETAIL,
+  ranking: EN_RANKING,
   recommend: EN_RECOMMEND,
   shared: EN_SHARED,
   signup: EN_SIGNUP,

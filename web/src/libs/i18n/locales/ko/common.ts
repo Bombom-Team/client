@@ -3,6 +3,7 @@ import { KO_HEADER } from './header';
 import { KO_LOGIN } from './login';
 import { KO_MY } from './my';
 import { KO_NEWSLETTER_DETAIL } from './newsletterDetail';
+import { KO_RANKING } from './ranking';
 import { KO_RECOMMEND } from './recommend';
 import { KO_SHARED } from './shared';
 import { KO_SIGNUP } from './signup';
@@ -16,6 +17,7 @@ export const KO_COMMON = {
   login: KO_LOGIN,
   my: KO_MY,
   newsletterDetail: KO_NEWSLETTER_DETAIL,
+  ranking: KO_RANKING,
   recommend: KO_RECOMMEND,
   shared: KO_SHARED,
   signup: KO_SIGNUP,
