@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { useRef, useState } from 'react';
-import { trackRankingItemClick } from '../../utils/rankingAnalytics';
 import Tooltip from '@/components/Tooltip/Tooltip';
+import { trackRankingItemClick } from '@/libs/googleAnalytics/rankingAnalytics';
 import type { Badges, StreakBadgeTier } from '../../types/badges';
 
 const STREAK_BADGE_IMAGE_MAP: Record<StreakBadgeTier, string> = {
