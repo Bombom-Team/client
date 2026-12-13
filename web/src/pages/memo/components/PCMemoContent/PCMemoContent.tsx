@@ -1,4 +1,4 @@
-import { Button } from '@bombom/shared/ui-web';
+import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -21,6 +21,7 @@ export default function PCMemoContent({
   onPageChange,
   page,
 }: PCMemoContentProps) {
+  const isMobile = useDevice() === 'mobile';
   const [selectedId, select] = useState<number | null>(null);
   const [keyword, search] = useState('');
   const { newsletterId } = baseQueryParams;
@@ -67,55 +68,59 @@ export default function PCMemoContent({
       </SummaryBar>
 
       {!isLoading && (
-        <Workspace data-detail={Boolean(selected)}>
-          <List>
-            <Search
-              type="search"
-              name="memo-search"
-              autoComplete="off"
-              aria-label="아티클 제목, 메모, 하이라이트 검색"
-              placeholder="제목·메모·하이라이트 검색"
-              value={keyword}
-              onChange={(event) => {
-                search(event.target.value);
-                select(null);
-                onPageChange(0);
-              }}
-            />
-            <ul aria-label="메모 목록">
-              {visible.map((item) => (
-                <li key={item.id}>
-                  <Choice
-                    type="button"
-                    aria-pressed={active?.id === item.id}
-                    onClick={() => select(item.id)}
-                  >
-                    <strong>{item.articleTitle || '제목 없음'}</strong>
-                    <span>{item.memo?.trim() || item.text}</span>
-                    <SourceIcon aria-hidden="true">
-                      {item.newsletterImageUrl ? (
-                        <img
-                          src={item.newsletterImageUrl}
-                          alt=""
-                          width={20}
-                          height={20}
-                        />
-                      ) : (
-                        item.newsletterName?.slice(0, 1) || '✉'
-                      )}
-                    </SourceIcon>
-                    <small>{item.newsletterName || '뉴스레터'}</small>
-                  </Choice>
-                </li>
-              ))}
-            </ul>
-            {!visible.length && <p>검색 결과가 없어요.</p>}
-          </List>
-          {article && (
+        <Workspace isMobile={isMobile}>
+          {(!isMobile || !selected) && (
+            <List>
+              <Search
+                type="search"
+                name="memo-search"
+                autoComplete="off"
+                aria-label="아티클 제목, 메모, 하이라이트 검색"
+                placeholder="제목·메모·하이라이트 검색"
+                value={keyword}
+                onChange={(event) => {
+                  search(event.target.value);
+                  select(null);
+                  onPageChange(0);
+                }}
+              />
+              <ul aria-label="메모 목록">
+                {visible.map((item) => (
+                  <li key={item.id}>
+                    <Choice
+                      type="button"
+                      aria-pressed={active?.id === item.id}
+                      onClick={() => select(item.id)}
+                    >
+                      <strong>{item.articleTitle || '제목 없음'}</strong>
+                      <span>{item.memo?.trim() || item.text}</span>
+                      <SourceIcon aria-hidden="true">
+                        {item.newsletterImageUrl ? (
+                          <img
+                            src={item.newsletterImageUrl}
+                            alt=""
+                            width={20}
+                            height={20}
+                          />
+                        ) : (
+                          item.newsletterName?.slice(0, 1) || '✉'
+                        )}
+                      </SourceIcon>
+                      <small>{item.newsletterName || '뉴스레터'}</small>
+                    </Choice>
+                  </li>
+                ))}
+              </ul>
+              {!visible.length && <p>검색 결과가 없어요.</p>}
+            </List>
+          )}
+          {article && (!isMobile || selected) && (
             <Paper>
-              <Back type="button" onClick={() => select(null)}>
-                ‹ 메모 목록
-              </Back>
+              {isMobile && (
+                <Back type="button" onClick={() => select(null)}>
+                  ‹ 메모 목록
+                </Back>
+              )}
               <h2>
                 {article.articleId ? (
                   <Link
@@ -212,18 +217,15 @@ const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
 });
 const dateLabel = (value: string) => dateFormatter.format(new Date(value));
 
-const Workspace = styled.div`
+const Workspace = styled.div<{ isMobile: boolean }>`
   display: grid;
-  grid-template-columns: minmax(180px, 34%) minmax(0, 1fr);
+  grid-template-columns: ${({ isMobile }) => (isMobile ? 'minmax(0, 1fr)' : 'minmax(180px, 34%) minmax(0, 1fr)')};
   gap: 16px;
   margin-bottom: 24px;
-  @media (max-width: 768px) {
-    grid-template-columns: minmax(0, 1fr);
-    &[data-detail='true'] > aside, &[data-detail='false'] > article { display: none; }
-  }
+
 `;
 const Search = styled.input`
-  width: 100%; padding: 9px 12px; margin-bottom: 8px; border: 1px solid #dededb; border-radius: 7px; background: white;
+  width: 100%; padding: 9px 12px; margin-bottom: 8px; border: 1px solid ${({ theme }) => theme.colors.stroke}; border-radius: 7px; background: ${({ theme }) => theme.colors.white};
 `;
 const List = styled.aside`
   min-width: 0; max-height: 70vh; overflow-y: auto; padding: 16px;
@@ -236,13 +238,13 @@ const List = styled.aside`
 const SourceIcon = styled.i`
   grid-column: 1;
   width: 20px; height: 20px; border-radius: 5px; overflow: hidden;
-  display: grid; place-items: center; background: #ece8e3;
-  color: #51483e; font: ${({ theme }) => theme.fonts.t3Regular};
+  display: grid; place-items: center; background: ${({ theme }) => theme.colors.disabledBackground};
+  color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t3Regular};
   img { object-fit: cover; }
 `;
 const Choice = styled.button`
   grid-template-columns: 20px minmax(0, 1fr);
-  small { grid-column: 2; align-self: center; color: #605b55; font: ${({ theme }) => theme.fonts.t3Regular}; font-weight: 600; }
+  small { grid-column: 2; align-self: center; color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t3Regular}; font-weight: 600; }
   strong, span { grid-column: 1 / -1; }
   display: grid;
   gap: 8px;
@@ -259,10 +261,10 @@ const Choice = styled.button`
   span { color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t3Regular}; }
   &:hover { background: ${({ theme }) => theme.colors.disabledBackground}; }
   &[aria-pressed='true'] {
-    background: #fff0e5;
+    background: ${({ theme }) => theme.colors.primaryInfo};
     color: ${({ theme }) => theme.colors.textPrimary};
-    box-shadow: inset 3px 0 #da601c;
-    span { color: #605047; }
+    box-shadow: inset 3px 0 ${({ theme }) => theme.colors.primaryDark};
+    span { color: ${({ theme }) => theme.colors.textSecondary}; }
   }
   &:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 
@@ -275,7 +277,7 @@ const Paper = styled.article`
   border: 1px solid ${({ theme }) => theme.colors.stroke};
   border-radius: 20px;
   overflow-wrap: anywhere;
-  background: white;
+  background: ${({ theme }) => theme.colors.white};
   h2 { font: ${({ theme }) => theme.fonts.t9Bold}; }
   a { color: inherit; }
   a:hover { text-decoration: underline; }
@@ -287,8 +289,8 @@ const ArticleMeta = styled.div`
   gap: 8px;
   margin-top: 10px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #e8e6de;
-  color: #62625d;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
+  color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t3Regular};
   img { border-radius: 5px; object-fit: cover; }
   b { font-weight: 700; }
@@ -296,7 +298,7 @@ const ArticleMeta = styled.div`
 const RecordNav = styled.nav`
   display: flex;
   gap: 16px;
-  border-top: 1px solid #e8e6de;
+  border-top: 1px solid ${({ theme }) => theme.colors.dividers};
   margin-top: 12px;
   padding-top: 12px;
   button {
@@ -304,24 +306,21 @@ const RecordNav = styled.nav`
     padding: 8px 0; background: transparent; border: 0;
     cursor: pointer; text-align: left; color: inherit;
   }
-  small { color: #66645e; }
+  small { color: ${({ theme }) => theme.colors.textSecondary}; }
   span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   button:hover span { text-decoration: underline; }
 `;
 const Back = styled.button`
-  display: none;
-  @media (max-width: 768px) {
-    display: block; padding: 8px 0; margin-bottom: 12px;
-    background: transparent; border: 0; color: #795a00; cursor: pointer;
-  }
+  display: block; padding: 8px 0; margin-bottom: 12px;
+  background: transparent; border: 0; color: ${({ theme }) => theme.colors.textSecondary}; cursor: pointer;
 `;
 const Entry = styled.section`
   padding: 18px 0;
   &:last-child { padding-bottom: 0; }
-  & + & { border-top: 1px solid #ebebe8; }
-  blockquote { margin: 0; padding: 4px 0 4px 14px; border-inline-start: 3px solid #e5c965; }
+  & + & { border-top: 1px solid ${({ theme }) => theme.colors.dividers}; }
+  blockquote { margin: 0; padding: 4px 0 4px 14px; border-inline-start: 3px solid ${({ theme }) => theme.colors.primaryLight}; }
   blockquote, p { white-space: pre-wrap; font: ${({ theme }) => theme.fonts.t6Regular}; }
-  &[data-has-memo='true'] blockquote { color: #62625d; font: ${({ theme }) => theme.fonts.t5Regular}; }
+  &[data-has-memo='true'] blockquote { color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t5Regular}; }
   p { margin: 12px 0 0; line-height: 1.65; }
-  time { display: block; margin-top: 8px; color: #70706c; font: ${({ theme }) => theme.fonts.t3Regular}; }
+  time { display: block; margin-top: 8px; color: ${({ theme }) => theme.colors.textTertiary}; font: ${({ theme }) => theme.fonts.t3Regular}; }
 `;
