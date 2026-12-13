@@ -3,8 +3,6 @@ import { useSearch } from '@tanstack/react-router';
 import { useCallback, useState } from 'react';
 import { queries } from '@/apis/queries';
 
-import { useMemoSamples, memoSampleCounts } from '@/mocks/datas/memoArchive';
-
 export const useMemoFilters = () => {
   const { newsletterId: newsletterIdParams } = useSearch({
     from: '/_bombom/_main/memo',
@@ -25,10 +23,9 @@ export const useMemoFilters = () => {
     page,
   };
 
-  const { data: newsletterCounts } = useQuery({
-    ...queries.highlightStatisticsNewsletter(),
-    enabled: !useMemoSamples,
-  });
+  const { data: newsletterCounts } = useQuery(
+    queries.highlightStatisticsNewsletter(),
+  );
 
   const handlePageChange = useCallback((value: number) => {
     setPage(value);
@@ -40,7 +37,7 @@ export const useMemoFilters = () => {
 
   return {
     baseQueryParams,
-    newsletterCounts: useMemoSamples ? memoSampleCounts : newsletterCounts,
+    newsletterCounts,
     handlePageChange,
     resetPage,
     page,

@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { getHighlights } from '@/apis/highlight/highlight.api';
-import { useMemoSamples, memoSamples } from '@/mocks/datas/memoArchive';
 import Pagination from '@/components/Pagination/Pagination';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import EmptyLetterCard from '@/pages/today/components/EmptyLetterCard/EmptyLetterCard';
@@ -30,12 +29,8 @@ export default function PCMemoContent({
     isError,
     refetch,
   } = useQuery({
-    queryKey: ['highlights', 'by-article', useMemoSamples, newsletterId],
+    queryKey: ['highlights', 'memo-archive', newsletterId],
     queryFn: async ({ signal }) => {
-      if (useMemoSamples)
-        return memoSamples.filter(
-          (item) => !newsletterId || newsletterId === item.newsletterId,
-        );
       const fetchPage = (page: number) => {
         signal.throwIfAborted();
         const params = { newsletterId, page, size: 100 };
@@ -95,8 +90,8 @@ export default function PCMemoContent({
               type="search"
               name="memo-search"
               autoComplete="off"
-              aria-label="메모 검색"
-              placeholder="메모 검색"
+              aria-label="아티클 제목, 메모, 하이라이트 검색"
+              placeholder="제목·메모·하이라이트 검색"
               value={keyword}
               onChange={(event) => {
                 search(event.target.value);
@@ -139,9 +134,7 @@ export default function PCMemoContent({
                 ‹ 메모 목록
               </Back>
               <h2>
-                {useMemoSamples ? (
-                  article.articleTitle
-                ) : article.articleId ? (
+                {article.articleId ? (
                   <Link
                     to="/articles/$articleId"
                     params={{ articleId: String(article.articleId) }}
