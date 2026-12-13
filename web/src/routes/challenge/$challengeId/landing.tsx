@@ -9,6 +9,7 @@ import { queries } from '@/apis/queries';
 import ArrowIcon from '@/components/icons/ArrowIcon';
 import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { useIsAccountLocaleApplied } from '@/libs/i18n/useIsAccountLocaleApplied';
 import ChallengeApplyModal from '@/pages/challenge/index/components/ChallengeApplyModal/ChallengeApplyModal';
 import LoadingModal from '@/pages/challenge/index/components/ChallengeApplyModal/modals/LoadingModal';
 import useChallengeApplyMutation from '@/pages/challenge/index/hooks/useChallengeApplyMutation';
@@ -44,6 +45,7 @@ function ChallengeLanding() {
   });
   const challengeId = Number(stringChallengeId);
   const isChallengeAvailable = useIsChallengeAvailable();
+  const isAccountLocaleApplied = useIsAccountLocaleApplied();
   const heroRef = useRef<HTMLDivElement>(null);
   const challengeApplySectionRef = useRef<HTMLDivElement>(null);
   const [isFloatingApplyVisible, setIsFloatingApplyVisible] = useState(false);
@@ -107,6 +109,9 @@ function ChallengeLanding() {
   }, []);
 
   if (!isChallengeAvailable) {
+    // 계정 언어가 한국어일 수 있어, 적용될 때까지 이동하지 않는다
+    if (!isAccountLocaleApplied) return null;
+
     return <Navigate to="/challenge" replace />;
   }
 
