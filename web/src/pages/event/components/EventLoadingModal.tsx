@@ -1,18 +1,20 @@
 import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 
 interface EventLoadingModalProps {
   closeModal: () => void;
 }
 
 const EventLoadingModal = ({ closeModal }: EventLoadingModalProps) => {
+  const { t } = useTranslation();
   return (
     <Container>
       <ContentWrapper>
-        <Title>접속 중</Title>
+        <Title>{t('event.loadingModal.title')}</Title>
 
-        <Description>잠시만 기다려주세요.</Description>
-        <ConfirmButton onClick={closeModal}>닫기</ConfirmButton>
+        <Description>{t('event.loadingModal.description')}</Description>
+        <ConfirmButton onClick={closeModal}>{t('event.close')}</ConfirmButton>
       </ContentWrapper>
     </Container>
   );

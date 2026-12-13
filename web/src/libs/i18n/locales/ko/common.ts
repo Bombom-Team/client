@@ -3,6 +3,7 @@ import { KO_ARTICLE } from './article';
 import { KO_BLOG } from './blog';
 import { KO_COMPONENTS } from './components';
 import { KO_DETAIL } from './detail';
+import { KO_EVENT } from './event';
 import { KO_GUIDE } from './guide';
 import { KO_HEADER } from './header';
 import { KO_LANDING } from './landing';
@@ -29,6 +30,7 @@ export const KO_COMMON = {
   blog: KO_BLOG,
   components: KO_COMPONENTS,
   detail: KO_DETAIL,
+  event: KO_EVENT,
   guide: KO_GUIDE,
   header: KO_HEADER,
   landing: KO_LANDING,

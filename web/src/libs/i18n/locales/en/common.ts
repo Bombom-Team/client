@@ -3,6 +3,7 @@ import { EN_ARTICLE } from './article';
 import { EN_BLOG } from './blog';
 import { EN_COMPONENTS } from './components';
 import { EN_DETAIL } from './detail';
+import { EN_EVENT } from './event';
 import { EN_GUIDE } from './guide';
 import { EN_HEADER } from './header';
 import { EN_LANDING } from './landing';
@@ -31,6 +32,7 @@ export const EN_COMMON: Translation<typeof KO_COMMON> = {
   blog: EN_BLOG,
   components: EN_COMPONENTS,
   detail: EN_DETAIL,
+  event: EN_EVENT,
   guide: EN_GUIDE,
   header: EN_HEADER,
   landing: EN_LANDING,

@@ -1,6 +1,7 @@
 import { ApiError } from '@bombom/shared/apis';
 import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
 import { QUEUE_STATUS_TYPE } from '../constants/constants';
 import { postIssueCoupon } from '@/apis/event/event.api';
 import { eventQueries } from '@/apis/event/event.query';
@@ -24,7 +25,7 @@ export const useIssueCouponMutation = ({
       queryClient.invalidateQueries({
         queryKey: eventQueries.queueEntry(couponName).queryKey,
       });
-      toast.success('쿠폰이 발급되었습니다!');
+      toast.success(t('event.toast.issued'));
     },
     onError: (error) => {
       if (
@@ -36,7 +37,7 @@ export const useIssueCouponMutation = ({
         });
         return;
       }
-      toast.error('쿠폰 발급에 실패했습니다. 다시 시도해주세요.');
+      toast.error(t('event.toast.issueFailed'));
     },
   });
 };

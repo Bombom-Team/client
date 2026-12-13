@@ -5,6 +5,7 @@ import {
   isWebView,
 } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import useEventNotification from '../hooks/useEventNotification';
 import { formatEventDateTime } from '../utils/date';
 import { useAuth } from '@/contexts/AuthContext';
@@ -14,6 +15,7 @@ import { downloadApp } from '@/utils/downloadApp';
 import type { Device } from '@bombom/shared/ui-web';
 
 const EventNotificationButton = () => {
+  const { t } = useTranslation();
   const { modalRef, closeModal, isOpen, openModal } = useModal();
   const { isLoggedIn } = useAuth();
   const device = useDevice();
@@ -59,11 +61,13 @@ const EventNotificationButton = () => {
   };
 
   const getButtonText = () => {
-    if (isNotificationUpdating) return '로딩 중...';
-    if (notificationEnabled) return '🔔 알림 설정 완료';
-    if (!isAppEnvironment) return '🔔 앱 설치하고 알림 받기';
+    if (isNotificationUpdating) return t('event.notification.loading');
+    if (notificationEnabled) return t('event.notification.enabled');
+    if (!isAppEnvironment) return t('event.notification.installApp');
 
-    return isLoggedIn ? '🔔 이벤트 알림 받기' : '🔔 로그인하고 알림 받기';
+    return isLoggedIn
+      ? t('event.notification.subscribe')
+      : t('event.notification.loginAndSubscribe');
   };
 
   return (

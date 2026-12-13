@@ -1,7 +1,9 @@
 import { Flex, Text, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 
 const SoldOutState = () => {
+  const { t } = useTranslation();
   const device = useDevice();
 
   return (
@@ -10,14 +12,13 @@ const SoldOutState = () => {
         font={device === 'mobile' ? 't10Bold' : 't11Bold'}
         color="textPrimary"
       >
-        이벤트 마감
+        {t('event.queue.soldOut.title')}
       </Text>
       <Description
         font={device === 'mobile' ? 't6Regular' : 't7Regular'}
         color="textPrimary"
       >
-        아쉽지만 이번 이벤트의 쿠폰이 모두 소진되었어요. 😢
-        {'\n'}다음 이벤트를 기대해주세요!
+        {t('event.queue.soldOut.description')}
       </Description>
 
       <Flex
@@ -29,7 +30,7 @@ const SoldOutState = () => {
           font={device === 'mobile' ? 't5Regular' : 't6Regular'}
           color="textSecondary"
         >
-          ※ 다음 이벤트 일정은 이벤트 페이지에서 확인해주세요.
+          {t('event.queue.soldOut.caution')}
         </Caution>
       </Flex>
     </Flex>

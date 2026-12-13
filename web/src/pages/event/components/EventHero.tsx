@@ -6,6 +6,7 @@ import {
 } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import EventNotificationButton from './EventNotificationButton';
 import { formatEventDateTime } from '../utils/date';
 import { useAuth } from '@/contexts/AuthContext';
@@ -17,6 +18,7 @@ interface EventHeroProps {
 }
 
 const EventHero = ({ onApply }: EventHeroProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const { isLoggedIn } = useAuth();
   const navigate = useNavigate();
@@ -77,33 +79,37 @@ const EventHero = ({ onApply }: EventHeroProps) => {
         />
 
         <Flex direction="column" align="center" justify="center">
-          <HeroBadge device={device}>
-            봄봄 회원가입 500명 돌파 기념 EVENT
-          </HeroBadge>
+          <HeroBadge device={device}>{t('event.hero.badge')}</HeroBadge>
           <HeroImage src="/assets/png/event-logo.png" alt="" device={device} />
         </Flex>
 
         <Title device={device}>
-          봄봄 유저
+          {t('event.hero.titleLine1')}
           <br />
-          선착순 70명에게 쏩니다!
+          {t('event.hero.titleLine2')}
         </Title>
 
         <InfoCard device={device}>
-          <InfoCardBadge device={device}>선착순 100% 당첨</InfoCardBadge>
+          <InfoCardBadge device={device}>
+            {t('event.hero.winRate')}
+          </InfoCardBadge>
           <InfoRow>
-            <InfoLabel device={device}>참여대상</InfoLabel>
-            <InfoValue device={device}>봄봄 회원가입 유저</InfoValue>
+            <InfoLabel device={device}>{t('event.hero.targetLabel')}</InfoLabel>
+            <InfoValue device={device}>{t('event.hero.target')}</InfoValue>
           </InfoRow>
           <InfoRowDivider />
           <InfoRow>
-            <InfoLabel device={device}>일정</InfoLabel>
-            <InfoValue device={device}>2월 23일(월) 오후 2시 70명</InfoValue>
+            <InfoLabel device={device}>
+              {t('event.hero.scheduleLabel')}
+            </InfoLabel>
+            <InfoValue device={device}>{t('event.hero.schedule')}</InfoValue>
           </InfoRow>
           <InfoRowDivider />
           <InfoRow>
-            <InfoLabel device={device}>당첨자 발표</InfoLabel>
-            <InfoValue device={device}>당첨 즉시 지급</InfoValue>
+            <InfoLabel device={device}>
+              {t('event.hero.announceLabel')}
+            </InfoLabel>
+            <InfoValue device={device}>{t('event.hero.announce')}</InfoValue>
           </InfoRow>
         </InfoCard>
 
@@ -112,7 +118,7 @@ const EventHero = ({ onApply }: EventHeroProps) => {
           device={device}
           onClick={handleEventButtonClick}
         >
-          {isLoggedIn ? '선착순 경품 받기' : '로그인하고 선착순 경품 받기'}
+          {isLoggedIn ? t('event.hero.apply') : t('event.hero.loginAndApply')}
         </EventButton>
 
         <EventNotificationButton />
