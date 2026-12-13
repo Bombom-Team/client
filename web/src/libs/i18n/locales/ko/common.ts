@@ -1,3 +1,4 @@
+import { KO_BLOG } from './blog';
 import { KO_COMPONENTS } from './components';
 import { KO_DETAIL } from './detail';
 import { KO_GUIDE } from './guide';
@@ -18,6 +19,7 @@ import { KO_TODAY } from './today';
 import { KO_USER_INFO } from './userInfo';
 
 export const KO_COMMON = {
+  blog: KO_BLOG,
   components: KO_COMPONENTS,
   detail: KO_DETAIL,
   guide: KO_GUIDE,

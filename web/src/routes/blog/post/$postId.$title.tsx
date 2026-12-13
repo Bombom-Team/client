@@ -2,6 +2,7 @@ import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import ProgressBar from '@/components/ProgressBar/ProgressBar';
 import useScrollProgress from '@/hooks/useScrollProgress';
@@ -85,6 +86,7 @@ export const Route = createFileRoute('/blog/post/$postId/$title')({
 });
 
 const PostDetailContent = () => {
+  const { t } = useTranslation();
   const { post } = Route.useLoaderData();
   const navigate = useRouter().navigate;
   const device = useDevice();
@@ -116,7 +118,7 @@ const PostDetailContent = () => {
               onClick={goToPostList}
               device={device}
             >
-              ← 목록으로 돌아가기
+              {t('blog.backToList')}
             </GoToListButton>
 
             <PostDetail post={post} />
