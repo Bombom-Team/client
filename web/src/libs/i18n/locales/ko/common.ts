@@ -19,6 +19,7 @@ import { KO_SIGNUP } from './signup';
 import { KO_SIGNUP_SOURCE } from './signupSource';
 import { KO_STORAGE } from './storage';
 import { KO_SUPPORT } from './support';
+import { KO_SYSTEM } from './system';
 import { KO_TODAY } from './today';
 import { KO_USER_INFO } from './userInfo';
 
@@ -44,6 +45,7 @@ export const KO_COMMON = {
   signupSource: KO_SIGNUP_SOURCE,
   storage: KO_STORAGE,
   support: KO_SUPPORT,
+  system: KO_SYSTEM,
   today: KO_TODAY,
   userInfo: KO_USER_INFO,
 } as const;

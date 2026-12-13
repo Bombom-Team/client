@@ -19,6 +19,7 @@ import { EN_SIGNUP } from './signup';
 import { EN_SIGNUP_SOURCE } from './signupSource';
 import { EN_STORAGE } from './storage';
 import { EN_SUPPORT } from './support';
+import { EN_SYSTEM } from './system';
 import { EN_TODAY } from './today';
 import { EN_USER_INFO } from './userInfo';
 import type { Translation } from '../../types';
@@ -46,6 +47,7 @@ export const EN_COMMON: Translation<typeof KO_COMMON> = {
   signupSource: EN_SIGNUP_SOURCE,
   storage: EN_STORAGE,
   support: EN_SUPPORT,
+  system: EN_SYSTEM,
   today: EN_TODAY,
   userInfo: EN_USER_INFO,
 };
