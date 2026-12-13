@@ -83,12 +83,11 @@ const ArticleBody = ({
     articleId,
   });
   const { mutate: removeHighlight } = useRemoveHighlightMutation({ articleId });
-  const { activeSelectionRange, activeHighlightId } =
-    useFloatingToolbarSelection({
-      contentRef,
-      onShow: showToolbar,
-      onHide: hideToolbar,
-    });
+  const { getSelectionRange, activeHighlightId } = useFloatingToolbarSelection({
+    contentRef,
+    onShow: showToolbar,
+    onHide: hideToolbar,
+  });
 
   useExternalLinkHandler(contentRef);
 
@@ -149,14 +148,15 @@ const ArticleBody = ({
     updateHighlight({ id, memo });
   };
 
-  const addNewHighlight = (
-    range: Range | null,
-    trigger: 'highlight' | 'memo',
-  ) => {
+  const addNewHighlight = (trigger: 'highlight' | 'memo') => {
     const contentEl = contentRef.current;
-    if (!range || !contentEl) return false;
+    if (!contentEl) return false;
 
-    const highlightData = saveSelection(contentEl, range, articleId);
+    // 버튼을 누른 시점의 선택을 쓴다. 선택이 없으면 요청을 보내지 않고 안내만 한다.
+    const range = getSelectionRange();
+    const highlightData = range
+      ? saveSelection(contentEl, range, articleId)
+      : null;
     logHighlight('highlight.add.click', {
       articleId,
       mode,
@@ -186,7 +186,7 @@ const ArticleBody = ({
   const handleHighlightClick = () => {
     const isNewMode = mode === 'new';
 
-    if (isNewMode && addNewHighlight(activeSelectionRange, 'highlight')) {
+    if (isNewMode && addNewHighlight('highlight')) {
       trackEvent({
         category: 'Memo',
         action: 'FloatingToolbar - 하이라이트 추가',
@@ -213,7 +213,7 @@ const ArticleBody = ({
 
     if (isNewMode) {
       // 칠하지 못한 선택에는 메모를 달 수 없다.
-      if (!addNewHighlight(activeSelectionRange, 'memo')) return;
+      if (!addNewHighlight('memo')) return;
 
       trackEvent({
         category: 'Memo',
