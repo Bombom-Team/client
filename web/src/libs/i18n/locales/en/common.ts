@@ -1,3 +1,4 @@
+import { EN_ARCHIVE } from './archive';
 import { EN_BLOG } from './blog';
 import { EN_COMPONENTS } from './components';
 import { EN_DETAIL } from './detail';
@@ -23,6 +24,7 @@ import type { Translation } from '../../types';
 import type { KO_COMMON } from '../ko/common';
 
 export const EN_COMMON: Translation<typeof KO_COMMON> = {
+  archive: EN_ARCHIVE,
   blog: EN_BLOG,
   components: EN_COMPONENTS,
   detail: EN_DETAIL,
