@@ -1,6 +1,8 @@
+import { KO_COMPONENTS } from './components';
 import { KO_DETAIL } from './detail';
 import { KO_HEADER } from './header';
 import { KO_LOGIN } from './login';
+import { KO_META } from './meta';
 import { KO_MY } from './my';
 import { KO_NEWSLETTER_DETAIL } from './newsletterDetail';
 import { KO_RECOMMEND } from './recommend';
@@ -11,9 +13,11 @@ import { KO_TODAY } from './today';
 import { KO_USER_INFO } from './userInfo';
 
 export const KO_COMMON = {
+  components: KO_COMPONENTS,
   detail: KO_DETAIL,
   header: KO_HEADER,
   login: KO_LOGIN,
+  meta: KO_META,
   my: KO_MY,
   newsletterDetail: KO_NEWSLETTER_DETAIL,
   recommend: KO_RECOMMEND,

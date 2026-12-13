@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
 import MaintenanceCard from '@/pages/system/components/MaintenanceCard';
 
 export const Route = createFileRoute('/maintenance')({
@@ -9,7 +10,7 @@ export const Route = createFileRoute('/maintenance')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 점검중',
+        title: t('meta.title.maintenance'),
       },
     ],
   }),

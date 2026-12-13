@@ -1,6 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
 import LoginCard from '../pages/login/components/LoginCard';
 import LoginFailureModal from '../pages/login/components/LoginFailureModal';
 import { getResponsiveValue } from '@/utils/responsive';
@@ -17,7 +18,7 @@ export const Route = createFileRoute('/login')({
         content: 'noindex, follow',
       },
       {
-        title: '봄봄 | 로그인',
+        title: t('meta.title.login'),
       },
     ],
   }),

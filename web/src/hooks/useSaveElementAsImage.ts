@@ -1,4 +1,5 @@
 import { isWebView, sendMessageToRN, toast } from '@bombom/shared/ui-web';
+import { t } from 'i18next';
 import { useCallback, useMemo, useRef } from 'react';
 import { captureImageSaveError } from '@/libs/sentry/sentryUtils';
 import type { RefObject } from 'react';
@@ -28,7 +29,7 @@ const saveElementAsImage = async (
     }
   } catch (error) {
     captureImageSaveError({ error });
-    toast.error('이미지를 저장하지 못했어요.');
+    toast.error(t('shared.saveImageFailed'));
   }
 };
 

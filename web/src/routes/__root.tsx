@@ -9,6 +9,7 @@ import {
   Outlet,
 } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
+import { t } from 'i18next';
 import LiteracyAttemptClaimer from '@/components/LiteracyAttemptClaimer/LiteracyAttemptClaimer';
 import RouteTransition from '@/components/RouteTransition/RouteTransition';
 import { AuthProvider } from '@/contexts/AuthContext';
@@ -63,7 +64,7 @@ const RootComponent = () => {
 export const Route = createRootRouteWithContext<BomBomRouterContext>()({
   head: () => ({
     meta: [
-      { title: '봄봄' },
+      { title: t('meta.title.default') },
       {
         name: 'description',
         content: '봄봄 - 뉴스레터, 아티클, 트렌드 정보를 한 곳에!',

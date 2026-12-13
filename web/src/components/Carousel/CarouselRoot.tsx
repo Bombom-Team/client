@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { useRef, type PropsWithChildren } from 'react';
+import { useTranslation } from 'react-i18next';
 import { DEFAULT_SPEED } from './Carousel.constants';
 import { CarouselContext } from './contexts/CarouselContext';
 import useCarouselAutoPlay from './hooks/useCarouselAutoPlay';
@@ -24,6 +25,7 @@ const CarouselRoot = ({
   hasAnimation = true,
   children,
 }: PropsWithChildren<CarouselRootProps>) => {
+  const { t } = useTranslation();
   const slideWrapperRef = useRef<HTMLUListElement>(null);
 
   const {
@@ -95,7 +97,7 @@ const CarouselRoot = ({
         hasAnimation,
       }}
     >
-      <Container role="region" aria-label="배너 슬라이드">
+      <Container role="region" aria-label={t('components.carousel.region')}>
         {children}
       </Container>
     </CarouselContext.Provider>

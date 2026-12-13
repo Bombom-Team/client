@@ -2,6 +2,7 @@ import { Accordion } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { useMemo, useRef, useState } from 'react';
 import { queries } from '@/apis/queries';
 import { useIntersectionTrigger } from '@/hooks/useIntersectionTrigger';
@@ -25,7 +26,7 @@ export const Route = createFileRoute('/_bombom/_main/support/')({
 
     return {
       meta: [
-        { title: '봄봄 | 고객센터' },
+        { title: t('meta.title.support') },
         { name: 'description', content: description },
         { name: 'robots', content: 'index, follow' },
         { property: 'og:url', content: 'https://www.bombom.news/support' },

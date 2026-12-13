@@ -6,9 +6,11 @@ import {
 } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import LockIcon from '#/assets/svg/lock.svg';
 
 const RequireLoginCard = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const device = useDevice();
   const isMobile = device === 'mobile';
@@ -23,13 +25,13 @@ const RequireLoginCard = () => {
   return (
     <Container isMobile={isMobile}>
       <StyledLockIcon />
-      <Title>로그인이 필요해요</Title>
+      <Title>{t('components.requireLogin.title')}</Title>
       <DescriptionWrapper>
-        <Lead>현재 페이지를 이용하시려면 먼저 로그인해 주세요</Lead>
-        <Support>봄봄에서 더 많은 특별한 기능들을 만나보실 수 있어요!</Support>
+        <Lead>{t('components.requireLogin.lead')}</Lead>
+        <Support>{t('components.requireLogin.support')}</Support>
       </DescriptionWrapper>
       <GoToLoginButton onClick={handleLoginClick}>
-        봄봄 시작하기
+        {t('components.requireLogin.start')}
       </GoToLoginButton>
     </Container>
   );

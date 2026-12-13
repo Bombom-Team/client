@@ -3,6 +3,7 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useSearch } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
@@ -33,7 +34,7 @@ export const Route = createFileRoute('/_bombom/_main/storage')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 뉴스레터 보관함',
+        title: t('meta.title.storage'),
       },
     ],
   }),

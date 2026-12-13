@@ -1,6 +1,8 @@
+import { EN_COMPONENTS } from './components';
 import { EN_DETAIL } from './detail';
 import { EN_HEADER } from './header';
 import { EN_LOGIN } from './login';
+import { EN_META } from './meta';
 import { EN_MY } from './my';
 import { EN_NEWSLETTER_DETAIL } from './newsletterDetail';
 import { EN_RECOMMEND } from './recommend';
@@ -13,9 +15,11 @@ import type { Translation } from '../../types';
 import type { KO_COMMON } from '../ko/common';
 
 export const EN_COMMON: Translation<typeof KO_COMMON> = {
+  components: EN_COMPONENTS,
   detail: EN_DETAIL,
   header: EN_HEADER,
   login: EN_LOGIN,
+  meta: EN_META,
   my: EN_MY,
   newsletterDetail: EN_NEWSLETTER_DETAIL,
   recommend: EN_RECOMMEND,

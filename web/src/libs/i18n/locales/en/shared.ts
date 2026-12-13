@@ -20,5 +20,6 @@ export const EN_SHARED: Translation<typeof KO_SHARED> = {
     sat: 'Saturday',
     sun: 'Sunday',
   },
+  saveImageFailed: 'Couldn’t save the image.',
   readTime: '{{minutes}} min read',
 };

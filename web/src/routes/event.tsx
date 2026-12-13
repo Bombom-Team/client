@@ -1,6 +1,7 @@
 import { Modal, useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import { t } from 'i18next';
 import EventFooter from '@/pages/event/components/EventFooter';
 import EventGuide from '@/pages/event/components/EventGuide';
 import EventHero from '@/pages/event/components/EventHero';
@@ -21,7 +22,7 @@ export const Route = createFileRoute('/event')({
   head: () => ({
     meta: [
       {
-        title: '봄봄 | 선착순 커피 쿠폰 이벤트',
+        title: t('meta.title.event'),
       },
     ],
   }),

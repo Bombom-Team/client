@@ -2,6 +2,7 @@ import { Button, ChevronIcon } from '@bombom/shared/ui-web';
 import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import InquiryResponseTimeNotice from '@/components/InquiryResponseTimeNotice/InquiryResponseTimeNotice';
 import type { MouseEvent } from 'react';
 import SendIcon from '#/assets/svg/send.svg';
@@ -18,17 +19,18 @@ const InquiryPanelHome = ({
   onStartInquiry,
   onLeavePanel,
 }: InquiryPanelHomeProps) => {
+  const { t } = useTranslation();
   return (
     <Container>
       <GreetingCard>
         <Greeting>
-          안녕하세요, 봄봄입니다.
+          {t('components.inquiry.greeting')}
           <br />
-          궁금하거나 불편한 점을 남겨주세요.
+          {t('components.inquiry.greetingDetail')}
         </Greeting>
 
         <StartButton onClick={onStartInquiry}>
-          문의하기
+          {t('components.inquiry.start')}
           <SendIcon width={16} height={16} />
         </StartButton>
 
@@ -37,7 +39,7 @@ const InquiryPanelHome = ({
 
       {/* FAQ 화면으로 이동하면 플로팅 버튼과 패널이 숨겨지므로 패널을 닫는다 */}
       <FaqLink to="/support" onClick={onLeavePanel}>
-        자주 묻는 질문 보기
+        {t('components.inquiry.faq')}
         <ChevronIcon direction="right" width={16} height={16} />
       </FaqLink>
     </Container>
