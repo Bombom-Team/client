@@ -33,13 +33,8 @@ function MemoPage() {
   const device = useDevice();
   const isPC = device === 'pc';
 
-  const {
-    baseQueryParams,
-    newsletterCounts,
-    handlePageChange,
-    page,
-    resetPage,
-  } = useMemoFilters();
+  const { newsletterId, newsletterCounts, handlePageChange, page } =
+    useMemoFilters();
 
   return (
     <Container>
@@ -61,10 +56,9 @@ function MemoPage() {
 
           <MainContentSection isPC={isPC}>
             <PCMemoContent
-              baseQueryParams={baseQueryParams}
+              newsletterId={newsletterId}
               onPageChange={handlePageChange}
               page={page}
-              resetPage={resetPage}
             />
           </MainContentSection>
         </ContentWrapper>

@@ -7,24 +7,23 @@ import { queries } from '@/apis/queries';
 import Pagination from '@/components/Pagination/Pagination';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import EmptyLetterCard from '@/pages/today/components/EmptyLetterCard/EmptyLetterCard';
-import type { GetHighlightsParams } from '@/apis/highlight/highlight.api';
+
+const MEMO_PAGE_SIZE = 12;
 
 interface PCMemoContentProps {
-  baseQueryParams: GetHighlightsParams;
+  newsletterId?: number;
   onPageChange: (page: number) => void;
   page: number;
-  resetPage: () => void;
 }
 
 export default function PCMemoContent({
-  baseQueryParams,
+  newsletterId,
   onPageChange,
   page,
 }: PCMemoContentProps) {
   const isMobile = useDevice() === 'mobile';
   const [selectedId, select] = useState<string | null>(null);
   const [keyword, search] = useState('');
-  const { newsletterId } = baseQueryParams;
   const [previousNewsletterId, setPreviousNewsletterId] =
     useState(newsletterId);
   if (previousNewsletterId !== newsletterId) {
@@ -74,9 +73,12 @@ export default function PCMemoContent({
         ),
     ),
   })).filter((group) => group.preview);
-  const totalPages = Math.ceil(matches.length / 12);
+  const totalPages = Math.ceil(matches.length / MEMO_PAGE_SIZE);
   const currentPage = Math.min(page, Math.max(0, totalPages - 1));
-  const visible = matches.slice(currentPage * 12, (currentPage + 1) * 12);
+  const visible = matches.slice(
+    currentPage * MEMO_PAGE_SIZE,
+    (currentPage + 1) * MEMO_PAGE_SIZE,
+  );
   const selected = visible.find((item) => item.key === selectedId);
   const active = selected ?? visible[0];
   const article = active?.latest;
@@ -228,7 +230,7 @@ export default function PCMemoContent({
                         key={label}
                         type="button"
                         onClick={() => {
-                          onPageChange(Math.floor(index / 12));
+                          onPageChange(Math.floor(index / MEMO_PAGE_SIZE));
                           select(row.key);
                         }}
                       >
