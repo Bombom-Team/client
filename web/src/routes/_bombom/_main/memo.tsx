@@ -33,13 +33,8 @@ function MemoPage() {
   const device = useDevice();
   const isPC = device === 'pc';
 
-  const {
-    baseQueryParams,
-    newsletterCounts,
-    handlePageChange,
-    page,
-    resetPage,
-  } = useMemoFilters();
+  const { newsletterId, newsletterCounts, handlePageChange, page } =
+    useMemoFilters();
 
   return (
     <Container>
@@ -51,21 +46,19 @@ function MemoPage() {
 
         <ContentWrapper isPC={isPC}>
           <SidebarSection isPC={isPC}>
-            {isPC && <QuickMenu />}
             {!newsletterCounts ? (
               <NewsletterFilterSkeleton />
             ) : (
               <NewsLetterFilter filters={newsletterCounts} />
             )}
-            {!isPC && <QuickMenu />}
+            <QuickMenu />
           </SidebarSection>
 
           <MainContentSection isPC={isPC}>
             <PCMemoContent
-              baseQueryParams={baseQueryParams}
+              newsletterId={newsletterId}
               onPageChange={handlePageChange}
               page={page}
-              resetPage={resetPage}
             />
           </MainContentSection>
         </ContentWrapper>
@@ -76,7 +69,8 @@ function MemoPage() {
 
 const Container = styled.div`
   width: 100%;
-  max-width: 1280px;
+  max-width: 1050px;
+  margin-inline: auto;
 
   display: flex;
   align-items: flex-start;
@@ -103,6 +97,7 @@ const Title = styled.h1`
 `;
 
 const ContentWrapper = styled.div<{ isPC: boolean }>`
+  &:has([data-mobile-detail='true']) > aside { display: none; }
   width: 100%;
 
   display: flex;
@@ -111,17 +106,18 @@ const ContentWrapper = styled.div<{ isPC: boolean }>`
   align-items: flex-start;
 `;
 
-const SidebarSection = styled.div<{ isPC: boolean }>`
-  width: ${({ isPC }) => (isPC ? '320px' : '100%')};
+const SidebarSection = styled.aside<{ isPC: boolean }>`
+  width: ${({ isPC }) => (isPC ? '215px' : '100%')};
 
   display: flex;
   gap: 20px;
   flex-direction: column;
 
-  order: ${({ isPC }) => (isPC ? 2 : 0)};
+  order: 0;
 `;
 
 const MainContentSection = styled.div<{ isPC: boolean }>`
+  min-width: 0;
   width: 100%;
 
   display: flex;
