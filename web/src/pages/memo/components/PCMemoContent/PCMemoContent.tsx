@@ -2,11 +2,13 @@ import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { queries } from '@/apis/queries';
 import Pagination from '@/components/Pagination/Pagination';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import EmptyLetterCard from '@/pages/today/components/EmptyLetterCard/EmptyLetterCard';
+
+import { formatDateInSeoul } from '@/utils/date';
 
 const MEMO_PAGE_SIZE = 12;
 
@@ -21,6 +23,7 @@ export default function PCMemoContent({
   onPageChange,
   page,
 }: PCMemoContentProps) {
+  const detailRef = useRef<HTMLElement>(null);
   const isMobile = useDevice() === 'mobile';
   const [selectedId, select] = useState<string | null>(null);
   const [keyword, search] = useState('');
@@ -171,7 +174,7 @@ export default function PCMemoContent({
                     </SourceMeta>
                     {item.createdAt && (
                       <MemoDate dateTime={item.createdAt}>
-                        {listDateLabel(item.createdAt)}
+                        {formatDateInSeoul(item.createdAt)}
                       </MemoDate>
                     )}
                   </Choice>
@@ -183,7 +186,7 @@ export default function PCMemoContent({
             )}
           </List>
           {article && (!isMobile || selected) && (
-            <Paper>
+            <Paper ref={detailRef}>
               {isMobile && (
                 <Back type="button" onClick={() => select(null)}>
                   ‹ 메모 목록
@@ -194,7 +197,7 @@ export default function PCMemoContent({
                   <ArticleLink
                     to="/articles/$articleId"
                     params={{ articleId: String(article.articleId) }}
-                    search={{ highlightId: article.id }}
+                    search={{ highlightId: active.preview?.id }}
                   >
                     {article.articleTitle || '제목 없음'}
                   </ArticleLink>
@@ -219,7 +222,7 @@ export default function PCMemoContent({
                 )}
                 {article.createdAt && (
                   <MemoDate dateTime={article.createdAt}>
-                    {listDateLabel(article.createdAt)}
+                    {formatDateInSeoul(article.createdAt)}
                   </MemoDate>
                 )}
               </ArticleMeta>
@@ -243,6 +246,11 @@ export default function PCMemoContent({
                         onClick={() => {
                           onPageChange(Math.floor(index / MEMO_PAGE_SIZE));
                           select(row.key);
+                          requestAnimationFrame(() =>
+                            detailRef.current?.scrollIntoView({
+                              block: 'start',
+                            }),
+                          );
                         }}
                       >
                         <NeighborLabel>{label}</NeighborLabel>
@@ -299,19 +307,6 @@ const ResultsInfo = styled.div`
 `;
 
 const timestamp = (value?: string) => (value ? Date.parse(value) : 0);
-const listDateFormatter = new Intl.DateTimeFormat('ko-KR', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  timeZone: 'Asia/Seoul',
-});
-const listDateLabel = (value: string) =>
-  listDateFormatter
-    .formatToParts(new Date(value))
-    .filter(({ type }) => type !== 'literal')
-    .map(({ value }) => value)
-    .join('.');
-
 const Workspace = styled.div<{ isMobile: boolean }>`
   display: grid;
   grid-template-columns: ${({ isMobile }) => (isMobile ? 'minmax(0, 1fr)' : 'minmax(180px, 34%) minmax(0, 1fr)')};
