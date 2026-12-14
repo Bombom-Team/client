@@ -22,7 +22,7 @@ export default function PCMemoContent({
   page,
 }: PCMemoContentProps) {
   const isMobile = useDevice() === 'mobile';
-  const [selectedId, select] = useState<number | null>(null);
+  const [selectedId, select] = useState<string | null>(null);
   const [keyword, search] = useState('');
   const { newsletterId } = baseQueryParams;
   const [previousNewsletterId, setPreviousNewsletterId] =
@@ -50,33 +50,44 @@ export default function PCMemoContent({
     return <EmptyLetterCard title="메모한 뉴스레터가 없어요" />;
 
   const term = keyword.trim().toLocaleLowerCase();
-  const matches = highlightContent
-    .filter(
-      (item) =>
-        !term ||
-        [item.memo, item.text, item.articleTitle].some((value) =>
-          value?.toLocaleLowerCase().includes(term),
-        ),
-    )
-    .sort((a, b) => timestamp(b.createdAt) - timestamp(a.createdAt));
+  type Note = (typeof highlightContent)[number];
+  const groups = new Map<string, [Note, ...Note[]]>();
+  const newestFirst = [...highlightContent].sort(
+    (a, b) => timestamp(b.createdAt) - timestamp(a.createdAt),
+  );
+  for (const note of newestFirst) {
+    const key = note.articleId == null ? `note-${note.id}` : `article-${note.articleId}`;
+    const group = groups.get(key);
+    if (group) group.push(note);
+    else groups.set(key, [note]);
+  }
+  const matches = Array.from(groups, ([key, notes]) => ({
+    key,
+    notes,
+    latest: notes[0],
+    preview: notes.find((note) => !term ||
+      [note.articleTitle, note.memo, note.text].some((value) =>
+        value?.toLocaleLowerCase().includes(term),
+      )),
+  })).filter((group) => group.preview);
   const totalPages = Math.ceil(matches.length / 12);
   const currentPage = Math.min(page, Math.max(0, totalPages - 1));
   const visible = matches.slice(currentPage * 12, (currentPage + 1) * 12);
-  const selected = visible.find((item) => item.id === selectedId);
+  const selected = visible.find((item) => item.key === selectedId);
   const active = selected ?? visible[0];
-  const article = active;
+  const article = active?.latest;
   const activeIndex = active ? matches.indexOf(active) : -1;
   const neighbors = [
-    { label: '이전 메모', index: activeIndex - 1 },
-    { label: '다음 메모', index: activeIndex + 1 },
+    { label: '이전 아티클', index: activeIndex - 1 },
+    { label: '다음 아티클', index: activeIndex + 1 },
   ];
   return (
     <>
-      <SummaryBar>
+      <SummaryBar hidden={isMobile && Boolean(selected)}>
         {isLoading ? (
           <Skeleton width="80px" height="20px" />
         ) : (
-          <ResultsInfo>총 {highlightContent.length}개의 메모</ResultsInfo>
+          <ResultsInfo>아티클 {matches.length}개 · 메모 {matches.reduce((total, group) => total + group.notes.length, 0)}개</ResultsInfo>
         )}
       </SummaryBar>
       {isRefetchError && (
@@ -91,8 +102,8 @@ export default function PCMemoContent({
       )}
 
       {!isLoading && (
-        <Workspace isMobile={isMobile}>
-          <List hidden={isMobile && Boolean(selected)}>
+        <Workspace isMobile={isMobile} data-mobile-detail={isMobile && Boolean(selected)}>
+          <List data-mobile={isMobile} hidden={isMobile && Boolean(selected)}>
             <Search
               type="search"
               name="memo-search"
@@ -107,15 +118,22 @@ export default function PCMemoContent({
               }}
             />
             <ul aria-label="메모 목록">
-              {visible.map((item) => (
-                <li key={item.id}>
+              {visible.map(({ key, latest: item, notes, preview }) => (
+                <li key={key}>
                   <Choice
                     type="button"
-                    aria-pressed={active?.id === item.id}
-                    onClick={() => select(item.id)}
+                    aria-pressed={isMobile ? undefined : active?.key === key}
+                    onClick={() => select(key)}
                   >
-                    <strong>{item.articleTitle || '제목 없음'}</strong>
-                    <span>{item.memo?.trim() || item.text}</span>
+                    <ChoiceHeading>
+                      <strong>{item.articleTitle || '제목 없음'}</strong>
+                      {notes.length > 1 && (
+                        <CountBadge aria-label={`메모 ${notes.length}개`} role="img">
+                          {notes.length}
+                        </CountBadge>
+                      )}
+                    </ChoiceHeading>
+                    <span>{preview?.memo?.trim() || preview?.text}</span>
                     <SourceIcon aria-hidden="true">
                       {item.newsletterImageUrl ? (
                         <img
@@ -128,7 +146,14 @@ export default function PCMemoContent({
                         item.newsletterName?.slice(0, 1) || '✉'
                       )}
                     </SourceIcon>
-                    <small>{item.newsletterName || '뉴스레터'}</small>
+                    <SourceMeta>
+                      <b>{item.newsletterName || '뉴스레터'}</b>
+                    </SourceMeta>
+                    {item.createdAt && (
+                      <time dateTime={item.createdAt}>
+                        {listDateLabel(item.createdAt)}
+                      </time>
+                    )}
                   </Choice>
                 </li>
               ))}
@@ -165,18 +190,21 @@ export default function PCMemoContent({
                   />
                 )}
                 {article.newsletterName && <b>{article.newsletterName}</b>}
+                {active.notes.length > 1 && <span>메모 {active.notes.length}개</span>}
                 {article.createdAt && (
                   <time dateTime={article.createdAt}>
-                    {dateLabel(article.createdAt)}
+                    {listDateLabel(article.createdAt)}
                   </time>
                 )}
               </ArticleMeta>
-              <Entry data-has-memo={Boolean(article.memo?.trim())}>
-                <blockquote>{article.text}</blockquote>
-                {article.memo?.trim() && <p>{article.memo}</p>}
-              </Entry>
+              {active.notes.map((note) => (
+                <Entry key={note.id} data-has-memo={Boolean(note.memo?.trim())}>
+                  <blockquote>{note.text}</blockquote>
+                  {note.memo?.trim() && <p>{note.memo}</p>}
+                </Entry>
+              ))}
               {matches.length > 1 && (
-                <RecordNav aria-label="메모 이동">
+                <RecordNav aria-label="아티클 이동">
                   {neighbors.map(({ label, index }) => {
                     const row = matches[index];
                     if (!row) return null;
@@ -186,11 +214,11 @@ export default function PCMemoContent({
                         type="button"
                         onClick={() => {
                           onPageChange(Math.floor(index / 12));
-                          select(row.id);
+                          select(row.key);
                         }}
                       >
                         <small>{label}</small>
-                        <span>{row.memo?.trim() || row.text}</span>
+                        <span>{row.latest.articleTitle || '제목 없음'}</span>
                       </button>
                     );
                   })}
@@ -226,6 +254,7 @@ const RefreshNotice = styled.div`
 `;
 
 const SummaryBar = styled.div`
+  &[hidden] { display: none; }
   width: 100%;
   margin-bottom: 24px;
 
@@ -240,13 +269,15 @@ const ResultsInfo = styled.div`
 `;
 
 const timestamp = (value?: string) => (value ? Date.parse(value) : 0);
-const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'Asia/Seoul',
+const listDateFormatter = new Intl.DateTimeFormat('ko-KR', {
+  year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul',
 });
-const dateLabel = (value: string) => dateFormatter.format(new Date(value));
+const listDateLabel = (value: string) =>
+  listDateFormatter.formatToParts(new Date(value))
+    .filter(({ type }) => type !== 'literal')
+    .map(({ value }) => value)
+    .join('.');
+
 
 const Workspace = styled.div<{ isMobile: boolean }>`
   display: grid;
@@ -259,6 +290,14 @@ const Search = styled.input`
   width: 100%; padding: 9px 12px; margin-bottom: 8px; border: 1px solid ${({ theme }) => theme.colors.stroke}; border-radius: 7px; background: ${({ theme }) => theme.colors.white};
 `;
 const List = styled.aside`
+  &[data-mobile='true'] {
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    li + li { border-top: 1px solid ${({ theme }) => theme.colors.stroke}; }
+    li > button { padding: 14px 0; border: 0; }
+  }
   min-width: 0; max-height: 70vh; overflow-y: auto; padding: 16px;
   align-self: start;
   border: 1px solid ${({ theme }) => theme.colors.stroke};
@@ -273,9 +312,41 @@ const SourceIcon = styled.i`
   color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t3Regular};
   img { object-fit: cover; }
 `;
+const SourceMeta = styled.div`
+  grid-column: 2;
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t3Regular};
+
+  b { font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
+
+`;
+const ChoiceHeading = styled.div`
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  strong { min-width: 0; }
+`;
+const CountBadge = styled.small`
+  flex: none;
+  min-width: 20px;
+  padding-inline: 5px;
+  border-radius: 10px;
+  background: ${({ theme }) => theme.colors.disabledBackground};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t3Regular};
+  line-height: 20px;
+  text-align: center;
+`;
 const Choice = styled.button`
-  grid-template-columns: 20px minmax(0, 1fr);
-  small { grid-column: 2; align-self: center; color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t3SemiBold}; }
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  time { align-self: center; color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t3Regular}; }
   strong, span { grid-column: 1 / -1; }
   display: grid;
   gap: 8px;
@@ -290,11 +361,11 @@ const Choice = styled.button`
   strong, span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: ${({ theme }) => theme.fonts.t5SemiBold}; }
   span { color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t3Regular}; }
-  &:hover { background: ${({ theme }) => theme.colors.disabledBackground}; }
+  @media (hover: hover) { &:hover { background: ${({ theme }) => theme.colors.disabledBackground}; } }
   &[aria-pressed='true'] {
     background: ${({ theme }) => theme.colors.primaryInfo};
     color: ${({ theme }) => theme.colors.textPrimary};
-    box-shadow: inset 3px 0 ${({ theme }) => theme.colors.primaryDark};
+
     span { color: ${({ theme }) => theme.colors.textSecondary}; }
   }
   &:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }

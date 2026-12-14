@@ -103,6 +103,7 @@ const Title = styled.h1`
 `;
 
 const ContentWrapper = styled.div<{ isPC: boolean }>`
+  &:has([data-mobile-detail='true']) > aside { display: none; }
   width: 100%;
 
   display: flex;
@@ -111,7 +112,7 @@ const ContentWrapper = styled.div<{ isPC: boolean }>`
   align-items: flex-start;
 `;
 
-const SidebarSection = styled.div<{ isPC: boolean }>`
+const SidebarSection = styled.aside<{ isPC: boolean }>`
   width: ${({ isPC }) => (isPC ? '215px' : '100%')};
 
   display: flex;
