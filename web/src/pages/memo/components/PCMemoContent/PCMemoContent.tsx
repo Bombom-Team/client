@@ -56,7 +56,8 @@ export default function PCMemoContent({
     (a, b) => timestamp(b.createdAt) - timestamp(a.createdAt),
   );
   for (const note of newestFirst) {
-    const key = note.articleId == null ? `note-${note.id}` : `article-${note.articleId}`;
+    const key =
+      note.articleId == null ? `note-${note.id}` : `article-${note.articleId}`;
     const group = groups.get(key);
     if (group) group.push(note);
     else groups.set(key, [note]);
@@ -65,10 +66,13 @@ export default function PCMemoContent({
     key,
     notes,
     latest: notes[0],
-    preview: notes.find((note) => !term ||
-      [note.articleTitle, note.memo, note.text].some((value) =>
-        value?.toLocaleLowerCase().includes(term),
-      )),
+    preview: notes.find(
+      (note) =>
+        !term ||
+        [note.articleTitle, note.memo, note.text].some((value) =>
+          value?.toLocaleLowerCase().includes(term),
+        ),
+    ),
   })).filter((group) => group.preview);
   const totalPages = Math.ceil(matches.length / 12);
   const currentPage = Math.min(page, Math.max(0, totalPages - 1));
@@ -87,7 +91,10 @@ export default function PCMemoContent({
         {isLoading ? (
           <Skeleton width="80px" height="20px" />
         ) : (
-          <ResultsInfo>아티클 {matches.length}개 · 메모 {matches.reduce((total, group) => total + group.notes.length, 0)}개</ResultsInfo>
+          <ResultsInfo>
+            아티클 {matches.length}개 · 메모{' '}
+            {matches.reduce((total, group) => total + group.notes.length, 0)}개
+          </ResultsInfo>
         )}
       </SummaryBar>
       {isRefetchError && (
@@ -102,7 +109,10 @@ export default function PCMemoContent({
       )}
 
       {!isLoading && (
-        <Workspace isMobile={isMobile} data-mobile-detail={isMobile && Boolean(selected)}>
+        <Workspace
+          isMobile={isMobile}
+          data-mobile-detail={isMobile && Boolean(selected)}
+        >
           <List data-mobile={isMobile} hidden={isMobile && Boolean(selected)}>
             <Search
               type="search"
@@ -128,7 +138,10 @@ export default function PCMemoContent({
                     <ChoiceHeading>
                       <strong>{item.articleTitle || '제목 없음'}</strong>
                       {notes.length > 1 && (
-                        <CountBadge aria-label={`메모 ${notes.length}개`} role="img">
+                        <CountBadge
+                          aria-label={`메모 ${notes.length}개`}
+                          role="img"
+                        >
                           {notes.length}
                         </CountBadge>
                       )}
@@ -190,7 +203,9 @@ export default function PCMemoContent({
                   />
                 )}
                 {article.newsletterName && <b>{article.newsletterName}</b>}
-                {active.notes.length > 1 && <span>메모 {active.notes.length}개</span>}
+                {active.notes.length > 1 && (
+                  <span>메모 {active.notes.length}개</span>
+                )}
                 {article.createdAt && (
                   <time dateTime={article.createdAt}>
                     {listDateLabel(article.createdAt)}
@@ -270,14 +285,17 @@ const ResultsInfo = styled.div`
 
 const timestamp = (value?: string) => (value ? Date.parse(value) : 0);
 const listDateFormatter = new Intl.DateTimeFormat('ko-KR', {
-  year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  timeZone: 'Asia/Seoul',
 });
 const listDateLabel = (value: string) =>
-  listDateFormatter.formatToParts(new Date(value))
+  listDateFormatter
+    .formatToParts(new Date(value))
     .filter(({ type }) => type !== 'literal')
     .map(({ value }) => value)
     .join('.');
-
 
 const Workspace = styled.div<{ isMobile: boolean }>`
   display: grid;
