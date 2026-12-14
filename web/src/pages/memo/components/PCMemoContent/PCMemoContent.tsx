@@ -101,9 +101,9 @@ export default function PCMemoContent({
       </SummaryBar>
       {isRefetchError && (
         <RefreshNotice>
-          <span role="status">
+          <StatusText role="status">
             최신 메모를 불러오지 못했어요. 이전 내용을 표시하고 있어요.
-          </span>
+          </StatusText>
           <Button disabled={isFetching} onClick={() => void refetch()}>
             다시 시도
           </Button>
@@ -115,7 +115,7 @@ export default function PCMemoContent({
           isMobile={isMobile}
           data-mobile-detail={isMobile && Boolean(selected)}
         >
-          <List data-mobile={isMobile} hidden={isMobile && Boolean(selected)}>
+          <List isMobile={isMobile} hidden={isMobile && Boolean(selected)}>
             <Search
               type="search"
               name="memo-search"
@@ -129,16 +129,19 @@ export default function PCMemoContent({
                 onPageChange(0);
               }}
             />
-            <ul aria-label="메모 목록">
+            <MemoList aria-label="메모 목록">
               {visible.map(({ key, latest: item, notes, preview }) => (
-                <li key={key}>
+                <ListItem isMobile={isMobile} key={key}>
                   <Choice
+                    isMobile={isMobile}
                     type="button"
                     aria-pressed={isMobile ? undefined : active?.key === key}
                     onClick={() => select(key)}
                   >
                     <ChoiceHeading>
-                      <strong>{item.articleTitle || '제목 없음'}</strong>
+                      <ChoiceTitle>
+                        {item.articleTitle || '제목 없음'}
+                      </ChoiceTitle>
                       {notes.length > 1 && (
                         <CountBadge
                           aria-label={`메모 ${notes.length}개`}
@@ -148,10 +151,10 @@ export default function PCMemoContent({
                         </CountBadge>
                       )}
                     </ChoiceHeading>
-                    <span>{preview?.memo?.trim() || preview?.text}</span>
+                    <Preview>{preview?.memo?.trim() || preview?.text}</Preview>
                     <SourceIcon aria-hidden="true">
                       {item.newsletterImageUrl ? (
-                        <img
+                        <NewsletterImage
                           src={item.newsletterImageUrl}
                           alt=""
                           width={20}
@@ -162,18 +165,22 @@ export default function PCMemoContent({
                       )}
                     </SourceIcon>
                     <SourceMeta>
-                      <b>{item.newsletterName || '뉴스레터'}</b>
+                      <NewsletterName>
+                        {item.newsletterName || '뉴스레터'}
+                      </NewsletterName>
                     </SourceMeta>
                     {item.createdAt && (
-                      <time dateTime={item.createdAt}>
+                      <MemoDate dateTime={item.createdAt}>
                         {listDateLabel(item.createdAt)}
-                      </time>
+                      </MemoDate>
                     )}
                   </Choice>
-                </li>
+                </ListItem>
               ))}
-            </ul>
-            {!visible.length && <p>검색 결과가 없어요.</p>}
+            </MemoList>
+            {!visible.length && (
+              <EmptyMessage>검색 결과가 없어요.</EmptyMessage>
+            )}
           </List>
           {article && (!isMobile || selected) && (
             <Paper>
@@ -182,42 +189,46 @@ export default function PCMemoContent({
                   ‹ 메모 목록
                 </Back>
               )}
-              <h2>
+              <ArticleTitle>
                 {article.articleId ? (
-                  <Link
+                  <ArticleLink
                     to="/articles/$articleId"
                     params={{ articleId: String(article.articleId) }}
                     search={{ highlightId: article.id }}
                   >
                     {article.articleTitle || '제목 없음'}
-                  </Link>
+                  </ArticleLink>
                 ) : (
                   '삭제된 아티클'
                 )}
-              </h2>
+              </ArticleTitle>
               <ArticleMeta>
                 {article.newsletterImageUrl && (
-                  <img
+                  <NewsletterImage
                     src={article.newsletterImageUrl}
                     alt=""
-                    width={22}
-                    height={22}
+                    width={24}
+                    height={24}
                   />
                 )}
-                {article.newsletterName && <b>{article.newsletterName}</b>}
+                {article.newsletterName && (
+                  <NewsletterName>{article.newsletterName}</NewsletterName>
+                )}
                 {active.notes.length > 1 && (
-                  <span>메모 {active.notes.length}개</span>
+                  <NoteCount>메모 {active.notes.length}개</NoteCount>
                 )}
                 {article.createdAt && (
-                  <time dateTime={article.createdAt}>
+                  <MemoDate dateTime={article.createdAt}>
                     {listDateLabel(article.createdAt)}
-                  </time>
+                  </MemoDate>
                 )}
               </ArticleMeta>
               {active.notes.map((note) => (
-                <Entry key={note.id} data-has-memo={Boolean(note.memo?.trim())}>
-                  <blockquote>{note.text}</blockquote>
-                  {note.memo?.trim() && <p>{note.memo}</p>}
+                <Entry key={note.id}>
+                  <Quote hasMemo={Boolean(note.memo?.trim())}>
+                    {note.text}
+                  </Quote>
+                  {note.memo?.trim() && <MemoText>{note.memo}</MemoText>}
                 </Entry>
               ))}
               {matches.length > 1 && (
@@ -226,7 +237,7 @@ export default function PCMemoContent({
                     const row = matches[index];
                     if (!row) return null;
                     return (
-                      <button
+                      <NeighborButton
                         key={label}
                         type="button"
                         onClick={() => {
@@ -234,9 +245,11 @@ export default function PCMemoContent({
                           select(row.key);
                         }}
                       >
-                        <small>{label}</small>
-                        <span>{row.latest.articleTitle || '제목 없음'}</span>
-                      </button>
+                        <NeighborLabel>{label}</NeighborLabel>
+                        <NeighborTitle>
+                          {row.latest.articleTitle || '제목 없음'}
+                        </NeighborTitle>
+                      </NeighborButton>
                     );
                   })}
                 </RecordNav>
@@ -307,30 +320,25 @@ const Workspace = styled.div<{ isMobile: boolean }>`
 
 `;
 const Search = styled.input`
-  width: 100%; padding: 9px 12px; margin-bottom: 8px; border: 1px solid ${({ theme }) => theme.colors.stroke}; border-radius: 7px; background: ${({ theme }) => theme.colors.white};
+  width: 100%; padding: 8px 12px; margin-bottom: 8px; border: 1px solid ${({ theme }) => theme.colors.stroke}; border-radius: 8px; background: ${({ theme }) => theme.colors.white};
 `;
-const List = styled.aside`
-  &[data-mobile='true'] {
-    max-height: none;
-    overflow: visible;
-    padding: 0;
-    border: 0;
-    li + li { border-top: 1px solid ${({ theme }) => theme.colors.stroke}; }
-    li > button { padding: 14px 0; border: 0; }
-  }
-  min-width: 0; max-height: 70vh; overflow-y: auto; padding: 16px;
+const List = styled.aside<{ isMobile: boolean }>`
+  min-width: 0;
+  max-height: ${({ isMobile }) => (isMobile ? 'none' : '70vh')};
+  overflow-y: ${({ isMobile }) => (isMobile ? 'visible' : 'auto')};
+  padding: ${({ isMobile }) => (isMobile ? '0' : '16px')};
   align-self: start;
-  border: 1px solid ${({ theme }) => theme.colors.stroke};
+  border: ${({ isMobile, theme }) => (isMobile ? 0 : `1px solid ${theme.colors.stroke}`)};
   border-radius: 20px;
   background: ${({ theme }) => theme.colors.white};
 
 `;
 const SourceIcon = styled.i`
   grid-column: 1;
-  width: 20px; height: 20px; border-radius: 5px; overflow: hidden;
+  width: 20px; height: 20px; border-radius: 4px; overflow: hidden;
   display: grid; place-items: center; background: ${({ theme }) => theme.colors.disabledBackground};
   color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t3Regular};
-  img { object-fit: cover; }
+
 `;
 const SourceMeta = styled.div`
   grid-column: 2;
@@ -338,11 +346,9 @@ const SourceMeta = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 8px;
+  gap: 4px 8px;
   color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t3Regular};
-
-  b { font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
 
 `;
 const ChoiceHeading = styled.div`
@@ -351,48 +357,49 @@ const ChoiceHeading = styled.div`
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
-  strong { min-width: 0; }
+
 `;
 const CountBadge = styled.small`
   flex: none;
   min-width: 20px;
-  padding-inline: 5px;
-  border-radius: 10px;
+  padding-inline: 4px;
+  border-radius: 12px;
   background: ${({ theme }) => theme.colors.disabledBackground};
   color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t3Regular};
-  line-height: 20px;
+  min-height: 20px;
+  display: grid;
+  place-items: center;
   text-align: center;
 `;
-const Choice = styled.button`
+const Choice = styled.button<{ isMobile: boolean }>`
   grid-template-columns: 20px minmax(0, 1fr) auto;
-  time { align-self: center; color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t3Regular}; }
-  strong, span { grid-column: 1 / -1; }
+
+
   display: grid;
   gap: 8px;
   text-align: left;
   width: 100%;
-  padding: 10px 12px;
+  padding: ${({ isMobile }) => (isMobile ? '12px 0' : '12px')};
   cursor: pointer;
-  border: 2px solid transparent;
+  border: ${({ isMobile }) => (isMobile ? 0 : '2px solid transparent')};
   border-radius: 12px;
   background: ${({ theme }) => theme.colors.white};
   color: inherit;
-  strong, span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: ${({ theme }) => theme.fonts.t5SemiBold}; }
-  span { color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t3Regular}; }
+
+
+
   @media (hover: hover) { &:hover { background: ${({ theme }) => theme.colors.disabledBackground}; } }
   &[aria-pressed='true'] {
     background: ${({ theme }) => theme.colors.primaryInfo};
     color: ${({ theme }) => theme.colors.textPrimary};
 
-    span { color: ${({ theme }) => theme.colors.textSecondary}; }
   }
   &:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 
 `;
 const Paper = styled.article`
-  padding: clamp(18px, 3vw, 36px);
+  padding: clamp(16px, 3vw, 36px);
   align-self: start;
   width: 100%;
   box-sizing: border-box;
@@ -400,22 +407,22 @@ const Paper = styled.article`
   border-radius: 20px;
   overflow-wrap: anywhere;
   background: ${({ theme }) => theme.colors.white};
-  h2 { font: ${({ theme }) => theme.fonts.t9Bold}; }
-  a { color: inherit; }
-  a:hover { text-decoration: underline; }
+
+
+
 `;
 const ArticleMeta = styled.div`
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 10px;
-  padding-bottom: 18px;
+  margin-top: 12px;
+  padding-bottom: 16px;
   border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
   color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t3Regular};
-  img { border-radius: 5px; object-fit: cover; }
-  b { font-weight: 700; }
+
+
 `;
 const RecordNav = styled.nav`
   display: flex;
@@ -423,26 +430,101 @@ const RecordNav = styled.nav`
   border-top: 1px solid ${({ theme }) => theme.colors.dividers};
   margin-top: 12px;
   padding-top: 12px;
-  button {
-    display: grid; gap: 4px; flex: 1; min-width: 0;
-    padding: 8px 0; background: transparent; border: 0;
-    cursor: pointer; text-align: left; color: inherit;
-  }
-  small { color: ${({ theme }) => theme.colors.textSecondary}; }
-  span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  button:hover span { text-decoration: underline; }
+
+
+
+
 `;
 const Back = styled.button`
   display: block; padding: 8px 0; margin-bottom: 12px;
   background: transparent; border: 0; color: ${({ theme }) => theme.colors.textSecondary}; cursor: pointer;
 `;
 const Entry = styled.section`
-  padding: 18px 0;
+  padding: 16px 0;
   &:last-child { padding-bottom: 0; }
   & + & { border-top: 1px solid ${({ theme }) => theme.colors.dividers}; }
-  blockquote { margin: 0; padding: 4px 0 4px 14px; border-inline-start: 3px solid ${({ theme }) => theme.colors.primaryLight}; }
-  blockquote, p { white-space: pre-wrap; font: ${({ theme }) => theme.fonts.t6Regular}; }
-  &[data-has-memo='true'] blockquote { color: ${({ theme }) => theme.colors.textSecondary}; font: ${({ theme }) => theme.fonts.t5Regular}; }
-  p { margin: 12px 0 0; line-height: 1.65; }
-  time { display: block; margin-top: 8px; color: ${({ theme }) => theme.colors.textTertiary}; font: ${({ theme }) => theme.fonts.t3Regular}; }
+
+
+
+
+
 `;
+
+const MemoList = styled.ul``;
+const ListItem = styled.li<{ isMobile: boolean }>`
+  & + & { border-top: ${({ isMobile, theme }) => (isMobile ? `1px solid ${theme.colors.stroke}` : 0)}; }
+`;
+const ChoiceTitle = styled.strong`
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font: ${({ theme }) => theme.fonts.t5SemiBold};
+`;
+const Preview = styled.span`
+  grid-column: 1 / -1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t3Regular};
+`;
+const NewsletterImage = styled.img`
+  border-radius: 4px;
+  object-fit: cover;
+`;
+const NewsletterName = styled.b`
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font: ${({ theme }) => theme.fonts.t3SemiBold};
+`;
+const MemoDate = styled.time`
+  align-self: center;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t3Regular};
+`;
+const ArticleTitle = styled.h2`
+  font: ${({ theme }) => theme.fonts.t9Bold};
+`;
+const ArticleLink = styled(Link)`
+  color: inherit;
+  &:hover { text-decoration: underline; }
+` as typeof Link;
+const Quote = styled.blockquote<{ hasMemo: boolean }>`
+  margin: 0;
+  padding: 4px 0 4px 16px;
+  border-inline-start: 4px solid ${({ theme }) => theme.colors.primaryLight};
+  white-space: pre-wrap;
+  color: ${({ theme, hasMemo }) => (hasMemo ? theme.colors.textSecondary : 'inherit')};
+  font: ${({ theme, hasMemo }) => (hasMemo ? theme.fonts.t5Regular : theme.fonts.t6Regular)};
+`;
+const MemoText = styled.p`
+  margin: 12px 0 0;
+  white-space: pre-wrap;
+  font: ${({ theme }) => theme.fonts.t6Regular};
+`;
+const NeighborButton = styled.button`
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  &:hover { text-decoration: underline; }
+`;
+const NeighborLabel = styled.small`
+  color: ${({ theme }) => theme.colors.textSecondary};
+`;
+const NeighborTitle = styled.span`
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+`;
+const NoteCount = styled.span``;
+const EmptyMessage = styled.p``;
+const StatusText = styled.span``;
