@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import Badge from '@/components/Badge/Badge';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import type { components } from '@/types/openapi';
 import ClockIcon from '#/assets/svg/clock.svg';
 
@@ -13,6 +14,7 @@ interface NewsletterItemCardProps {
 
 export default function NewsletterItemCard({ data }: NewsletterItemCardProps) {
   const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const device = useDevice();
   const {
     articleId,
@@ -32,7 +34,7 @@ export default function NewsletterItemCard({ data }: NewsletterItemCardProps) {
         />
         {device === 'mobile' && (
           <CategoryBadgeBox>
-            <Badge text={newsletter?.category ?? ''} />
+            <Badge text={getCategoryName(newsletter?.category ?? '')} />
           </CategoryBadgeBox>
         )}
       </ImageWrapper>
@@ -44,7 +46,9 @@ export default function NewsletterItemCard({ data }: NewsletterItemCardProps) {
         </TextContent>
 
         <MetaContent>
-          {device !== 'mobile' && <Badge text={newsletter?.category ?? ''} />}
+          {device !== 'mobile' && (
+            <Badge text={getCategoryName(newsletter?.category ?? '')} />
+          )}
           <MetaInfo>
             <NewsletterName>
               {t('today.card.from', { name: newsletter?.name ?? '' })}

@@ -9,6 +9,7 @@ import Chip from '@/components/Chip/Chip';
 import ImageInfoCardSkeleton from '@/components/ImageInfoCard/ImageInfoCardSkeleton';
 import SearchInput from '@/components/SearchInput/SearchInput';
 import { NEWSLETTER_COUNT } from '@/constants/newsletter';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { useLocale } from '@/libs/i18n/useLocale';
 import type { Newsletter } from '@/types/newsletter';
@@ -22,6 +23,7 @@ const ALL_NEWSLETTERS = '전체';
 
 const TrendySection = () => {
   const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const device = useDevice();
   const [selectedCategory, setSelectedCategory] =
     useState<string>(ALL_NEWSLETTERS);
@@ -123,10 +125,12 @@ const TrendySection = () => {
         {categories.map(({ id, name }) => (
           <Chip
             key={id}
-            text={name}
+            text={getCategoryName(name)}
             selected={selectedCategory === name}
             onSelect={() => setSelectedCategory(name)}
-            aria-label={t('recommend.trendy.categoryFilterLabel', { name })}
+            aria-label={t('recommend.trendy.categoryFilterLabel', {
+              name: getCategoryName(name),
+            })}
           />
         ))}
       </TagContainer>
@@ -137,7 +141,7 @@ const TrendySection = () => {
           category:
             selectedCategory === ALL_NEWSLETTERS
               ? t('recommend.trendy.all')
-              : selectedCategory,
+              : getCategoryName(selectedCategory),
         })}
         hasContent={!!(filteredNewsletters && filteredNewsletters.length > 0)}
       >

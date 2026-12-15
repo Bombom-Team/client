@@ -7,6 +7,7 @@ import HighlightedText from './HighlightedText';
 import { queries } from '@/apis/queries';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import { useAuth } from '@/contexts/AuthContext';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { useLocale } from '@/libs/i18n/useLocale';
 import { openSubscribeLink } from '@/pages/newsletter-detail/utils';
@@ -32,6 +33,7 @@ const RegisteredNewsletterCard = ({
   variant = 'card',
 }: RegisteredNewsletterCardProps) => {
   const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const navigate = useNavigate();
   const { userProfile } = useAuth();
   const language = useLocale();
@@ -43,7 +45,10 @@ const RegisteredNewsletterCard = ({
 
   const displayName = detail?.name ?? name ?? '';
   const thumbnailUrl = detail?.imageUrl ?? imageUrl ?? null;
-  const meta = [detail?.category, detail?.issueCycle]
+  const meta = [
+    detail?.category && getCategoryName(detail.category),
+    detail?.issueCycle,
+  ]
     .filter(Boolean)
     .join(' · ');
   const isRow = variant === 'row';
