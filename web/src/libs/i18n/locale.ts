@@ -35,20 +35,16 @@ export const getPreferredLanguages = ({
 interface ResolveLocaleParams {
   // 지난 로그인 때 저장한 계정 언어. 로그인 회원은 계정 언어를 우선한다.
   accountLocale?: string;
-  storedLocale: string | undefined;
   preferredLanguages: readonly string[];
 }
 
 export const resolveLocale = ({
   accountLocale,
-  storedLocale,
   preferredLanguages,
 }: ResolveLocaleParams): Locale => {
-  const languageTags = [
-    accountLocale,
-    storedLocale,
-    ...preferredLanguages,
-  ].filter((languageTag): languageTag is string => Boolean(languageTag));
+  const languageTags = [accountLocale, ...preferredLanguages].filter(
+    (languageTag): languageTag is string => Boolean(languageTag),
+  );
 
   return (
     languageTags.map(normalizeLocale).find((locale) => locale !== null) ??

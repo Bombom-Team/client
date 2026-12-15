@@ -13,13 +13,8 @@ import {
 } from './locale';
 import { DEFAULT_NAMESPACE, RESOURCES } from './resources';
 import { ENV } from '@/apis/env';
-import { createStorage } from '@/utils/localStorage';
 
-const LOCALE_STORAGE_KEY = 'bombom_locale';
-
-const localeStorage = createStorage<string>(LOCALE_STORAGE_KEY);
-
-// 플래그가 꺼져 있으면 저장값과 기기·브라우저 언어를 무시하고 한국어로 표시한다
+// 플래그가 꺼져 있으면 계정 언어와 기기·브라우저 언어를 무시하고 한국어로 표시한다
 const getInitialLocale = () => {
   if (ENV.enableI18n !== 'true') return DEFAULT_LOCALE;
 
@@ -27,7 +22,6 @@ const getInitialLocale = () => {
   try {
     return resolveLocale({
       accountLocale: accountLocaleStorage.get(),
-      storedLocale: localeStorage.get(),
       preferredLanguages: getPreferredLanguages({
         deviceLanguages: (window as WindowWithDeviceLanguages)[
           DEVICE_LANGUAGES_KEY
