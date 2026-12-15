@@ -8,11 +8,13 @@ import { Platform } from 'react-native';
 import { AuthProvider } from '../contexts/AuthContext';
 import { EmotionThemeProvider } from '../contexts/ThemeContext';
 import { WebViewProvider } from '../contexts/WebViewContext';
+import { loadAppLocale } from '../libs/i18n/appLocale';
 import { initSentry } from '../libs/sentry/initSentry';
 
 import * as Sentry from '@sentry/react-native';
 
 initSentry();
+loadAppLocale();
 SplashScreen.preventAutoHideAsync();
 
 function RootLayout() {
