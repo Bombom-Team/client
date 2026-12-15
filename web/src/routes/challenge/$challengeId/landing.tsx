@@ -3,11 +3,13 @@ import { Button, Modal, useModal, useDevice } from '@bombom/shared/ui-web';
 import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { createFileRoute, useParams } from '@tanstack/react-router';
+import { createFileRoute, Navigate, useParams } from '@tanstack/react-router';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { queries } from '@/apis/queries';
 import ArrowIcon from '@/components/icons/ArrowIcon';
+import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { useIsAccountLocaleApplied } from '@/libs/i18n/useIsAccountLocaleApplied';
 import ChallengeApplyModal from '@/pages/challenge/index/components/ChallengeApplyModal/ChallengeApplyModal';
 import LoadingModal from '@/pages/challenge/index/components/ChallengeApplyModal/modals/LoadingModal';
 import useChallengeApplyMutation from '@/pages/challenge/index/hooks/useChallengeApplyMutation';
@@ -42,6 +44,8 @@ function ChallengeLanding() {
     from: '/challenge/$challengeId/landing',
   });
   const challengeId = Number(stringChallengeId);
+  const isChallengeAvailable = useIsChallengeAvailable();
+  const isAccountLocaleApplied = useIsAccountLocaleApplied();
   const heroRef = useRef<HTMLDivElement>(null);
   const challengeApplySectionRef = useRef<HTMLDivElement>(null);
   const [isFloatingApplyVisible, setIsFloatingApplyVisible] = useState(false);
@@ -103,6 +107,13 @@ function ChallengeLanding() {
       window.removeEventListener('resize', handleVisibility);
     };
   }, []);
+
+  if (!isChallengeAvailable) {
+    // 계정 언어가 한국어일 수 있어, 적용될 때까지 이동하지 않는다
+    if (!isAccountLocaleApplied) return null;
+
+    return <Navigate to="/challenge" replace />;
+  }
 
   if (!challengeLandingInfo) {
     return null;

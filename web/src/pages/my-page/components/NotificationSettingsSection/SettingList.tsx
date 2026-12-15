@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
 import { CATEGORY } from '../../constants/notification';
+import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import type { Category, NotificationSetting } from '../../types/notification';
 import type { UseQueryResult } from '@tanstack/react-query';
 
@@ -27,6 +28,11 @@ export const NOTIFICATION_SETTINGS = [
   },
 ] as const;
 
+const CHALLENGE_CATEGORIES: Category[] = [
+  CATEGORY.challengeStart,
+  CATEGORY.challengeTodoReminder,
+];
+
 interface SettingListProps {
   hasPermission: boolean;
   notificationsEnabled: UseQueryResult<NotificationSetting>[];
@@ -39,12 +45,17 @@ const SettingList = ({
   onToggle,
 }: SettingListProps) => {
   const { t } = useTranslation();
+  const isChallengeAvailable = useIsChallengeAvailable();
+  // notificationsEnabled가 NOTIFICATION_SETTINGS 순서를 따르므로 index로 값을 연결한 뒤 숨길 항목을 거른다
   const settings = NOTIFICATION_SETTINGS.map((config, index) => ({
     category: config.category,
     label: t(`my.notification.settings.${config.labelKey}.label`),
     hint: t(`my.notification.settings.${config.labelKey}.hint`),
     enabled: notificationsEnabled[index]?.data?.enabled ?? false,
-  }));
+  })).filter(
+    ({ category }) =>
+      isChallengeAvailable || !CHALLENGE_CATEGORIES.includes(category),
+  );
 
   return (
     <Container hasPermission={hasPermission}>

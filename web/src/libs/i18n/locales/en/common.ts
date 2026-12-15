@@ -1,3 +1,4 @@
+import { EN_CHALLENGE } from './challenge';
 import { EN_DETAIL } from './detail';
 import { EN_HEADER } from './header';
 import { EN_LOGIN } from './login';
@@ -14,6 +15,7 @@ import type { Translation } from '../../types';
 import type { KO_COMMON } from '../ko/common';
 
 export const EN_COMMON: Translation<typeof KO_COMMON> = {
+  challenge: EN_CHALLENGE,
   detail: EN_DETAIL,
   header: EN_HEADER,
   login: EN_LOGIN,
