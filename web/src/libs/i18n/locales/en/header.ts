@@ -11,6 +11,7 @@ export const EN_HEADER: Translation<typeof KO_HEADER> = {
     recommend: 'Explore',
   },
   footer: {
+    brand: 'BomBom',
     description: 'A newsletter reading platform to read, note, and keep',
     privacyPolicy: 'Privacy Policy',
     contact: 'Contact the team: {{email}}',

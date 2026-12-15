@@ -24,5 +24,6 @@ export const KO_META = {
     newsletterRequests: '봄봄 | 뉴스레터 신청',
     newsletterRequestNew: '봄봄 | 뉴스레터 신청하기',
     blog: '봄봄 | 블로그',
+    ranking: '봄봄 | 랭킹',
   },
 } as const;

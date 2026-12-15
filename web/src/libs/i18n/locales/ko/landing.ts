@@ -61,6 +61,12 @@ export const KO_LANDING = {
       business: '비즈/재테크',
       tech: 'IT/테크',
     },
+    names: {
+      newneek: '뉴닉',
+      careet: '캐릿',
+      kkatalog: '까탈로그',
+      geeknews: '긱뉴스',
+    },
     newsletters: {
       newneek: '세상이 궁금해? 쉽고 재밌는 지식 플랫폼, 뉴닉!',
       dailybyte: '하루 10분, 경제를 읽는 가장 쉬운 방법',

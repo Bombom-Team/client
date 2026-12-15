@@ -64,6 +64,12 @@ export const EN_LANDING: Translation<typeof KO_LANDING> = {
       business: 'Business/Finance',
       tech: 'IT/Tech',
     },
+    names: {
+      newneek: 'NEWNEEK',
+      careet: 'Careet',
+      kkatalog: 'Kkatalog',
+      geeknews: 'GeekNews',
+    },
     newsletters: {
       newneek: 'Curious about the world? NEWNEEK makes knowledge easy and fun!',
       dailybyte:
