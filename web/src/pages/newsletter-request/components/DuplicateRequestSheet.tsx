@@ -1,5 +1,7 @@
 import { Button, Modal, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import type { Ref } from 'react';
 
 // 내가 낸 신청이나 이미 공감한 신청에는 공감을 다시 보내지 않고 내 신청으로 안내한다.
@@ -17,24 +19,24 @@ interface DuplicateRequestSheetProps {
   onViewMine: () => void;
 }
 
-const SHEET_TEXTS: Record<
-  Exclude<DuplicateRelation, 'none'>,
-  { title: string; description: string }
-> = {
+// 번역은 렌더링할 때 한다. 모듈을 불러올 때는 i18n이 아직 초기화되지 않았을 수 있다
+const SHEET_TEXTS = {
   mine: {
-    title: '내가 신청한 뉴스레터예요',
-    description: '진행 상황은 내 신청에서 확인할 수 있어요.',
+    title: 'newsletterRequest.duplicate.mineTitle',
+    description: 'newsletterRequest.duplicate.mineDescription',
   },
   liked: {
-    title: '이미 공감한 뉴스레터예요',
-    description: '등록되면 함께 알려드려요.',
+    title: 'newsletterRequest.duplicate.likedTitle',
+    description: 'newsletterRequest.duplicate.likedDescription',
   },
-};
+} as const;
 
 const getRequestedTitle = (requestCount: number | null) =>
   requestCount === null
-    ? '이미 신청된 뉴스레터예요'
-    : `이미 ${requestCount}명이 신청한 뉴스레터예요`;
+    ? t('newsletterRequest.duplicate.requestedTitle')
+    : t('newsletterRequest.duplicate.requestedTitleWithCount', {
+        count: requestCount,
+      });
 
 const DuplicateRequestSheet = ({
   modalRef,
@@ -47,6 +49,7 @@ const DuplicateRequestSheet = ({
   onLike,
   onViewMine,
 }: DuplicateRequestSheetProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device === 'mobile';
   const isAlreadyMine = relation !== 'none';
@@ -63,26 +66,28 @@ const DuplicateRequestSheet = ({
         <HeadWrapper>
           <Title>
             {isAlreadyMine
-              ? SHEET_TEXTS[relation].title
+              ? t(SHEET_TEXTS[relation].title)
               : getRequestedTitle(requestCount)}
           </Title>
           <Description>
             {isAlreadyMine
-              ? SHEET_TEXTS[relation].description
-              : '공감을 누르면 같은 신청으로 합쳐지고, 등록되면 함께 알려드려요.'}
+              ? t(SHEET_TEXTS[relation].description)
+              : t('newsletterRequest.duplicate.likeDescription')}
           </Description>
         </HeadWrapper>
         <FoundBox>{name}</FoundBox>
         <ButtonWrapper>
           {isAlreadyMine ? (
-            <PrimaryButton onClick={onViewMine}>내 신청 보기</PrimaryButton>
+            <PrimaryButton onClick={onViewMine}>
+              {t('newsletterRequest.duplicate.viewMine')}
+            </PrimaryButton>
           ) : (
             <PrimaryButton onClick={onLike} disabled={isPending}>
-              나도 원해요
+              {t('newsletterRequest.item.metooLong')}
             </PrimaryButton>
           )}
           <TextButton variant="transparent" onClick={closeModal}>
-            다른 뉴스레터 신청하기
+            {t('newsletterRequest.duplicate.requestOther')}
           </TextButton>
         </ButtonWrapper>
       </Container>

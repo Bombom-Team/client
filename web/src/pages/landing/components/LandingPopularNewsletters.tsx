@@ -1,6 +1,7 @@
 import { useScrollVisible, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import type { Device } from '@bombom/shared/ui-web';
 import careet from '#/assets/avif/careet.avif';
 import dailybyte from '#/assets/avif/dailybyte.avif';
@@ -12,56 +13,54 @@ import nyt from '#/assets/avif/nyt.avif';
 const newsletters = [
   {
     name: '뉴닉',
-    category: '트렌드/라이프',
+    category: 'trend',
     imageSource: newneek,
-    description: '세상이 궁금해? 쉽고 재밌는 지식 플랫폼, 뉴닉!',
+    descriptionKey: 'newneek',
   },
   {
     name: 'Daily Byte',
-    category: '비즈/재테크',
+    category: 'business',
     imageSource: dailybyte,
-    description: '하루 10분, 경제를 읽는 가장 쉬운 방법',
+    descriptionKey: 'dailybyte',
   },
   {
     name: '캐릿',
-    category: '트렌드/라이프',
+    category: 'trend',
     imageSource: careet,
-    description:
-      'Z세대를 위한 트렌드 브리핑 뉴스레터. MZ세대가 주목하는 라이프스타일과 콘텐츠를 소개합니다.',
+    descriptionKey: 'careet',
   },
   {
     name: '까탈로그',
-    category: '트렌드/라이프',
+    category: 'trend',
     imageSource: kkatalog,
-    description:
-      '어떤 제품이 새로 나왔는지, 어떤 물건을 사면 행복해지는지. 에디터들이 까탈스럽게 골라 메일로 배달해드립니다. 디에디트 채널에 업로드 되는 영상과 리뷰, 신제품 소식을 한 번에 감상하세요.',
+    descriptionKey: 'kkatalog',
   },
   {
     name: '긱뉴스',
-    category: 'IT/테크',
+    category: 'tech',
     imageSource: geeknews,
-    description: '매주 월요일 아침, 지난 일주일 간의 긱뉴스',
+    descriptionKey: 'geeknews',
   },
   {
     name: 'NYT',
-    category: '트렌드/라이프',
+    category: 'trend',
     imageSource: nyt,
+    // 원문이 영어라 번역하지 않는다
     description:
       'Clocking in at over 17 million readers, The NYT’s The Morning is the most popular newsletter in the world to date. Make sense of the day’s news and ideas. Times journalists guide you through what’s happening — and why it matters.',
   },
-];
+] as const;
 
 const LandingPopularNewsletters = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const { visibleRef, isVisible } = useScrollVisible(0.4);
 
   return (
     <Container ref={visibleRef} device={device}>
       <TitleWrapper>
-        <Title>인기 뉴스레터</Title>
-        <Subtitle device={device}>
-          봄봄과 함께 하고 있는 다양한 분야의 뉴스레터들
-        </Subtitle>
+        <Title>{t('landing.popular.title')}</Title>
+        <Subtitle device={device}>{t('landing.popular.description')}</Subtitle>
       </TitleWrapper>
       <NewslettersGrid device={device}>
         {newsletters.map((newsletter, index) => (
@@ -77,17 +76,21 @@ const LandingPopularNewsletters = () => {
                 alt={newsletter.name}
                 device={device}
               />
-              <NewsletterCategory>{newsletter.category}</NewsletterCategory>
+              <NewsletterCategory>
+                {t(`landing.popular.categories.${newsletter.category}`)}
+              </NewsletterCategory>
             </NewsletterInfoHeader>
             <NewsletterName>{newsletter.name}</NewsletterName>
             <NewsletterDescription>
-              {newsletter.description}
+              {'descriptionKey' in newsletter
+                ? t(`landing.popular.newsletters.${newsletter.descriptionKey}`)
+                : newsletter.description}
             </NewsletterDescription>
           </NewsletterCard>
         ))}
       </NewslettersGrid>
       <RecommendPageLink to="/" device={device}>
-        모든 뉴스레터 보기 →
+        {t('landing.popular.viewAll')}
       </RecommendPageLink>
     </Container>
   );

@@ -2,6 +2,7 @@ import { theme } from '@bombom/shared';
 import { ChevronIcon } from '@bombom/shared/ui-web';
 import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import InquiryPanelChatLayout from './InquiryPanelChatLayout';
 import InquiryPanelHome from './InquiryPanelHome';
 import UnreadDot from '@/components/UnreadDot/UnreadDot';
@@ -16,8 +17,6 @@ import ChatBubbleDotsIcon from '#/assets/svg/chat-bubble-dots.svg';
 import CloseIcon from '#/assets/svg/close.svg';
 import HomeFilledIcon from '#/assets/svg/home-filled.svg';
 import HomeIcon from '#/assets/svg/home.svg';
-
-const PANEL_TITLE = '1:1 채팅 문의';
 
 interface InquiryChatPanelProps {
   ref?: Ref<HTMLDivElement>;
@@ -46,6 +45,7 @@ const InquiryChatPanel = ({
   onCloseAnimationEnd,
   onLeave,
 }: InquiryChatPanelProps) => {
+  const { t } = useTranslation();
   const isTabView = view.type === 'home' || view.type === 'list';
 
   const handleBack = () => {
@@ -86,22 +86,26 @@ const InquiryChatPanel = ({
       id={id}
       tabIndex={-1}
       role="dialog"
-      aria-label={PANEL_TITLE}
+      aria-label={t('header.inquiry')}
       isClosing={isClosing}
       onAnimationEnd={handleAnimationEnd}
     >
       <Header>
         {!isTabView && (
-          <IconButton type="button" aria-label="뒤로 가기" onClick={handleBack}>
+          <IconButton
+            type="button"
+            aria-label={t('components.inquiry.back')}
+            onClick={handleBack}
+          >
             <ChevronIcon direction="left" width={20} height={20} />
           </IconButton>
         )}
-        <Title>{PANEL_TITLE}</Title>
+        <Title>{t('header.inquiry')}</Title>
 
         <HeaderActions>
           <IconButton
             type="button"
-            aria-label="문의 창 닫기"
+            aria-label={t('components.inquiry.close')}
             onClick={handleCloseClick}
           >
             <CloseIcon
@@ -153,12 +157,14 @@ const InquiryChatPanel = ({
             ) : (
               <HomeIcon width={24} height={24} />
             )}
-            홈
+            {t('components.inquiry.home')}
           </TabButton>
           <TabButton
             type="button"
             aria-pressed={view.type === 'list'}
-            aria-label={hasUnread ? '채팅 (읽지 않은 문의 있음)' : undefined}
+            aria-label={
+              hasUnread ? t('components.inquiry.chatUnread') : undefined
+            }
             isSelected={view.type === 'list'}
             onClick={() => onViewChange({ type: 'list' })}
           >
@@ -170,7 +176,7 @@ const InquiryChatPanel = ({
               )}
               {hasUnread && <UnreadDot />}
             </TabIconWrapper>
-            채팅
+            {t('components.inquiry.chat')}
           </TabButton>
         </TabBar>
       )}

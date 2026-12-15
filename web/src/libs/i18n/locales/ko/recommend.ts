@@ -42,6 +42,12 @@ export const KO_RECOMMEND = {
     playStoreTitle: 'Google Play 앱 설치',
     description: 'QR 코드를 스캔하여 앱을 설치하세요',
   },
+  noticeBar: {
+    label: '대표 공지',
+    more: '자세히',
+    dontShowAgain: '다시 보지 않기',
+    close: '공지 닫기',
+  },
   leaderboard: {
     tabsLabel: '독서왕 랭킹 유형 선택',
     monthly: '이달의 독서왕',

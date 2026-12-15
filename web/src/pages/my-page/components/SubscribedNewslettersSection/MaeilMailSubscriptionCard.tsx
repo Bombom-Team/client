@@ -1,6 +1,7 @@
 import { Button, Modal, useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import MaeilMailEditModal from './MaeilMailEditModal';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
 import { useUnsubscribeMaeilMailSubscriptionMutations } from '../../hooks/useUnsubscribeMaeilMailSubscriptionMutations';
@@ -17,6 +18,7 @@ interface MaeilMailSubscriptionCardProps {
 const MaeilMailSubscriptionCard = ({
   newsletter,
 }: MaeilMailSubscriptionCardProps) => {
+  const { t } = useTranslation();
   const { data: subscription } = useQuery(
     queries.nativeMaeilMailSubscription(),
   );
@@ -63,14 +65,14 @@ const MaeilMailSubscriptionCard = ({
         </NewsletterContent>
         <ActionWrapper>
           <ActionButton variant="outlined" onClick={openEditModal}>
-            수정
+            {t('my.maeilMail.edit')}
           </ActionButton>
           <ActionButton
             variant="filled"
             onClick={openCancelModal}
             disabled={isRemovePending}
           >
-            구독 취소
+            {t('my.subscriptions.unsubscribe')}
           </ActionButton>
         </ActionWrapper>
       </Container>

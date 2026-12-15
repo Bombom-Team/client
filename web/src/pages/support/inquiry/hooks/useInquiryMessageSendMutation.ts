@@ -1,5 +1,6 @@
 import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
 import { sendInquiryMessage } from '@/apis/inquiry/inquiry.api';
 import { INQUIRY_ROOMS_QUERY_KEY } from '@/apis/inquiry/inquiry.query';
 import { queries } from '@/apis/queries';
@@ -26,7 +27,7 @@ export const useInquiryMessageSendMutation = ({
       });
     },
     onError: () => {
-      toast.error('메시지 전송에 실패했습니다.');
+      toast.error(t('support.inquiry.message.sendFailed'));
     },
   });
 };

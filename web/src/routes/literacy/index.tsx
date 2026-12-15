@@ -1,10 +1,12 @@
 import { isWebView, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Navigate } from '@tanstack/react-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { queries } from '@/apis/queries';
+import { useIsLiteracyQuizAvailable } from '@/hooks/useIsLiteracyQuizAvailable';
 import { classifyByUA } from '@/libs/googleAnalytics/useReferrerTracking';
+import { useIsAccountLocaleApplied } from '@/libs/i18n/useIsAccountLocaleApplied';
 import ExamSheet from '@/pages/literacy-quiz/components/ExamSheet';
 import LiteracyScreen from '@/pages/literacy-quiz/components/LiteracyScreen';
 import PcExamSheet from '@/pages/literacy-quiz/components/PcExamSheet';
@@ -86,8 +88,23 @@ export const Route = createFileRoute('/literacy/')({
       { rel: 'stylesheet', href: LITERACY_FONT_STYLESHEET_URL },
     ],
   }),
-  component: LiteracyPage,
+  component: LiteracyRoute,
 });
+
+// 영어 화면에서는 배너를 숨겨도 공유 링크로 들어올 수 있어 홈으로 보낸다
+function LiteracyRoute() {
+  const isLiteracyQuizAvailable = useIsLiteracyQuizAvailable();
+  const isAccountLocaleApplied = useIsAccountLocaleApplied();
+
+  if (!isLiteracyQuizAvailable) {
+    // 계정 언어가 한국어일 수 있어, 적용될 때까지 이동하지 않는다
+    if (!isAccountLocaleApplied) return null;
+
+    return <Navigate to="/" replace />;
+  }
+
+  return <LiteracyPage />;
+}
 
 interface Attempt {
   attemptCode: string;

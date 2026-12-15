@@ -1,6 +1,7 @@
 import { theme } from '@bombom/shared/theme';
 import { ChevronIcon } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import { ELLIPSIS } from './Pagination.constants';
 import {
   getPageNumbers,
@@ -20,6 +21,7 @@ const Pagination = ({
   totalPages,
   onPageChange,
 }: PaginationProps) => {
+  const { t } = useTranslation();
   const pageNumbers = getPageNumbers(currentPage, totalPages);
 
   const handlePrevPage = () => {
@@ -41,7 +43,7 @@ const Pagination = ({
       <NavigationButton
         onClick={handlePrevPage}
         disabled={!canGoToPreviousPage(currentPage)}
-        aria-label="이전 페이지"
+        aria-label={t('components.pagination.prev')}
       >
         <ChevronIcon direction="left" width={16} color={theme.colors.black} />
       </NavigationButton>
@@ -65,7 +67,7 @@ const Pagination = ({
       <NavigationButton
         onClick={handleNextPage}
         disabled={!canGoToNextPage(currentPage, totalPages)}
-        aria-label="다음 페이지"
+        aria-label={t('components.pagination.next')}
       >
         <ChevronIcon direction="right" width={16} color={theme.colors.black} />
       </NavigationButton>

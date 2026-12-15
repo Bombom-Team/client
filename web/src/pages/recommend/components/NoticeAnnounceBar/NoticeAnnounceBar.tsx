@@ -1,6 +1,7 @@
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { useAnnounceBar } from '../../hooks/useAnnounceBar';
 import {
   MOBILE_HORIZONTAL_PADDING,
@@ -18,6 +19,7 @@ interface NoticeAnnounceBarProps {
 }
 
 const NoticeAnnounceBar = ({ notice }: NoticeAnnounceBarProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
   const { isVisible, hide, close } = useAnnounceBar(notice.noticeId);
@@ -28,7 +30,7 @@ const NoticeAnnounceBar = ({ notice }: NoticeAnnounceBarProps) => {
   if (!isVisible) return null;
 
   return (
-    <Container isPC={isPC} aria-label="대표 공지">
+    <Container isPC={isPC} aria-label={t('recommend.noticeBar.label')}>
       <Content isPC={isPC}>
         <NoticeLink to={`/notice/${notice.noticeId}`} isPC={isPC}>
           {isPC && <MegaphoneIcon width={16} height={16} aria-hidden />}
@@ -37,18 +39,18 @@ const NoticeAnnounceBar = ({ notice }: NoticeAnnounceBarProps) => {
             {notice.categoryName}
           </Category>
           <Title isPC={isPC}>{notice.title}</Title>
-          {isPC && <More>자세히</More>}
+          {isPC && <More>{t('recommend.noticeBar.more')}</More>}
         </NoticeLink>
         <Actions>
           {isPC && (
             <DismissButton variant="transparent" onClick={hide}>
-              다시 보지 않기
+              {t('recommend.noticeBar.dontShowAgain')}
             </DismissButton>
           )}
           {/* PC는 이번 방문 동안만 닫고, 좁은 모바일은 X 하나로 다시 보지 않는다 */}
           <CloseButton
             variant="transparent"
-            aria-label="공지 닫기"
+            aria-label={t('recommend.noticeBar.close')}
             onClick={isPC ? close : hide}
           >
             <CloseIcon width={16} height={16} aria-hidden />

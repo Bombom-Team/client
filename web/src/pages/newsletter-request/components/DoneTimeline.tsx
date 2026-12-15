@@ -1,21 +1,22 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 
-const STEPS = [
-  { title: '신청 접수', description: '방금' },
-  { title: '정보 자동 수집', description: '이름, 소개, 발행 주기, 썸네일' },
-  { title: '운영진 확인', description: '보통 2~3일 걸려요' },
-  { title: '봄봄에 등록', description: '구독하기 버튼이 열려요' },
-];
+const STEPS = ['received', 'collecting', 'review', 'registered'] as const;
 
 const DoneTimeline = () => {
+  const { t } = useTranslation();
   return (
-    <Container aria-label="진행 상황">
+    <Container aria-label={t('newsletterRequest.funnel.progress')}>
       {STEPS.map((step, index) => (
-        <StepItem key={step.title}>
+        <StepItem key={step}>
           <Dot isDone={index === 0} />
           <StepTextBox>
-            <StepTitle isDone={index === 0}>{step.title}</StepTitle>
-            <StepDescription>{step.description}</StepDescription>
+            <StepTitle isDone={index === 0}>
+              {t(`newsletterRequest.funnel.steps.${step}.title`)}
+            </StepTitle>
+            <StepDescription>
+              {t(`newsletterRequest.funnel.steps.${step}.description`)}
+            </StepDescription>
           </StepTextBox>
         </StepItem>
       ))}

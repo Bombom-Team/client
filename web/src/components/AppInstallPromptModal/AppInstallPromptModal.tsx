@@ -1,9 +1,11 @@
 import { Button, Modal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import { useAppInstallPrompt } from '@/hooks/useAppInstallPrompt';
 import logo from '#/assets/avif/logo.avif';
 
 const AppInstallPromptModal = () => {
+  const { t } = useTranslation();
   const {
     modalRef,
     isShowModal,
@@ -24,19 +26,22 @@ const AppInstallPromptModal = () => {
       <Container>
         <ContentWrapper>
           <LogoSection>
-            <LogoImage src={logo} alt="봄봄 로고" />
+            <LogoImage
+              src={logo}
+              alt={t('components.appInstallPrompt.logoAlt')}
+            />
           </LogoSection>
           <TextWrapper>
-            <MainText>앱에서는 1초만에!</MainText>
-            <SubText>간편하게 로그인하기</SubText>
+            <MainText>{t('components.appInstallPrompt.title')}</MainText>
+            <SubText>{t('components.appInstallPrompt.subtitle')}</SubText>
           </TextWrapper>
         </ContentWrapper>
         <ButtonSection>
           <InstallAppButton onClick={handleInstallClick}>
-            편리한 앱으로 보기
+            {t('components.appInstallPrompt.openApp')}
           </InstallAppButton>
           <UseMobileWebButton onClick={handleLaterClick} variant="outlined">
-            모바일 웹으로 볼래요
+            {t('components.appInstallPrompt.stayOnWeb')}
           </UseMobileWebButton>
         </ButtonSection>
       </Container>

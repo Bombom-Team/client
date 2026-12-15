@@ -1,20 +1,22 @@
 import { theme } from '@bombom/shared';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import type { Device } from '@bombom/shared/ui-web';
 import InfoIcon from '#/assets/svg/info-circle.svg';
 
-const NOTICE = [
-  '본 이벤트는 기존 회원을 포함하여 봄봄에 회원가입한 고객을 대상으로 합니다.',
-  '봄봄에서 지원하는 간편 로그인으로 가입한 모든 회원이 참여 가능합니다.',
-  '응모 즉시 당첨 결과가 발표되며, 쿠폰이 발급됩니다.',
-  '경품은 선착순으로 지급되며, 회차당 1인 1회만 수령 가능합니다.',
-  '부정 참여 시 당첨이 취소될 수 있습니다.',
-  '봄봄의 사정에 따라 1회차 이벤트를 진행할 수 없는 경우, 2회차(23일)에 모든 선착순 경품을 한 번에 지급할 수 있습니다.',
-  '공유 이벤트는 선착순 순서와 무관하게 당첨자 추첨 후 안내 예정입니다.',
-];
+const NOTICES = [
+  'target',
+  'socialLogin',
+  'instant',
+  'oncePerRound',
+  'fraud',
+  'fallback',
+  'shareDraw',
+] as const;
 
 function EventFooter() {
+  const { t } = useTranslation();
   const device = useDevice();
 
   return (
@@ -22,13 +24,15 @@ function EventFooter() {
       <FooterWrapper device={device}>
         <FooterHeader>
           <InfoIcon width={16} height={16} color={theme.colors.white} />
-          <Title>꼭 확인하세요</Title>
+          <Title>{t('event.footer.title')}</Title>
         </FooterHeader>
 
         <NoticeList>
-          {NOTICE.map((item, index) => {
-            return <NoticeListItem key={index}>{item}</NoticeListItem>;
-          })}
+          {NOTICES.map((notice) => (
+            <NoticeListItem key={notice}>
+              {t(`event.footer.notices.${notice}`)}
+            </NoticeListItem>
+          ))}
         </NoticeList>
       </FooterWrapper>
     </Container>

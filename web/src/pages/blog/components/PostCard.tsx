@@ -1,6 +1,7 @@
 import { Text, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import { formatDate } from '@/utils/date';
 import { createSlug } from '@/utils/url';
@@ -12,19 +13,22 @@ interface PostCardProps {
 }
 
 const PostCard = ({ post }: PostCardProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const slug = createSlug(post.title);
 
   return (
     <Container
       to={`/blog/post/${post.postId}/${slug}`}
-      aria-label={`블로그 포스트: ${post.title}`}
+      aria-label={t('blog.postLabel', { title: post.title })}
     >
       <Thumbnail device={device}>
         {post.thumbnailImageUrl ? (
           <ThumbnailImage src={post.thumbnailImageUrl} alt={post.title} />
         ) : (
-          <NoThumbnailPlaceholder>이미지 없음</NoThumbnailPlaceholder>
+          <NoThumbnailPlaceholder>
+            {t('blog.noThumbnail')}
+          </NoThumbnailPlaceholder>
         )}
       </Thumbnail>
 

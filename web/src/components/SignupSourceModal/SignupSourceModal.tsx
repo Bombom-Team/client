@@ -1,6 +1,7 @@
 import { Modal, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import RecommendStep from './RecommendStep';
 import SourceStep from './SourceStep';
 import type { Ref } from 'react';
@@ -18,6 +19,7 @@ const SignupSourceModal = ({
   isOpen,
   closeModal,
 }: SignupSourceModalProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const [step, setStep] = useState<Step>('source');
@@ -32,7 +34,7 @@ const SignupSourceModal = ({
       showCloseButton={false}
     >
       <Container isMobile={isMobile}>
-        <StepBar aria-label={`2단계 중 ${stepNumber}단계`}>
+        <StepBar aria-label={t('signupSource.stepLabel', { step: stepNumber })}>
           <StepSegment isActive />
           <StepSegment isActive={step === 'recommend'} />
         </StepBar>

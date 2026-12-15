@@ -2,6 +2,7 @@ import { useDevice, isWebView } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
 import ReadingKingLeaderboard from '../../../pages/recommend/components/ReadingKingLeaderboard/ReadingKingLeaderboard';
 import { queries } from '@/apis/queries';
 import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
@@ -19,7 +20,7 @@ export const Route = createFileRoute('/_bombom/_main/')({
   head: () => ({
     meta: [
       {
-        title: HOME_TITLE,
+        title: t('meta.title.home'),
       },
       { property: 'og:title', content: HOME_TITLE },
       { name: 'twitter:title', content: HOME_TITLE },

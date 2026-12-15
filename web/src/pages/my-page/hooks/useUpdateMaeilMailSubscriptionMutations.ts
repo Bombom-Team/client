@@ -1,5 +1,6 @@
 import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
 import { queries } from '@/apis/queries';
 import { putNativeMaeilMailSubscription } from '@/apis/subscriptions/subscriptions.api';
 import type { PutNativeMaeilMailSubscriptionParams } from '@/apis/subscriptions/subscriptions.api';
@@ -14,8 +15,8 @@ export const useUpdateMaeilMailSubscriptionMutations = () => {
       queryClient.invalidateQueries({
         queryKey: queries.nativeMaeilMailSubscription().queryKey,
       });
-      toast.success('구독 정보가 수정되었습니다.');
+      toast.success(t('my.maeilMail.updated'));
     },
-    onError: () => toast.error('수정에 실패했습니다. 다시 시도해주세요.'),
+    onError: () => toast.error(t('my.maeilMail.updateFailed')),
   });
 };

@@ -1,0 +1,28 @@
+// 브라우저 탭 제목. 검색·링크 미리보기용 og·description은 번역하지 않는다
+export const KO_META = {
+  title: {
+    default: '봄봄',
+    home: '봄봄 | 읽고 남기고 쌓는 뉴스레터 리딩 플랫폼',
+    login: '봄봄 | 로그인',
+    signup: '봄봄 | 회원가입',
+    maintenance: '봄봄 | 점검중',
+    event: '봄봄 | 선착순 커피 쿠폰 이벤트',
+    privacyPolicy: '봄봄 | 개인정보 처리방침',
+    newsletterDetail: '봄봄 | 뉴스레터 상세',
+    articleDetail: '봄봄 | 아티클 상세',
+    previousArticleDetail: '봄봄 | 지난 뉴스레터 상세',
+    guideArticleDetail: '봄봄 | 가이드 메일 상세',
+    today: '봄봄 | 오늘의 뉴스레터',
+    storage: '봄봄 | 뉴스레터 보관함',
+    bookmark: '봄봄 | 북마크 보관함',
+    memo: '봄봄 | 메모 보관함',
+    guide: '봄봄 | 가이드 보관함',
+    my: '봄봄 | 마이페이지',
+    notice: '봄봄 | 공지사항',
+    support: '봄봄 | 고객센터',
+    inquiry: '봄봄 | 1:1 채팅 문의',
+    newsletterRequests: '봄봄 | 뉴스레터 신청',
+    newsletterRequestNew: '봄봄 | 뉴스레터 신청하기',
+    blog: '봄봄 | 블로그',
+  },
+} as const;

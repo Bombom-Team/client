@@ -1,29 +1,33 @@
 import { theme } from '@bombom/shared';
 import { Text, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { Trans, useTranslation } from 'react-i18next';
 import type { Device } from '@bombom/shared/ui-web';
 import AppleIcon from '#/assets/svg/apple.svg';
 import GoogleIcon from '#/assets/svg/google.svg';
 import PointerIcon from '#/assets/svg/pointer.svg';
 
 const EventGuide = () => {
+  const { t } = useTranslation();
   const device = useDevice();
 
   return (
     <Container>
       <SectionHeader>
-        <Title>응모 방법</Title>
+        <Title>{t('event.guide.title')}</Title>
       </SectionHeader>
 
       <StepWrapper>
         <StepCard>
           <StepBadge>STEP 1.</StepBadge>
           <Description>
-            <StepHighlight>[로그인]</StepHighlight> 버튼을 눌러 회원가입 하러
-            가기
+            <Trans
+              i18nKey="event.guide.step1"
+              components={{ highlight: <StepHighlight /> }}
+            />
           </Description>
           <LoginButtonExample device={device}>
-            로그인{' '}
+            {t('event.guide.login')}{' '}
             <PointerIcon width={20} height={20} fill={theme.colors.white} />
           </LoginButtonExample>
         </StepCard>
@@ -31,8 +35,10 @@ const EventGuide = () => {
         <StepCard>
           <StepBadge>STEP 2.</StepBadge>
           <Description>
-            <StepHighlight>[간편한 소셜 로그인으로]</StepHighlight> 회원가입
-            하기
+            <Trans
+              i18nKey="event.guide.step2"
+              components={{ highlight: <StepHighlight /> }}
+            />
           </Description>
           <StepIllustration>
             <IllustrationBox>
@@ -53,17 +59,16 @@ const EventGuide = () => {
         <StepCard>
           <StepBadge>STEP 3.</StepBadge>
           <Description>
-            가입완료!{'\n'}이벤트 페이지 상단의{' '}
-            <StepHighlight>[선착순 경품받기]</StepHighlight>
-            {'\n'}
-            버튼을 눌러 응모하면 끝!
-            {'\n'}
+            <Trans
+              i18nKey="event.guide.step3"
+              components={{ highlight: <StepHighlight /> }}
+            />
           </Description>
           <ActivationNotice color="red" font="t6Bold">
-            * 선착순 응모는 2월 23일 오후 2시에 시작돼요.
+            {t('event.guide.startNotice')}
           </ActivationNotice>
           <ApplyButtonExample device={device}>
-            선착순 경품 받기
+            {t('event.guide.apply')}
             <PointerIcon width={20} height={20} fill={theme.colors.white} />
           </ApplyButtonExample>
         </StepCard>

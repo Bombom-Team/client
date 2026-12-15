@@ -7,6 +7,7 @@ import {
   useMatchRoute,
   useNavigate,
 } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import Tab from '@/components/Tab/Tab';
@@ -45,7 +46,7 @@ export const Route = createFileRoute('/_bombom/_main/my')({
   head: () => ({
     meta: [
       {
-        title: '봄봄 | 마이페이지',
+        title: t('meta.title.my'),
       },
       {
         name: 'robots',

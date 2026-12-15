@@ -1,5 +1,6 @@
 import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
 import { deleteMyQueueEntry } from '@/apis/event/event.api';
 import { queries } from '@/apis/queries';
 import type { CouponName } from '@/apis/event/event.api';
@@ -24,7 +25,7 @@ export const useCancelQueueEntryMutation = ({
       onCancelSuccess?.();
     },
     onError: () => {
-      toast.error('대기열 취소에 실패했습니다. 다시 시도해주세요.');
+      toast.error(t('event.toast.cancelFailed'));
     },
   });
 };

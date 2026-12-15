@@ -7,6 +7,7 @@ import {
   type PropsWithChildren,
   type TouchEvent,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 import { TRANSITIONS } from './Carousel.constants';
 import CarouselSlide from './CarouselSlide';
 import { useCarouselContext } from './contexts/CarouselContext';
@@ -22,6 +23,7 @@ const CarouselSlides = ({
   showNextSlidePart = false,
   children,
 }: PropsWithChildren<CarouselSlidesProps>) => {
+  const { t } = useTranslation();
   const list = useMemo(() => Children.toArray(children), [children]);
 
   const {
@@ -90,7 +92,10 @@ const CarouselSlides = ({
       tabIndex={0}
       aria-live="off"
       aria-atomic="true"
-      aria-label={`총 ${slideCount}개 중 ${loop ? slideIndex : slideIndex + 1}번째 슬라이드`}
+      aria-label={t('components.carousel.slidePosition', {
+        total: slideCount,
+        current: loop ? slideIndex : slideIndex + 1,
+      })}
       onFocus={handleFocus}
       onBlur={handleBlur}
       onTouchStart={handleTouchStart}

@@ -1,13 +1,21 @@
 import { NEW_NOTICE_DAYS } from '../constants/notice';
 import { getDatesDiff } from '@/utils/date';
+import type { Locale } from '@/libs/i18n/locale';
 
-export const formatNoticeDate = (dateString: string, now = new Date()) => {
+// 올해 공지는 연도를 빼고 보여준다. ko: '3월 9일', en: 'March 9'
+export const formatNoticeDate = (
+  dateString: string,
+  locale: Locale,
+  now = new Date(),
+) => {
   const date = new Date(dateString);
-  const monthDay = `${date.getMonth() + 1}월 ${date.getDate()}일`;
+  const isThisYear = date.getFullYear() === now.getFullYear();
 
-  return date.getFullYear() === now.getFullYear()
-    ? monthDay
-    : `${date.getFullYear()}년 ${monthDay}`;
+  return new Intl.DateTimeFormat(locale, {
+    year: isThisYear ? undefined : 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(date);
 };
 
 export const isNewNotice = (dateString: string, now = new Date()) =>

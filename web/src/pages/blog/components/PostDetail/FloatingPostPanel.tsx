@@ -1,9 +1,11 @@
 import { ChevronIcon, useDevice } from '@bombom/shared/ui-web';
+import { useTranslation } from 'react-i18next';
 import FloatingActionPanel from '@/components/FloatingActionPanel/FloatingActionPanel';
 import { useSharePost } from '@/pages/blog/hooks/useSharePost';
 import ShareIcon from '#/assets/svg/share.svg';
 
 const FloatingPostPanel = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const { copyShareLink } = useSharePost();
 
@@ -23,12 +25,12 @@ const FloatingPostPanel = () => {
         {
           icon: <ChevronIcon direction="up" width={28} height={28} />,
           onClick: scrollToTop,
-          ariaLabel: '페이지 최상단 이동',
+          ariaLabel: t('blog.scrollTop'),
         },
         {
           icon: <ShareIcon width={24} height={24} />,
           onClick: copyShareLink,
-          ariaLabel: '공유하기',
+          ariaLabel: t('blog.share'),
         },
       ]}
     />

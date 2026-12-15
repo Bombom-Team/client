@@ -1,9 +1,11 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import NoticeCategoryLabel from './NoticeCategoryLabel';
 import { getNoticePreview } from '../utils/getNoticePreview';
 import { formatNoticeDate, isNewNotice } from '../utils/noticeDate';
+import { useLocale } from '@/libs/i18n/useLocale';
 import type { NoticeResponse } from '@/apis/notice/notice.api';
 
 interface NoticeListItemProps {
@@ -12,9 +14,11 @@ interface NoticeListItemProps {
 }
 
 const NoticeListItem = ({ notice, isPinned = false }: NoticeListItemProps) => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const device = useDevice();
   const isMobile = device !== 'pc';
-  const date = formatNoticeDate(notice.createdAt);
+  const date = formatNoticeDate(notice.createdAt, locale);
   const preview = getNoticePreview(notice.content);
 
   return (
@@ -23,18 +27,20 @@ const NoticeListItem = ({ notice, isPinned = false }: NoticeListItemProps) => {
         {isMobile ? (
           <MetaRow>
             <NoticeCategoryLabel categoryName={notice.categoryName} />
-            <MetaText>{isPinned ? `상단 고정 · ${date}` : date}</MetaText>
+            <MetaText>
+              {isPinned ? `${t('notice.pinned')} · ${date}` : date}
+            </MetaText>
           </MetaRow>
         ) : (
           <NoticeCategoryLabel categoryName={notice.categoryName} />
         )}
 
         <TextWrapper>
-          {isPinned && !isMobile && <MetaText>상단 고정</MetaText>}
+          {isPinned && !isMobile && <MetaText>{t('notice.pinned')}</MetaText>}
           <TitleRow>
             <Title isMobile={isMobile}>{notice.title}</Title>
             {isNewNotice(notice.createdAt) && (
-              <NewDot role="img" aria-label="새 공지" />
+              <NewDot role="img" aria-label={t('notice.newNotice')} />
             )}
           </TitleRow>
           {preview && <Preview isMobile={isMobile}>{preview}</Preview>}

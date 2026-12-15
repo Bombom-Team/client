@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import InquiryRoomListItem from '../InquiryRoomListItem';
 import type { InquiryRoom } from '@/types/inquiry';
 
@@ -11,8 +12,10 @@ const InquiryRoomListContent = ({
   rooms,
   onSelectRoom,
 }: InquiryRoomListContentProps) => {
+  const { t } = useTranslation();
+
   if (rooms.length === 0) {
-    return <EmptyState>아직 문의 내역이 없어요</EmptyState>;
+    return <EmptyState>{t('support.inquiry.empty')}</EmptyState>;
   }
 
   return (

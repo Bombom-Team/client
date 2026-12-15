@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import ClockIcon from '#/assets/svg/clock.svg';
 
@@ -13,12 +14,13 @@ const FunnelTitle = ({
   description,
   showTimePromise = false,
 }: FunnelTitleProps) => {
+  const { t } = useTranslation();
   return (
     <Container>
       {showTimePromise && (
         <TimePromiseBox>
           <ClockIcon width={14} height={14} />
-          질문 3개, 1분이면 끝나요
+          {t('newsletterRequest.funnel.timePromise')}
         </TimePromiseBox>
       )}
       <Title>{title}</Title>

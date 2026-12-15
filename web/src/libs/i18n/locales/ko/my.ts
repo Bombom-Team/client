@@ -138,6 +138,19 @@ export const KO_MY = {
       },
     },
   },
+  maeilMail: {
+    editTitle: '구독 분야 수정',
+    tracks: {
+      FE: '프론트엔드',
+      BE: '백엔드',
+    },
+    selectAtLeastOne: '* 최소 하나 이상의 분야를 선택해주세요.',
+    appliesNextIssue: '수정 시, 다음 발행일부터 반영됩니다.',
+    edit: '수정',
+    cancel: '취소',
+    updated: '구독 정보가 수정되었습니다.',
+    updateFailed: '수정에 실패했습니다. 다시 시도해주세요.',
+  },
   rewards: {
     title: '선물함',
     loading: '선물을 불러오는 중이에요.',

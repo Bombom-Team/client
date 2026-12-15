@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import Pagination from '@/components/Pagination/Pagination';
 import Skeleton from '@/components/Skeleton/Skeleton';
@@ -20,6 +21,7 @@ export default function PCMemoContent({
   onPageChange,
   page,
 }: PCMemoContentProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const { data: highlights, isLoading } = useQuery(
@@ -33,8 +35,7 @@ export default function PCMemoContent({
 
   const haveNoContent = !isLoading && highlightContent.length === 0;
 
-  if (haveNoContent)
-    return <EmptyLetterCard title="메모한 뉴스레터가 없어요" />;
+  if (haveNoContent) return <EmptyLetterCard title={t('archive.memo.empty')} />;
 
   return (
     <>
@@ -42,7 +43,9 @@ export default function PCMemoContent({
         {isLoading ? (
           <Skeleton width="80px" height="20px" />
         ) : (
-          <ResultsInfo>총 {totalElements}개의 메모</ResultsInfo>
+          <ResultsInfo>
+            {t('archive.memo.total', { count: totalElements })}
+          </ResultsInfo>
         )}
       </SummaryBar>
 

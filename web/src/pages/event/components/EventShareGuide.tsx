@@ -1,11 +1,13 @@
 import { Flex } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { Trans, useTranslation } from 'react-i18next';
 import LinkIcon from '#/assets/svg/link.svg';
 import SparklesIcon from '#/assets/svg/sparkles.svg';
 
 const SHARE_EVENT_FORM_URL = 'https://forms.gle/BwUfEcxVYSzwVuTc6';
 
 const EventShareGuide = () => {
+  const { t } = useTranslation();
   return (
     <Container>
       <SparklesDecoration>
@@ -17,27 +19,27 @@ const EventShareGuide = () => {
           <BadgeText>BONUS EVENT</BadgeText>
         </BadgeBox>
 
-        <Title>이벤트 소문내기!</Title>
-        <Description>공유할수록 당첨 확률이 올라가요! 🚀</Description>
+        <Title>{t('event.share.title')}</Title>
+        <Description>{t('event.share.description')}</Description>
       </HeaderWrapper>
 
       <CardWrapper>
         <PrizeCard>
-          <CountBadge>총 10명!</CountBadge>
+          <CountBadge>{t('event.share.count')}</CountBadge>
 
           <PrizeHeaderWrapper>
             <CoffeeVisualBox className="coffee-visual">
               <CoffeeImage
                 src="/assets/png/event-coffee.png"
-                alt="메가커피 아메리카노"
+                alt={t('event.share.prizeAlt')}
               />
             </CoffeeVisualBox>
 
             <div>
               <PrizeName>
-                메가커피
+                {t('event.share.prizeNameLine1')}
                 <br />
-                아메리카노(ICE)
+                {t('event.share.prizeNameLine2')}
               </PrizeName>
             </div>
           </PrizeHeaderWrapper>
@@ -45,46 +47,40 @@ const EventShareGuide = () => {
           <StepWrapper>
             <StepRow>
               <StepBadge>STEP 1</StepBadge>
-              <StepText>
-                SNS, 블로그, 카페 등 어디든 이벤트를 공유해 주세요!
-              </StepText>
+              <StepText>{t('event.share.step1')}</StepText>
             </StepRow>
 
             <StepRow>
               <StepBadge>STEP 2</StepBadge>
               <StepText>
-                작성한 게시글의 <StepHighlight>URL</StepHighlight>을 복사해
-                주세요.
+                <Trans
+                  i18nKey="event.share.step2"
+                  components={{ highlight: <StepHighlight /> }}
+                />
               </StepText>
             </StepRow>
 
             <StepRow>
               <StepBadge>STEP 3</StepBadge>
-              <StepText>
-                아래 버튼을 눌러 2/23 오후 1시까지 구글 폼에 제출하면 완료!
-              </StepText>
+              <StepText>{t('event.share.step3')}</StepText>
             </StepRow>
           </StepWrapper>
 
           <ButtonWrapper>
-            <TipText>공유 URL 개수가 많을 수록 당첨 확률이 올라가요!</TipText>
+            <TipText>{t('event.share.tip')}</TipText>
             <ShareButton
               href={SHARE_EVENT_FORM_URL}
               target="_blank"
               rel="noopener noreferrer"
             >
-              공유 URL 인증하기
+              {t('event.share.submit')}
               <LinkIcon width={24} height={24} />
             </ShareButton>
           </ButtonWrapper>
 
           <NoticeWrapper direction="column" align="flex-start" gap={8}>
-            <NoticeText>
-              * 비공개 계정이나 삭제된 게시글은 당첨에서 제외될 수 있습니다.
-            </NoticeText>
-            <NoticeText>
-              * 공유 이벤트 폼 제출 마감은 2026.02.23 13:00 입니다.
-            </NoticeText>
+            <NoticeText>{t('event.share.privateExcluded')}</NoticeText>
+            <NoticeText>{t('event.share.deadline')}</NoticeText>
           </NoticeWrapper>
         </PrizeCard>
       </CardWrapper>

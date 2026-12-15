@@ -2,9 +2,11 @@ import { theme } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import {
   GUIDE_MAIL_STORAGE_KEY,
-  GUIDE_MAILS,
+  getGuideMails,
 } from '@/pages/guide-detail/constants/guideMail';
 import QuickMenu from '@/pages/storage/components/QuickMenu/QuickMenu';
 import ArticleCard from '@/pages/today/components/ArticleCard/ArticleCard';
@@ -21,7 +23,7 @@ export const Route = createFileRoute('/_bombom/_main/guide')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 가이드 보관함',
+        title: t('meta.title.guide'),
       },
     ],
   }),
@@ -29,11 +31,12 @@ export const Route = createFileRoute('/_bombom/_main/guide')({
 });
 
 function GuidePage() {
+  const { t } = useTranslation();
   const guideMailReadMailIds =
     createStorage<LocalGuideMail>(GUIDE_MAIL_STORAGE_KEY).get()?.readMailIds ??
     [];
 
-  const guideArticles = GUIDE_MAILS.map((article) => {
+  const guideArticles = getGuideMails().map((article) => {
     return {
       ...article,
       isRead: guideMailReadMailIds.includes(article.articleId),
@@ -47,7 +50,7 @@ function GuidePage() {
     <Container>
       <TitleWrapper>
         <GuideIcon fill={theme.colors.white} />
-        <Title>가이드 메일 보관함</Title>
+        <Title>{t('archive.guide.title')}</Title>
       </TitleWrapper>
 
       <ContentWrapper device={device}>

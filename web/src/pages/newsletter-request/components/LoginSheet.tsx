@@ -7,6 +7,7 @@ import {
 } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { navigateToOAuthLogin } from '@/utils/auth';
 import { isInAppBrowser } from '@/utils/inAppBrowser';
 import { withLiteracyVisitorId } from '@/utils/literacyVisitorId';
@@ -31,6 +32,7 @@ const LoginSheet = ({
   title,
   redirectPath,
 }: LoginSheetProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const handleGoogleLogin = async () => {
@@ -74,29 +76,25 @@ const LoginSheet = ({
       <Container>
         <HeadWrapper>
           <Title>{title}</Title>
-          <Description>
-            로그인하면 하던 신청을 바로 이어서 할 수 있어요.
-          </Description>
+          <Description>{t('newsletterRequest.login.description')}</Description>
         </HeadWrapper>
         <ButtonWrapper>
           <LoginButton variant="outlined" onClick={handleGoogleLogin}>
             <GoogleIcon width={24} height={24} fill="black" />
-            Google로 계속하기
+            {t('newsletterRequest.login.google')}
           </LoginButton>
           {(!isWebView() || isIOS()) && (
             <LoginButton variant="outlined" onClick={handleAppleLogin}>
               <AppleIcon width={24} height={24} fill="black" />
-              Apple로 계속하기
+              {t('newsletterRequest.login.apple')}
             </LoginButton>
           )}
         </ButtonWrapper>
-        <Terms>
-          로그인하시면 봄봄의 서비스 약관과 개인정보 처리방침에 동의하게 돼요.
-        </Terms>
+        <Terms>{t('newsletterRequest.login.terms')}</Terms>
         <SignupBox>
-          아직 회원이 아니신가요?
+          {t('newsletterRequest.login.notMember')}
           <SignupButton type="button" onClick={handleSignupClick}>
-            회원가입
+            {t('newsletterRequest.login.signup')}
           </SignupButton>
         </SignupBox>
       </Container>

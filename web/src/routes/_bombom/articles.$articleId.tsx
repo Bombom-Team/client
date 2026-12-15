@@ -6,6 +6,7 @@ import {
   useElementScrollRestoration,
   useRouterState,
 } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
@@ -56,7 +57,7 @@ export const Route = createFileRoute('/_bombom/articles/$articleId')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 아티클 상세',
+        title: t('meta.title.articleDetail'),
       },
     ],
   }),

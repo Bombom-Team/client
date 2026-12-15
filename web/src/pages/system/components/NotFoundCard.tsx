@@ -1,8 +1,10 @@
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 
 const NotFoundCard = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const device = useDevice();
   const isMobile = device === 'mobile';
@@ -15,14 +17,16 @@ const NotFoundCard = () => {
     <Container isMobile={isMobile}>
       <StatusCode isMobile={isMobile}>404</StatusCode>
 
-      <Title isMobile={isMobile}>페이지를 찾을 수 없어요</Title>
+      <Title isMobile={isMobile}>{t('system.notFound.title')}</Title>
 
       <DescriptionWrapper>
-        <Description>요청하신 페이지가 사라졌거나</Description>
-        <Description>주소가 잘못 입력되었어요.</Description>
+        <Description>{t('system.notFound.description')}</Description>
+        <Description>{t('system.notFound.descriptionDetail')}</Description>
       </DescriptionWrapper>
 
-      <GoHomeButton onClick={handleGoHome}>홈으로 돌아가기</GoHomeButton>
+      <GoHomeButton onClick={handleGoHome}>
+        {t('system.notFound.goHome')}
+      </GoHomeButton>
     </Container>
   );
 };

@@ -2,6 +2,7 @@ import { theme } from '@bombom/shared';
 import { Button, useModal, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import QRCodeModal from '@/pages/recommend/components/QRCodeModal/QRCodeModal';
 import { downloadApp } from '@/utils/downloadApp';
 import type { StoreType } from '@/pages/recommend/components/PromotionBanner/PromotionBanner.types';
@@ -10,6 +11,7 @@ import playStoreIcon from '#/assets/avif/play_store.avif';
 import AppStoreIcon from '#/assets/svg/apple.svg';
 
 const LandingAppDownload = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const { modalRef, closeModal, isOpen, openModal } = useModal();
   const [storeType, setStoreType] = useState<StoreType | null>(null);
@@ -32,11 +34,11 @@ const LandingAppDownload = () => {
     <>
       <Container device={device}>
         <ContentWrapper device={device}>
-          <Title device={device}>언제 어디서나 이어지는 인사이트</Title>
+          <Title device={device}>{t('landing.appDownload.title')}</Title>
           <Description device={device}>
-            PC는 물론, 모바일 앱에서도
+            {t('landing.appDownload.descriptionLine1')}
             <br />
-            언제 어디서나 뉴스레터를 편하게 읽어보세요.
+            {t('landing.appDownload.descriptionLine2')}
           </Description>
           <ButtonGroup device={device}>
             <AppStoreButton
@@ -44,7 +46,7 @@ const LandingAppDownload = () => {
               device={device}
             >
               <AppStoreIcon width={32} fill={theme.colors.icons} />
-              App Store 설치
+              {t('landing.appDownload.appStore')}
             </AppStoreButton>
             <GooglePlayStoreButton
               onClick={() => handleStoreButtonClick('playStore')}
@@ -57,7 +59,7 @@ const LandingAppDownload = () => {
                 width={32}
                 height={32}
               />
-              Google Play 설치
+              {t('landing.appDownload.googlePlay')}
             </GooglePlayStoreButton>
           </ButtonGroup>
         </ContentWrapper>
