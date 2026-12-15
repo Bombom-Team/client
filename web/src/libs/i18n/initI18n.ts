@@ -1,8 +1,14 @@
+import { sendMessageToRN } from '@bombom/shared/ui-web';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { accountLocaleStorage } from './accountLocaleStorage';
 import { getDeviceLanguages } from './deviceLocale';
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES, resolveLocale } from './locale';
+import {
+  DEFAULT_LOCALE,
+  SUPPORTED_LOCALES,
+  normalizeLocale,
+  resolveLocale,
+} from './locale';
 import { DEFAULT_NAMESPACE, RESOURCES } from './resources';
 import { ENV } from '@/apis/env';
 
@@ -22,8 +28,12 @@ const getInitialLocale = () => {
 };
 
 export const initI18n = () => {
-  i18n.on('languageChanged', (locale) => {
-    document.documentElement.lang = locale;
+  i18n.on('languageChanged', (language) => {
+    document.documentElement.lang = language;
+
+    const locale = normalizeLocale(language);
+    if (locale)
+      sendMessageToRN({ type: 'LOCALE_CHANGED', payload: { locale } });
   });
 
   // 번역을 번들에 포함하므로 동기로 초기화해 첫 렌더링부터 선택한 언어로 표시한다
