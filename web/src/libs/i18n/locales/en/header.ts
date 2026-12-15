@@ -5,6 +5,7 @@ export const EN_HEADER: Translation<typeof KO_HEADER> = {
   nav: {
     today: 'Today',
     storage: 'Library',
+    ranking: 'Ranking',
     challenge: 'Challenge',
     blog: 'Blog',
     recommend: 'Explore',

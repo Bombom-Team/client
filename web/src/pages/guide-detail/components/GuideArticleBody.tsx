@@ -42,15 +42,16 @@ const GuideArticleBody = ({
     updateMemo,
     removeHighlight,
   } = useLocalHighlightData({ articleId, contentRef });
-  const { activeSelectionRange, activeHighlightId } =
-    useFloatingToolbarSelection({
-      contentRef,
-      onShow: showToolbar,
-      onHide: hideToolbar,
-    });
+  const { getSelectionRange, activeHighlightId } = useFloatingToolbarSelection({
+    contentRef,
+    onShow: showToolbar,
+    onHide: hideToolbar,
+  });
 
-  const addNewHighlight = (range: Range | null) => {
+  const addNewHighlight = () => {
     const contentEl = contentRef.current;
+    // 버튼을 누른 시점의 선택을 쓴다.
+    const range = getSelectionRange();
     if (!range || !contentEl) return false;
 
     const highlightData = saveSelection(contentEl, range, articleId);
@@ -68,7 +69,7 @@ const GuideArticleBody = ({
     const isNewMode = mode === 'new';
 
     if (isNewMode) {
-      addNewHighlight(activeSelectionRange);
+      addNewHighlight();
     }
     if (!isNewMode && activeHighlightId) {
       removeHighlight({ id: activeHighlightId });
@@ -83,7 +84,7 @@ const GuideArticleBody = ({
     hideToolbar();
 
     // 칠하지 못한 선택에는 메모를 달 수 없다.
-    if (isNewMode && !addNewHighlight(activeSelectionRange)) return;
+    if (isNewMode && !addNewHighlight()) return;
 
     setPanelOpen(true);
   };

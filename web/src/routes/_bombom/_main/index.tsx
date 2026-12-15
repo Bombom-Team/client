@@ -5,6 +5,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import ReadingKingLeaderboard from '../../../pages/recommend/components/ReadingKingLeaderboard/ReadingKingLeaderboard';
 import { queries } from '@/apis/queries';
+import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import { useLocale } from '@/libs/i18n/useLocale';
 import AppInstallSection from '@/pages/recommend/components/AppInstallSection/AppInstallSection';
 import ChallengeSection from '@/pages/recommend/components/ChallengeSection/ChallengeSection';
@@ -33,6 +34,7 @@ export const Route = createFileRoute('/_bombom/_main/')({
 function Index() {
   const device = useDevice();
   const language = useLocale();
+  const isChallengeAvailable = useIsChallengeAvailable();
   const { data: representativeNotice } = useQuery(
     queries.representativeNotice({ language }),
   );
@@ -50,7 +52,7 @@ function Index() {
       <MainContent device={device}>
         <MainSection device={device}>
           <SlideCardList />
-          <ChallengeSection />
+          {isChallengeAvailable && <ChallengeSection />}
           <TrendySection />
         </MainSection>
         <SideSection device={device}>

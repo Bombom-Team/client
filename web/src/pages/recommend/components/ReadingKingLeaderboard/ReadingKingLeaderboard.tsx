@@ -15,13 +15,13 @@ import {
 import ReadingKingLeaderboardSkeleton from './ReadingKingLeaderboardSkeleton';
 import StreakRankingContent from './StreakRankingContent';
 import { useRankingCountdown } from './useRankingCountdown';
-import { useImpressionOnce } from '../../hooks/useImpressionOnce';
+import Tooltip from '@/components/Tooltip/Tooltip';
+import { useImpressionOnce } from '@/hooks/useImpressionOnce';
 import {
   trackRankingImpression,
   trackRankingItemClick,
   trackRankingTabClick,
-} from '../../utils/rankingAnalytics';
-import Tooltip from '@/components/Tooltip/Tooltip';
+} from '@/libs/googleAnalytics/rankingAnalytics';
 import { padTimeDigit } from '@/utils/time';
 import HelpIcon from '#/assets/svg/help.svg';
 

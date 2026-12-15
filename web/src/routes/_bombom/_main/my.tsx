@@ -12,6 +12,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import Tab from '@/components/Tab/Tab';
 import Tabs from '@/components/Tabs/Tabs';
+import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import ReadingCompanionCard from '@/pages/my-page/components/ReadingCompanionCard';
 import type { Device } from '@bombom/shared/ui-web';
 import type { CSSObject, Theme } from '@emotion/react';
@@ -62,10 +63,11 @@ function MyPage() {
   const matchRoute = useMatchRoute();
   const navigate = useNavigate();
   const tabsWrapperRef = useRef<HTMLDivElement>(null);
+  const isChallengeAvailable = useIsChallengeAvailable();
 
-  const tabs = isWebView()
-    ? [...DEFAULT_TABS, ...WEBVIEW_TABS]
-    : [...DEFAULT_TABS];
+  const tabs = (
+    isWebView() ? [...DEFAULT_TABS, ...WEBVIEW_TABS] : [...DEFAULT_TABS]
+  ).filter((tab) => isChallengeAvailable || tab.id !== 'challenges');
 
   const activeTabId =
     tabs.find((tab) => matchRoute({ to: tab.to }))?.id ?? 'profile';

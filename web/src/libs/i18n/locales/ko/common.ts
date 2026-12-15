@@ -1,6 +1,7 @@
 import { KO_ARCHIVE } from './archive';
 import { KO_ARTICLE } from './article';
 import { KO_BLOG } from './blog';
+import { KO_CHALLENGE } from './challenge';
 import { KO_COMPONENTS } from './components';
 import { KO_DETAIL } from './detail';
 import { KO_EVENT } from './event';
@@ -14,6 +15,7 @@ import { KO_NEWSLETTER_DETAIL } from './newsletterDetail';
 import { KO_NEWSLETTER_REQUEST } from './newsletterRequest';
 import { KO_NOTICE } from './notice';
 import { KO_PRIVACY_POLICY } from './privacyPolicy';
+import { KO_RANKING } from './ranking';
 import { KO_RECOMMEND } from './recommend';
 import { KO_SHARED } from './shared';
 import { KO_SIGNUP } from './signup';
@@ -28,6 +30,7 @@ export const KO_COMMON = {
   archive: KO_ARCHIVE,
   article: KO_ARTICLE,
   blog: KO_BLOG,
+  challenge: KO_CHALLENGE,
   components: KO_COMPONENTS,
   detail: KO_DETAIL,
   event: KO_EVENT,
@@ -41,6 +44,7 @@ export const KO_COMMON = {
   newsletterRequest: KO_NEWSLETTER_REQUEST,
   notice: KO_NOTICE,
   privacyPolicy: KO_PRIVACY_POLICY,
+  ranking: KO_RANKING,
   recommend: KO_RECOMMEND,
   shared: KO_SHARED,
   signup: KO_SIGNUP,
