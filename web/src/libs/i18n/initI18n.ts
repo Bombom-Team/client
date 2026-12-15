@@ -1,16 +1,8 @@
-import {
-  DEVICE_LANGUAGES_KEY,
-  type WindowWithDeviceLanguages,
-} from '@bombom/shared/webview';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { accountLocaleStorage } from './accountLocaleStorage';
-import {
-  DEFAULT_LOCALE,
-  SUPPORTED_LOCALES,
-  getPreferredLanguages,
-  resolveLocale,
-} from './locale';
+import { getDeviceLanguages } from './deviceLocale';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, resolveLocale } from './locale';
 import { DEFAULT_NAMESPACE, RESOURCES } from './resources';
 import { ENV } from '@/apis/env';
 
@@ -22,12 +14,7 @@ const getInitialLocale = () => {
   try {
     return resolveLocale({
       accountLocale: accountLocaleStorage.get(),
-      preferredLanguages: getPreferredLanguages({
-        deviceLanguages: (window as WindowWithDeviceLanguages)[
-          DEVICE_LANGUAGES_KEY
-        ],
-        browserLanguages: navigator.languages,
-      }),
+      preferredLanguages: getDeviceLanguages(),
     });
   } catch {
     return DEFAULT_LOCALE;

@@ -29,7 +29,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   const isLoggedIn = useMemo(() => Boolean(userProfile), [userProfile]);
 
   useSentryUser(userProfile);
-  useAccountLocale(userProfile);
+  useAccountLocale({ userProfile, isLoading });
 
   return (
     <AuthContext.Provider
