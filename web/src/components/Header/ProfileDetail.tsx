@@ -7,8 +7,9 @@ import ImageWithFallback from '../ImageWithFallback/ImageWithFallback';
 import { postLogout } from '@/apis/auth/auth.api';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { accountLocaleStorage } from '@/libs/i18n/accountLocaleStorage';
+import { trackAction } from '@/libs/posthog/actions';
 import { syncPostHogMember } from '@/libs/posthog/syncPostHogMember';
-import { copyToClipboard } from '@/utils/copy';
+import { copySubscriptionEmail } from '@/utils/copySubscriptionEmail';
 import type { UserProfile } from '@/types/me';
 import CopyIcon from '#/assets/svg/copy.svg';
 import LogoutIcon from '#/assets/svg/logout.svg';
@@ -23,6 +24,7 @@ const ProfileDetail = ({ userProfile, onClose }: ProfileDetailProps) => {
   const { t } = useTranslation();
   const { mutate: mutateLogout } = useMutation({
     mutationKey: ['logout'],
+    meta: trackAction('logout_completed', {}),
     mutationFn: postLogout,
     onSuccess: () => {
       window.gtag?.('set', { user_id: null });
@@ -39,7 +41,7 @@ const ProfileDetail = ({ userProfile, onClose }: ProfileDetailProps) => {
   const handleCopyEmail = () => {
     if (!userProfile.email) return;
 
-    copyToClipboard(userProfile.email);
+    copySubscriptionEmail(userProfile.email, 'profile');
     toast.success(t('header.profile.emailCopied'));
   };
 

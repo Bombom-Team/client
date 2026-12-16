@@ -6,6 +6,7 @@ import Badge from '@/components/Badge/Badge';
 import Tab from '@/components/Tab/Tab';
 import Tabs from '@/components/Tabs/Tabs';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type {
   BookmarkFilters,
   HighlightFilters,
@@ -61,6 +62,13 @@ function NewsLetterFilter({ filters }: NewsLetterFilterProps) {
   ];
 
   const handleSelectNewsletterId = (id: number | null) => {
+    if (id === selectedNewsletterId) return;
+    trackPostHogEvent(
+      location.pathname === '/memo'
+        ? 'memo_filter_applied'
+        : 'storage_filter_changed',
+      { newsletter_id: id ?? undefined, is_all: id == null },
+    );
     setSelectedNewsletterId(id);
   };
 

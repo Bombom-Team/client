@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import SourceIcon from './SourceIcon';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePostSignupSourceMutation } from '@/hooks/usePostSignupSourceMutation';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import { trackSignupSourceEvent } from '@/utils/trackSignupSourceEvent';
 import type { SignupSource } from '@/apis/signupSource/signupSource.api';
 
@@ -53,6 +55,7 @@ const SourceStep = ({ onSaved }: SourceStepProps) => {
   const canSubmit =
     selectedSource !== null && (!isEtc || detail.trim() !== '') && !isPending;
 
+  useTrackedView('onboarding_step_viewed', { step: 'source' }, true);
   const handleSubmit = () => {
     if (!selectedSource) return;
 
@@ -93,7 +96,12 @@ const SourceStep = ({ onSaved }: SourceStepProps) => {
                 role="radio"
                 aria-checked={isSelected}
                 isSelected={isSelected}
-                onClick={() => setSelectedSource(source)}
+                onClick={() => {
+                  trackPostHogEvent('signup_source_selected', {
+                    category_index: SOURCE_OPTIONS.indexOf(source),
+                  });
+                  setSelectedSource(source);
+                }}
               >
                 <IconBox isSelected={isSelected}>
                   <SourceIcon source={source} />

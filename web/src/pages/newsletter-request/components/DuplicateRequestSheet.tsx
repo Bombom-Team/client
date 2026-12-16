@@ -56,6 +56,7 @@ const DuplicateRequestSheet = ({
 
   return (
     <Modal
+      trackingName="request_duplicate"
       modalRef={modalRef}
       isOpen={isOpen}
       closeModal={closeModal}

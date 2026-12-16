@@ -2,6 +2,7 @@ import { Button, Text } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
 import { useChunkLoadErrorReload } from './hooks/useChunkLoadErrorReload';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 
 interface PageErrorFallbackProps {
   error: unknown;
@@ -10,6 +11,8 @@ interface PageErrorFallbackProps {
 const PageErrorFallback = ({ error }: PageErrorFallbackProps) => {
   const { t } = useTranslation();
   const isReloading = useChunkLoadErrorReload(error);
+
+  useTrackedView('screen_state_viewed', { state: 'error' }, !isReloading);
 
   const handleRefresh = () => {
     window.location.reload();

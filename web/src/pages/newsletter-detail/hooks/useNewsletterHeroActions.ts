@@ -1,9 +1,11 @@
 import { sendMessageToRN, isWebView } from '@bombom/shared/ui-web';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { openSubscribeLink } from '../utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import { openExternalLink } from '@/utils/externalLink';
 import type { GetNewsletterWithDetailResponse } from '@/apis/newsletters/newsletters.api';
 
@@ -13,6 +15,12 @@ export const useNewsletterHeroActions = (
   const { t } = useTranslation();
   const { userProfile, isLoggedIn } = useAuth();
   const navigate = useNavigate();
+  const params = useParams({ strict: false });
+  const newsletterId = Number(params.newsletterId);
+  useTrackedView('newsletter_viewed', {
+    newsletter_id: newsletterId,
+    enabled: !!newsletter.isSubscribed,
+  });
 
   const subscribeButtonText = !isLoggedIn
     ? t('newsletterDetail.subscribeButton.loginRequired')
@@ -23,10 +31,16 @@ export const useNewsletterHeroActions = (
   const isSubscribeDisabled = Boolean(isLoggedIn && newsletter.isSubscribed);
 
   const openMainSite = () => {
+    trackPostHogEvent('newsletter_website_clicked', {
+      newsletter_id: newsletterId,
+    });
     openExternalLink(newsletter.mainPageUrl);
   };
 
   const handleSubscribeButtonClick = () => {
+    trackPostHogEvent('newsletter_subscribe_clicked', {
+      newsletter_id: newsletterId,
+    });
     if (!isLoggedIn) {
       trackEvent({
         category: 'Newsletter',
@@ -60,7 +74,12 @@ export const useNewsletterHeroActions = (
       return;
     }
 
-    openSubscribeLink(newsletter.subscribeUrl, newsletter.name, userProfile);
+    openSubscribeLink(
+      newsletter.subscribeUrl,
+      newsletter.name,
+      userProfile,
+      newsletterId,
+    );
   };
 
   const newsletterSummary = t('newsletterDetail.summary', {

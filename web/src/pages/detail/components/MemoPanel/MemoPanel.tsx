@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useMemoPanelViewport } from '../../hooks/useMemoPanelViewport';
 import EditableMemoCard from '../MemoCard/EditableMemoCard';
 import type { Highlight } from '../../types/highlight';
+import type { MemoSaveCallback } from '@/libs/posthog/memoEdit';
 import CloseIcon from '#/assets/svg/close.svg';
 import MemoIcon from '#/assets/svg/memo.svg';
 
@@ -13,7 +14,8 @@ interface MemoPanelProps {
   opened: boolean;
   memos: Highlight[];
   removeHighlight: ({ id }: { id: number }) => void;
-  updateMemo: (id: number, memo: string) => void;
+  isLocal?: boolean;
+  updateMemo: (id: number, memo: string, onSettled?: MemoSaveCallback) => void;
   onCloseButtonClick: () => void;
   onToggleButtonClick: () => void;
 }
@@ -21,6 +23,7 @@ interface MemoPanelProps {
 const MemoPanel = ({
   opened,
   memos,
+  isLocal = false,
   removeHighlight,
   updateMemo,
   onCloseButtonClick,
@@ -104,6 +107,8 @@ const MemoPanel = ({
           memos?.map((note) => (
             <EditableMemoCard
               key={note.id}
+              articleId={note.articleId}
+              isLocal={isLocal}
               id={note.id}
               content={note.text}
               memo={note.memo}

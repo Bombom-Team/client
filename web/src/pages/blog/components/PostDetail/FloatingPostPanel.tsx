@@ -1,6 +1,7 @@
 import { ChevronIcon, useDevice } from '@bombom/shared/ui-web';
 import { useTranslation } from 'react-i18next';
 import FloatingActionPanel from '@/components/FloatingActionPanel/FloatingActionPanel';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { useSharePost } from '@/pages/blog/hooks/useSharePost';
 import ShareIcon from '#/assets/svg/share.svg';
 
@@ -10,6 +11,7 @@ const FloatingPostPanel = () => {
   const { copyShareLink } = useSharePost();
 
   const scrollToTop = () => {
+    trackPostHogEvent('blog_scroll_to_top', {});
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

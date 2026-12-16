@@ -5,7 +5,7 @@ import ChallengeCardFailed from './cards/ChallengeCardFailed';
 import ChallengeCardOngoing from './cards/ChallengeCardOngoing';
 import type { Challenge } from '@/apis/challenge/challenge.api';
 
-export type ChallengeCardProps = Challenge;
+export type ChallengeCardProps = Challenge & { position?: number };
 
 type CardType = Challenge['status'] | 'FAILED';
 

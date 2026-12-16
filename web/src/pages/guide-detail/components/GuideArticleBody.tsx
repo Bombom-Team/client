@@ -1,13 +1,16 @@
 import { toast } from '@bombom/shared/ui-web';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import GuideArticleContent from './GuideArticleContent';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useReadingSession } from '@/libs/posthog/useReadingSession';
 import { useFloatingToolbarSelection } from '@/pages/detail/components/ArticleBody/useFloatingToolbarSelection';
 import FloatingToolbar from '@/pages/detail/components/FloatingToolbar/FloatingToolbar';
 import MemoPanel from '@/pages/detail/components/MemoPanel/MemoPanel';
 import { useArticleContentFontScale } from '@/pages/detail/hooks/useArticleContentFontScale';
 import { useFloatingToolbarState } from '@/pages/detail/hooks/useFloatingToolbarState';
 import { useHighlightHoverEffect } from '@/pages/detail/hooks/useHighlightHoverEffect';
+import { useMemoPanel } from '@/pages/detail/hooks/useMemoPanel';
 import {
   restoreHighlightAll,
   saveSelection,
@@ -17,15 +20,18 @@ import type { ArticleFontSizePercentage } from '@/pages/detail/constants/article
 
 interface ArticleBodyProps {
   articleId: number;
+  isRead?: boolean;
   fontSizePercentage: ArticleFontSizePercentage;
 }
 
 const GuideArticleBody = ({
   articleId,
+  isRead = false,
   fontSizePercentage,
 }: ArticleBodyProps) => {
   const { t } = useTranslation();
   const contentRef = useRef<HTMLDivElement>(null);
+  useReadingSession(contentRef, articleId, 'guide', isRead);
   const previousFontSizePercentageRef = useRef(fontSizePercentage);
   const {
     opened: toolbarOpened,
@@ -34,7 +40,7 @@ const GuideArticleBody = ({
     showToolbar,
     hideToolbar,
   } = useFloatingToolbarState();
-  const [panelOpen, setPanelOpen] = useState(false);
+  const { isPanelOpen, openPanel, closePanel, togglePanel } = useMemoPanel();
   const {
     highlights,
     isHighlightLoaded,
@@ -48,7 +54,7 @@ const GuideArticleBody = ({
     onHide: hideToolbar,
   });
 
-  const addNewHighlight = () => {
+  const addNewHighlight = (trigger: 'highlight' | 'memo' = 'highlight') => {
     const contentEl = contentRef.current;
     // 버튼을 누른 시점의 선택을 쓴다.
     const range = getSelectionRange();
@@ -62,17 +68,19 @@ const GuideArticleBody = ({
       return false;
     }
 
-    addHighlight(highlightData);
+    addHighlight(highlightData, trigger);
     return true;
   };
   const handleHighlightClick = () => {
     const isNewMode = mode === 'new';
+    if (isNewMode)
+      trackPostHogEvent('highlight_create_clicked', { article_id: articleId });
 
     if (isNewMode) {
       addNewHighlight();
     }
     if (!isNewMode && activeHighlightId) {
-      removeHighlight({ id: activeHighlightId });
+      removeHighlight({ id: activeHighlightId, trigger: 'toolbar' });
     }
 
     hideToolbar();
@@ -84,9 +92,9 @@ const GuideArticleBody = ({
     hideToolbar();
 
     // 칠하지 못한 선택에는 메모를 달 수 없다.
-    if (isNewMode && !addNewHighlight()) return;
+    if (isNewMode && !addNewHighlight('memo')) return;
 
-    setPanelOpen(true);
+    openPanel(isNewMode ? 'create' : 'select');
   };
 
   useHighlightHoverEffect();
@@ -131,12 +139,13 @@ const GuideArticleBody = ({
         onMemoButtonClick={handleMemoClick}
       />
       <MemoPanel
-        opened={panelOpen}
+        opened={isPanelOpen}
+        isLocal
         memos={highlights ?? []}
         removeHighlight={removeHighlight}
         updateMemo={updateMemo}
-        onCloseButtonClick={() => setPanelOpen(false)}
-        onToggleButtonClick={() => setPanelOpen((prev) => !prev)}
+        onCloseButtonClick={() => closePanel('close')}
+        onToggleButtonClick={togglePanel}
       />
     </>
   );

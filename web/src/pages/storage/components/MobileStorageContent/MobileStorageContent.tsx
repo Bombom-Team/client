@@ -2,6 +2,7 @@ import styled from '@emotion/styled';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelectedDeleteIds } from '../../hooks/useSelectedDeleteIds';
+import { useStorageTracking } from '../../hooks/useStorageTracking';
 import { isValidKeyword } from '../../utils/isValidKeyword';
 import ArticleList from '../ArticleList/ArticleList';
 import ArticleListControls from '../ArticleListControls/ArticleListControls';
@@ -64,6 +65,11 @@ export default function MobileStorageContent({
     clearSelection,
   } = useSelectedDeleteIds(articleList);
 
+  const listId = useStorageTracking(
+    baseQueryParams,
+    infiniteArticlesPages[0],
+    infiniteArticlesPages.length,
+  );
   const handleDeleteArticles = () => {
     deleteArticles(selectedIds);
     clearSelection();
@@ -125,6 +131,7 @@ export default function MobileStorageContent({
       ) : emptyKeyword || isValidKeyword(baseQueryParams.keyword) ? (
         <>
           <ArticleList
+            listId={listId}
             articles={articleList}
             editMode={editMode}
             checkedIds={selectedIds}

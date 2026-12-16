@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import Pagination from '@/components/Pagination/Pagination';
 import Skeleton from '@/components/Skeleton/Skeleton';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import ReadOnlyMemoCard from '@/pages/detail/components/MemoCard/ReadOnlyMemoCard';
 import EmptyLetterCard from '@/pages/today/components/EmptyLetterCard/EmptyLetterCard';
 import type { GetHighlightsParams } from '@/apis/highlight/highlight.api';
@@ -35,6 +37,7 @@ export default function PCMemoContent({
 
   const haveNoContent = !isLoading && highlightContent.length === 0;
 
+  useTrackedView('memo_list_viewed', { count: totalElements }, !!highlights);
   if (haveNoContent) return <EmptyLetterCard title={t('archive.memo.empty')} />;
 
   return (
@@ -55,13 +58,18 @@ export default function PCMemoContent({
             <ReadOnlyMemoCard
               data={highlight}
               as="button"
-              onClick={() =>
+              onClick={() => {
+                trackPostHogEvent('memo_article_clicked', {
+                  article_id: highlight.articleId,
+                  highlight_id: highlight.id,
+                  has_memo: !!highlight.memo,
+                });
                 navigate({
                   to: '/articles/$articleId',
                   params: { articleId: String(highlight.articleId) },
                   search: { highlightId: highlight.id },
-                })
-              }
+                });
+              }}
             />
           </li>
         ))}

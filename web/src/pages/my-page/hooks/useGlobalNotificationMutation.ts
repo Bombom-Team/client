@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { t } from 'i18next';
 import { putNotificationSettings } from '@/apis/notification/notification.api';
 import { queries } from '@/apis/queries';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 interface UseGlobalNotificationMutationParams {
   memberId: number;
@@ -18,7 +19,11 @@ const useGlobalNotificationMutation = ({
   return useMutation({
     mutationFn: (enabled: boolean) =>
       putNotificationSettings({ memberId, deviceUuid, enabled }),
-    onSuccess: () => {
+    onSuccess: (_, enabled) => {
+      trackPostHogEvent('notification_setting_changed', {
+        enabled,
+        step: 'global',
+      });
       queryClient.invalidateQueries({
         queryKey: queries.notificationSettings.all(memberId),
       });

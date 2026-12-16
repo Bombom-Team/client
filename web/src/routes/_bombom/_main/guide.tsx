@@ -4,6 +4,8 @@ import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import {
   GUIDE_MAIL_STORAGE_KEY,
   getGuideMails,
@@ -44,6 +46,11 @@ function GuidePage() {
   });
 
   const device = useDevice();
+  useTrackedView(
+    'guide_list_viewed',
+    { count: guideArticles?.length },
+    !!guideArticles,
+  );
   if (!guideArticles) return null;
 
   return (
@@ -59,9 +66,27 @@ function GuidePage() {
         </SidebarSection>
 
         <ArticleList>
-          {guideArticles.map((article) => (
-            <li key={article.articleId}>
+          {guideArticles.map((article, index) => (
+            <li
+              ref={observeExposure('article_impression', {
+                position: index + 1,
+                article_id: article.articleId,
+                is_read: article.isRead,
+                section: 'guide',
+                content_type: 'guide',
+              })}
+              key={article.articleId}
+            >
               <ArticleCard
+                onClick={() => {
+                  trackCardClick('article_clicked', {
+                    position: index + 1,
+                    article_id: article.articleId,
+                    is_read: article.isRead,
+                    section: 'guide',
+                    content_type: 'guide',
+                  });
+                }}
                 data={{ ...article, isBookmarked: false }}
                 readVariant="badge"
                 canBookmark={false}

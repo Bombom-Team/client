@@ -1,6 +1,7 @@
 import { Flex, Modal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
+import { observeExposure } from '@/libs/posthog/exposure';
 import type { StoreType } from '../PromotionBanner/PromotionBanner.types';
 import appStoreQRCodeIcon from '#/assets/avif/app_store_qr_code.avif';
 import playStoreQRCodeIcon from '#/assets/avif/play_store_qr_code.avif';
@@ -38,11 +39,16 @@ const QRCodeModal = ({
 
   return (
     <Modal
+      trackingName="store_qr"
       modalRef={modalRef}
       isOpen={isOpen && storeType !== null}
       closeModal={onClose}
     >
-      <Container>
+      <Container
+        ref={observeExposure('store_qr_viewed', {
+          provider: storeType ?? undefined,
+        })}
+      >
         {storeType === 'all' ? (
           <>
             <QRCodesWrapper>

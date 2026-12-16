@@ -5,6 +5,7 @@ import {
   syncDeletedArticleCaches,
 } from '@/apis/articles/articles.cache';
 import { queries } from '@/apis/queries';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { formatDate } from '@/utils/date';
 
 export const useDeleteArticlesMutation = (
@@ -16,6 +17,10 @@ export const useDeleteArticlesMutation = (
     mutationFn: (articleIds: number[]) =>
       deleteArticle({ articleIds: articleIds }),
     onSuccess: (_, articleIds) => {
+      trackPostHogEvent('article_deleted', {
+        count: articleIds.length,
+        section: deleteType === 'article' ? 'storage' : deleteType,
+      });
       syncDeletedArticleCaches(queryClient, articleIds);
 
       if (deleteType === 'today') {

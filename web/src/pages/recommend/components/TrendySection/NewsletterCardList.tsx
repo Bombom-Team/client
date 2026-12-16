@@ -2,6 +2,8 @@ import styled from '@emotion/styled';
 import { createLink } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import ImageInfoCard from '@/components/ImageInfoCard/ImageInfoCard';
+import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { createSlug } from '@/utils/url';
 import type { Newsletter } from '@/types/newsletter';
 import type { ReactNode } from 'react';
@@ -10,19 +12,29 @@ const MAEIL_MAIL_URL = 'https://maeilmail.bombom.news';
 
 interface NewsletterCardListProps {
   newsletters: Newsletter[];
+  listId?: string;
+  offset?: number;
   handleCardClick: (newsletter: Newsletter) => void;
   trailing?: ReactNode;
 }
 
 const NewsletterCardList = ({
   newsletters,
+  listId,
+  offset = 0,
   handleCardClick,
   trailing,
 }: NewsletterCardListProps) => {
   const { t } = useTranslation();
   return (
     <>
-      {newsletters.map((newsletter) => {
+      {newsletters.map((newsletter, index) => {
+        const fields = {
+          newsletter_id: newsletter.newsletterId,
+          position: offset + index + 1,
+          section: 'trending' as const,
+          list_id: listId,
+        };
         const newsletterId = String(newsletter.newsletterId);
         const card = (
           <NewsletterCard
@@ -37,7 +49,11 @@ const NewsletterCardList = ({
           <CardAnchor
             key={newsletter.newsletterId}
             href={MAEIL_MAIL_URL}
-            onClick={() => handleCardClick(newsletter)}
+            ref={observeExposure('newsletter_impression', fields)}
+            onClick={() => {
+              trackPostHogEvent('newsletter_clicked', fields);
+              handleCardClick(newsletter);
+            }}
             aria-label={t('recommend.trendy.cardLabel', {
               name: newsletter.name,
             })}
@@ -52,7 +68,11 @@ const NewsletterCardList = ({
               newsletterId,
               name: createSlug(newsletter.name, newsletterId),
             }}
-            onClick={() => handleCardClick(newsletter)}
+            ref={observeExposure('newsletter_impression', fields)}
+            onClick={() => {
+              trackCardClick('newsletter_clicked', fields);
+              handleCardClick(newsletter);
+            }}
             aria-label={t('recommend.trendy.cardLabel', {
               name: newsletter.name,
             })}

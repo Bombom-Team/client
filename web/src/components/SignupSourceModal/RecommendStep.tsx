@@ -7,6 +7,8 @@ import RecommendItem from './RecommendItem';
 import { queries } from '@/apis/queries';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import { useAuth } from '@/contexts/AuthContext';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import { openSubscribeLink } from '@/pages/newsletter-detail/utils';
 import { trackSignupSourceEvent } from '@/utils/trackSignupSourceEvent';
 import type { SignupRecommendation } from '@/apis/signupSource/signupSource.api';
@@ -67,9 +69,14 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
   const firstRank = pageIndex * PAGE_SIZE + 1;
   const lastRank = pageIndex * PAGE_SIZE + currentPage.length;
 
+  useTrackedView('onboarding_step_viewed', { step: 'recommend' }, true);
   const goToPage = (nextIndex: number) => {
     const clampedIndex = Math.max(0, Math.min(pageCount - 1, nextIndex));
     if (clampedIndex === pageIndex) return;
+    trackPostHogEvent('onboarding_page_changed', {
+      page: clampedIndex + 1,
+      direction: clampedIndex > pageIndex ? 'next' : 'previous',
+    });
 
     setPageIndex(clampedIndex);
     if (clampedIndex > pageIndex) {
@@ -82,6 +89,9 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
   };
 
   const handleCategoryClick = (nextCategory: string) => {
+    trackPostHogEvent('onboarding_category_selected', {
+      is_all: nextCategory === ALL_CATEGORY,
+    });
     setCategory(nextCategory);
     setPageIndex(0);
     setExpandedIdByPage({});
@@ -92,12 +102,22 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
   };
 
   const handleSubscribe = (newsletter: SignupRecommendation, rank: number) => {
+    trackPostHogEvent('newsletter_subscribe_clicked', {
+      section: 'onboarding',
+      newsletter_id: newsletter.newsletterId,
+      position: rank,
+    });
     trackSignupSourceEvent({
       action: '추천 뉴스레터 구독 클릭',
       label: String(newsletter.newsletterId),
       value: rank,
     });
-    openSubscribeLink(newsletter.subscribeUrl, newsletter.name, userProfile);
+    openSubscribeLink(
+      newsletter.subscribeUrl,
+      newsletter.name,
+      userProfile,
+      newsletter.newsletterId,
+    );
     setOpenedIds((prev) =>
       prev.includes(newsletter.newsletterId)
         ? prev
@@ -106,6 +126,7 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
   };
 
   const handleStart = () => {
+    trackPostHogEvent('onboarding_completed', { count: openedIds.length });
     trackSignupSourceEvent({
       action: '구독 마치고 시작하기 클릭',
       value: openedIds.length,
@@ -114,6 +135,7 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
   };
 
   const handleSkip = () => {
+    trackPostHogEvent('onboarding_skipped', { count: openedIds.length });
     trackSignupSourceEvent({
       action: '추천 건너뛰기 클릭',
       value: openedIds.length,
@@ -289,6 +311,7 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
                   >
                     {page.map((newsletter, itemIndex) => (
                       <RecommendItem
+                        position={index * PAGE_SIZE + itemIndex + 1}
                         key={newsletter.newsletterId}
                         newsletter={newsletter}
                         isExpanded={newsletter.newsletterId === expandedId}

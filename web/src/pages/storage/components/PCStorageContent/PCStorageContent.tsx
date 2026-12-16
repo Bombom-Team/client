@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import useArticles from '../../hooks/useArticles';
 import { useSelectedDeleteIds } from '../../hooks/useSelectedDeleteIds';
+import { useStorageTracking } from '../../hooks/useStorageTracking';
 import { isValidKeyword } from '../../utils/isValidKeyword';
 import ArticleList from '../ArticleList/ArticleList';
 import ArticleListControls from '../ArticleListControls/ArticleListControls';
@@ -65,6 +66,7 @@ export default function PCStorageContent({
     if (page > lastValidPage) onPageChange(lastValidPage);
   }, [onPageChange, page, totalPages]);
 
+  const listId = useStorageTracking(baseQueryParams, articles);
   const handleDeleteArticles = () => {
     deleteArticles(selectedIds);
     clearSelection();
@@ -120,6 +122,7 @@ export default function PCStorageContent({
       ) : emptyKeyword || isValidKeyword(baseQueryParams.keyword) ? (
         <>
           <ArticleList
+            listId={listId}
             articles={articleList}
             editMode={editMode}
             checkedIds={selectedIds}

@@ -3,6 +3,7 @@ import { ChevronIcon } from '@bombom/shared/ui-web';
 import { useTranslation } from 'react-i18next';
 import ReadCompleteCheck from '../ReadCompleteCheck/ReadCompleteCheck';
 import FloatingActionPanel from '@/components/FloatingActionPanel/FloatingActionPanel';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import ArticleFontSizeControl from '@/pages/detail/components/ArticleFontSizeControl/ArticleFontSizeControl';
 import type { ArticleFontSizePercentage } from '../../constants/articleFontSize';
 import BookmarkActiveIcon from '#/assets/svg/bookmark-active.svg';
@@ -71,7 +72,10 @@ const ArticleActionButtons = ({
               color={theme.colors.icons}
             />
           ),
-          onClick: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+          onClick: () => {
+            trackPostHogEvent('article_scroll_to_top', {});
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          },
           ariaLabel: t('detail.actions.scrollTop'),
         },
       ]}

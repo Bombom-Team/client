@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updateArticleBookmarkStatus } from '@/apis/articles/articles.cache';
 import { postBookmark } from '@/apis/bookmark/bookmark.api';
 import { queries } from '@/apis/queries';
+import { trackAction } from '@/libs/posthog/actions';
 
 export const useAddBookmarkMutation = ({
   articleId,
@@ -11,6 +12,7 @@ export const useAddBookmarkMutation = ({
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: trackAction('bookmark_added', { article_id: articleId }),
     mutationFn: () => postBookmark({ articleId }),
     onSuccess: () => {
       updateArticleBookmarkStatus(queryClient, articleId, true);

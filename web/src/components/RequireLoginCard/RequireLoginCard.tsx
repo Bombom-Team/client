@@ -7,6 +7,8 @@ import {
 import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import LockIcon from '#/assets/svg/lock.svg';
 
 const RequireLoginCard = () => {
@@ -14,7 +16,13 @@ const RequireLoginCard = () => {
   const navigate = useNavigate();
   const device = useDevice();
   const isMobile = device === 'mobile';
+  useTrackedView('screen_state_viewed', { state: 'blocked', step: 'login' });
+
   const handleLoginClick = () => {
+    trackPostHogEvent('navigation_clicked', {
+      step: 'login',
+      location: 'empty',
+    });
     if (isWebView())
       sendMessageToRN({
         type: 'SHOW_LOGIN_SCREEN',

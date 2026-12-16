@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import InquiryMessageDeleteModal from './InquiryMessageDeleteModal';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { formatTime } from '@/utils/date';
 import type { InquiryMessage } from '@/types/inquiry';
 import CloseIcon from '#/assets/svg/close.svg';
@@ -56,6 +57,7 @@ const InquiryMessageBubble = ({
   };
 
   const handleImageClick = (url: string) => {
+    trackPostHogEvent('inquiry_image_previewed', {});
     setPreviewUrl(url);
     openPreviewModal();
   };
@@ -131,6 +133,7 @@ const InquiryMessageBubble = ({
       )}
 
       <Modal
+        trackingName="inquiry_image"
         isOpen={isPreviewOpen}
         modalRef={previewModalRef}
         closeModal={closePreviewModal}

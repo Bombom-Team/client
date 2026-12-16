@@ -3,6 +3,8 @@ import { Button, useModal, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import QRCodeModal from '@/pages/recommend/components/QRCodeModal/QRCodeModal';
 import { downloadApp } from '@/utils/downloadApp';
 import type { StoreType } from '@/pages/recommend/components/PromotionBanner/PromotionBanner.types';
@@ -17,6 +19,7 @@ const LandingAppDownload = () => {
   const [storeType, setStoreType] = useState<StoreType | null>(null);
 
   const handleStoreButtonClick = (type: StoreType) => {
+    trackPostHogEvent('app_install_clicked', { provider: type });
     if (device === 'pc') {
       setStoreType(type);
       openModal();
@@ -32,7 +35,10 @@ const LandingAppDownload = () => {
 
   return (
     <>
-      <Container device={device}>
+      <Container
+        ref={observeExposure('landing_section_viewed', { section: 'install' })}
+        device={device}
+      >
         <ContentWrapper device={device}>
           <Title device={device}>{t('landing.appDownload.title')}</Title>
           <Description device={device}>

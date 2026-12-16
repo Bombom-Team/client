@@ -4,6 +4,7 @@ import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import ChallengeEmptyState from './ChallengeEmptyState';
 import CompletedChallengeCard from './CompletedChallengeCard';
 import { queries } from '@/apis/queries';
+import { useLoadMoreTracking } from '@/libs/posthog/useLoadMoreTracking';
 import type { Device } from '@bombom/shared/ui-web';
 
 const PAGE_SIZE: Record<Device, number> = {
@@ -19,6 +20,11 @@ const CompletedChallengeSection = () => {
       queries.infiniteMyCompletedChallenges({ size: PAGE_SIZE[device] }),
     );
 
+  useLoadMoreTracking({
+    listKey: 'completed',
+    pageCount: data.pages.length,
+    properties: { section: 'challenges', trigger: 'manual' },
+  });
   const completed = data.pages.flatMap((page) => page?.content ?? []);
 
   if (completed.length === 0) {

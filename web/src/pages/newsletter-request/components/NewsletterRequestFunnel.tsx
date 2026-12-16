@@ -28,6 +28,9 @@ import InputField from '@/components/InputField/InputField';
 import RequireLoginCard from '@/components/RequireLoginCard/RequireLoginCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { flowStep } from '@/libs/posthog/flow';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import type { NewsletterRequest } from '@/apis/newsletterRequests/newsletterRequests.api';
 import type { ChangeEvent } from 'react';
 import CheckIcon from '#/assets/svg/check.svg';
@@ -159,6 +162,8 @@ const NewsletterRequestFunnel = () => {
   // 신청을 보내거나 중복 링크를 다시 확인하는 동안에는 보낸 값과 화면이 어긋나지 않게 입력을 잠근다.
   const isSubmitLocked = step === 'confirm' && (isCreating || isChecking);
 
+  useEffect(() => flowStep(step), [step]);
+  useTrackedView('request_step_viewed', { step }, isLoggedIn);
   const goBack = () => {
     if (isSubmitLocked) return;
     const previousStep = QUESTION_STEPS[stepNumber - 2];
@@ -170,6 +175,7 @@ const NewsletterRequestFunnel = () => {
   };
 
   const openDuplicateSheet = (target: DuplicateTarget) => {
+    trackPostHogEvent('request_duplicate_viewed', { state: 'duplicate' });
     setDuplicateTarget(target);
     duplicateModal.openModal();
   };
@@ -210,10 +216,22 @@ const NewsletterRequestFunnel = () => {
         queries.newsletterRequestCheck({ url: toAbsoluteUrl(requestedUrl) }),
       );
       if (isStale()) return;
+      trackPostHogEvent('request_link_checked', {
+        state:
+          check.result === 'REGISTERED'
+            ? 'registered'
+            : check.result === 'REQUESTED'
+              ? 'duplicate'
+              : 'available',
+      });
       if (check.result === 'REGISTERED' && check.newsletterId) {
         // 신청 직전 중복으로 돌아온 경우에만 링크 단계로 되돌려 결과를 보여준다.
         if (isFromSubmit) setStep('link');
         setRegisteredNewsletterId(check.newsletterId);
+        trackPostHogEvent('request_duplicate_viewed', {
+          state: 'registered',
+          newsletter_id: check.newsletterId,
+        });
         return;
       }
       if (check.result === 'REQUESTED' && check.newsletterRequestId) {

@@ -3,7 +3,9 @@ import {
   getDeviceInWebView,
   isWebView,
 } from '@bombom/shared/ui-web';
+import { findVisit, getVisit } from './context';
 import { filterEventProperties } from './events';
+import { activeFlow } from './flow';
 import type { BeforeSendFn } from 'posthog-js';
 
 type ResolveRoute = (pathname: string) => string | undefined;
@@ -44,9 +46,21 @@ export const createPostHogFilter = (
     if (!distinctId) return null;
 
     const url = new URL(properties.$current_url ?? window.location.href);
-    const path = resolveRoute(url.pathname) ?? '/unknown';
+    const isProductEvent = !event.startsWith('$');
+    const currentVisit = findVisit(properties.view_id) ?? getVisit();
+    // SDK의 조회·클릭은 주소가 기준이고, 업무 이벤트는 실제로 보던 화면이 기준이다.
+    const visit =
+      isProductEvent || currentVisit?.pathname === url.pathname
+        ? currentVisit
+        : undefined;
+    const pathname = visit?.pathname ?? url.pathname;
+    const path = visit?.screen ?? resolveRoute(pathname) ?? '/unknown';
     const safeProperties: Record<string, unknown> = {
+      view_id: visit?.id,
+      source: visit?.source,
+      origin_view_id: visit?.originId,
       service: 'bombom',
+      flow_id: activeFlow(),
       surface: isWebView() ? 'webview' : 'web',
       platform: getDeviceInWebView() ?? 'web',
       layout: getLayout(),
@@ -98,6 +112,23 @@ export const createPostHogFilter = (
         const allowed = filterEventProperties(event, properties);
         if (!allowed) return null;
         Object.assign(safeProperties, allowed);
+        const challengeId = path.startsWith('/challenge/$challengeId')
+          ? Number(pathname.split('/')[2])
+          : undefined;
+        if (challengeId && Number.isSafeInteger(challengeId))
+          safeProperties.challenge_id ??= challengeId;
+        if (path.startsWith('/articles/')) {
+          const guide = path.includes('/guide/');
+          const preview = path.includes('/previous/');
+          const id = Number(pathname.split('/').at(-1));
+          if (Number.isSafeInteger(id) && id > 0)
+            safeProperties.article_id ??= id;
+          safeProperties.content_type ??= guide
+            ? 'guide'
+            : preview
+              ? 'preview'
+              : 'article';
+        }
       }
     }
 

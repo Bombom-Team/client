@@ -27,6 +27,7 @@ const SignupSourceModal = ({
 
   return (
     <Modal
+      trackingName="signup_source"
       modalRef={modalRef}
       isOpen={isOpen}
       closeModal={closeModal}

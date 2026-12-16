@@ -13,6 +13,8 @@ import {
 } from '../../utils/viewMonth';
 import { useClickOutsideRef } from '@/hooks/useClickOutsideRef';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { formatMonthDayLabel } from '@/utils/date';
 import type { ViewMonth } from '../../types/viewMonth';
 
@@ -94,7 +96,23 @@ const ReadingCalendar = ({ viewMonth }: ReadingCalendarProps) => {
         </Legend>
       }
     >
-      <Container>
+      <Container
+        ref={
+          calendar
+            ? observeExposure('reading_stat_viewed', {
+                stat: 'calendar',
+                ...viewMonth,
+                data_state: !readCounts.some(Boolean) ? 'empty' : 'ready',
+              })
+            : isFailed
+              ? observeExposure('screen_state_viewed', {
+                  ...viewMonth,
+                  state: 'error',
+                  stat: 'calendar',
+                })
+              : undefined
+        }
+      >
         {isFailed && (
           <ErrorMessage>{t('my.activity.calendar.failed')}</ErrorMessage>
         )}
@@ -135,6 +153,11 @@ const ReadingCalendar = ({ viewMonth }: ReadingCalendarProps) => {
                     })}${isToday ? t('my.activity.calendar.todaySuffix') : ''}`}
                     onClick={() => {
                       if (day !== selectedDay) {
+                        trackPostHogEvent('reading_calendar_date_selected', {
+                          ...viewMonth,
+                          day,
+                          count: readCount,
+                        });
                         trackReadingActivityInteraction('달력 날짜 선택');
                       }
                       setSelectedDay(day === selectedDay ? null : day);

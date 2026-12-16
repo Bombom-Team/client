@@ -6,6 +6,7 @@ import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import Skeleton from '@/components/Skeleton/Skeleton';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import ArticleList from '@/pages/storage/components/ArticleList/ArticleList';
 import NewsLetterFilter from '@/pages/storage/components/NewsletterFilter/NewsletterFilter';
 import NewsletterFilterSkeleton from '@/pages/storage/components/NewsletterFilter/NewsletterFilterSkeleton';
@@ -47,6 +48,11 @@ function BookmarkPage() {
       newsletterId: newsletterIdParam,
       size: 100, // 페이지네이션 없이 구현
     }),
+  );
+  useTrackedView(
+    'bookmark_list_viewed',
+    { count: articles?.content?.length },
+    !!articles,
   );
   const device = useDevice();
 

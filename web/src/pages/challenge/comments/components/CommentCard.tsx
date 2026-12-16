@@ -20,6 +20,7 @@ import { useAddCommentLikeMutation } from '../hooks/useAddCommentLikeMutation';
 import { useDeleteCommentLikeMutation } from '../hooks/useDeleteCommentLikeMutation';
 import { useUpdateChallengeCommentMutation } from '../hooks/useUpdateChallengeCommentMutation';
 import Badge from '@/components/Badge/Badge';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { convertRelativeTime } from '@/utils/date';
 import type { Comment } from '../types/comment';
 import CheckIcon from '#/assets/svg/check-circle.svg';
@@ -136,7 +137,14 @@ const CommentCard = ({
             {isMyComment && (
               <EditButton
                 variant="transparent"
-                onClick={openModal}
+                onClick={() => {
+                  trackPostHogEvent('comment_editor_opened', {
+                    challenge_id: challengeId,
+                    comment_id: commentId,
+                    is_edit: true,
+                  });
+                  openModal();
+                }}
                 isMobile={isMobile}
               >
                 <EditIcon fill={theme.colors.textSecondary} />
@@ -170,7 +178,14 @@ const CommentCard = ({
                   <ExpandQuoteButton
                     isMobile={isMobile}
                     variant="transparent"
-                    onClick={toggleExpanded}
+                    onClick={() => {
+                      trackPostHogEvent('comment_expanded', {
+                        challenge_id: challengeId,
+                        comment_id: commentId,
+                        is_open: !expanded,
+                      });
+                      toggleExpanded();
+                    }}
                   >
                     더보기
                   </ExpandQuoteButton>
@@ -178,7 +193,14 @@ const CommentCard = ({
                   <HideQuoteButton
                     isMobile={isMobile}
                     variant="transparent"
-                    onClick={toggleExpanded}
+                    onClick={() => {
+                      trackPostHogEvent('comment_expanded', {
+                        challenge_id: challengeId,
+                        comment_id: commentId,
+                        is_open: !expanded,
+                      });
+                      toggleExpanded();
+                    }}
                   >
                     접기
                   </HideQuoteButton>
@@ -202,7 +224,14 @@ const CommentCard = ({
         {hasReplies && (
           <ReplyAccordion
             type="button"
-            onClick={toggleReplyAccordion}
+            onClick={() => {
+              trackPostHogEvent('comment_replies_toggled', {
+                challenge_id: challengeId,
+                comment_id: commentId,
+                is_open: !isReplyOpen,
+              });
+              toggleReplyAccordion();
+            }}
             aria-expanded={isReplyOpen}
           >
             <Text>
@@ -218,6 +247,7 @@ const CommentCard = ({
       </Container>
 
       <Modal
+        trackingName="comment_edit"
         modalRef={modalRef}
         isOpen={isOpen}
         closeModal={closeModal}

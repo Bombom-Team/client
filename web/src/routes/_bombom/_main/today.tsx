@@ -4,10 +4,12 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import RequireLogin from '@/hocs/RequireLogin';
+import { observeToday } from '@/libs/posthog/today';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import {
   GUIDE_MAIL_STORAGE_KEY,
   getGuideMails,
@@ -77,6 +79,16 @@ function Index() {
 
   const device = useDevice();
   const isEmpty = !isArticlesLoading && mergedArticles.length === 0;
+  const unread = mergedArticles.filter((item) => !item.isRead);
+  useTrackedView(
+    'today_viewed',
+    { count: mergedArticles.length, unread_count: unread.length },
+    !!todayArticles,
+  );
+  useTrackedView('today_empty_viewed', {}, !!todayArticles && isEmpty);
+  useEffect(() => {
+    if (todayArticles) observeToday(mergedArticles);
+  });
 
   return (
     <Container isPC={device === 'pc'}>

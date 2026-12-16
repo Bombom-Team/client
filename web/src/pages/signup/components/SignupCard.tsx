@@ -9,6 +9,7 @@ import InputField from '@/components/InputField/InputField';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import { useSessionStorageState } from '@/hooks/useSessionStorageState';
 import { useUserInfoValidation } from '@/hooks/useUserInfoValidation';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { Gender } from './SignupCard.types';
 import type { Device } from '@bombom/shared/ui-web';
 import type { ChangeEvent, FormEvent } from 'react';
@@ -87,6 +88,7 @@ const SignupCard = () => {
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    trackPostHogEvent('sign_up_submitted', {});
     signup();
   };
 
@@ -94,6 +96,7 @@ const SignupCard = () => {
   const closeEmailHelp = () => setEmailHelpOpened(false);
 
   const handleTermsChange = (e: ChangeEvent<HTMLInputElement>) => {
+    trackPostHogEvent('signup_terms_changed', { enabled: e.target.checked });
     setTermsAgreed(e.target.checked);
   };
 

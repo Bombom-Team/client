@@ -67,12 +67,17 @@ const mockPendingPostHighlight = () => {
   return () => resolveResponse({ ...HIGHLIGHT_PARAMS, articleId: 1, id: 10 });
 };
 
+const ADD_VARIABLES = {
+  params: HIGHLIGHT_PARAMS,
+  trigger: 'highlight' as const,
+};
+
 describe('useAddHighlightMutation', () => {
   it('저장 응답이 오면 보고 있는 글에 형광펜을 그린다', async () => {
     const respond = mockPendingPostHighlight();
     const { result } = renderAddHighlightMutation();
 
-    act(() => result.current.mutate(HIGHLIGHT_PARAMS));
+    act(() => result.current.mutate(ADD_VARIABLES));
     await act(async () => respond());
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -83,7 +88,7 @@ describe('useAddHighlightMutation', () => {
     const respond = mockPendingPostHighlight();
     const { result } = renderAddHighlightMutation();
 
-    act(() => result.current.mutate(HIGHLIGHT_PARAMS));
+    act(() => result.current.mutate(ADD_VARIABLES));
     await act(async () => respond());
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -109,7 +114,7 @@ describe('useAddHighlightMutation', () => {
       .mockRejectedValue(Object.assign(new Error('fail'), { status: 500 }));
     const { result } = renderAddHighlightMutation();
 
-    act(() => result.current.mutate(HIGHLIGHT_PARAMS));
+    act(() => result.current.mutate(ADD_VARIABLES));
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(logHighlight).toHaveBeenCalledWith(
@@ -127,7 +132,7 @@ describe('useAddHighlightMutation', () => {
     const onHighlightAdded = jest.fn();
     const { result } = renderAddHighlightMutation(onHighlightAdded);
 
-    act(() => result.current.mutate(HIGHLIGHT_PARAMS));
+    act(() => result.current.mutate(ADD_VARIABLES));
     await act(async () => respond());
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -138,7 +143,7 @@ describe('useAddHighlightMutation', () => {
     const respond = mockPendingPostHighlight();
     const { result, rerender } = renderAddHighlightMutation();
 
-    act(() => result.current.mutate(HIGHLIGHT_PARAMS));
+    act(() => result.current.mutate(ADD_VARIABLES));
     rerender({ articleId: 2 });
     await act(async () => respond());
 

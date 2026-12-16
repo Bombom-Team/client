@@ -1,6 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
+import { observeExposure } from '@/libs/posthog/exposure';
 import type { Device } from '@bombom/shared/ui-web';
 import PromptScrollIcon from '#/assets/svg/arrow-down-to-line.svg';
 
@@ -9,7 +10,9 @@ const LandingHero = () => {
   const device = useDevice();
 
   return (
-    <Container>
+    <Container
+      ref={observeExposure('landing_section_viewed', { section: 'hero' })}
+    >
       <TitleWrapper device={device}>
         <HeroBadge>{t('landing.hero.badge')}</HeroBadge>
         <Title device={device}>

@@ -9,6 +9,8 @@ import Skeleton from '@/components/Skeleton/Skeleton';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { openSubscribeLink } from '@/pages/newsletter-detail/utils';
 
 export type RegisteredCardVariant = 'card' | 'tinted' | 'row';
@@ -54,6 +56,10 @@ const RegisteredNewsletterCard = ({
   const hasSubscribeAction = Boolean(detail?.isSubscribed) || canSubscribe;
 
   const goToDetail = () => {
+    trackPostHogEvent('newsletter_clicked', {
+      section: 'request',
+      newsletter_id: newsletterId,
+    });
     navigate({
       to: '/newsletters/$newsletterId',
       params: { newsletterId: String(newsletterId) },
@@ -62,6 +68,10 @@ const RegisteredNewsletterCard = ({
 
   // 상세 화면의 구독 버튼과 같은 경로로 연다. 봄봄 이메일로 구독해야 뉴스레터가 봄봄에 도착한다.
   const subscribe = () => {
+    trackPostHogEvent('newsletter_subscribe_clicked', {
+      section: 'request',
+      newsletter_id: newsletterId,
+    });
     if (!detail) return;
     trackEvent({
       category: 'Newsletter',
@@ -72,7 +82,12 @@ const RegisteredNewsletterCard = ({
       navigate({ href: MAEIL_MAIL_URL });
       return;
     }
-    openSubscribeLink(detail.subscribeUrl, detail.name, userProfile);
+    openSubscribeLink(
+      detail.subscribeUrl,
+      detail.name,
+      userProfile,
+      newsletterId,
+    );
   };
 
   const detailLabel = displayName
@@ -108,7 +123,13 @@ const RegisteredNewsletterCard = ({
   // 상세를 못 불러와도 이미 있다는 사실과 상세 이동은 남긴다.
   if (isError || !detail) {
     return (
-      <Container variant={variant}>
+      <Container
+        ref={observeExposure('newsletter_impression', {
+          section: 'request',
+          newsletter_id: newsletterId,
+        })}
+        variant={variant}
+      >
         <Name>
           {displayName || t('newsletterRequest.registered.alreadyExists')}
         </Name>
@@ -143,7 +164,13 @@ const RegisteredNewsletterCard = ({
   );
 
   return (
-    <Container variant={variant}>
+    <Container
+      ref={observeExposure('newsletter_impression', {
+        section: 'request',
+        newsletter_id: newsletterId,
+      })}
+      variant={variant}
+    >
       <InfoRow>
         <Thumbnail isRow={isRow}>
           {thumbnailUrl ? (

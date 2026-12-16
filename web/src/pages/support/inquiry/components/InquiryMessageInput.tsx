@@ -3,6 +3,7 @@ import { Button, toast, isWebView } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { useInquiryImagesUploadMutation } from '@/pages/support/inquiry/hooks/useInquiryImagesUploadMutation';
 import type { SendInquiryMessageBody } from '@/apis/inquiry/inquiry.api';
 import type { ChangeEvent, ClipboardEvent, KeyboardEvent } from 'react';
@@ -80,6 +81,10 @@ const InquiryMessageInput = ({
     e.target.value = '';
     if (files.length === 0) return;
 
+    trackPostHogEvent('inquiry_image_attached', {
+      count: files.length,
+      trigger: 'file',
+    });
     uploadImages(files);
   };
 
@@ -102,10 +107,15 @@ const InquiryMessageInput = ({
       return;
     }
 
+    trackPostHogEvent('inquiry_image_attached', {
+      count: imageFiles.length,
+      trigger: 'paste',
+    });
     uploadImages(imageFiles);
   };
 
   const handleRemoveImage = (url: string) => {
+    trackPostHogEvent('inquiry_image_removed', {});
     setImageUrls((prev) => prev.filter((imageUrl) => imageUrl !== url));
   };
 

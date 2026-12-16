@@ -1,4 +1,5 @@
 import { ENV } from '@/apis/env';
+import { startLogin } from '@/libs/posthog/login';
 import type { OAuthProvider } from '@bombom/shared/types';
 
 interface NavigateToOAuthLoginOptions {
@@ -13,6 +14,7 @@ export const navigateToOAuthLogin = ({
   provider,
   redirectPath,
 }: NavigateToOAuthLoginOptions): void => {
+  startLogin(provider);
   const fullUrl =
     redirectPath && isAbsoluteUrl(redirectPath)
       ? redirectPath

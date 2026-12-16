@@ -3,6 +3,8 @@ import { Link } from '@tanstack/react-router';
 
 import { useTranslation } from 'react-i18next';
 import ArrowIcon from '@/components/icons/ArrowIcon';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import CompassIcon from '#/assets/svg/compass.svg';
 import PostboxIcon from '#/assets/svg/postbox.svg';
 
@@ -12,6 +14,8 @@ interface EmptyLetterCardProps {
 
 function EmptyLetterCard({ title }: EmptyLetterCardProps) {
   const { t } = useTranslation();
+  useTrackedView('screen_state_viewed', { state: 'empty' });
+
   return (
     <Container>
       <PostboxIconWrapper>
@@ -25,7 +29,16 @@ function EmptyLetterCard({ title }: EmptyLetterCardProps) {
         <Support>{t('today.emptyCard.support')}</Support>
       </DescriptionWrapper>
 
-      <LinkButton to="/">
+      <LinkButton
+        to="/"
+        onClick={() =>
+          trackPostHogEvent('navigation_clicked', {
+            section: 'recommended',
+            location: 'empty',
+            trigger: 'link',
+          })
+        }
+      >
         <CompassIcon width={16} height={16} />
         {t('today.emptyCard.recommendLink')}
         <StyledArrowIcon direction="right" />

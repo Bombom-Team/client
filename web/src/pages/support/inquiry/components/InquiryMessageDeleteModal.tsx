@@ -26,6 +26,7 @@ const InquiryMessageDeleteModal = ({
 
   return (
     <Modal
+      trackingName="inquiry_delete"
       modalRef={modalRef}
       isOpen={isOpen}
       closeModal={closeModal}

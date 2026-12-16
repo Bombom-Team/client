@@ -10,6 +10,8 @@ import ArrowIcon from '@/components/icons/ArrowIcon';
 import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { useIsAccountLocaleApplied } from '@/libs/i18n/useIsAccountLocaleApplied';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import ChallengeApplyModal from '@/pages/challenge/index/components/ChallengeApplyModal/ChallengeApplyModal';
 import LoadingModal from '@/pages/challenge/index/components/ChallengeApplyModal/modals/LoadingModal';
 import useChallengeApplyMutation from '@/pages/challenge/index/hooks/useChallengeApplyMutation';
@@ -60,7 +62,16 @@ function ChallengeLanding() {
     challengeId,
   });
 
+  useTrackedView(
+    'challenge_viewed',
+    { challenge_id: challengeId },
+    !!challengeLandingInfo,
+  );
   const handleFloatingApplyClick = (e: MouseEvent<HTMLButtonElement>) => {
+    trackPostHogEvent('challenge_apply_clicked', {
+      section: 'floating',
+      challenge_id: challengeId,
+    });
     e.stopPropagation();
     openModal();
 
@@ -164,6 +175,7 @@ function ChallengeLanding() {
         </FloatingApplyButton>
       </Container>
       <Modal
+        trackingName="challenge_apply"
         modalRef={modalRef}
         isOpen={isOpen}
         closeModal={closeModal}

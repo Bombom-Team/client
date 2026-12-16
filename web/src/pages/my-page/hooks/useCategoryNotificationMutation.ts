@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { t } from 'i18next';
 import { patchNotificationSetting } from '@/apis/notification/notification.api';
 import { queries } from '@/apis/queries';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import type { Category } from '../types/notification';
 
 interface UseCategoryNotificationMutationParams {
   memberId: number;
@@ -10,7 +12,7 @@ interface UseCategoryNotificationMutationParams {
 
 interface MutationFnParams {
   enabled: boolean;
-  category: string;
+  category: Category;
 }
 
 const useCategoryNotificationMutation = ({
@@ -21,7 +23,12 @@ const useCategoryNotificationMutation = ({
   return useMutation({
     mutationFn: ({ enabled, category }: MutationFnParams) =>
       patchNotificationSetting({ memberId, enabled, category }),
-    onSuccess: (_, { category }) => {
+    onSuccess: (_, { category, enabled }) => {
+      trackPostHogEvent('notification_setting_changed', {
+        enabled,
+        step: 'category',
+        category,
+      });
       queryClient.invalidateQueries({
         queryKey: queries.notificationSettings.category({ memberId, category })
           .queryKey,

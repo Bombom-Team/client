@@ -55,7 +55,11 @@ export type WebToRNMessage =
   | { type: 'WEB_READY' }
   | {
       type: 'SAVE_IMAGE';
-      payload: { imageFileBase64: string; fileName: string };
+      payload: {
+        imageFileBase64: string;
+        fileName: string;
+        imageKind?: 'coupon' | 'certificate';
+      };
     };
 
 export type RNToWebMessage =

@@ -7,6 +7,7 @@ import ArticleDeleteModal from '../ArticleDeleteModal/ArticleDeleteModal';
 import SearchInput from '@/components/SearchInput/SearchInput';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import StorageUsageBar from '@/pages/storage/components/StorageUsageBar/StorageUsageBar';
 import type { Sort } from './ArticleListControls.types';
 import CancelIcon from '#/assets/svg/close.svg';
@@ -60,16 +61,25 @@ const ArticleListControls = ({
   };
 
   const handleSortChange = (value: 'DESC' | 'ASC') => {
+    if (sort !== value)
+      trackPostHogEvent('storage_sort_changed', {
+        direction: value === 'DESC' ? 'newest' : 'oldest',
+      });
     setSort(value);
   };
 
   const handleSearchClose = () => {
+    trackPostHogEvent('storage_search_closed', {});
     setSearch('');
     setSearchParam(null);
     setIsSearchExpanded(false);
   };
 
   const handleUnreadOnlyToggle = () => {
+    trackPostHogEvent('storage_filter_changed', {
+      step: 'unread',
+      enabled: !showUnreadOnly,
+    });
     setUnreadOnlyParam((prev) => (prev ? null : true));
     if (!showUnreadOnly) setIsSearchExpanded(false);
   };
@@ -91,6 +101,9 @@ const ArticleListControls = ({
     <Container>
       {!isMobile && (
         <StorageSearchInput
+          onFocus={() => {
+            trackPostHogEvent('storage_search_opened', {});
+          }}
           placeholder={t('storage.search.placeholder')}
           value={search}
           onChange={handleSearchChange}
@@ -107,7 +120,13 @@ const ArticleListControls = ({
               onEnterEditMode={onEnterEditMode}
               onExitEditMode={onExitEditMode}
               onToggleSelectAll={onToggleSelectAll}
-              onDeleteClick={openModal}
+              onDeleteClick={() => {
+                trackPostHogEvent('article_delete_started', {
+                  count: checkedCount,
+                  is_all: isAllSelected,
+                });
+                openModal();
+              }}
             />
           )}
           <StorageUsageBarWrapper>
@@ -118,7 +137,10 @@ const ArticleListControls = ({
               type="button"
               aria-label={t('storage.search.open')}
               disabled={showUnreadOnly}
-              onClick={() => setIsSearchExpanded(true)}
+              onClick={() => {
+                trackPostHogEvent('storage_search_opened', {});
+                setIsSearchExpanded(true);
+              }}
             >
               <ReadingGlassesIcon width={20} height={20} />
             </SearchIconButton>
@@ -155,7 +177,13 @@ const ArticleListControls = ({
               onEnterEditMode={onEnterEditMode}
               onExitEditMode={onExitEditMode}
               onToggleSelectAll={onToggleSelectAll}
-              onDeleteClick={openModal}
+              onDeleteClick={() => {
+                trackPostHogEvent('article_delete_started', {
+                  count: checkedCount,
+                  is_all: isAllSelected,
+                });
+                openModal();
+              }}
             />
           )}
           <FilterControls>

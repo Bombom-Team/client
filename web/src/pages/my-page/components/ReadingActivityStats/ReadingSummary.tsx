@@ -20,6 +20,7 @@ import {
 } from '../../utils/viewMonth';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { observeExposure } from '@/libs/posthog/exposure';
 import { formatMonthLabel } from '@/utils/date';
 import type { ViewMonth } from '../../types/viewMonth';
 import type { TFunction } from 'i18next';
@@ -145,7 +146,13 @@ const ReadingSummary = ({ viewMonth }: ReadingSummaryProps) => {
     <Container isMobile={isMobile}>
       <Headline>
         {dashboard && (
-          <ReadCount>
+          <ReadCount
+            ref={observeExposure('reading_stat_viewed', {
+              ...viewMonth,
+              stat: 'read_count',
+              data_state: 'ready',
+            })}
+          >
             <Trans
               i18nKey="my.activity.summary.readCount"
               values={{ count: dashboard.readArticleCount }}
@@ -162,7 +169,14 @@ const ReadingSummary = ({ viewMonth }: ReadingSummaryProps) => {
           <Skeleton width="160px" height="30px" />
         )}
         {comparison && (
-          <ComparisonChip tone={comparison.tone}>
+          <ComparisonChip
+            ref={observeExposure('reading_stat_viewed', {
+              ...viewMonth,
+              stat: 'monthly_comparison',
+              data_state: 'ready',
+            })}
+            tone={comparison.tone}
+          >
             {comparison.text}
           </ComparisonChip>
         )}
@@ -176,7 +190,13 @@ const ReadingSummary = ({ viewMonth }: ReadingSummaryProps) => {
         )}
         {isRankAvailable && (
           <>
-            <RankItem>
+            <RankItem
+              ref={observeExposure('reading_stat_viewed', {
+                ...viewMonth,
+                stat: 'reading_rank',
+                data_state: readingRank ? 'ready' : 'no_rank',
+              })}
+            >
               <RankLabel>
                 <CrownIcon width={16} height={16} aria-hidden="true" />
                 {t('my.activity.summary.readingKing')}
@@ -188,7 +208,14 @@ const ReadingSummary = ({ viewMonth }: ReadingSummaryProps) => {
               </RankValue>
               <RankDescription>{readingRankDescription}</RankDescription>
             </RankItem>
-            <RankItem hasDivider>
+            <RankItem
+              ref={observeExposure('reading_stat_viewed', {
+                ...viewMonth,
+                stat: 'streak_rank',
+                data_state: streakRank ? 'ready' : 'no_rank',
+              })}
+              hasDivider
+            >
               <RankLabel>
                 <StreakIcon width={16} height={16} aria-hidden="true" />
                 {t('my.activity.summary.streakKing')}

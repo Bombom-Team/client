@@ -9,6 +9,7 @@ import {
   canGoToNextPage,
   shouldShowPagination,
 } from './Pagination.utils';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 interface PaginationProps {
   currentPage: number;
@@ -19,10 +20,16 @@ interface PaginationProps {
 const Pagination = ({
   currentPage,
   totalPages,
-  onPageChange,
+  onPageChange: changePage,
 }: PaginationProps) => {
   const { t } = useTranslation();
   const pageNumbers = getPageNumbers(currentPage, totalPages);
+
+  const onPageChange = (page: number) => {
+    if (page !== currentPage)
+      trackPostHogEvent('list_page_changed', { page, trigger: 'manual' });
+    changePage(page);
+  };
 
   const handlePrevPage = () => {
     if (canGoToPreviousPage(currentPage)) {

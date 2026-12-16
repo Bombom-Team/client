@@ -4,14 +4,19 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import Badge from '@/components/Badge/Badge';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
 import type { components } from '@/types/openapi';
 import ClockIcon from '#/assets/svg/clock.svg';
 
 interface NewsletterItemCardProps {
+  position?: number;
   data: components['schemas']['ArticleResponse'];
 }
 
-export default function NewsletterItemCard({ data }: NewsletterItemCardProps) {
+export default function NewsletterItemCard({
+  data,
+  position,
+}: NewsletterItemCardProps) {
   const { t } = useTranslation();
   const device = useDevice();
   const {
@@ -24,7 +29,25 @@ export default function NewsletterItemCard({ data }: NewsletterItemCardProps) {
   } = data;
 
   return (
-    <Container to={`/articles/${articleId}`}>
+    <Container
+      ref={observeExposure('article_impression', {
+        position,
+        article_id: articleId,
+        section: 'recommended',
+        content_type: 'article',
+        is_read: false,
+      })}
+      onClick={() =>
+        trackCardClick('article_clicked', {
+          position,
+          article_id: articleId,
+          section: 'recommended',
+          content_type: 'article',
+          is_read: false,
+        })
+      }
+      to={`/articles/${articleId}`}
+    >
       <ImageWrapper>
         <NewsletterImage
           src={thumbnailUrl ?? newsletter?.imageUrl ?? ''}

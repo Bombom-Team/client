@@ -5,6 +5,8 @@ import ProgressBar from '../../../../components/ProgressBar/ProgressBar';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import { useClickOutsideRef } from '@/hooks/useClickOutsideRef';
 import useKeydownEscape from '@/hooks/useKeydownEscape';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { scaleRemLikeText } from '@/libs/webview/appFontScale';
 import { calculateRate } from '@/utils/math';
 import type { PointerEvent } from 'react';
@@ -34,6 +36,7 @@ const StorageUsageBar = ({ cur, max }: StorageUsageBarProps) => {
 
   const openGuide = () => {
     cancelScheduledClose();
+    if (!isGuideOpened) trackPostHogEvent('storage_usage_help_opened', {});
     setIsGuideOpened(true);
   };
 
@@ -69,7 +72,11 @@ const StorageUsageBar = ({ cur, max }: StorageUsageBarProps) => {
 
   return (
     <Container ref={containerRef}>
-      <BarWrapper>
+      <BarWrapper
+        ref={observeExposure('storage_usage_viewed', {
+          value: Math.floor(rate / 10) * 10,
+        })}
+      >
         <ProgressBar
           rate={rate}
           caption={t('storage.usage.caption', { current: cur, max })}

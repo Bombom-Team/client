@@ -19,6 +19,9 @@ import { queries } from '@/apis/queries';
 import Badge from '@/components/Badge/Badge';
 import { useIntersectionTrigger } from '@/hooks/useIntersectionTrigger';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useLoadMoreTracking } from '@/libs/posthog/useLoadMoreTracking';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import { INQUIRY_ROOM_STATUS_BADGE_VARIANTS } from '@/types/inquiry';
 import { compareDates, formatLongDate } from '@/utils/date';
 import type { InquiryChatFrame } from '../types/inquiryChat';
@@ -192,7 +195,14 @@ const InquiryChatRoom = ({ roomId, layout: Layout }: InquiryChatRoomProps) => {
     scrollToBottom,
   ]);
 
+  useTrackedView('inquiry_room_viewed', {}, !!room && !!messagePages);
+  useLoadMoreTracking({
+    listKey: String(roomId),
+    pageCount: messagePages?.pages.length ?? 0,
+    properties: {},
+  });
   const handleScrollToBottom = () => {
+    trackPostHogEvent('inquiry_latest_clicked', {});
     scrollToBottom();
     setHasNewMessageArrived(false);
   };
