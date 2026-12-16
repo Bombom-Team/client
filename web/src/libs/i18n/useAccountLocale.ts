@@ -25,15 +25,14 @@ export const useAccountLocale = ({
   useEffect(() => {
     if (ENV.enableI18n !== 'true' || isLoading) return;
 
-    if (!isLoggedIn) {
-      if (!isLoggedOut) return;
+    if (isLoggedOut) {
       // 로그아웃 버튼 없이 세션이 끝나면 지난 계정 언어가 남는다. 비로그인은 기기 언어로 표시한다
-      if (accountLocaleStorage.get() === undefined) return;
-
       accountLocaleStorage.remove();
       i18n.changeLanguage(getDeviceLocale());
       return;
     }
+
+    if (!isLoggedIn) return;
 
     // 다음 시작 때 프로필 응답 전에도 계정 언어로 그리도록 저장한다
     accountLocaleStorage.set(accountLocale);

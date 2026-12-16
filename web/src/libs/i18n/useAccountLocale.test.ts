@@ -114,6 +114,36 @@ describe('useAccountLocale', () => {
     expect(i18n.language).toBe('en');
   });
 
+  it('캐시된 프로필이 있어도 로그아웃이 확인되면 기기 언어를 사용한다', () => {
+    accountLocaleStorage.set('ko');
+    i18n.changeLanguage('ko');
+
+    renderHook(() =>
+      useAccountLocale({
+        userProfile: PROFILE,
+        isLoading: false,
+        isLoggedOut: true,
+      }),
+    );
+
+    expect(accountLocaleStorage.get()).toBeUndefined();
+    expect(i18n.language).toBe('en');
+  });
+
+  it('저장된 계정 언어가 없어도 로그아웃이 확인되면 기기 언어로 바꾼다', () => {
+    i18n.changeLanguage('ko');
+
+    renderHook(() =>
+      useAccountLocale({
+        userProfile: PROFILE,
+        isLoading: false,
+        isLoggedOut: true,
+      }),
+    );
+
+    expect(i18n.language).toBe('en');
+  });
+
   it('프로필 조회가 실패해 로그인 여부를 알 수 없으면 계정 언어를 유지한다', () => {
     accountLocaleStorage.set('ko');
     i18n.changeLanguage('ko');
