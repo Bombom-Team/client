@@ -8,6 +8,8 @@ import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import Spacing from '@/components/Spacing/Spacing';
 import { useLocalStorageState } from '@/hooks/useLocalStorageState';
 import { useScrollThreshold } from '@/hooks/useScrollThreshold';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { confirmRead } from '@/libs/posthog/today';
 import ArticleFontSizeControl from '@/pages/detail/components/ArticleFontSizeControl/ArticleFontSizeControl';
 import ArticleHeader from '@/pages/detail/components/ArticleHeader/ArticleHeader';
 import TodayUnreadArticlesSection from '@/pages/detail/components/TodayUnreadArticlesSection/TodayUnreadArticlesSection';
@@ -71,7 +73,11 @@ function GuideMailPage() {
   };
 
   const { mutate: updateGuideAsRead } = useGuideAsReadMutation({
-    onSuccess: updateGuideStateAsRead,
+    onSuccess: () => {
+      updateGuideStateAsRead();
+      confirmRead('guide', guideIdNumber);
+      trackPostHogEvent('guide_read_completed', { article_id: guideIdNumber });
+    },
   });
 
   useScrollThreshold({
@@ -106,6 +112,7 @@ function GuideMailPage() {
       <Divider />
 
       <GuideArticleBody
+        isRead={isRead}
         articleId={guideIdNumber}
         fontSizePercentage={percentage}
       />

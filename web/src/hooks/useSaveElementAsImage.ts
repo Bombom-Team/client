@@ -7,6 +7,7 @@ import type { RefObject } from 'react';
 const saveElementAsImage = async (
   elementRef: RefObject<HTMLDivElement | null>,
   fileName: string,
+  imageKind: 'coupon' | 'certificate',
 ) => {
   try {
     const { captureElement } = await import('@/utils/captureElement.ts');
@@ -19,7 +20,7 @@ const saveElementAsImage = async (
     if (isWebView()) {
       sendMessageToRN({
         type: 'SAVE_IMAGE',
-        payload: { imageFileBase64, fileName },
+        payload: { imageFileBase64, fileName, imageKind },
       });
     } else {
       const link = document.createElement('a');
@@ -33,26 +34,29 @@ const saveElementAsImage = async (
   }
 };
 
-export const useSaveElementAsImage = () => {
+export const useSaveElementAsImage = (imageKind: 'coupon' | 'certificate') => {
   const elementRef = useRef<HTMLDivElement>(null);
   const savingRef = useRef<Promise<void> | null>(null);
 
-  const saveAsImage = useCallback(async (fileName: string) => {
-    // 저장 중에 다시 부르면 새로 저장하지 않고 진행 중인 저장이 끝나길 기다린다.
-    if (savingRef.current) {
-      await savingRef.current;
-      return;
-    }
+  const saveAsImage = useCallback(
+    async (fileName: string) => {
+      // 저장 중에 다시 부르면 새로 저장하지 않고 진행 중인 저장이 끝나길 기다린다.
+      if (savingRef.current) {
+        await savingRef.current;
+        return;
+      }
 
-    const saving = saveElementAsImage(elementRef, fileName);
-    savingRef.current = saving;
+      const saving = saveElementAsImage(elementRef, fileName, imageKind);
+      savingRef.current = saving;
 
-    try {
-      await saving;
-    } finally {
-      savingRef.current = null;
-    }
-  }, []);
+      try {
+        await saving;
+      } finally {
+        savingRef.current = null;
+      }
+    },
+    [imageKind],
+  );
 
   return useMemo(() => ({ elementRef, saveAsImage }), [saveAsImage]);
 };

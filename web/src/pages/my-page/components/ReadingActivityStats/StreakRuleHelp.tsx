@@ -5,6 +5,7 @@ import { trackReadingActivityInteraction } from '../../utils/trackReadingActivit
 import Tooltip from '@/components/Tooltip/Tooltip';
 import { useClickOutsideRef } from '@/hooks/useClickOutsideRef';
 import useKeydownEscape from '@/hooks/useKeydownEscape';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { textIconSize } from '@/libs/webview/appFontScale';
 import type { PointerEvent } from 'react';
 import HelpIcon from '#/assets/svg/help.svg';
@@ -29,6 +30,7 @@ const StreakRuleHelp = () => {
 
   const open = () => {
     cancelScheduledClose();
+    if (!isOpened) trackPostHogEvent('streak_help_opened', {});
     setIsOpened(true);
   };
 

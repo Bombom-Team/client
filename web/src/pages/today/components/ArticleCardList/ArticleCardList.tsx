@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import ArticleCard from '../ArticleCard/ArticleCard';
 import EmptyLetterCard from '../EmptyLetterCard/EmptyLetterCard';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import ArticleDeleteModal from '@/pages/storage/components/ArticleDeleteModal/ArticleDeleteModal';
 import type { Article } from '@/types/articles';
 import CheckIcon from '#/assets/svg/check.svg';
@@ -46,6 +48,11 @@ const ArticleCardList = ({
   const hasBookmarkedArticles = pendingDeleteArticle?.isBookmarked ?? false;
 
   const handleDeleteClick = (article: ExtendedArticle) => {
+    trackPostHogEvent('article_delete_started', {
+      article_id: article.articleId,
+      count: 1,
+      has_bookmark: article.isBookmarked,
+    });
     setPendingDeleteArticle(article);
     openModal();
   };
@@ -70,8 +77,18 @@ const ArticleCardList = ({
           </ListTitle>
         </ListTitleBox>
         <CardList isMobile={isMobile}>
-          {grouped.unread.map((article) => (
-            <li key={article.articleId}>
+          {grouped.unread.map((article, index) => (
+            <li
+              ref={observeExposure('article_impression', {
+                position: index + 1,
+                article_id: article.articleId,
+                is_read: article.isRead,
+                section: article.isRead ? 'read' : 'unread',
+                content_type: article.type,
+                is_bookmarked: article.isBookmarked,
+              })}
+              key={article.articleId}
+            >
               <ArticleCard
                 data={article}
                 canBookmark={article.type !== 'guide'}
@@ -81,6 +98,14 @@ const ArticleCardList = ({
                     : `/articles/${article.articleId}`
                 }
                 onClick={() => {
+                  trackCardClick('article_clicked', {
+                    position: index + 1,
+                    article_id: article.articleId,
+                    is_read: article.isRead,
+                    section: article.isRead ? 'read' : 'unread',
+                    content_type: article.type,
+                    is_bookmarked: article.isBookmarked,
+                  });
                   trackEvent({
                     category: 'Article',
                     action:
@@ -106,8 +131,18 @@ const ArticleCardList = ({
           </ListTitleBox>
         )}
         <CardList isMobile={isMobile}>
-          {grouped.read.map((article) => (
-            <li key={article.articleId}>
+          {grouped.read.map((article, index) => (
+            <li
+              ref={observeExposure('article_impression', {
+                position: index + 1,
+                article_id: article.articleId,
+                is_read: article.isRead,
+                section: article.isRead ? 'read' : 'unread',
+                content_type: article.type,
+                is_bookmarked: article.isBookmarked,
+              })}
+              key={article.articleId}
+            >
               <ArticleCard
                 data={article}
                 canBookmark={article.type !== 'guide'}
@@ -117,6 +152,14 @@ const ArticleCardList = ({
                     : `/articles/${article.articleId}`
                 }
                 onClick={() => {
+                  trackCardClick('article_clicked', {
+                    position: index + 1,
+                    article_id: article.articleId,
+                    is_read: article.isRead,
+                    section: article.isRead ? 'read' : 'unread',
+                    content_type: article.type,
+                    is_bookmarked: article.isBookmarked,
+                  });
                   trackEvent({
                     category: 'Article',
                     action:

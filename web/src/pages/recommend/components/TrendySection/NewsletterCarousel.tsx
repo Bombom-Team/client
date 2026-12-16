@@ -8,12 +8,14 @@ const ITEMS_PER_SLIDE = 5;
 
 interface NewsletterCarouselProps {
   newsletters: Newsletter[];
+  listId?: string;
   handleCardClick: (newsletter: Newsletter) => void;
   trailing?: ReactNode;
 }
 
 const NewsletterCarousel = ({
   newsletters,
+  listId,
   handleCardClick,
   trailing,
 }: NewsletterCarouselProps) => {
@@ -29,6 +31,8 @@ const NewsletterCarousel = ({
         {slides.map((newslettersOfSlide, slideIndex) => (
           <Carousel.Slide key={`newsletters-${slideIndex}`}>
             <NewsletterCardList
+              listId={listId}
+              offset={slideIndex * ITEMS_PER_SLIDE}
               newsletters={newslettersOfSlide}
               handleCardClick={handleCardClick}
               trailing={

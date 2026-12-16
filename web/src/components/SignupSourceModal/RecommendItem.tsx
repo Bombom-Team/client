@@ -1,11 +1,14 @@
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
+import { trackCardClick, observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { SignupRecommendation } from '@/apis/signupSource/signupSource.api';
 import type { KeyboardEvent } from 'react';
 import CalendarIcon from '#/assets/svg/calendar.svg';
 
 interface RecommendItemProps {
   newsletter: SignupRecommendation;
+  position?: number;
   isExpanded: boolean;
   isOpened: boolean;
   isFocusable: boolean;
@@ -15,13 +18,29 @@ interface RecommendItemProps {
 
 const RecommendItem = ({
   newsletter,
+  position,
   isExpanded,
   isOpened,
   isFocusable,
-  onExpand,
+  onExpand: expand,
   onSubscribe,
 }: RecommendItemProps) => {
   const { t } = useTranslation();
+  const onExpand = () => {
+    if (!isExpanded) {
+      trackPostHogEvent('onboarding_card_expanded', {
+        newsletter_id: newsletter.newsletterId,
+        position,
+        section: 'onboarding',
+      });
+      trackCardClick('newsletter_clicked', {
+        newsletter_id: newsletter.newsletterId,
+        position,
+        section: 'onboarding',
+      });
+    }
+    expand();
+  };
   const tabIndex = isFocusable ? 0 : -1;
 
   const handleHeadKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -33,7 +52,14 @@ const RecommendItem = ({
   };
 
   return (
-    <Container isExpanded={isExpanded}>
+    <Container
+      ref={observeExposure('newsletter_impression', {
+        newsletter_id: newsletter.newsletterId,
+        position,
+        section: 'onboarding',
+      })}
+      isExpanded={isExpanded}
+    >
       <Head
         role="button"
         tabIndex={tabIndex}

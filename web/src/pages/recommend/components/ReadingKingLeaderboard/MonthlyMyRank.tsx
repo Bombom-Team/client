@@ -12,6 +12,7 @@ import {
 } from './MyRank.styles';
 import UserBadgeInfo from './UserBadgeInfo';
 import ProgressBar from '@/components/ProgressBar/ProgressBar';
+import { observeExposure } from '@/libs/posthog/exposure';
 import { calculateRate } from '@/utils/math';
 import type { components } from '@/types/openapi';
 
@@ -34,7 +35,14 @@ const MonthlyMyRank = ({ userRank }: MonthlyMyRankProps) => {
   });
 
   return (
-    <Container aria-label={rankSummary} tabIndex={0}>
+    <Container
+      ref={observeExposure('my_rank_viewed', {
+        metric: 'monthly',
+        data_state: userRank.rank ? 'ready' : 'no_rank',
+      })}
+      aria-label={rankSummary}
+      tabIndex={0}
+    >
       <MyRankInfo>
         <InfoWrapper>
           <NameWrapper>

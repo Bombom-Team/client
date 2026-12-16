@@ -22,6 +22,8 @@ import {
   trackRankingItemClick,
   trackRankingTabClick,
 } from '@/libs/googleAnalytics/rankingAnalytics';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { padTimeDigit } from '@/utils/time';
 import HelpIcon from '#/assets/svg/help.svg';
 
@@ -56,13 +58,16 @@ const ReadingKingLeaderboard = () => {
   const handleTabClick = (tab: RankingTab) => {
     if (tab === activeTab) return;
 
+    trackPostHogEvent('leaderboard_tab_changed', { metric: tab });
     setActiveTab(tab);
     trackRankingTabClick(tab);
   };
 
   return (
     <Container ref={containerRef}>
-      <TitleWrapper>
+      <TitleWrapper
+        ref={observeExposure('leaderboard_viewed', { metric: activeTab })}
+      >
         <TabToggle
           role="tablist"
           aria-label={t('recommend.leaderboard.tabsLabel')}

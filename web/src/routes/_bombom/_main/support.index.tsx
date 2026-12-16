@@ -6,6 +6,7 @@ import { t } from 'i18next';
 import { useMemo, useRef, useState } from 'react';
 import { queries } from '@/apis/queries';
 import { useIntersectionTrigger } from '@/hooks/useIntersectionTrigger';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import FaqCategoryFilter from '@/pages/support/components/FaqCategoryFilter';
 import type { FaqCategoryType } from '@/types/faq';
 
@@ -67,6 +68,10 @@ function FaqPage() {
   });
 
   const handleToggleFaq = (faqId: number) => {
+    trackPostHogEvent('faq_toggled', {
+      faq_id: faqId,
+      is_open: openFaqId !== faqId,
+    });
     setOpenFaqId((prev) => (prev === faqId ? null : faqId));
   };
 
@@ -74,7 +79,13 @@ function FaqPage() {
     <ContentWrapper>
       <FaqCategoryFilter
         activeCategory={activeCategory}
-        onCategoryChange={setActiveCategory}
+        onCategoryChange={(category) => {
+          if (category !== activeCategory)
+            trackPostHogEvent('faq_category_changed', {
+              is_all: category === 'ALL',
+            });
+          setActiveCategory(category);
+        }}
       />
 
       <FaqListWrapper>

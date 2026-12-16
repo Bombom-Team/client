@@ -8,6 +8,7 @@ import { queries } from '@/apis/queries';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import { getCurrentLocale } from '@/libs/i18n/currentLocale';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import NoticeCategoryLabel from '@/pages/notice/components/NoticeCategoryLabel';
 import NoticeContent from '@/pages/notice/components/NoticeContent';
 import NoticeNeighborNav from '@/pages/notice/components/NoticeNeighborNav';
@@ -60,6 +61,7 @@ function NoticeDetailPage() {
 
   // 목록은 최신순이므로 앞이 더 최근 공지다
   const noticeList = notices?.content ?? [];
+  useTrackedView('notice_viewed', { notice_id: notice.noticeId }, true);
   const currentIndex = noticeList.findIndex(
     ({ noticeId }) => noticeId === notice.noticeId,
   );

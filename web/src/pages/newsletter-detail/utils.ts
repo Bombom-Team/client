@@ -1,6 +1,7 @@
 import { t } from 'i18next';
 import { MAILY_DOMAIN, STIBEE_DOMAIN } from './constants';
-import { copyToClipboard } from '@/utils/copy';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { copySubscriptionEmail } from '@/utils/copySubscriptionEmail';
 import { openExternalLink } from '@/utils/externalLink';
 import type { UserProfile } from '@/types/me';
 
@@ -35,15 +36,20 @@ export const openSubscribeLink = (
   link: string,
   newsletterName: string,
   userProfile?: UserProfile | null,
+  newsletterId?: number,
 ) => {
   if (!userProfile) return;
 
   if (!isStibee(link) && !isMaily(link)) {
-    copyToClipboard(userProfile.email);
+    copySubscriptionEmail(userProfile.email, 'subscriptions');
     alert(t('newsletterDetail.emailCopiedAlert'));
   }
 
   const subscribeUrl = buildSubscribeUrl(link, userProfile);
 
+  trackPostHogEvent('newsletter_subscription_started', {
+    newsletter_id: newsletterId,
+    provider: isStibee(link) ? 'stibee' : isMaily(link) ? 'maily' : 'external',
+  });
   openExternalLink(subscribeUrl);
 };

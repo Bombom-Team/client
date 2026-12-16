@@ -2,6 +2,7 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { observeExposure } from '@/libs/posthog/exposure';
 import FeatureContent from '@/pages/landing/components/FeatureContent';
 import type { Device } from '@bombom/shared/ui-web';
 import highlight from '#/assets/avif/highlight.avif';
@@ -20,7 +21,10 @@ const LandingFeatures = () => {
   const device = useDevice();
 
   return (
-    <Container device={device}>
+    <Container
+      ref={observeExposure('landing_section_viewed', { section: 'features' })}
+      device={device}
+    >
       <FeatureContent
         Icon={CompassIcon}
         title={t('landing.features.discover.title')}

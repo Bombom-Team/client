@@ -7,6 +7,8 @@ import {
   MOBILE_HORIZONTAL_PADDING,
   PC_HORIZONTAL_PADDING,
 } from '@/components/PageLayout/PageLayout.constants';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { NOTICE_CATEGORY_COLORS } from '@/pages/notice/constants/notice';
 import { isNoticeCategory } from '@/pages/notice/utils/noticeCategory';
 import type { NoticeResponse } from '@/apis/notice/notice.api';
@@ -30,7 +32,13 @@ const NoticeAnnounceBar = ({ notice }: NoticeAnnounceBarProps) => {
   if (!isVisible) return null;
 
   return (
-    <Container isPC={isPC} aria-label={t('recommend.noticeBar.label')}>
+    <Container
+      ref={observeExposure('notice_banner_viewed', {
+        notice_id: notice.noticeId,
+      })}
+      isPC={isPC}
+      aria-label={t('recommend.noticeBar.label')}
+    >
       <Content isPC={isPC}>
         <NoticeLink to={`/notice/${notice.noticeId}`} isPC={isPC}>
           {isPC && <MegaphoneIcon width={16} height={16} aria-hidden />}
@@ -43,7 +51,16 @@ const NoticeAnnounceBar = ({ notice }: NoticeAnnounceBarProps) => {
         </NoticeLink>
         <Actions>
           {isPC && (
-            <DismissButton variant="transparent" onClick={hide}>
+            <DismissButton
+              variant="transparent"
+              onClick={() => {
+                trackPostHogEvent('notice_banner_dismissed', {
+                  notice_id: notice.noticeId,
+                  enabled: true,
+                });
+                hide();
+              }}
+            >
               {t('recommend.noticeBar.dontShowAgain')}
             </DismissButton>
           )}
@@ -51,7 +68,14 @@ const NoticeAnnounceBar = ({ notice }: NoticeAnnounceBarProps) => {
           <CloseButton
             variant="transparent"
             aria-label={t('recommend.noticeBar.close')}
-            onClick={isPC ? close : hide}
+            onClick={() => {
+              trackPostHogEvent('notice_banner_dismissed', {
+                notice_id: notice.noticeId,
+                enabled: !isPC,
+              });
+              if (isPC) close();
+              else hide();
+            }}
           >
             <CloseIcon width={16} height={16} aria-hidden />
           </CloseButton>

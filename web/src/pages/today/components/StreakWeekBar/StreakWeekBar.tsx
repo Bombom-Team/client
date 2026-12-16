@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { formatDate } from '@/utils/date';
 import type { RecentStreakDayStatus } from '@/apis/members/members.api';
 import ShieldOutlineIcon from '#/assets/svg/shield-outline.svg';
@@ -99,15 +101,17 @@ const StreakWeekBar = () => {
 
   return (
     <Container
+      ref={observeExposure('streak_week_viewed', { count: dayCount })}
       to="/my/reading-activity"
       aria-label={t('today.streak.activityLink', { summary })}
-      onClick={() =>
+      onClick={() => {
+        trackPostHogEvent('streak_week_clicked', { count: dayCount });
         trackEvent({
           category: 'ReadingActivity',
           action: '읽기 활동 진입',
           label: '투데이 연속 읽기 바',
-        })
-      }
+        });
+      }}
     >
       <Content aria-hidden="true">
         <StatGroup>

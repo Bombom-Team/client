@@ -1,6 +1,7 @@
 import { Flex } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Trans, useTranslation } from 'react-i18next';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import LinkIcon from '#/assets/svg/link.svg';
 import SparklesIcon from '#/assets/svg/sparkles.svg';
 
@@ -69,6 +70,9 @@ const EventShareGuide = () => {
           <ButtonWrapper>
             <TipText>{t('event.share.tip')}</TipText>
             <ShareButton
+              onClick={() => {
+                trackPostHogEvent('event_share_form_clicked', {});
+              }}
               href={SHARE_EVENT_FORM_URL}
               target="_blank"
               rel="noopener noreferrer"

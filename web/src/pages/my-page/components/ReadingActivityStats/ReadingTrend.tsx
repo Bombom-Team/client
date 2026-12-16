@@ -14,6 +14,8 @@ import {
   toMonthKey,
 } from '../../utils/viewMonth';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
 import { formatMonthLabel } from '@/utils/date';
 import type { ViewMonth } from '../../types/viewMonth';
@@ -132,6 +134,10 @@ const ReadingTrend = ({ viewMonth }: ReadingTrendProps) => {
               aria-pressed={item === metric}
               onClick={() => {
                 if (item !== metric) {
+                  trackPostHogEvent('reading_trend_metric_changed', {
+                    ...viewMonth,
+                    metric: item,
+                  });
                   trackReadingActivityInteraction(
                     `순위 ${METRIC_LABEL[item]} 보기`,
                   );
@@ -151,7 +157,14 @@ const ReadingTrend = ({ viewMonth }: ReadingTrendProps) => {
             <RankHistoryNotice />
           </NoticeWrapper>
         )}
-        <ChartWrapper>
+        <ChartWrapper
+          ref={observeExposure('reading_stat_viewed', {
+            stat: 'trend',
+            ...viewMonth,
+            metric,
+            data_state: ranks.length ? 'ready' : 'no_rank',
+          })}
+        >
           <RankLine
             viewBox={`0 0 ${TREND_MONTH_COUNT * POINT_GAP} ${rankTrackHeight}`}
             preserveAspectRatio="none"

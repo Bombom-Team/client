@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getMaeilMailAnswerUrl } from '../../constants/maeilMail';
 import { useMaeilMailAnswerMutation } from '../../hooks/useMaeilMailAnswerMutation';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { ChangeEvent } from 'react';
 
 interface MaeilMailAnswerModalProps {
@@ -33,6 +34,8 @@ const MaeilMailAnswerModal = ({
     useMaeilMailAnswerMutation();
 
   const handleAnswerChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
+    if (!answer && e.target.value)
+      trackPostHogEvent('maeil_mail_answer_started', {});
     setAnswer(e.target.value);
   };
 
@@ -67,6 +70,7 @@ const MaeilMailAnswerModal = ({
 
   return (
     <Modal
+      trackingName="maeil_mail_answer"
       modalRef={modalRef}
       isOpen={isOpen}
       closeModal={onClose}

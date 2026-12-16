@@ -51,10 +51,15 @@ export type WebToRNMessage =
       type: 'SHOW_NOTIFICATION_PERMISSION_SETTING';
     }
   | { type: 'REGISTER_FCM_TOKEN'; payload: { memberId: number } }
+  | { type: 'SYNC_POSTHOG_MEMBER'; payload: { memberId: number | null } }
   | { type: 'WEB_READY' }
   | {
       type: 'SAVE_IMAGE';
-      payload: { imageFileBase64: string; fileName: string };
+      payload: {
+        imageFileBase64: string;
+        fileName: string;
+        imageKind?: 'coupon' | 'certificate';
+      };
     }
   // 웹이 표시 중인 언어. 앱의 로그인·업데이트 화면과 알림창이 같은 언어를 쓴다
   | { type: 'LOCALE_CHANGED'; payload: { locale: 'ko' | 'en' } };

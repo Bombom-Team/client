@@ -21,7 +21,7 @@ const ForceUpdateScreen = ({ onPressUpdate }: ForceUpdateScreenProps) => {
           </ForceUpdateBadge>
           <ForceUpdateTitle>{forceUpdate.title}</ForceUpdateTitle>
           <ForceUpdateDescription>{forceUpdate.description}</ForceUpdateDescription>
-          <ForceUpdateButton onPress={onPressUpdate}>
+          <ForceUpdateButton ph-label="force-update" onPress={onPressUpdate}>
             <ForceUpdateButtonText>{forceUpdate.button}</ForceUpdateButtonText>
           </ForceUpdateButton>
         </ForceUpdateCard>

@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { observeExposure } from '@/libs/posthog/exposure';
 import type {
   ComponentProps,
   KeyboardEvent,
@@ -8,6 +9,7 @@ import type {
 
 interface CardContainerProps extends Omit<ComponentProps<'div'>, 'onClick'> {
   disabled?: boolean;
+  challenge?: { id: number; position?: number; status: string };
   onClick?: (event: MouseEvent<HTMLDivElement>) => void;
 }
 
@@ -15,6 +17,7 @@ const CardContainer = ({
   children,
   disabled,
   onClick,
+  challenge,
   ...props
 }: PropsWithChildren<CardContainerProps>) => {
   const interactive = Boolean(onClick) && !disabled;
@@ -29,6 +32,22 @@ const CardContainer = ({
 
   return (
     <Container
+      ref={
+        challenge
+          ? observeExposure('challenge_impression', {
+              challenge_id: challenge.id,
+              position: challenge.position,
+              state:
+                challenge.status === 'ONGOING'
+                  ? 'ongoing'
+                  : challenge.status === 'COMPLETED'
+                    ? 'completed'
+                    : challenge.status === 'COMING_SOON'
+                      ? 'coming_soon'
+                      : 'before_start',
+            })
+          : undefined
+      }
       {...props}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}

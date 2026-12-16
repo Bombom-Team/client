@@ -15,6 +15,7 @@ import CloseWarningModal from '../CloseWarningModal';
 import { queries } from '@/apis/queries';
 import { useSaveElementAsImage } from '@/hooks/useSaveElementAsImage';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 interface IssuedStateProps {
   onClose: () => void;
@@ -26,7 +27,8 @@ const IssuedState = ({ onClose }: IssuedStateProps) => {
   const { t } = useTranslation();
   const locale = useLocale();
   const device = useDevice();
-  const { elementRef: couponRef, saveAsImage } = useSaveElementAsImage();
+  const { elementRef: couponRef, saveAsImage } =
+    useSaveElementAsImage('coupon');
   const {
     modalRef,
     openModal: openWarningModal,
@@ -38,10 +40,10 @@ const IssuedState = ({ onClose }: IssuedStateProps) => {
 
   const { data: coupons } = useQuery(queries.myCoupons());
 
-  const handleDownload = useCallback(
-    () => saveAsImage(t('event.queue.issued.fileName')),
-    [saveAsImage, t],
-  );
+  const handleDownload = useCallback(() => {
+    trackPostHogEvent('coupon_download_requested', {});
+    return saveAsImage(t('event.queue.issued.fileName'));
+  }, [saveAsImage, t]);
 
   if (!coupons || coupons.length === 0) return null;
 
@@ -99,6 +101,7 @@ const IssuedState = ({ onClose }: IssuedStateProps) => {
         </Flex>
       </Flex>
       <Modal
+        trackingName="coupon_close"
         modalRef={modalRef}
         closeModal={closeWarningModal}
         isOpen={isOpen}

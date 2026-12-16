@@ -12,4 +12,6 @@ export const ENV = {
   // Sentry
   sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
   sentryEnvironment: process.env.EXPO_PUBLIC_SENTRY_ENVIRONMENT ?? '',
+  posthogProjectToken: process.env.EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN ?? '',
+  posthogEnabled: process.env.EXPO_PUBLIC_POSTHOG_ENABLED === 'true',
 } as const;

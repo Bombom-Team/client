@@ -3,6 +3,7 @@ import {
   LOOP_START_SLIDE_INDEX,
   NON_LOOP_START_SLIDE_INDEX,
 } from '../Carousel.constants';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 interface UseCarouselStateParams {
   loop: boolean;
@@ -22,10 +23,18 @@ const useCarouselState = ({ loop }: UseCarouselStateParams) => {
   }, []);
 
   const goPrev = useCallback(() => {
+    trackPostHogEvent('carousel_moved', {
+      direction: 'previous',
+      trigger: 'manual',
+    });
     setSlideIndex((prev) => prev - 1);
   }, []);
 
-  const goNext = useCallback(() => {
+  const goNext = useCallback((automatic = false) => {
+    trackPostHogEvent('carousel_moved', {
+      direction: 'next',
+      trigger: automatic ? 'auto' : 'manual',
+    });
     setSlideIndex((prev) => prev + 1);
   }, []);
 

@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { queries } from '@/apis/queries';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import ChallengeListSection from '@/pages/challenge/index/components/ChallengeListSection';
 import TrophyIcon from '#/assets/svg/trophy.svg';
 
@@ -43,6 +44,11 @@ function RouteComponent() {
     (challenge) => challenge.status === 'COMPLETED',
   );
 
+  useTrackedView(
+    'challenge_list_viewed',
+    { count: challenges?.length },
+    !!challenges,
+  );
   const hasChallenges = challenges && challenges.length > 0;
 
   return (

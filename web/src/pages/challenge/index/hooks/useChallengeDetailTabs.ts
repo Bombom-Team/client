@@ -1,5 +1,6 @@
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { useCallback, useMemo } from 'react';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 const CHALLENGE_TABS = [
   { id: 'review', label: '리뷰', path: 'review' },
@@ -49,6 +50,10 @@ export const useChallengeDetailTabs = ({
 
   const goToTab = useCallback(
     (tabPath: ChallengeTabPath) => {
+      trackPostHogEvent('challenge_tab_changed', {
+        challenge_id: Number(challengeId),
+        step: tabPath,
+      });
       navigate({
         to: `/challenge/$challengeId/${tabPath}`,
         params: { challengeId },

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackPendingSignUp } from '@/libs/googleAnalytics/retentionEvents';
 import usePageTracking from '@/libs/googleAnalytics/usePageTracking';
+import { syncPostHogMember } from '@/libs/posthog/syncPostHogMember';
 
 const GoogleAnalyticsTracker = () => {
   const { userProfile, isLoading } = useAuth();
@@ -13,9 +14,10 @@ const GoogleAnalyticsTracker = () => {
   });
 
   useEffect(() => {
-    if (isLoading || userId === undefined) return;
+    if (isLoading) return;
 
-    trackPendingSignUp();
+    syncPostHogMember(userId ?? null);
+    if (userId !== undefined) trackPendingSignUp();
   }, [isLoading, userId]);
 
   return null;

@@ -2,6 +2,7 @@ import { Flex, Text, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import MedalDonutChart from './MedalDonutChart';
 import { MEDAL_COLORS, MEDAL_LABEL } from '../../constants/challenge';
+import { observeExposure } from '@/libs/posthog/exposure';
 import type { GetMyChallengeSummaryResponse } from '@/apis/members/members.api';
 import type { Device } from '@bombom/shared/ui-web';
 import CrownIcon from '#/assets/svg/crown-colored.svg';
@@ -22,7 +23,10 @@ const ChallengeStatsHeader = ({ summary }: ChallengeStatsHeaderProps) => {
   } = summary;
 
   return (
-    <Container device={device}>
+    <Container
+      ref={observeExposure('challenge_stats_viewed', {})}
+      device={device}
+    >
       <StatCell device={device} align="center">
         <IconCircle>
           <TrophyColoredIcon width="100%" height="100%" />
@@ -82,7 +86,7 @@ const ChallengeStatsHeader = ({ summary }: ChallengeStatsHeaderProps) => {
       <Divider device={device} />
 
       <StatCell device={device} align="center">
-        <DonutWrapper>
+        <DonutWrapper ref={observeExposure('challenge_medal_viewed', {})}>
           <MedalDonutChart
             ratio={{
               gold: medalRatio.gold ?? 0,

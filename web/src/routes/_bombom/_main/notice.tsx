@@ -7,6 +7,7 @@ import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import EmptyNoticeCard from '@/pages/notice/components/EmptyNoticeCard';
 import NoticeCategoryFilter from '@/pages/notice/components/NoticeCategoryFilter';
 import NoticeListItem from '@/pages/notice/components/NoticeListItem';
@@ -84,6 +85,7 @@ function NoticePage() {
   const isFilteredEmpty =
     !!notices && !isEmpty && !pinnedNotice && filteredNotices.length === 0;
 
+  useTrackedView('notice_list_viewed', { count: noticeList.length }, !!notices);
   const handleCategorySelect = (nextCategory?: NoticeCategory) => {
     navigate({ search: { category: nextCategory }, replace: true });
   };

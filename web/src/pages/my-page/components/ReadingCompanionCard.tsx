@@ -2,6 +2,7 @@ import { myPageQueries } from '@bombom/shared/apis/mypage';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { observeExposure } from '@/libs/posthog/exposure';
 
 const COLORS = {
   bgFrom: '#FFF9F6',
@@ -18,7 +19,12 @@ const ReadingCompanionCard = () => {
   if (!data) return null;
 
   return (
-    <Card>
+    <Card
+      ref={observeExposure('reading_stat_viewed', {
+        stat: 'membership_days',
+        data_state: 'ready',
+      })}
+    >
       <Heart viewBox="104 47 52 42" aria-hidden="true">
         <defs>
           <linearGradient

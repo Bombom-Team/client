@@ -11,6 +11,7 @@ import EventNotificationButton from './EventNotificationButton';
 import { formatEventDateTime } from '../utils/date';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { Device } from '@bombom/shared/ui-web';
 
 interface EventHeroProps {
@@ -32,6 +33,7 @@ const EventHero = ({ onApply }: EventHeroProps) => {
   };
 
   const handleEventButtonClick = () => {
+    trackPostHogEvent('event_apply_clicked', {});
     if (isLoggedIn) {
       onApply();
     } else {

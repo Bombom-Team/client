@@ -29,8 +29,12 @@ const TodayUnreadArticlesSection = ({
       <TodayArticleTitle>{t('detail.todayUnread.title')}</TodayArticleTitle>
       {unreadArticles?.length && unreadArticles.length > 0 ? (
         <TodayArticleList>
-          {unreadArticles.map((article) => (
-            <NewsletterItemCard key={article.articleId} data={article} />
+          {unreadArticles.map((article, index) => (
+            <NewsletterItemCard
+              position={index + 1}
+              key={article.articleId}
+              data={article}
+            />
           ))}
         </TodayArticleList>
       ) : (

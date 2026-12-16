@@ -21,6 +21,7 @@
     "@tanstack/react-query": "^5.82.0",
     "@tanstack/react-router": "^1.128.3",
     "@tanstack/react-router-devtools": "^1.128.3",
+    "posthog-js": "^1.462.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

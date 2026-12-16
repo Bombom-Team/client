@@ -1,6 +1,7 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef } from 'react';
 import { queries } from '@/apis/queries';
+import { useLoadMoreTracking } from '@/libs/posthog/useLoadMoreTracking';
 
 const POSTS_PER_PAGE = 6;
 
@@ -15,6 +16,12 @@ export const useInfinitePostScroll = () => {
   } = useSuspenseInfiniteQuery(
     queries.posts.infiniteList({ size: POSTS_PER_PAGE }),
   );
+
+  useLoadMoreTracking({
+    listKey: 'posts',
+    pageCount: infinitePosts.pages.length,
+    properties: { section: 'list' },
+  });
 
   const posts = useMemo(
     () => infinitePosts.pages.flatMap((page) => page?.content ?? []),

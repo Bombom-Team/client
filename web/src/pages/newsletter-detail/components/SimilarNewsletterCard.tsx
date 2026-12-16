@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
 import { createSlug } from '@/utils/url';
 import type { Newsletter } from '@/types/newsletter';
 
@@ -17,6 +18,10 @@ const SimilarNewsletterCard = ({ newsletter }: SimilarNewsletterCardProps) => {
   const newsletterId = String(newsletter.newsletterId);
 
   const handleClick = () => {
+    trackCardClick('newsletter_clicked', {
+      newsletter_id: Number(newsletterId),
+      section: 'similar',
+    });
     trackEvent({
       category: 'Newsletter',
       action: '비슷한 뉴스레터 카드 클릭',
@@ -26,6 +31,10 @@ const SimilarNewsletterCard = ({ newsletter }: SimilarNewsletterCardProps) => {
 
   return (
     <Container
+      ref={observeExposure('newsletter_impression', {
+        newsletter_id: Number(newsletterId),
+        section: 'similar',
+      })}
       to="/newsletters/$newsletterId/$name"
       params={{
         newsletterId,

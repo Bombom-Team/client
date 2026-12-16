@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
-import { createContext, useContext, useMemo } from 'react';
+import { useEffect, createContext, useContext, useMemo } from 'react';
 import { queries } from '@/apis/queries';
+import { syncMember } from '@/libs/posthog';
 import type { UserProfile } from '@/types/me';
 import type { PropsWithChildren } from 'react';
 
@@ -24,6 +25,9 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     enabled: !isSignupPage,
   });
 
+  useEffect(() => {
+    if (!isLoading && !isSignupPage) syncMember(userProfile?.id);
+  }, [isLoading, isSignupPage, userProfile?.id]);
   const isLoggedIn = useMemo(() => Boolean(userProfile), [userProfile]);
 
   return (

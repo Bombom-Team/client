@@ -4,6 +4,7 @@ import { t } from 'i18next';
 import { deleteInquiryMessage } from '@/apis/inquiry/inquiry.api';
 import { INQUIRY_ROOMS_QUERY_KEY } from '@/apis/inquiry/inquiry.query';
 import { queries } from '@/apis/queries';
+import { trackAction } from '@/libs/posthog/actions';
 
 interface UseInquiryMessageDeleteMutationParams {
   roomId: number;
@@ -15,6 +16,7 @@ export const useInquiryMessageDeleteMutation = ({
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: trackAction('inquiry_message_deleted', {}),
     mutationFn: (messageId: number) => deleteInquiryMessage(roomId, messageId),
     onSuccess: () =>
       Promise.all([

@@ -6,6 +6,7 @@ import {
   putNewsletterRequestLike,
 } from '@/apis/newsletterRequests/newsletterRequests.api';
 import { queries } from '@/apis/queries';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 interface ToggleNewsletterRequestLikeVariables {
   newsletterRequestId: number;
@@ -30,6 +31,7 @@ const useToggleNewsletterRequestLikeMutation = (
         ? deleteNewsletterRequestLike({ newsletterRequestId })
         : putNewsletterRequestLike({ newsletterRequestId }),
     onSuccess: async (_, { liked }) => {
+      trackPostHogEvent('request_like_changed', { enabled: !liked });
       await queryClient.invalidateQueries({
         queryKey: queries.newsletterRequests().queryKey,
       });

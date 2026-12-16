@@ -4,6 +4,7 @@ import SoldOutState from './SoldOutState';
 import UnregisteredState from './UnregisteredState';
 import WaitingState from './WaitingState';
 import { QUEUE_STATUS_TYPE } from '../../constants/constants';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import type { QueueEntry } from '@/apis/event/event.api';
 
 interface QueueStatusProps {
@@ -17,6 +18,16 @@ const QueueStatus = ({
   refetchQueueEntry,
   onClose,
 }: QueueStatusProps) => {
+  const state = (
+    {
+      WAITING: 'waiting',
+      ACTIVE: 'ready',
+      ISSUED: 'issued',
+      NOT_IN_QUEUE: 'unregistered',
+      SOLD_OUT: 'sold_out',
+    } as const
+  )[queueEntry.status];
+  useTrackedView('event_queue_state_viewed', { state }, !!state);
   switch (queueEntry.status) {
     case QUEUE_STATUS_TYPE.unregistered:
       return <UnregisteredState />;

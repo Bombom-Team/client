@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useParams } from '@tanstack/react-router';
 import { queries } from '@/apis/queries';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import DailyGuideCard from '@/pages/challenge/daily/components/DailyGuideCard';
 import DailyGuideComment from '@/pages/challenge/daily/components/DailyGuideComment';
 import DailyGuideCommentsModal from '@/pages/challenge/daily/components/DailyGuideCommentsModal';
@@ -29,6 +30,11 @@ function ChallengeDaily() {
 
   const { data: dailyGuide } = useQuery(queries.todayDailyGuide(challengeId));
 
+  useTrackedView(
+    'challenge_daily_viewed',
+    { challenge_id: Number(challengeId) },
+    !!dailyGuide,
+  );
   if (!dailyGuide) {
     return null;
   }

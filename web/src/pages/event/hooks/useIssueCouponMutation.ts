@@ -5,6 +5,7 @@ import { t } from 'i18next';
 import { QUEUE_STATUS_TYPE } from '../constants/constants';
 import { postIssueCoupon } from '@/apis/event/event.api';
 import { eventQueries } from '@/apis/event/event.query';
+import { trackAction } from '@/libs/posthog/actions';
 import type { CouponName } from '@/apis/event/event.api';
 
 interface UseIssueCouponMutationParams {
@@ -17,6 +18,7 @@ export const useIssueCouponMutation = ({
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: trackAction('event_coupon_issued', {}),
     mutationFn: () => postIssueCoupon(couponName),
     onSuccess: () => {
       queryClient.invalidateQueries({

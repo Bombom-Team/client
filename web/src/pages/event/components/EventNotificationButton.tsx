@@ -10,6 +10,7 @@ import useEventNotification from '../hooks/useEventNotification';
 import { formatEventDateTime } from '../utils/date';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import QRCodeModal from '@/pages/recommend/components/QRCodeModal/QRCodeModal';
 import { downloadApp } from '@/utils/downloadApp';
 import type { Device } from '@bombom/shared/ui-web';
@@ -47,6 +48,7 @@ const EventNotificationButton = () => {
   };
 
   const handleNotificationButtonClick = () => {
+    trackPostHogEvent('event_notification_clicked', {});
     if (isAppEnvironment) {
       enableNotificationInApp();
     } else {

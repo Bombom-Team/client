@@ -16,6 +16,7 @@ const AppInstallPromptModal = () => {
 
   return (
     <Modal
+      trackingName="app_install"
       modalRef={modalRef}
       isOpen={isShowModal}
       closeModal={handleCloseModal}

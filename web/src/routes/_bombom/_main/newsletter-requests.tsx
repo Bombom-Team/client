@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import LoginSheet from '@/pages/newsletter-request/components/LoginSheet';
 import NewsletterRequestItem from '@/pages/newsletter-request/components/NewsletterRequestItem';
 import useToggleNewsletterRequestLikeMutation from '@/pages/newsletter-request/hooks/useToggleNewsletterRequestLikeMutation';
@@ -72,12 +74,19 @@ function NewsletterRequestBoardPage() {
     !isVisibleError &&
     visibleRequests.length === 0;
 
+  useTrackedView(
+    'newsletter_requests_viewed',
+    { step: tab, count: visibleRequests.length },
+    !needsLoginForMine && !isVisibleLoading && !isVisibleError,
+  );
   const handleRetry = () => {
     if (isMineTab) void refetchMyRequests();
     else void refetchRequests();
   };
 
   const handleTabChange = (nextTab: BoardTab) => {
+    if (nextTab !== tab)
+      trackPostHogEvent('request_tab_changed', { step: nextTab });
     navigate({
       to: BOARD_PATH,
       search: nextTab === 'mine' ? { tab: 'mine' } : {},

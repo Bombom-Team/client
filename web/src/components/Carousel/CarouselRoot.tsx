@@ -70,7 +70,7 @@ const CarouselRoot = ({
     slideIndex,
     onNext: () => {
       startTransition();
-      goNext();
+      goNext(true);
     },
   });
 

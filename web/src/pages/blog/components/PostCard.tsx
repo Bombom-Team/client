@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { trackCardClick } from '@/libs/posthog/exposure';
 import { formatDate } from '@/utils/date';
 import { createSlug } from '@/utils/url';
 import type { PostListItem } from '@/pages/blog/types/post';
@@ -19,6 +20,12 @@ const PostCard = ({ post }: PostCardProps) => {
 
   return (
     <Container
+      onClick={() =>
+        trackCardClick('blog_post_clicked', {
+          post_id: post.postId,
+          section: 'list',
+        })
+      }
       to={`/blog/post/${post.postId}/${slug}`}
       aria-label={t('blog.postLabel', { title: post.title })}
     >

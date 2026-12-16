@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import ProgressBar from '@/components/ProgressBar/ProgressBar';
 import useScrollProgress from '@/hooks/useScrollProgress';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import FloatingPostPanel from '@/pages/blog/components/PostDetail/FloatingPostPanel';
 import PostDetail from '@/pages/blog/components/PostDetail/PostDetail';
 import PostDetailSkeleton from '@/pages/blog/components/PostDetail/PostDetailSkeleton';
@@ -88,6 +89,11 @@ export const Route = createFileRoute('/blog/post/$postId/$title')({
 const PostDetailContent = () => {
   const { t } = useTranslation();
   const { post } = Route.useLoaderData();
+  useTrackedView(
+    'blog_post_viewed',
+    { post_id: Number(Route.useParams().postId) },
+    !!post,
+  );
   const navigate = useRouter().navigate;
   const device = useDevice();
   const { progressPercentage } = useScrollProgress();

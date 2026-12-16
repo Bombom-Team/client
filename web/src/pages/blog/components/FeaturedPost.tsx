@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { trackCardClick } from '@/libs/posthog/exposure';
 import { createSlug } from '@/utils/url';
 import type { PostListItem } from '@/pages/blog/types/post';
 import type { Device } from '@bombom/shared/ui-web';
@@ -18,6 +19,12 @@ const FeaturedPost = ({ post }: FeaturedPostProps) => {
 
   return (
     <Container
+      onClick={() =>
+        trackCardClick('blog_post_clicked', {
+          post_id: post.postId,
+          section: 'hero',
+        })
+      }
       to={`/blog/post/${post.postId}/${slug}`}
       aria-label={t('blog.featuredLabel', { title: post.title })}
       device={device}

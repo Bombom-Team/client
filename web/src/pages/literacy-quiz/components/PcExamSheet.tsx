@@ -11,6 +11,7 @@ import { useExamKeyboard } from '../hooks/useExamKeyboard';
 import { useExamProtection } from '../hooks/useExamProtection';
 import { useExamTimer } from '../hooks/useExamTimer';
 import { formatRemaining, getTimerState } from '../utils/formatTime';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { LeaveReason, TimerState } from '../types/literacyQuiz';
 
 interface PcExamSheetProps {
@@ -82,10 +83,14 @@ const PcExamSheet = ({
 
   const moveToQuestion = useCallback(
     (questionIndex: number) => {
+      if (questionIndex !== currentIndex)
+        trackPostHogEvent('literacy_question_changed', {
+          question: questionIndex + 1,
+        });
       setCurrentIndex(questionIndex);
       scrollToQuestion(questionIndex);
     },
-    [scrollToQuestion],
+    [currentIndex, scrollToQuestion],
   );
 
   useExamKeyboard({
@@ -97,6 +102,10 @@ const PcExamSheet = ({
   });
 
   const handlePaperPick = (questionIndex: number, choice: number) => {
+    if (questionIndex !== currentIndex)
+      trackPostHogEvent('literacy_question_changed', {
+        question: questionIndex + 1,
+      });
     setCurrentIndex(questionIndex);
     onPick(questionIndex, choice);
   };

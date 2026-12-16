@@ -1,5 +1,6 @@
 import { useCallback, useRef } from 'react';
 import { trackRetentionEvent } from '@/libs/googleAnalytics/retentionEvents';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 interface UseChallengeActivityStartTrackingParams {
   challengeId: number;
@@ -22,6 +23,9 @@ export const useChallengeActivityStartTracking = ({
         return;
       }
 
+      trackPostHogEvent('challenge_activity_started', {
+        challenge_id: challengeId,
+      });
       trackRetentionEvent('challenge_activity_started', {
         challenge_id: String(challengeId),
       });

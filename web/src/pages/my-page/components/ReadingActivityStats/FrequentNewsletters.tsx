@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import ActivityBlock from './ActivityBlock';
 import { FREQUENT_NEWSLETTER_LIMIT } from '../../constants/readingActivity';
+import { observeExposure } from '@/libs/posthog/exposure';
 import type { ViewMonth } from '../../types/viewMonth';
 
 interface FrequentNewslettersProps {
@@ -28,7 +29,23 @@ const FrequentNewsletters = ({ viewMonth }: FrequentNewslettersProps) => {
 
   return (
     <ActivityBlock title={t('my.activity.frequent.title')}>
-      <Container>
+      <Container
+        ref={
+          dashboard
+            ? observeExposure('reading_stat_viewed', {
+                stat: 'frequent_newsletters',
+                ...viewMonth,
+                data_state: !newsletters.length ? 'empty' : 'ready',
+              })
+            : isFailed
+              ? observeExposure('screen_state_viewed', {
+                  ...viewMonth,
+                  state: 'error',
+                  stat: 'frequent_newsletters',
+                })
+              : undefined
+        }
+      >
         {isFailed && (
           <EmptyMessage>{t('my.activity.frequent.failed')}</EmptyMessage>
         )}

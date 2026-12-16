@@ -10,6 +10,9 @@ import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
 import { useUnsubscribe } from '../../hooks/useUnsubscribe';
 import { queries } from '@/apis/queries';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
 import type { Device } from '@bombom/shared/ui-web';
 import InfoIcon from '#/assets/svg/info-circle.svg';
@@ -30,7 +33,7 @@ const SubscribedNewslettersSection = ({
   );
 
   const language = useLocale();
-  const { data: newsletters = [] } = useQuery({
+  const { data: newsletters = [], isSuccess: loaded } = useQuery({
     ...queries.mySubscriptions.list({ language }),
     refetchInterval: () => {
       if (countRef.current >= 60) return false;
@@ -39,16 +42,31 @@ const SubscribedNewslettersSection = ({
     },
   });
 
-  const { selectNewsletter, confirmUnsubscribe } = useUnsubscribe();
+  const { selectedSubscriptionId, selectNewsletter, confirmUnsubscribe } =
+    useUnsubscribe();
   const { modalRef, openModal, closeModal, isOpen } = useModal({
     onClose: () => {
       selectNewsletter(null);
     },
   });
 
-  const handleUnsubscribeRequest = (newsletterId: number) => {
+  useTrackedView(
+    'subscription_list_viewed',
+    { count: newsletters.length },
+    loaded,
+  );
+
+  const getNewsletterId = (subscriptionId: number | null) =>
+    newsletters.find(
+      (newsletter) => newsletter.subscriptionId === subscriptionId,
+    )?.newsletterId;
+
+  const handleUnsubscribeRequest = (subscriptionId: number) => {
+    trackPostHogEvent('newsletter_unsubscribe_started', {
+      newsletter_id: getNewsletterId(subscriptionId),
+    });
     setActionType('UNSUBSCRIBE');
-    selectNewsletter(newsletterId);
+    selectNewsletter(subscriptionId);
     openModal();
   };
 
@@ -59,13 +77,20 @@ const SubscribedNewslettersSection = ({
   };
 
   const confirmUnsubscribeNewsletter = () => {
-    confirmUnsubscribe();
+    confirmUnsubscribe({
+      newsletterId: getNewsletterId(selectedSubscriptionId),
+      isRemoval: actionType === 'REMOVE',
+    });
     closeModal();
   };
 
   return (
     <>
-      <Container>
+      <Container
+        ref={observeExposure('my_page_section_viewed', {
+          section: 'subscriptions',
+        })}
+      >
         <NoticeBox as="aside" aria-label={t('my.subscriptions.noticeLabel')}>
           <NoticeIcon aria-hidden="true" />
           <NoticeText>{t('my.subscriptions.notice')}</NoticeText>
@@ -95,6 +120,7 @@ const SubscribedNewslettersSection = ({
       </Container>
       {createPortal(
         <Modal
+          trackingName="unsubscribe"
           modalRef={modalRef}
           closeModal={closeModal}
           isOpen={isOpen}

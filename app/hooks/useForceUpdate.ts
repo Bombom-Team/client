@@ -4,6 +4,7 @@ import Constants from 'expo-constants';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Platform } from 'react-native';
+import { trackNative } from '@/libs/posthog';
 
 import { getMessages } from '@/libs/i18n/messages';
 
@@ -70,6 +71,7 @@ export const useForceUpdate = () => {
     const url = Platform.OS === 'ios' ? APP_STORE_LINK : PLAY_STORE_LINK;
 
     try {
+      trackNative('update_store_clicked');
       await Linking.openURL(url);
     } catch (error) {
       console.error('스토어 열기 실패:', error);
@@ -92,6 +94,7 @@ export const useForceUpdate = () => {
       setIsVersionCheckCompleted(true);
 
       if (required) {
+        trackNative('force_update_viewed');
         SplashScreen.hide();
       }
     };

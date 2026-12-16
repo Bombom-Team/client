@@ -2,6 +2,8 @@ import { useScrollVisible, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { Device } from '@bombom/shared/ui-web';
 import careet from '#/assets/avif/careet.avif';
 import dailybyte from '#/assets/avif/dailybyte.avif';
@@ -58,7 +60,9 @@ const LandingPopularNewsletters = () => {
 
   return (
     <Container ref={visibleRef} device={device}>
-      <TitleWrapper>
+      <TitleWrapper
+        ref={observeExposure('landing_section_viewed', { section: 'popular' })}
+      >
         <Title>{t('landing.popular.title')}</Title>
         <Subtitle device={device}>{t('landing.popular.description')}</Subtitle>
       </TitleWrapper>
@@ -71,6 +75,10 @@ const LandingPopularNewsletters = () => {
 
           return (
             <NewsletterCard
+              ref={observeExposure('newsletter_impression', {
+                section: 'landing',
+                position: index + 1,
+              })}
               key={newsletter.imageSource}
               isVisible={isVisible}
               device={device}
@@ -98,7 +106,13 @@ const LandingPopularNewsletters = () => {
           );
         })}
       </NewslettersGrid>
-      <RecommendPageLink to="/" device={device}>
+      <RecommendPageLink
+        onClick={() => {
+          trackPostHogEvent('landing_cta_clicked', { section: 'popular' });
+        }}
+        to="/"
+        device={device}
+      >
         {t('landing.popular.viewAll')}
       </RecommendPageLink>
     </Container>

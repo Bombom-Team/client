@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { openExternalLink } from '@/utils/externalLink';
 import type { SubscribedNewsletterResponse } from '@/apis/members/members.api';
 
@@ -22,6 +23,9 @@ const MySubscriptionCard = ({
 
   const handleExternalLinkClick = () => {
     if (newsletter.unsubscribeUrl) {
+      trackPostHogEvent('unsubscribe_external_clicked', {
+        newsletter_id: newsletter.newsletterId,
+      });
       openExternalLink(newsletter.unsubscribeUrl);
       setIsUrlVisited(true);
     }

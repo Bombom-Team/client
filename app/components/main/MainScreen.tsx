@@ -24,6 +24,7 @@ import { getLocales } from 'expo-localization';
 import { ENV } from '@/constants/env';
 import { isAppLocale, setAppLocale } from '@/libs/i18n/appLocale';
 import { getMessages } from '@/libs/i18n/messages';
+import { syncPostHogMember, trackNative } from '@/libs/posthog';
 import { WEBVIEW_USER_AGENT } from '@/constants/webview';
 import { goToSystemPermission, updateMemberId } from '@/utils/notification';
 import useNotification from '@/hooks/useNotification';
@@ -49,7 +50,11 @@ const IOS_SUPPRESSED_MENU_ITEMS: SuppressMenuItem[] = [
   'share',
 ];
 
-const saveImageToGallery = async (base64: string, fileName: string) => {
+const saveImageToGallery = async (
+  base64: string,
+  fileName: string,
+  imageKind?: 'certificate' | 'coupon',
+) => {
   const { saveImage } = getMessages();
   try {
     const { status } = await MediaLibrary.requestPermissionsAsync(true, [
@@ -73,6 +78,8 @@ const saveImageToGallery = async (base64: string, fileName: string) => {
     file.write(base64Data, { encoding: 'base64' });
 
     await MediaLibrary.saveToLibraryAsync(file.uri);
+    if (imageKind === 'certificate') trackNative('certificate_saved');
+    if (imageKind === 'coupon') trackNative('coupon_saved');
     Alert.alert(saveImage.savedTitle, saveImage.savedMessage);
   } catch (error) {
     console.error('이미지 저장 실패:', error);
@@ -165,6 +172,7 @@ export const MainScreen = () => {
             } catch {
               console.log('외부 브라우저 열기: URL 형식 확인 필요');
             }
+            trackNative('external_browser_requested');
             WebBrowser.openBrowserAsync(message.payload.url, {
               // iPad에서 POPOVER는 화면 하단의 작은 창으로 열려 페이지가 보이지 않는다.
               presentationStyle:
@@ -177,6 +185,12 @@ export const MainScreen = () => {
         case 'REQUEST_DEVICE_UUID':
           console.log('디바이스 정보 요청');
           sendDeviceInfoToWeb();
+          break;
+
+        case 'SYNC_POSTHOG_MEMBER':
+          if (new URL(event.nativeEvent.url).origin === new URL(ENV.webUrl).origin) {
+            syncPostHogMember(message.payload.memberId);
+          }
           break;
 
         case 'REGISTER_FCM_TOKEN':
@@ -208,6 +222,7 @@ export const MainScreen = () => {
           saveImageToGallery(
             message.payload.imageFileBase64,
             message.payload.fileName,
+            message.payload.imageKind,
           );
           break;
 

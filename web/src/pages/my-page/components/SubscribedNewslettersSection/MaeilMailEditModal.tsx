@@ -2,6 +2,7 @@ import { Text, Button, Checkbox } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { Track } from '../../types/subscribeNewsletters';
 
 const TRACKS: Track[] = ['FE', 'BE'];
@@ -23,6 +24,10 @@ const MaeilMailEditModal = ({
   const [selectedTracks, setSelectedTracks] = useState(initialTracks);
 
   const handleToggleTrack = (track: Track) => {
+    trackPostHogEvent('maeil_mail_track_changed', {
+      step: track,
+      enabled: !selectedTracks.includes(track),
+    });
     setSelectedTracks((prev) =>
       prev.includes(track) ? prev.filter((t) => t !== track) : [...prev, track],
     );

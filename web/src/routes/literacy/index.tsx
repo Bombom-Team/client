@@ -7,6 +7,8 @@ import { queries } from '@/apis/queries';
 import { useIsLiteracyQuizAvailable } from '@/hooks/useIsLiteracyQuizAvailable';
 import { classifyByUA } from '@/libs/googleAnalytics/useReferrerTracking';
 import { useIsAccountLocaleApplied } from '@/libs/i18n/useIsAccountLocaleApplied';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import ExamSheet from '@/pages/literacy-quiz/components/ExamSheet';
 import LiteracyScreen from '@/pages/literacy-quiz/components/LiteracyScreen';
 import PcExamSheet from '@/pages/literacy-quiz/components/PcExamSheet';
@@ -197,6 +199,7 @@ function LiteracyPage() {
         setLeaveCount(0);
         setIsAnswerLocked(false);
         setPhase('exam');
+        trackPostHogEvent('literacy_quiz_started', {});
         trackLiteracyEvent('literacy_quiz_start', {
           attemptCode: createdAttempt.attemptCode,
           platform,
@@ -219,6 +222,7 @@ function LiteracyPage() {
         setResult(submission);
         setIsStoryAtLast(false);
         setPhase('result');
+        trackPostHogEvent('literacy_quiz_completed', {});
         trackLiteracyEvent('literacy_quiz_submit', {
           attemptCode,
           platform,
@@ -244,6 +248,7 @@ function LiteracyPage() {
     });
   }, [invitedByCode, phase, platform]);
 
+  useTrackedView('literacy_result_viewed', {}, phase === 'result' && !!result);
   const handleStart = () => {
     clearLastResult();
     startAttempt({
@@ -257,6 +262,10 @@ function LiteracyPage() {
   const handlePick = useCallback(
     (questionIndex: number, choice: number) => {
       if (isAnswerLocked) return;
+      trackPostHogEvent('literacy_answer_selected', {
+        question: questionIndex + 1,
+        is_first: !picks[questionIndex]?.length,
+      });
       const question = LITERACY_QUESTIONS[questionIndex];
       setPicks((current) =>
         current.map((picked, index) => {
@@ -271,13 +280,14 @@ function LiteracyPage() {
         }),
       );
     },
-    [isAnswerLocked],
+    [isAnswerLocked, picks],
   );
 
   const handleLeave = useCallback(
     (reason: LeaveReason) => {
       leaveCountRef.current += 1;
       setLeaveCount(leaveCountRef.current);
+      trackPostHogEvent('literacy_quiz_paused', {});
       trackLiteracyEvent('literacy_quiz_leave_screen', {
         attemptCode,
         platform,
@@ -288,6 +298,10 @@ function LiteracyPage() {
   );
 
   const handleSubmit = () => {
+    if (isAnswerLocked)
+      trackPostHogEvent('action_retried', {
+        action: 'literacy_quiz_completed',
+      });
     submitMetaRef.current = {
       unansweredCount: picks.filter((picked) => picked.length === 0).length,
       leaveCount: leaveCountRef.current,
@@ -299,12 +313,14 @@ function LiteracyPage() {
   const isSubmitRetry = isAnswerLocked && !isSubmitting;
 
   const handleReviewOpen = () => {
+    trackPostHogEvent('literacy_review_opened', {});
     trackLiteracyEvent('literacy_quiz_review_open', { attemptCode, platform });
     setPhase('review');
   };
 
   // 결과 화면의 ×: 저장된 결과를 지우고 표지로 돌아가 다시 풀 수 있게 한다(다시 푼 기록은 순위 제외).
   const handleRestart = () => {
+    trackPostHogEvent('literacy_restart_clicked', {});
     trackLiteracyEvent('literacy_quiz_restart_click', {
       attemptCode,
       platform,

@@ -7,6 +7,7 @@ import SettingList, { NOTIFICATION_SETTINGS } from './SettingList';
 import useCategoryNotificationMutation from '../../hooks/useCategoryNotificationMutation';
 import { queries } from '@/apis/queries';
 import { useAuth } from '@/contexts/AuthContext';
+import { observeExposure } from '@/libs/posthog/exposure';
 import { useWebViewNotificationPermission } from '@/libs/webview/useWebViewNotificationPermission';
 import type { Category } from '../../types/notification';
 import InfoIcon from '#/assets/svg/info-circle.svg';
@@ -45,7 +46,11 @@ const NotificationSettingsSection = () => {
   };
 
   return (
-    <Container>
+    <Container
+      ref={observeExposure('my_page_section_viewed', {
+        section: 'notifications',
+      })}
+    >
       {hasPermission === false && (
         <GoToDeviceSettingSection onClick={openSystemSettings}>
           <InfoText>

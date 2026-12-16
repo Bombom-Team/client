@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { Highlight } from '../types/highlight';
 import type { RefObject } from 'react';
 
@@ -70,6 +71,10 @@ export const useHighlightNavigation = ({
       );
       if (marks?.[0]) {
         marks[0].scrollIntoView({ block: 'center', behavior: 'instant' });
+        trackPostHogEvent('memo_target_viewed', {
+          article_id: articleId,
+          highlight_id: highlightId,
+        });
         marks.forEach((mark) =>
           mark.animate(
             [
@@ -80,6 +85,11 @@ export const useHighlightNavigation = ({
           ),
         );
       } else if (isHighlightQuerySettled) {
+        trackPostHogEvent('action_failed', {
+          action: 'memo_target_viewed',
+          highlight_id: highlightId,
+          error_type: 'unavailable',
+        });
         restoreSavedPosition();
       } else {
         return;

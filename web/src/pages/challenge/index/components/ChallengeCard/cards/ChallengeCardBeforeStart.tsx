@@ -9,6 +9,8 @@ import { Applicant, CardDetailButton, DDay, Tag, Title } from '../CardElements';
 import CardFooter from '../CardFooter';
 import CardHeader from '../CardHeader';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackCardClick } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import useChallengeApplyMutation from '@/pages/challenge/index/hooks/useChallengeApplyMutation';
 import useChallengeCancelMutation from '@/pages/challenge/index/hooks/useChallengeCancelMutation';
 import { getDatesDiff } from '@/utils/date';
@@ -50,6 +52,11 @@ const ChallengeCardBeforeStart = (props: ChallengeCardProps) => {
         'https://maroon-geranium-880.notion.site/1-2fb03dcf20568089a20ad05cd3de78fe?pvs=74',
       );
     } else {
+      trackCardClick('challenge_card_clicked', {
+        challenge_id: id,
+        position: props.position,
+        section: 'challenge',
+      });
       navigate({
         to: '/challenge/$challengeId/landing',
         params: { challengeId: id.toString() },
@@ -58,6 +65,10 @@ const ChallengeCardBeforeStart = (props: ChallengeCardProps) => {
   };
 
   const handleApplyClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    trackPostHogEvent('challenge_apply_clicked', {
+      challenge_id: id,
+      section: 'card',
+    });
     event.stopPropagation();
     openModal();
 
@@ -81,7 +92,7 @@ const ChallengeCardBeforeStart = (props: ChallengeCardProps) => {
 
   return (
     <>
-      <CardContainer onClick={handleCardClick}>
+      <CardContainer challenge={props} onClick={handleCardClick}>
         <CardHeader>
           <Flex gap={8} align="center">
             <Tag>{generation}기</Tag>
@@ -107,6 +118,7 @@ const ChallengeCardBeforeStart = (props: ChallengeCardProps) => {
       </CardContainer>
 
       <Modal
+        trackingName="challenge_apply"
         modalRef={modalRef}
         isOpen={isOpen}
         closeModal={closeModal}

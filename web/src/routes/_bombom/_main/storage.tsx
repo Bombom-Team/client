@@ -9,6 +9,8 @@ import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import AnnounceBar from '@/components/AnnounceBar/AnnounceBar';
 import RequireLogin from '@/hocs/RequireLogin';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import MobileStorageContent from '@/pages/storage/components/MobileStorageContent/MobileStorageContent';
 import NewsLetterFilter from '@/pages/storage/components/NewsletterFilter/NewsletterFilter';
 import NewsletterFilterSkeleton from '@/pages/storage/components/NewsletterFilter/NewsletterFilterSkeleton';
@@ -104,7 +106,11 @@ function Storage() {
     (newsletterFilters?.totalCount ?? 0) >= MIN_WARNING_LIMIT;
   const { mutate: postWarningVisible } = useWarningVisibleMutation();
 
+  useTrackedView('storage_warning_viewed', {}, !!isWarningVisible);
   const handleCloseWarning = () => {
+    trackPostHogEvent('storage_warning_dismissed', {
+      enabled: warningChecked || !isPC,
+    });
     if (warningChecked || !isPC) {
       postWarningVisible({
         isVisible: false,
@@ -114,10 +120,12 @@ function Storage() {
   };
 
   const enableEditMode = () => {
+    trackPostHogEvent('storage_edit_mode_changed', { enabled: true });
     setEditMode(true);
   };
 
   const disableEditMode = () => {
+    trackPostHogEvent('storage_edit_mode_changed', { enabled: false });
     setEditMode(false);
   };
 

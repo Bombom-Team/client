@@ -4,6 +4,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import PreviousArticleListItem from './PreviousArticleListItem';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { openExternalLink } from '@/utils/externalLink';
 import type { GetPreviousArticlesResponse } from '@/apis/previousArticles/previousArticles.api';
 import sadBom from '#/assets/avif/sad-bom.avif';
@@ -29,6 +30,7 @@ const PreviousArticles = ({
   const navigate = useNavigate();
 
   const handlePreviousButtonClick = () => {
+    trackPostHogEvent('newsletter_archive_clicked', {});
     if (!previousNewsletterUrl) return;
     trackEvent({
       category: 'Newsletter',

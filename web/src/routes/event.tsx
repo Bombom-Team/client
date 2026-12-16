@@ -91,6 +91,7 @@ function EventPage() {
       <EventShareGuide />
       <EventFooter />
       <Modal
+        trackingName="event_queue"
         modalRef={modalRef}
         closeModal={eventErrorStatus ? closeNoticeModal : closeModal}
         isOpen={isOpen}

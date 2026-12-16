@@ -1,5 +1,6 @@
 import { Button, Modal, useDevice, Checkbox } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import { useChallengeGuideModal } from '@/pages/challenge/index/hooks/useChallengeGuideModal';
 
 interface ChallengeGuideModalProps {
@@ -20,8 +21,14 @@ const ChallengeGuideModal = ({ challengeId }: ChallengeGuideModalProps) => {
     handleToggleAgreement,
   } = useChallengeGuideModal({ challengeId });
 
+  useTrackedView(
+    'challenge_start_prompt_viewed',
+    { challenge_id: challengeId },
+    isOpen,
+  );
   return (
     <Modal
+      trackingName="challenge_guide"
       modalRef={modalRef}
       isOpen={isOpen}
       closeModal={closeModal}

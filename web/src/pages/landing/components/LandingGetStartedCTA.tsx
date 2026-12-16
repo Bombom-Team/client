@@ -2,6 +2,7 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { Device } from '@bombom/shared/ui-web';
 
 const LandingGetStartedCTA = () => {
@@ -13,7 +14,13 @@ const LandingGetStartedCTA = () => {
       <ContentWrapper device={device}>
         <Title device={device}>{t('landing.cta.title')}</Title>
         <Description>{t('landing.cta.description')}</Description>
-        <GetStartedLink to="/" device={device}>
+        <GetStartedLink
+          onClick={() => {
+            trackPostHogEvent('landing_cta_clicked', { section: 'hero' });
+          }}
+          to="/"
+          device={device}
+        >
           {t('landing.cta.start')}
         </GetStartedLink>
       </ContentWrapper>

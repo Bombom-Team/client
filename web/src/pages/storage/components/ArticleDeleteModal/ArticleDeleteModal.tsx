@@ -23,6 +23,7 @@ const ArticleDeleteModal = ({
 
   return (
     <Modal
+      trackingName="article_delete"
       modalRef={modalRef}
       isOpen={isOpen}
       closeModal={closeModal}

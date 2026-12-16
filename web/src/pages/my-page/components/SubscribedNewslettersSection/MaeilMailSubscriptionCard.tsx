@@ -8,6 +8,7 @@ import { useUnsubscribeMaeilMailSubscriptionMutations } from '../../hooks/useUns
 import { useUpdateMaeilMailSubscriptionMutations } from '../../hooks/useUpdateMaeilMailSubscriptionMutations';
 import { queries } from '@/apis/queries';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { Track } from '../../types/subscribeNewsletters';
 import type { SubscribedNewsletterResponse } from '@/apis/members/members.api';
 
@@ -64,7 +65,13 @@ const MaeilMailSubscriptionCard = ({
           </NewsletterInfo>
         </NewsletterContent>
         <ActionWrapper>
-          <ActionButton variant="outlined" onClick={openEditModal}>
+          <ActionButton
+            variant="outlined"
+            onClick={() => {
+              trackPostHogEvent('maeil_mail_setting_opened', {});
+              openEditModal();
+            }}
+          >
             {t('my.maeilMail.edit')}
           </ActionButton>
           <ActionButton
@@ -78,6 +85,7 @@ const MaeilMailSubscriptionCard = ({
       </Container>
 
       <Modal
+        trackingName="maeil_mail_setting"
         modalRef={editModalRef}
         closeModal={closeEditModal}
         isOpen={isEditOpen}
@@ -92,6 +100,7 @@ const MaeilMailSubscriptionCard = ({
       </Modal>
 
       <Modal
+        trackingName="unsubscribe"
         modalRef={cancelModalRef}
         closeModal={closeCancelModal}
         isOpen={isCancelOpen}

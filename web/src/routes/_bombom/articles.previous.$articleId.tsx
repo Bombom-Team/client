@@ -9,6 +9,8 @@ import { queries } from '@/apis/queries';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import { processContent } from '@/pages/detail/components/ArticleContent/ArticleContent.utils';
 import ArticleFontSizeControl from '@/pages/detail/components/ArticleFontSizeControl/ArticleFontSizeControl';
 import ArticleHeader from '@/pages/detail/components/ArticleHeader/ArticleHeader';
@@ -50,6 +52,12 @@ function RouteComponent() {
   const { percentage, selectFontSize } = useArticleFontSize();
   const { userProfile, isLoggedIn } = useAuth();
   const { article } = Route.useLoaderData();
+  const { articleId } = Route.useParams();
+  useTrackedView(
+    'newsletter_preview_opened',
+    { article_id: Number(articleId) },
+    !!article,
+  );
   const { subscribeUrl } = useRouterState({
     select: (routerState) => ({
       subscribeUrl: routerState.location.state.subscribeUrl,
@@ -69,6 +77,10 @@ function RouteComponent() {
   );
 
   const handleSubscribeClick = () => {
+    trackPostHogEvent('newsletter_subscribe_clicked', {
+      article_id: Number(articleId),
+      content_type: 'preview',
+    });
     trackEvent({
       category: 'Newsletter',
       action: '구독하기 버튼 클릭',

@@ -10,6 +10,7 @@ import { getMessages } from '@/libs/i18n/messages';
 import { getDeviceUUID } from '@/utils/device';
 import { startActivityAsync, ActivityAction } from 'expo-intent-launcher';
 import { applicationId, nativeApplicationVersion } from 'expo-application';
+import { trackNative } from '@/libs/posthog';
 import type { RNToWebMessage } from '@bombom/shared';
 
 // 안드로이드 알림 채널 생성
@@ -22,28 +23,65 @@ export const createAndroidChannel = async () => {
   }
 };
 
+const isPermissionUndetermined = async () => {
+  try {
+    const { status } = await Notifications.getPermissionsAsync();
+    return status === 'undetermined';
+  } catch {
+    return false;
+  }
+};
+
+// 권한 창이 닫힌 뒤 앱 활성화 알림이 늦게 오는 경우까지 같은 요청으로 본다.
+const PERMISSION_REQUEST_SETTLE_MS = 3000;
+let isRequestingPermission = false;
+let permissionRequestEndedAt = 0;
+
+export const isPermissionRequestInProgress = () =>
+  isRequestingPermission ||
+  Date.now() - permissionRequestEndedAt < PERMISSION_REQUEST_SETTLE_MS;
+
 // 사용자 알림 권한 요청
 export const requestNotificationPermission = async () => {
+  isRequestingPermission = true;
   try {
+    // 이미 응답한 사용자에게는 시스템 창이 뜨지 않으므로 첫 요청만 센다.
+    const isFirstRequest = await isPermissionUndetermined();
+    const reportResult = (enabled: boolean) => {
+      if (isFirstRequest) {
+        trackNative('notification_permission_result', {
+          trigger: 'request',
+          enabled,
+        });
+      }
+      return enabled;
+    };
+    if (isFirstRequest) {
+      trackNative('notification_permission_requested', { trigger: 'request' });
+    }
+
     if (Platform.OS === 'ios') {
       const auth = await messaging().requestPermission();
 
-      return (
+      return reportResult(
         auth === AuthorizationStatus.AUTHORIZED ||
-        auth === AuthorizationStatus.PROVISIONAL
+          auth === AuthorizationStatus.PROVISIONAL,
       );
     }
 
     if (Platform.OS === 'android') {
       const { status } = await Notifications.requestPermissionsAsync();
 
-      return status === 'granted';
+      return reportResult(status === 'granted');
     }
 
     return false;
   } catch (error) {
     console.error('권한 요청 실패:', error);
     return false;
+  } finally {
+    isRequestingPermission = false;
+    permissionRequestEndedAt = Date.now();
   }
 };
 
@@ -72,6 +110,7 @@ export const goToSystemPermission = async () => {
   try {
     if (Platform.OS === 'ios') {
       await Linking.openSettings();
+      trackNative('device_settings_opened');
     }
 
     if (Platform.OS === 'android') {
@@ -81,6 +120,7 @@ export const goToSystemPermission = async () => {
           app_package: applicationId,
         },
       });
+      trackNative('device_settings_opened');
     }
   } catch (error) {
     console.error('알림 권한 설정을 여는데 실패했습니다. :', error);
