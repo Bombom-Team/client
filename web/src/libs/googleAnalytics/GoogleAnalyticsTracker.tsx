@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackPendingSignUp } from '@/libs/googleAnalytics/retentionEvents';
 import usePageTracking from '@/libs/googleAnalytics/usePageTracking';
+import { posthog } from '@/libs/posthog/posthog';
 
 const GoogleAnalyticsTracker = () => {
   const { userProfile, isLoading } = useAuth();
@@ -15,6 +16,7 @@ const GoogleAnalyticsTracker = () => {
   useEffect(() => {
     if (isLoading || userId === undefined) return;
 
+    posthog.identify(String(userId));
     trackPendingSignUp();
   }, [isLoading, userId]);
 
