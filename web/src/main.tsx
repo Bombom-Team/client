@@ -41,7 +41,6 @@ if (isDevelopment) initGA(DEV_GOOGLE_ANALYTICS_ID);
 if (isProduction) initGA(GOOGLE_ANALYTICS_ID);
 
 initI18n();
-initPostHog();
 
 if (isWebView()) initAppFontScale();
 
@@ -117,6 +116,10 @@ const router = createRouter({
   defaultNotFoundComponent: NotFound,
   defaultErrorComponent: PageErrorFallback,
 });
+
+initPostHog(
+  (path) => router.getMatchedRoutes(path, undefined).foundRoute?.fullPath,
+);
 
 if (isProduction) {
   initSentry({ router });

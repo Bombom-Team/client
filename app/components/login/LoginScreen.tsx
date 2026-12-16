@@ -146,6 +146,7 @@ export const LoginScreen = ({
             <Divider />
 
             <LoginButton
+              ph-label="google-login"
               onPress={handleGoogleLogin}
               disabled={isLoggingIn}
               accessibilityRole="button"
@@ -157,6 +158,7 @@ export const LoginScreen = ({
 
             {Platform.OS === 'ios' && (
               <LoginButton
+                ph-label="apple-login"
                 onPress={handleAppleLogin}
                 disabled={isLoggingIn}
                 accessibilityRole="button"

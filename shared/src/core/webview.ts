@@ -51,6 +51,7 @@ export type WebToRNMessage =
       type: 'SHOW_NOTIFICATION_PERMISSION_SETTING';
     }
   | { type: 'REGISTER_FCM_TOKEN'; payload: { memberId: number } }
+  | { type: 'SYNC_POSTHOG_MEMBER'; payload: { memberId: number | null } }
   | { type: 'WEB_READY' }
   | {
       type: 'SAVE_IMAGE';

@@ -22,6 +22,7 @@ import * as MediaLibrary from 'expo-media-library';
 import { getLocales } from 'expo-localization';
 
 import { ENV } from '@/constants/env';
+import { syncPostHogMember } from '@/libs/posthog';
 import { WEBVIEW_USER_AGENT } from '@/constants/webview';
 import { goToSystemPermission, updateMemberId } from '@/utils/notification';
 import useNotification from '@/hooks/useNotification';
@@ -177,6 +178,12 @@ export const MainScreen = () => {
         case 'REQUEST_DEVICE_UUID':
           console.log('디바이스 정보 요청');
           sendDeviceInfoToWeb();
+          break;
+
+        case 'SYNC_POSTHOG_MEMBER':
+          if (new URL(event.nativeEvent.url).origin === new URL(ENV.webUrl).origin) {
+            void syncPostHogMember(message.payload.memberId);
+          }
           break;
 
         case 'REGISTER_FCM_TOKEN':

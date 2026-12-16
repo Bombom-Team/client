@@ -19,7 +19,7 @@ const ForceUpdateScreen = ({ onPressUpdate }: ForceUpdateScreenProps) => {
           <ForceUpdateDescription>
             새로운 기능과 안정성 개선이 포함된 최신 버전으로 업데이트해주세요.
           </ForceUpdateDescription>
-          <ForceUpdateButton onPress={onPressUpdate}>
+          <ForceUpdateButton ph-label="force-update" onPress={onPressUpdate}>
             <ForceUpdateButtonText>지금 업데이트</ForceUpdateButtonText>
           </ForceUpdateButton>
         </ForceUpdateCard>

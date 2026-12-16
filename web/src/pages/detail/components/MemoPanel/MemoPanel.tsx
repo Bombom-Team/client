@@ -78,7 +78,12 @@ const MemoPanel = ({
         </CloseButton>
       </Header>
 
-      <NotesList id={notesId} inert={!opened} aria-hidden={!opened}>
+      <NotesList
+        className="ph-no-capture"
+        id={notesId}
+        inert={!opened}
+        aria-hidden={!opened}
+      >
         {memos.length === 0 ? (
           <EmptyWrapper>
             <EmptyIconWrapper>

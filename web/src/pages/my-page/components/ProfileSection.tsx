@@ -10,7 +10,7 @@ import Divider from '@/components/Divider/Divider';
 import InputField from '@/components/InputField/InputField';
 import { useUserInfoValidation } from '@/hooks/useUserInfoValidation';
 import { accountLocaleStorage } from '@/libs/i18n/accountLocaleStorage';
-import { posthog } from '@/libs/posthog/posthog';
+import { syncPostHogMember } from '@/libs/posthog/syncPostHogMember';
 import type { Gender } from '@/pages/signup/components/SignupCard.types';
 import type { UserInfo } from '@/types/me';
 import type { ApiError } from '@bombom/shared/apis';
@@ -46,7 +46,7 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
     mutationFn: postWithdraw,
     onSuccess: () => {
       window.gtag?.('set', { user_id: null });
-      posthog.reset();
+      syncPostHogMember(null);
       // 로그아웃한 기기에는 계정 언어를 남기지 않는다
       accountLocaleStorage.remove();
       window.location.reload();
