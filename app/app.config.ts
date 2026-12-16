@@ -51,7 +51,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     slug: APP_CONFIG.slug,
     version,
     runtimeVersion: {
-      policy: 'fingerprint',
+      policy: 'appVersion',
     },
     updates: {
       url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
@@ -64,7 +64,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     newArchEnabled: true,
     ios: {
       supportsTablet: true,
-      googleServicesFile: './GoogleService-Info.plist',
+      googleServicesFile:
+        process.env.GOOGLE_SERVICE_INFO_PLIST ?? './GoogleService-Info.plist',
       infoPlist: {
         UIBackgroundModes: ['remote-notification'],
         NSExceptionDomains: {
@@ -90,7 +91,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       },
       edgeToEdgeEnabled: true,
       package: APP_CONFIG.bundleIdentifier,
-      googleServicesFile: './google-services.json',
+      googleServicesFile:
+        process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
       blockedPermissions: ['com.google.android.gms.permission.AD_ID'],
     },
     web: {
