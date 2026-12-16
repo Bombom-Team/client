@@ -17,6 +17,7 @@ import { useWebView } from '@/contexts/WebViewContext';
 import { getDeviceUUID } from '@/utils/device';
 import { putFCMToken } from '@/apis/notification';
 import { getMessages } from '@/libs/i18n/messages';
+import { useAppLocale } from '@/libs/i18n/appLocale';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -35,6 +36,7 @@ const useNotification = (
   onTokenRefreshed?: () => void,
 ) => {
   const { sendMessageToWeb } = useWebView();
+  const locale = useAppLocale();
   const isRegisteringRef = useRef(false);
   const isWebReadyRef = useRef(false);
   const pendingNotificationRef = useRef<NotificationRoutingPayload | null>(
@@ -267,7 +269,7 @@ const useNotification = (
 
   useEffect(() => {
     createAndroidChannel();
-  }, []);
+  }, [locale]);
 
   return {
     onNotification,

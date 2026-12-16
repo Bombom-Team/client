@@ -103,11 +103,27 @@ describe('useAccountLocale', () => {
     i18n.changeLanguage('ko');
 
     renderHook(() =>
-      useAccountLocale({ userProfile: undefined, isLoading: false }),
+      useAccountLocale({
+        userProfile: undefined,
+        isLoading: false,
+        isLoggedOut: true,
+      }),
     );
 
     expect(accountLocaleStorage.get()).toBeUndefined();
     expect(i18n.language).toBe('en');
+  });
+
+  it('프로필 조회가 실패해 로그인 여부를 알 수 없으면 계정 언어를 유지한다', () => {
+    accountLocaleStorage.set('ko');
+    i18n.changeLanguage('ko');
+
+    renderHook(() =>
+      useAccountLocale({ userProfile: undefined, isLoading: false }),
+    );
+
+    expect(accountLocaleStorage.get()).toBe('ko');
+    expect(i18n.language).toBe('ko');
   });
 
   it('로그인 여부를 확인하는 중이면 저장된 계정 언어를 지우지 않는다', () => {
