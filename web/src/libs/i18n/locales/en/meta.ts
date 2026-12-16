@@ -26,5 +26,6 @@ export const EN_META: Translation<typeof KO_META> = {
     newsletterRequests: 'BomBom | Newsletter requests',
     newsletterRequestNew: 'BomBom | Request a newsletter',
     blog: 'BomBom | Blog',
+    ranking: 'BomBom | Ranking',
   },
 };

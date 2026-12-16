@@ -14,6 +14,7 @@ import { useNewsletterHeroActions } from './hooks/useNewsletterHeroActions';
 import { queries } from '@/apis/queries';
 import Badge from '@/components/Badge/Badge';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { useLocale } from '@/libs/i18n/useLocale';
 import HomeIcon from '#/assets/svg/home.svg';
 import InfoIcon from '#/assets/svg/info-circle.svg';
@@ -26,6 +27,7 @@ const NewsletterDetailDesktop = ({
   newsletterId,
 }: NewsletterDetailDesktopProps) => {
   const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const language = useLocale();
   const { data: newsletterDetail } = useSuspenseQuery(
     queries.newsletterDetail({ id: newsletterId, language }),
@@ -75,7 +77,9 @@ const NewsletterDetailDesktop = ({
               </TitleWrapper>
 
               <NewsletterInfo>
-                <StyledBadge text={newsletterDetail.category} />
+                <StyledBadge
+                  text={getCategoryName(newsletterDetail.category)}
+                />
                 <IssueCycle>
                   {t('newsletterDetail.issueCycle', {
                     issueCycle: newsletterDetail.issueCycle,

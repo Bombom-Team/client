@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
 import { getRequestCount } from '../utils/newsletterRequestDisplay';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import type {
   NewsletterRequest,
   NewsletterRequestStatus,
@@ -21,6 +22,7 @@ const NewsletterRequestItem = ({
   isLikePending,
 }: NewsletterRequestItemProps) => {
   const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const canLike =
     request.status === 'RECEIVED' || request.status === 'REVIEWING';
   const showLikeButton = canLike && !request.mine;
@@ -39,7 +41,8 @@ const NewsletterRequestItem = ({
         <Meta>
           {t('newsletterRequest.item.meta', {
             category:
-              request.categoryName ?? t('newsletterRequest.item.collecting'),
+              (request.categoryName && getCategoryName(request.categoryName)) ??
+              t('newsletterRequest.item.collecting'),
             count: getRequestCount(request),
           })}
         </Meta>

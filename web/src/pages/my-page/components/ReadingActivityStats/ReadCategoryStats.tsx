@@ -8,6 +8,7 @@ import ActivityBlock from './ActivityBlock';
 import { getRoundedPercents } from '../../utils/roundedPercents';
 import { trackReadingActivityInteraction } from '../../utils/trackReadingActivity';
 import { queries } from '@/apis/queries';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { observeExposure } from '@/libs/posthog/exposure';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { ViewMonth } from '../../types/viewMonth';
@@ -30,6 +31,7 @@ const FADED_ALPHA = '40';
 
 const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
   const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -63,6 +65,7 @@ const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
 
     return {
       ...category,
+      name: getCategoryName(category.name),
       color,
       percent: percents[index] ?? 0,
       segment: `${isDimmed ? `${color}${FADED_ALPHA}` : color} ${start}% ${end}%`,

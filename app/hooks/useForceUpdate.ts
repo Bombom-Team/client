@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 import { Alert, Linking, Platform } from 'react-native';
 import { trackNative } from '@/libs/posthog';
 
+import { getMessages } from '@/libs/i18n/messages';
+
 const parseVersion = (input: string) => {
   return input
     .split('.')
@@ -73,7 +75,8 @@ export const useForceUpdate = () => {
       await Linking.openURL(url);
     } catch (error) {
       console.error('스토어 열기 실패:', error);
-      Alert.alert('오류', '스토어를 열 수 없습니다. 잠시 후 다시 시도해주세요.');
+      const { forceUpdate } = getMessages();
+      Alert.alert(forceUpdate.storeErrorTitle, forceUpdate.storeErrorMessage);
     }
   };
 

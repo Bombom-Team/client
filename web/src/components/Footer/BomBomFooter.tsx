@@ -17,7 +17,7 @@ const BomBomFooter = () => {
     <Container device={device}>
       <FooterWrapper device={device}>
         <Flex gap={8} direction="column">
-          <LogoText>봄봄</LogoText>
+          <LogoText>{t('header.footer.brand')}</LogoText>
           <Description>{t('header.footer.description')}</Description>
         </Flex>
 

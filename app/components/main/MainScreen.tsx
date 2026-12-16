@@ -22,6 +22,8 @@ import * as MediaLibrary from 'expo-media-library';
 import { getLocales } from 'expo-localization';
 
 import { ENV } from '@/constants/env';
+import { isAppLocale, setAppLocale } from '@/libs/i18n/appLocale';
+import { getMessages } from '@/libs/i18n/messages';
 import { syncPostHogMember, trackNative } from '@/libs/posthog';
 import { WEBVIEW_USER_AGENT } from '@/constants/webview';
 import { goToSystemPermission, updateMemberId } from '@/utils/notification';
@@ -53,15 +55,13 @@ const saveImageToGallery = async (
   fileName: string,
   imageKind?: 'certificate' | 'coupon',
 ) => {
+  const { saveImage } = getMessages();
   try {
     const { status } = await MediaLibrary.requestPermissionsAsync(true, [
       'photo',
     ]);
     if (status !== 'granted') {
-      Alert.alert(
-        '권한 필요',
-        '이미지를 저장하려면 갤러리 접근 권한이 필요합니다.',
-      );
+      Alert.alert(saveImage.permissionTitle, saveImage.permissionMessage);
       return;
     }
 
@@ -80,10 +80,10 @@ const saveImageToGallery = async (
     await MediaLibrary.saveToLibraryAsync(file.uri);
     if (imageKind === 'certificate') trackNative('certificate_saved');
     if (imageKind === 'coupon') trackNative('coupon_saved');
-    Alert.alert('저장 완료', '이미지가 갤러리에 저장되었습니다.');
+    Alert.alert(saveImage.savedTitle, saveImage.savedMessage);
   } catch (error) {
     console.error('이미지 저장 실패:', error);
-    Alert.alert('저장 실패', '이미지 저장 중 오류가 발생했습니다.');
+    Alert.alert(saveImage.failedTitle, saveImage.failedMessage);
   }
 };
 
@@ -210,6 +210,12 @@ export const MainScreen = () => {
 
         case 'SHOW_NOTIFICATION_PERMISSION_SETTING':
           goToSystemPermission();
+          break;
+
+        case 'LOCALE_CHANGED':
+          if (isAppLocale(message.payload.locale)) {
+            setAppLocale(message.payload.locale);
+          }
           break;
 
         case 'SAVE_IMAGE':

@@ -7,6 +7,7 @@ import RecommendItem from './RecommendItem';
 import { queries } from '@/apis/queries';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import { useAuth } from '@/contexts/AuthContext';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import { openSubscribeLink } from '@/pages/newsletter-detail/utils';
@@ -34,6 +35,7 @@ interface RecommendStepProps {
 
 const RecommendStep = ({ onFinish }: RecommendStepProps) => {
   const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const { userProfile } = useAuth();
   const { data, isPending, isError, refetch } = useQuery(
     queries.signupRecommendations(),
@@ -219,7 +221,7 @@ const RecommendStep = ({ onFinish }: RecommendStepProps) => {
             >
               {name === ALL_CATEGORY
                 ? t('signupSource.recommend.allCategory')
-                : name}
+                : getCategoryName(name)}
             </CategoryChip>
           ))}
         </ChipRow>
