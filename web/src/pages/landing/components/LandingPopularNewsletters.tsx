@@ -12,7 +12,7 @@ import nyt from '#/assets/avif/nyt.avif';
 
 const newsletters = [
   {
-    name: '뉴닉',
+    nameKey: 'newneek',
     category: 'trend',
     imageSource: newneek,
     descriptionKey: 'newneek',
@@ -24,19 +24,19 @@ const newsletters = [
     descriptionKey: 'dailybyte',
   },
   {
-    name: '캐릿',
+    nameKey: 'careet',
     category: 'trend',
     imageSource: careet,
     descriptionKey: 'careet',
   },
   {
-    name: '까탈로그',
+    nameKey: 'kkatalog',
     category: 'trend',
     imageSource: kkatalog,
     descriptionKey: 'kkatalog',
   },
   {
-    name: '긱뉴스',
+    nameKey: 'geeknews',
     category: 'tech',
     imageSource: geeknews,
     descriptionKey: 'geeknews',
@@ -63,31 +63,40 @@ const LandingPopularNewsletters = () => {
         <Subtitle device={device}>{t('landing.popular.description')}</Subtitle>
       </TitleWrapper>
       <NewslettersGrid device={device}>
-        {newsletters.map((newsletter, index) => (
-          <NewsletterCard
-            key={newsletter.name}
-            isVisible={isVisible}
-            device={device}
-            index={index}
-          >
-            <NewsletterInfoHeader>
-              <NewsletterThumbnail
-                src={newsletter.imageSource}
-                alt={newsletter.name}
-                device={device}
-              />
-              <NewsletterCategory>
-                {t(`landing.popular.categories.${newsletter.category}`)}
-              </NewsletterCategory>
-            </NewsletterInfoHeader>
-            <NewsletterName>{newsletter.name}</NewsletterName>
-            <NewsletterDescription>
-              {'descriptionKey' in newsletter
-                ? t(`landing.popular.newsletters.${newsletter.descriptionKey}`)
-                : newsletter.description}
-            </NewsletterDescription>
-          </NewsletterCard>
-        ))}
+        {newsletters.map((newsletter, index) => {
+          const name =
+            'nameKey' in newsletter
+              ? t(`landing.popular.names.${newsletter.nameKey}`)
+              : newsletter.name;
+
+          return (
+            <NewsletterCard
+              key={newsletter.imageSource}
+              isVisible={isVisible}
+              device={device}
+              index={index}
+            >
+              <NewsletterInfoHeader>
+                <NewsletterThumbnail
+                  src={newsletter.imageSource}
+                  alt={name}
+                  device={device}
+                />
+                <NewsletterCategory>
+                  {t(`landing.popular.categories.${newsletter.category}`)}
+                </NewsletterCategory>
+              </NewsletterInfoHeader>
+              <NewsletterName>{name}</NewsletterName>
+              <NewsletterDescription>
+                {'descriptionKey' in newsletter
+                  ? t(
+                      `landing.popular.newsletters.${newsletter.descriptionKey}`,
+                    )
+                  : newsletter.description}
+              </NewsletterDescription>
+            </NewsletterCard>
+          );
+        })}
       </NewslettersGrid>
       <RecommendPageLink to="/" device={device}>
         {t('landing.popular.viewAll')}

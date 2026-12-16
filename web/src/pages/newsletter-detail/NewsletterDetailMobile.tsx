@@ -11,6 +11,7 @@ import { queries } from '@/apis/queries';
 import Badge from '@/components/Badge/Badge';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
 import { useLocale } from '@/libs/i18n/useLocale';
 import type { NewsletterTab } from './types';
@@ -25,6 +26,7 @@ const NewsletterDetailMobile = ({
   newsletterId,
 }: NewsletterDetailMobileProps) => {
   const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const [activeTab, setActiveTab] = useSearchParamState<NewsletterTab>('tab', {
     defaultValue: 'detail',
   });
@@ -71,7 +73,9 @@ const NewsletterDetailMobile = ({
               </TitleWrapper>
 
               <NewsletterInfo>
-                <StyledBadge text={newsletterDetail.category} />
+                <StyledBadge
+                  text={getCategoryName(newsletterDetail.category)}
+                />
                 <IssueCycle>
                   {t('newsletterDetail.issueCycle', {
                     issueCycle: newsletterDetail.issueCycle,

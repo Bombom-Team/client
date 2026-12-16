@@ -6,6 +6,7 @@ import * as Notifications from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ASYNC_STORAGE_KEY } from '@/constants/asyncStorage';
+import { getMessages } from '@/libs/i18n/messages';
 import { getDeviceUUID } from '@/utils/device';
 import { startActivityAsync, ActivityAction } from 'expo-intent-launcher';
 import { applicationId, nativeApplicationVersion } from 'expo-application';
@@ -15,7 +16,7 @@ import type { RNToWebMessage } from '@bombom/shared';
 export const createAndroidChannel = async () => {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
-      name: '기본 알림',
+      name: getMessages().notificationChannel.defaultName,
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }

@@ -11,6 +11,7 @@ import { EN_LANDING } from './landing';
 import { EN_LOGIN } from './login';
 import { EN_META } from './meta';
 import { EN_MY } from './my';
+import { EN_NEWSLETTER_CATEGORY } from './newsletterCategory';
 import { EN_NEWSLETTER_DETAIL } from './newsletterDetail';
 import { EN_NEWSLETTER_REQUEST } from './newsletterRequest';
 import { EN_NOTICE } from './notice';
@@ -42,6 +43,7 @@ export const EN_COMMON: Translation<typeof KO_COMMON> = {
   login: EN_LOGIN,
   meta: EN_META,
   my: EN_MY,
+  newsletterCategory: EN_NEWSLETTER_CATEGORY,
   newsletterDetail: EN_NEWSLETTER_DETAIL,
   newsletterRequest: EN_NEWSLETTER_REQUEST,
   notice: EN_NOTICE,

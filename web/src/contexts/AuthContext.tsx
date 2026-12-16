@@ -1,3 +1,4 @@
+import { ApiError } from '@bombom/shared/apis';
 import { useQuery } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
 import { createContext, useContext, useMemo } from 'react';
@@ -21,7 +22,11 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   });
   const isSignupPage = pathname === '/signup';
 
-  const { data: userProfile, isLoading } = useQuery({
+  const {
+    data: userProfile,
+    isLoading,
+    error,
+  } = useQuery({
     ...queries.userProfile(),
     enabled: !isSignupPage,
   });
@@ -29,7 +34,12 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   const isLoggedIn = useMemo(() => Boolean(userProfile), [userProfile]);
 
   useSentryUser(userProfile);
-  useAccountLocale(userProfile);
+  useAccountLocale({
+    userProfile,
+    isLoading,
+    isLoggedOut:
+      isSignupPage || (error instanceof ApiError && error.status === 401),
+  });
 
   return (
     <AuthContext.Provider

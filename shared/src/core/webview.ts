@@ -55,7 +55,9 @@ export type WebToRNMessage =
   | {
       type: 'SAVE_IMAGE';
       payload: { imageFileBase64: string; fileName: string };
-    };
+    }
+  // 웹이 표시 중인 언어. 앱의 로그인·업데이트 화면과 알림창이 같은 언어를 쓴다
+  | { type: 'LOCALE_CHANGED'; payload: { locale: 'ko' | 'en' } };
 
 export type RNToWebMessage =
   | {

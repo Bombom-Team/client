@@ -16,6 +16,8 @@ import type { NotificationRoutingPayload } from '@/utils/notification';
 import { useWebView } from '@/contexts/WebViewContext';
 import { getDeviceUUID } from '@/utils/device';
 import { putFCMToken } from '@/apis/notification';
+import { getMessages } from '@/libs/i18n/messages';
+import { useAppLocale } from '@/libs/i18n/appLocale';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -34,6 +36,7 @@ const useNotification = (
   onTokenRefreshed?: () => void,
 ) => {
   const { sendMessageToWeb } = useWebView();
+  const locale = useAppLocale();
   const isRegisteringRef = useRef(false);
   const isWebReadyRef = useRef(false);
   const pendingNotificationRef = useRef<NotificationRoutingPayload | null>(
@@ -53,12 +56,13 @@ const useNotification = (
     if (!pendingNotificationRef.current || isWaitingForRetryRef.current) return;
     clearReadyTimer();
     isWaitingForRetryRef.current = true;
+    const { webLoadError } = getMessages();
     Alert.alert(
-      '페이지를 불러오지 못했어요',
-      '네트워크 연결을 확인하고 다시 시도해 주세요.',
+      webLoadError.title,
+      webLoadError.message,
       [
         {
-          text: '닫기',
+          text: webLoadError.close,
           style: 'cancel',
           onPress: () => {
             pendingNotificationRef.current = null;
@@ -66,7 +70,7 @@ const useNotification = (
           },
         },
         {
-          text: '다시 시도',
+          text: webLoadError.retry,
           onPress: () => {
             isWaitingForRetryRef.current = false;
             isWebReadyRef.current = false;
@@ -265,7 +269,7 @@ const useNotification = (
 
   useEffect(() => {
     createAndroidChannel();
-  }, []);
+  }, [locale]);
 
   return {
     onNotification,
