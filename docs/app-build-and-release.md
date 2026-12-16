@@ -13,7 +13,8 @@
 | 무엇이 바뀌었나 | 앱을 새로 배포해야 하나 |
 | --- | --- |
 | 웹 화면·기능(`web/`, `shared/`) | 아니요. 웹이 배포되면 이미 설치된 앱에도 바로 반영됩니다 |
-| 앱 코드(`app/`), 앱 설정(`app/app.config.ts`), 앱 아이콘·스플래시, 앱 라이브러리 | 예. 새로 빌드해서 스토어에 올려야 합니다 |
+| 앱 화면·로직 코드(`app/app/`, `app/components/` 등 JS·TS 코드)만 | 스토어 빌드 없이 OTA 업데이트로 배포할 수 있습니다(6장) |
+| 앱 설정(`app/app.config.ts`, `app/plugins/`), 앱 아이콘·스플래시, 네이티브 코드가 있는 라이브러리 추가·업그레이드 | 예. 버전을 올리고 새로 빌드해서 스토어에 올려야 합니다(4-1) |
 
 > 웹 수정만 확인하려면 이 문서의 빌드 과정이 필요 없습니다. 스토어에서 받은 봄봄 앱이나
 > TestFlight 앱을 열면 운영 웹(`www.bombom.news`)이 보입니다.
@@ -40,6 +41,8 @@
 | 빌드 profile | `app/eas.json`에 정의한 빌드 종류. `development`, `preview`, `production` 세 가지가 있습니다 |
 | 버전 | 사용자에게 보이는 앱 버전(예: `1.1.12`). `app/package.json`의 `version`이 원본입니다 |
 | 빌드 번호 | 같은 버전 안에서 빌드를 구분하는 번호. EAS가 자동으로 1씩 올리므로 직접 바꾸지 않습니다 |
+| OTA 업데이트 | 스토어 심사 없이 이미 설치된 앱의 JS 코드만 바꾸는 배포. EAS Update를 씁니다(6장) |
+| runtime version | OTA 업데이트를 받을 수 있는 빌드를 가르는 값. 봄봄은 버전과 같은 값을 씁니다(`app/app.config.ts`의 `runtimeVersion.policy: 'appVersion'`) |
 | TestFlight | 애플의 출시 전 테스트 앱. App Store 심사 전에 팀원 휴대폰에 설치할 수 있습니다 |
 | 내부 테스트 트랙 | Google Play의 출시 전 테스트 채널. TestFlight의 Android 버전이라고 보면 됩니다 |
 | prebuild | `app.config.ts`를 읽어 `app/ios/`, `app/android/` 네이티브 폴더를 새로 만드는 과정 |
@@ -53,8 +56,8 @@
 | Mac | iOS 관련 전부 | Android만 다룬다면 Windows도 가능 |
 | Node.js 22 | 전부 | 버전은 저장소 루트 `.nvmrc` 기준. `nvm use`로 맞춥니다 |
 | pnpm 10 | 전부 | `corepack enable` 후 저장소 루트에서 `pnpm -v` 확인 |
-| EAS CLI | 4·6장 | `npm install -g eas-cli` |
-| Expo 계정 + `antarctica-bombom` 초대 | 4·6장 | 프론트엔드 팀원에게 초대 요청([6-1](#6-1-접근-권한)) |
+| EAS CLI | 4·6·7장 | `npm install -g eas-cli` |
+| Expo 계정 + `antarctica-bombom` 초대 | 4·6·7장 | 프론트엔드 팀원에게 초대 요청([7-1](#7-1-접근-권한)) |
 | Apple Developer 팀 멤버 권한 | iOS 4·5장 | App Store Connect 접근 포함 |
 | Google Play Console 권한 | Android 4·5장 | |
 | Xcode | iOS 3장 | App Store에서 설치 후 한 번 실행해 추가 구성요소 설치 |
@@ -74,7 +77,7 @@
 
 `google-services.json`과 `GoogleService-Info.plist`는 Firebase(푸시 알림, 강제 업데이트) 설정입니다.
 EAS 클라우드 빌드(4장)는 이 파일 대신 EAS에 저장해 둔 파일을 씁니다. 배포할 때 `.gitignore`를 풀거나
-파일을 따로 올리지 않습니다([6-4](#6-4-firebase-설정-파일)).
+파일을 따로 올리지 않습니다([7-4](#7-4-firebase-설정-파일)).
 
 ### 설치와 로그인
 
@@ -146,9 +149,14 @@ iPhone에서는 Mac의 `localhost`에 접근할 수 없고, Xcode 서명 설정�
 | 상황 | 할 일 |
 | --- | --- |
 | 새 버전을 스토어에 내려는 경우 | `app/package.json`의 `version`을 올리는 PR을 dev에 머지합니다(예: [#390](https://github.com/Bombom-Team/client/pull/390)) |
-| 같은 버전으로 TestFlight만 다시 올리는 경우 | 버전을 그대로 둡니다. 빌드 번호는 EAS가 자동으로 올립니다 |
+| 네이티브가 바뀐 경우(1장 표의 "버전을 올리고 새로 빌드" 항목) | TestFlight만 다시 올리더라도 **반드시 버전을 올립니다** |
+| 네이티브는 그대로이고 같은 버전으로 TestFlight만 다시 올리는 경우 | 버전을 그대로 둡니다. 빌드 번호는 EAS가 자동으로 올립니다 |
 
 iOS와 Android 버전은 같게 맞춥니다.
+
+버전이 곧 runtime version이라 같은 버전의 빌드는 모두 같은 OTA 업데이트를 받습니다. 네이티브를 바꾸고
+버전을 그대로 두면, 바뀐 네이티브에 맞춘 JS가 이전 빌드에도 내려가 앱이 실행되지 않을 수 있습니다.
+누가 빌드해도 같은 값이 나오도록 fingerprint 대신 버전을 쓰고 있으므로, 이 규칙은 사람이 지킵니다.
 
 ### 4-2. 어느 코드로 빌드할지 맞추기
 
@@ -207,13 +215,44 @@ pnpm --filter app submit:android    # Android → Google Play 내부 테스트 �
 - **스토어에서 새 버전이 실제로 받아지는 것을 확인한 뒤에** 올립니다. 먼저 올리면 사용자가 받을 수
   없는 버전으로 업데이트하라는 화면에 갇힙니다.
 
-## 6. EAS 설정 (설정을 확인하거나 바꿀 때)
+## 6. 스토어 빌드 없이 앱 코드 배포하기 (OTA 업데이트)
+
+앱 화면·로직 코드(JS·TS)만 바꿨을 때 스토어 심사 없이 배포합니다. 사용자가 앱을 다시 열면 새 코드를
+받습니다. 네이티브가 바뀌었다면 이 방법을 쓰지 않고 4장으로 새로 빌드합니다(1장 표).
+
+### 6-1. 누가 받나
+
+OTA 업데이트는 아래 조건을 **모두** 만족하는 빌드에만 내려갑니다.
+
+| 조건 | 설명 |
+| --- | --- |
+| OTA 설정이 들어간 빌드 | `expo-updates`가 들어간 `1.1.13` 빌드부터입니다. 그 전 스토어 빌드는 받지 않습니다 |
+| channel이 `production` | `app/eas.json`의 `production` profile로 만든 빌드(4장)입니다 |
+| runtime version(= 버전)이 같음 | 업데이트를 올릴 때 `app/package.json`의 `version`과 같은 버전의 빌드만 받습니다 |
+
+그래서 **스토어에 나가 있는 버전과 같은 버전의 코드에서** 올립니다. dev에서 이미 다음 버전으로 올렸다면
+dev에서 올린 업데이트는 아직 아무도 받지 않습니다.
+
+### 6-2. 올리기
+
+EAS Update는 빌드처럼 **명령을 실행한 내 컴퓨터의 현재 코드**를 올립니다. 4-2처럼 올릴 코드로 맞춘 뒤
+저장소 루트에서 실행합니다.
+
+```bash
+pnpm --filter app update:production
+```
+
+- JS 번들은 내 컴퓨터에서 만들고, 환경 변수는 EAS `production` 환경 값을 씁니다(7-3).
+- 이어서 Sentry에 source map을 올립니다.
+- 올라간 업데이트는 [expo.dev 업데이트 목록](https://expo.dev/accounts/antarctica-bombom/projects/bombom/updates)에서 봅니다.
+
+## 7. EAS 설정 (설정을 확인하거나 바꿀 때)
 
 EAS는 봄봄 앱의 클라우드 빌드, 빌드 번호 관리, 서명 인증서 보관, 스토어 제출, 빌드용 환경 변수 보관을
 맡습니다. 4장의 `submit:ios`·`submit:android`는 아래 설정이 갖춰져 있어야 동작합니다. 새로 세팅할 것은
 없고, 권한을 받고 현재 설정을 확인하거나 값을 바꿀 때 이 장을 봅니다.
 
-### 6-1. 접근 권한
+### 7-1. 접근 권한
 
 | 필요한 것 | 받는 방법 |
 | --- | --- |
@@ -229,14 +268,15 @@ cd app && eas project:info  # @antarctica-bombom/bombom 이 나오면 연결 완
 프로젝트 연결 정보는 `app/app.config.ts`의 `owner`와 `extra.eas.projectId`에 이미 있으므로
 `eas init`을 실행하지 않습니다.
 
-### 6-2. 빌드·제출 설정 (`app/eas.json`)
+### 7-2. 빌드·제출 설정 (`app/eas.json`)
 
 | 설정 | 뜻 |
 | --- | --- |
 | `cli.appVersionSource: "remote"` | 빌드 번호를 EAS 서버가 기억합니다. 저장소에는 빌드 번호가 없습니다 |
 | `build.production.autoIncrement` | 빌드할 때마다 빌드 번호를 1 올립니다 |
-| `build.production.environment: "production"` | 6-3의 EAS `production` 환경 변수를 씁니다 |
-| `build.production.env.SENTRY_RN_REQUIRE_PLUGIN_CONFIG` | Sentry 설정이 빠졌으면 빌드를 멈춥니다(7장 표의 Sentry 오류) |
+| `build.production.channel: "production"` | 이 빌드가 받을 OTA 업데이트 channel입니다(6장) |
+| `build.production.environment: "production"` | 7-3의 EAS `production` 환경 변수를 씁니다 |
+| `build.production.env.SENTRY_RN_REQUIRE_PLUGIN_CONFIG` | Sentry 설정이 빠졌으면 빌드를 멈춥니다(8장 표의 Sentry 오류) |
 | `submit.production.ios.ascAppId` | 봄봄의 App Store Connect 앱 ID |
 | `submit.production.android.serviceAccountKeyPath` | Play Console 업로드용 키 파일 경로. 이 파일은 EAS가 아니라 **명령을 실행하는 컴퓨터**에 있어야 합니다(2장 비밀 파일) |
 | `submit.production.android`에 `track` 없음 | Expo 기본값인 내부 테스트(`internal`) 트랙으로 올라갑니다 |
@@ -244,7 +284,7 @@ cd app && eas project:info  # @antarctica-bombom/bombom 이 나오면 연결 완
 
 사용자에게 보이는 버전은 `eas.json`이 아니라 `app/package.json`의 `version`에서 바꿉니다(4-1).
 
-### 6-3. 환경 변수
+### 7-3. 환경 변수
 
 EAS 클라우드 빌드는 `app/.env`를 쓰지 않습니다. `.env`는 Git에 없어서 EAS에 올라가지 않고, 대신 EAS
 `production` 환경에 저장된 값을 씁니다. 값을 바꾸면 **새로 빌드해 배포해야** 앱에 반영됩니다.
@@ -258,7 +298,7 @@ EAS 클라우드 빌드는 `app/.env`를 쓰지 않습니다. `.env`는 Git에 �
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | Google 로그인 |
 | `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_SENTRY_ENVIRONMENT` | 앱 오류를 Sentry로 보냄 |
 | `SENTRY_RN_ORG`, `SENTRY_RN_PROJECT`, `SENTRY_AUTH_TOKEN` | 빌드할 때 Sentry에 오류 추적용 파일(source map) 업로드 |
-| `GOOGLE_SERVICES_JSON`, `GOOGLE_SERVICE_INFO_PLIST` | Firebase 설정 파일(6-4) |
+| `GOOGLE_SERVICES_JSON`, `GOOGLE_SERVICE_INFO_PLIST` | Firebase 설정 파일(7-4) |
 | `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID`, `EXPO_PUBLIC_BUNDLE_IDENTIFIER`, `EXPO_PUBLIC_PROD_WEB_URL` | 현재 앱 코드에서 쓰지 않습니다 |
 
 `EXPO_PUBLIC_`으로 시작하는 값은 앱 안에 그대로 들어가 누구나 꺼내 볼 수 있습니다. 비밀번호나 토큰은
@@ -283,7 +323,7 @@ eas env:create --force --name 변수명 --value 새값 --environment production 
 eas env:delete production --variable-name 변수명            # 지우기
 ```
 
-### 6-4. Firebase 설정 파일
+### 7-4. Firebase 설정 파일
 
 `google-services.json`(Android)과 `GoogleService-Info.plist`(iOS)는 EAS `production` 환경에
 file 타입 secret 변수로 저장되어 있습니다.
@@ -305,7 +345,7 @@ file 타입 secret 변수로 저장되어 있습니다.
   eas env:create --force --name GOOGLE_SERVICE_INFO_PLIST --type file --value ./GoogleService-Info.plist --environment production --visibility secret
   ```
 
-### 6-5. 서명 인증서
+### 7-5. 서명 인증서
 
 스토어에 올리는 앱은 "이 회사가 만든 앱"임을 증명하는 인증서로 서명해야 합니다. 봄봄은 이 인증서를
 저장소가 아니라 EAS 서버에 보관합니다(저장소에 `app/credentials.json`이 없으면 EAS 보관분을 씁니다).
@@ -325,7 +365,7 @@ eas credentials    # 플랫폼과 profile(production)을 골라 현재 인증서
 - iOS 제출에 쓰는 App Store Connect API Key도 `eas credentials`의 iOS 메뉴에서 등록 여부를 볼 수
   있습니다. 등록되어 있지 않으면 `submit:ios` 실행 중에 Apple 계정 로그인을 묻습니다.
 
-## 7. 자주 막히는 곳
+## 8. 자주 막히는 곳
 
 | 증상 | 원인과 해결 |
 | --- | --- |
@@ -335,6 +375,7 @@ eas credentials    # 플랫폼과 profile(production)을 골라 현재 인증서
 | `google-services.json` / `GoogleService-Info.plist`를 찾을 수 없다는 오류 | 내 컴퓨터 실행이면 2장의 비밀 파일이 `app/` 바로 아래에 없습니다. EAS 빌드면 `eas env:list --environment production`에 `GOOGLE_SERVICES_JSON`, `GOOGLE_SERVICE_INFO_PLIST`가 있는지 확인합니다 |
 | `Runtime Sentry is enabled but requires SENTRY_RN_ORG, SENTRY_RN_PROJECT` | EAS 환경 변수에 Sentry 설정이 빠졌습니다. 프론트엔드 팀원에게 알립니다 |
 | `app.config.ts`를 고쳤는데 그대로임 | 3장 표처럼 다시 빌드해야 반영됩니다 |
+| OTA 업데이트를 올렸는데 앱에 반영되지 않음 | 6-1의 조건을 확인합니다. 특히 올린 코드의 `app/package.json` 버전과 스토어 빌드 버전이 같은지 봅니다. 앱은 실행할 때 최대 3초 동안 업데이트를 확인하고, 그 안에 못 받으면 다음 실행 때 적용합니다(`app/app.config.ts`의 `updates.fallbackToCacheTimeout`). 앱을 완전히 종료했다가 두 번 열어 봅니다 |
 | EAS 명령에서 권한 오류 | `eas whoami`로 계정을 확인하고, `antarctica-bombom` 초대를 받았는지 확인합니다 |
 | TestFlight에 빌드가 안 보임 | 애플 처리 중입니다. App Store Connect → TestFlight에서 상태를 확인합니다 |
 
