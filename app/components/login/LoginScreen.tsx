@@ -27,6 +27,7 @@ import {
   type NativeLoginCredential,
   type NativeLoginProvider,
 } from '@/utils/auth';
+import { trackNative } from '@/libs/posthog';
 
 const logo = require('@/app/assets/images/logo.png');
 
@@ -49,9 +50,11 @@ export const LoginScreen = ({
     async (provider: NativeLoginProvider): Promise<void> => {
       if (loginInProgressRef.current) return;
       loginInProgressRef.current = true;
+      trackNative('login_started', { provider });
       setIsLoggingIn(true);
 
       const handleNativeLoginFailure = (failure: NativeLoginFailureReport) => {
+        trackNative('login_failed', { provider });
         captureNativeLoginFailure(failure);
         if (__DEV__) {
           console.error(`${failure.provider} 로그인 실패:`, failure.reason);

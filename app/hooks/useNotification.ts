@@ -1,5 +1,5 @@
 import { useEffect, useCallback, useRef } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import * as Sentry from '@sentry/react-native';
 import * as Notifications from 'expo-notifications';
 import messaging from '@react-native-firebase/messaging';
@@ -16,6 +16,7 @@ import type { NotificationRoutingPayload } from '@/utils/notification';
 import { useWebView } from '@/contexts/WebViewContext';
 import { getDeviceUUID } from '@/utils/device';
 import { putFCMToken } from '@/apis/notification';
+import { trackNative } from '@/libs/posthog';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -159,6 +160,12 @@ const useNotification = (
 
   const routeToLatestTap = useCallback(
     async (tapId: number, data: Record<string, unknown>) => {
+      const category = data.category ?? data.notificationType;
+      trackNative('notification_opened', {
+        category: typeof category === 'string' ? category : undefined,
+        notification_id: Number(data.notificationId),
+        schedule_id: Number(data.scheduleId),
+      });
       const payload = await getNotificationRoutingPayload(data);
       if (payload && tapId === latestTapIdRef.current) {
         routeToNotificationUrl(payload);
@@ -181,7 +188,12 @@ const useNotification = (
     const tapId = createTapId();
     try {
       const message = await messaging().getInitialNotification();
-      if (!message) return;
+      if (!message) {
+        const url = await Linking.getInitialURL();
+        trackNative('app_opened', { trigger: url ? 'deeplink' : 'direct' });
+        return;
+      }
+      trackNative('app_opened', { trigger: 'notification' });
 
       await routeToLatestTap(tapId, message.data ?? {});
     } catch (error) {
