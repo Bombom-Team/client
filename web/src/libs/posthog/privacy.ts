@@ -1,3 +1,9 @@
+import {
+  DEVICE_BREAKPOINTS,
+  getDeviceInWebView,
+  isWebView,
+} from '@bombom/shared/ui-web';
+import { filterEventProperties } from './events';
 import type { BeforeSendFn } from 'posthog-js';
 
 type ResolveRoute = (pathname: string) => string | undefined;
@@ -19,6 +25,12 @@ const EXCLUDED_ROUTES = [
   '/memo',
 ];
 
+const getLayout = () => {
+  if (window.innerWidth <= DEVICE_BREAKPOINTS.mobileMax) return 'mobile';
+  if (window.innerWidth <= DEVICE_BREAKPOINTS.tabletMax) return 'tablet';
+  return 'desktop';
+};
+
 export const createPostHogFilter = (
   resolveRoute: ResolveRoute,
 ): BeforeSendFn => {
@@ -34,6 +46,13 @@ export const createPostHogFilter = (
     const url = new URL(properties.$current_url ?? window.location.href);
     const path = resolveRoute(url.pathname) ?? '/unknown';
     const safeProperties: Record<string, unknown> = {
+      service: 'bombom',
+      surface: isWebView() ? 'webview' : 'web',
+      platform: getDeviceInWebView() ?? 'web',
+      layout: getLayout(),
+      screen: path,
+      is_logged_in: isMember,
+      schema_version: 1,
       token: properties.token,
       distinct_id: distinctId,
       $session_id: getAnonymousId(properties.$session_id),
@@ -75,16 +94,11 @@ export const createPostHogFilter = (
       case '$pageview':
       case '$pageleave':
         break;
-      case 'sign_up':
-        if (properties.method === 'oauth') safeProperties.method = 'oauth';
-        break;
-      case 'article_read_completed':
-        if (Number.isSafeInteger(properties.article_id)) {
-          safeProperties.article_id = properties.article_id;
-        }
-        break;
-      default:
-        return null;
+      default: {
+        const allowed = filterEventProperties(event, properties);
+        if (!allowed) return null;
+        Object.assign(safeProperties, allowed);
+      }
     }
 
     // $set과 $set_once에는 최초 유입 주소와 검색어가 포함될 수 있다.

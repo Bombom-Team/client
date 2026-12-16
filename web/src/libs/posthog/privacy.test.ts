@@ -90,6 +90,26 @@ describe('PostHog 전송 필터', () => {
     expect(result?.properties.distinct_id).toBe('1234');
   });
 
+  it('등록하지 않은 필드와 유효하지 않은 이벤트는 전송하지 않는다', () => {
+    const result = capture('article_read_completed', '/articles/$articleId', {
+      article_id: 7,
+      title: 'private',
+    });
+    expect(result?.properties).toMatchObject({
+      article_id: 7,
+      surface: 'web',
+      platform: 'web',
+      screen: '/articles/$articleId',
+      is_logged_in: false,
+    });
+    expect(JSON.stringify(result)).not.toContain('private');
+    expect(
+      capture('article_read_completed', '/', { article_id: -1 }),
+    ).toBeNull();
+    expect(capture('sign_up', '/', { method: 'private' })).toBeNull();
+    expect(capture('constructor', '/')).toBeNull();
+  });
+
   it('가입과 읽기 완료를 전송하면 허용한 속성을 유지한다', () => {
     expect(
       capture('sign_up', '/', { method: 'oauth' })?.properties.method,

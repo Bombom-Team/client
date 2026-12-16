@@ -1,6 +1,5 @@
 import { sendMessageToRN } from '@bombom/shared/ui-web';
-import { posthog } from './posthog';
-import { ENV } from '@/apis/env';
+import { runWithPostHog } from './posthog';
 import { isProduction } from '@/utils/environment';
 
 export const syncPostHogMember = (memberId: number | null) => {
@@ -9,13 +8,14 @@ export const syncPostHogMember = (memberId: number | null) => {
     return;
 
   sendMessageToRN({ type: 'SYNC_POSTHOG_MEMBER', payload: { memberId } });
-  if (!ENV.posthogProjectToken) return;
 
-  const currentId = posthog.get_distinct_id();
-  const nextId = memberId?.toString();
-  if (currentId === nextId) return;
+  runWithPostHog((sdk) => {
+    const currentId = sdk.get_distinct_id();
+    const nextId = memberId?.toString();
+    if (currentId === nextId) return;
 
-  // 비회원의 가입 전 행동은 유지하고, 다른 회원의 기록은 분리한다.
-  if (/^\d+$/.test(currentId)) posthog.reset();
-  if (nextId) posthog.identify(nextId);
+    // 비회원의 가입 전 행동은 유지하고, 다른 회원의 기록은 분리한다.
+    if (/^\d+$/.test(currentId)) sdk.reset();
+    if (nextId) sdk.identify(nextId);
+  });
 };

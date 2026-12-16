@@ -8,7 +8,7 @@ import {
 } from '@/apis/articles/articles.cache';
 import { queries } from '@/apis/queries';
 import { trackRetentionEvent } from '@/libs/googleAnalytics/retentionEvents';
-import { posthog } from '@/libs/posthog/posthog';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 interface UseArticleAsReadMutationParams {
   articleId: number;
@@ -51,7 +51,9 @@ const useArticleAsReadMutation = ({
           queries.articleById({ id: articleId }).queryKey,
         );
         if (article?.isRead && !state?.isInvalidated) {
-          posthog.capture('article_read_completed', { article_id: articleId });
+          trackPostHogEvent('article_read_completed', {
+            article_id: articleId,
+          });
         }
       } catch {
         // 서버의 읽음 상태를 확인하지 못하면 이벤트를 보내지 않는다.

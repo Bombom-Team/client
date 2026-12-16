@@ -1,5 +1,5 @@
 import { trackGAEvent } from './gaEvents';
-import { posthog } from '@/libs/posthog/posthog';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { createSessionStorage } from '@/utils/sessionStorage';
 
 const pendingSignUpStorage = createSessionStorage<boolean>(
@@ -35,6 +35,6 @@ export const trackPendingSignUp = () => {
   }
 
   trackRetentionEvent('sign_up', { method: 'oauth' });
-  posthog.capture('sign_up', { method: 'oauth' });
+  trackPostHogEvent('sign_up', { method: 'oauth' });
   pendingSignUpStorage.remove();
 };

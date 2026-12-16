@@ -182,7 +182,7 @@ export const MainScreen = () => {
 
         case 'SYNC_POSTHOG_MEMBER':
           if (new URL(event.nativeEvent.url).origin === new URL(ENV.webUrl).origin) {
-            void syncPostHogMember(message.payload.memberId);
+            syncPostHogMember(message.payload.memberId);
           }
           break;
 
