@@ -21,6 +21,7 @@ import {
 } from './libs/googleAnalytics/constants';
 import { initGA } from './libs/googleAnalytics/initGA';
 import { initI18n } from './libs/i18n/initI18n';
+import { initPostHog } from './libs/posthog/posthog';
 import { initSentry } from './libs/sentry/initSentry';
 import {
   captureMutationError,
@@ -40,6 +41,7 @@ if (isDevelopment) initGA(DEV_GOOGLE_ANALYTICS_ID);
 if (isProduction) initGA(GOOGLE_ANALYTICS_ID);
 
 initI18n();
+initPostHog();
 
 if (isWebView()) initAppFontScale();
 

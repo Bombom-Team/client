@@ -11,6 +11,7 @@ import { createNewsletterPrerenderPlugin } from './scripts/prerender';
 import { appendNewsletterUrls } from './scripts/sitemap';
 
 dotenv.config();
+dotenv.config({ path: '.env.local' });
 
 const CLIENT_ENV_KEYS = [
   'API_BASE_URL',
@@ -20,6 +21,7 @@ const CLIENT_ENV_KEYS = [
   'SENTRY_DSN',
   'SENTRY_RELEASE',
   'CLARITY_PROJECT_ID',
+  'POSTHOG_PROJECT_TOKEN',
   'MONITORING_STATUS_URL',
   'CAPTCHA_SITE_KEY',
   'ENABLE_I18N',

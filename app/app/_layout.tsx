@@ -11,6 +11,18 @@ import { WebViewProvider } from '../contexts/WebViewContext';
 import { initSentry } from '../libs/sentry/initSentry';
 
 import * as Sentry from '@sentry/react-native';
+import PostHog, { PostHogProvider } from 'posthog-react-native';
+import { ENV } from '@/constants/env';
+
+const posthog =
+  !__DEV__ &&
+  ENV.posthogEnabled &&
+  ENV.posthogProjectToken
+    ? new PostHog(ENV.posthogProjectToken, {
+        host: 'https://us.i.posthog.com',
+        captureAppLifecycleEvents: false,
+      })
+    : null;
 
 initSentry();
 SplashScreen.preventAutoHideAsync();
@@ -26,7 +38,7 @@ function RootLayout() {
     };
   }, []);
 
-  return (
+  const content = (
     <EmotionThemeProvider>
       <WebViewProvider>
         <AuthProvider>
@@ -35,6 +47,13 @@ function RootLayout() {
         </AuthProvider>
       </WebViewProvider>
     </EmotionThemeProvider>
+  );
+  return posthog ? (
+    <PostHogProvider client={posthog} autocapture={false}>
+      {content}
+    </PostHogProvider>
+  ) : (
+    content
   );
 }
 
