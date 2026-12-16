@@ -51,7 +51,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     slug: APP_CONFIG.slug,
     version,
     runtimeVersion: {
-      policy: 'fingerprint',
+      policy: 'appVersion',
     },
     updates: {
       url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
