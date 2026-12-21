@@ -2,8 +2,8 @@ import { useModal, toast } from '@bombom/shared/ui-web';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useFloatingToolbarSelection } from './useFloatingToolbarSelection';
-import { HIGHLIGHT_UNAVAILABLE_MESSAGE } from '../../constants/highlight';
 import {
   getMaeilMailAnswerUrl,
   MAEIL_MAIL_ANSWER_CHECK_BUTTON_ID,
@@ -14,6 +14,7 @@ import { useFloatingToolbarState } from '../../hooks/useFloatingToolbarState';
 import { useHighlightNavigation } from '../../hooks/useHighlightNavigation';
 import { useHighlights } from '../../hooks/useHighlights';
 import { useMaeilMailAnswerButton } from '../../hooks/useMaeilMailAnswerButton';
+import { useMemoPanel } from '../../hooks/useMemoPanel';
 import { useRemoveHighlightMutation } from '../../hooks/useRemoveHighlighMutation';
 import { useUpdateHighlightMutation } from '../../hooks/useUpdateHighlightMutation';
 import {
@@ -28,10 +29,12 @@ import MemoPanel from '../MemoPanel/MemoPanel';
 import { queries } from '@/apis/queries';
 import useScrollRestoration from '@/hooks/useScrollRestoration';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { countHighlightMarks, logHighlight } from '@/libs/sentry/highlightLog';
 import type { ArticleFontSizePercentage } from '../../constants/articleFontSize';
 import type { Highlight } from '../../types/highlight';
 import type { GetArticleByIdResponse } from '@/apis/articles/articles.api';
+import type { MemoSaveCallback } from '@/libs/posthog/memoEdit';
 import type { RefObject } from 'react';
 
 interface ArticleBodyProps {
@@ -55,6 +58,7 @@ const ArticleBody = ({
   articleContent,
   fontSizePercentage,
 }: ArticleBodyProps) => {
+  const { t } = useTranslation();
   // 현재 방문에서 생기는 스크롤 기록은 최초 진입 판단에 포함하지 않는다.
   const [restoreHistoryPosition] = useState(hasSavedEntryPosition);
   const navigate = useNavigate();
@@ -65,7 +69,7 @@ const ArticleBody = ({
     showToolbar,
     hideToolbar,
   } = useFloatingToolbarState();
-  const [panelOpen, setPanelOpen] = useState(false);
+  const { isPanelOpen, openPanel, closePanel, togglePanel } = useMemoPanel();
   const previousFontSizePercentageRef = useRef(fontSizePercentage);
   const restoredHighlightsRef = useRef<Highlight[]>([]);
   // 방금 저장해 아직 목록으로 다시 그려 보지 않은 형광펜 id
@@ -114,7 +118,7 @@ const ArticleBody = ({
 
   const checkMaeilMailAnswer = () => {
     if (contentId === undefined) {
-      toast.error('정답을 확인할 수 없어요. 잠시 후 다시 시도해주세요.');
+      toast.error(t('article.answerCheckFailed'));
       return;
     }
     if (hasSubmittedAnswer) {
@@ -122,6 +126,7 @@ const ArticleBody = ({
       return;
     }
     openMaeilMailModal();
+    trackPostHogEvent('maeil_mail_answer_opened', { article_id: articleId });
   };
 
   useMaeilMailAnswerButton({
@@ -144,8 +149,12 @@ const ArticleBody = ({
     }
   }, [contentRef, fontSizePercentage, hideToolbar]);
 
-  const updateMemo = (id: number, memo: string) => {
-    updateHighlight({ id, memo });
+  const updateMemo = (
+    id: number,
+    memo: string,
+    onSettled?: MemoSaveCallback,
+  ) => {
+    updateHighlight({ id, memo, onSettled });
   };
 
   const addNewHighlight = (trigger: 'highlight' | 'memo') => {
@@ -168,11 +177,11 @@ const ArticleBody = ({
     window.getSelection()?.removeAllRanges();
 
     if (!highlightData) {
-      toast.error(HIGHLIGHT_UNAVAILABLE_MESSAGE);
+      toast.error(t('detail.highlight.unavailable'));
       return false;
     }
 
-    addHighlight(highlightData);
+    addHighlight({ params: highlightData, trigger });
     return true;
   };
 
@@ -180,11 +189,17 @@ const ArticleBody = ({
     (source: 'toolbar' | 'memo_panel') =>
     ({ id }: { id: number }) => {
       logHighlight('highlight.remove', { articleId, highlightId: id, source });
-      removeHighlight({ id });
+      removeHighlight({
+        id,
+        trigger: source === 'toolbar' ? 'toolbar' : 'panel',
+        hasMemo: !!highlights.find((item) => item.id === id)?.memo,
+      });
     };
 
   const handleHighlightClick = () => {
     const isNewMode = mode === 'new';
+    if (isNewMode)
+      trackPostHogEvent('highlight_create_clicked', { article_id: articleId });
 
     if (isNewMode && addNewHighlight('highlight')) {
       trackEvent({
@@ -222,7 +237,7 @@ const ArticleBody = ({
       });
     }
 
-    setPanelOpen(true);
+    openPanel(isNewMode ? 'create' : 'select');
   };
 
   useEffect(() => {
@@ -283,12 +298,12 @@ const ArticleBody = ({
         onMemoButtonClick={handleMemoClick}
       />
       <MemoPanel
-        opened={panelOpen}
+        opened={isPanelOpen}
         memos={highlights ?? []}
         removeHighlight={removeHighlightFrom('memo_panel')}
         updateMemo={updateMemo}
-        onCloseButtonClick={() => setPanelOpen(false)}
-        onToggleButtonClick={() => setPanelOpen((prev) => !prev)}
+        onCloseButtonClick={() => closePanel('close')}
+        onToggleButtonClick={togglePanel}
       />
       <MaeilMailAnswerModal
         modalRef={maeilMailModalRef}

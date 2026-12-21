@@ -1,38 +1,63 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
-import { formatEventDateTime } from '@/pages/event/utils/date';
+import { useLocale } from '@/libs/i18n/useLocale';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
+import { formatMonthDayLabel } from '@/utils/date';
 
 const COUPON_IMAGE_BASE_URL = 'https://www.bombom.news/';
 
 const RewardsSection = () => {
+  const { t } = useTranslation();
+  const locale = useLocale();
+
+  const getIssuedAtParams = (issuedAt: string) => {
+    const date = new Date(issuedAt);
+
+    return {
+      date: formatMonthDayLabel(date.getMonth() + 1, date.getDate(), locale),
+      time: `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`,
+    };
+  };
   const { data: coupons, isLoading } = useQuery(queries.myCoupons());
 
+  useTrackedView('rewards_viewed', { count: coupons?.length }, !!coupons);
   if (isLoading) {
     return (
-      <Container>
-        <Title>선물함</Title>
-        <Description>선물을 불러오는 중이에요.</Description>
+      <Container
+        ref={observeExposure('my_page_section_viewed', { section: 'rewards' })}
+      >
+        <Title>{t('my.rewards.title')}</Title>
+        <Description>{t('my.rewards.loading')}</Description>
       </Container>
     );
   }
 
   return (
-    <Container>
-      <Title>선물함</Title>
+    <Container
+      ref={observeExposure('my_page_section_viewed', { section: 'rewards' })}
+    >
+      <Title>{t('my.rewards.title')}</Title>
       {!coupons || coupons.length === 0 ? (
-        <Description>아직 받은 선물이 없어요.</Description>
+        <Description>{t('my.rewards.empty')}</Description>
       ) : (
         <CouponList>
-          {coupons.map((coupon) => {
+          {coupons.map((coupon, index) => {
             return (
-              <CouponItem key={`${coupon.couponName}-${coupon.issuedAt}`}>
+              <CouponItem
+                ref={observeExposure('reward_coupon_viewed', {
+                  position: index + 1,
+                })}
+                key={`${coupon.couponName}-${coupon.issuedAt}`}
+              >
                 <CouponImage
                   src={`${COUPON_IMAGE_BASE_URL}${coupon.imageUrl}`}
-                  alt="이벤트 쿠폰"
+                  alt={t('my.rewards.couponAlt')}
                 />
                 <IssuedAt>
-                  {`${formatEventDateTime(new Date(coupon.issuedAt))} 발급`}
+                  {t('my.rewards.issuedAt', getIssuedAtParams(coupon.issuedAt))}
                 </IssuedAt>
               </CouponItem>
             );

@@ -1,0 +1,142 @@
+import type { Translation } from '../../types';
+import type { KO_NEWSLETTER_REQUEST } from '../ko/newsletterRequest';
+
+export const EN_NEWSLETTER_REQUEST: Translation<typeof KO_NEWSLETTER_REQUEST> =
+  {
+    board: {
+      eyebrow: 'Newsletter requests',
+      title: 'Newsletters readers want to see',
+      tabsLabel: 'List view',
+      allTab: 'All requests',
+      mineTab: 'My requests',
+      loginToSeeMine: 'Log in to see your requests',
+      loadFailed: 'Couldn’t load the list',
+      retry: 'Try again',
+      emptyMine: 'You haven’t requested any newsletters yet',
+      empty: 'No requests yet. Be the first to request one!',
+      timeHighlight: '1 minute',
+      timeSuffix: ' is all it takes',
+      start: 'Request a newsletter',
+      loginToRequest: 'Log in to make a request',
+      loginToLike: 'Log in to upvote',
+    },
+    status: {
+      RECEIVED: 'Received',
+      REVIEWING: 'In review',
+      APPROVED: 'Added',
+      REJECTED: 'Declined',
+    },
+    item: {
+      collecting: 'Gathering info',
+      meta: '{{category}} · Requested by {{count}}',
+      requestCount: 'Requested by {{count}}',
+      metoo: 'Me too',
+      metooLong: 'I want this too',
+      mine: 'My request',
+      liked: 'Upvoted',
+    },
+    like: {
+      canceled: 'Upvote removed.',
+      added: 'Upvoted! We’ll let you know when it’s added.',
+      failed: 'Couldn’t save your upvote. Please try again.',
+    },
+    duplicate: {
+      mineTitle: 'You’ve already requested this newsletter',
+      mineDescription: 'You can check its progress in My requests.',
+      likedTitle: 'You’ve already upvoted this newsletter',
+      likedDescription: 'We’ll let you know when it’s added.',
+      requestedTitle: 'This newsletter has already been requested',
+      requestedTitleWithCount:
+        '{{count}} people have already requested this newsletter',
+      likeDescription:
+        'Upvote to join the same request. We’ll let you know when it’s added.',
+      viewMine: 'View my requests',
+      requestOther: 'Request a different newsletter',
+    },
+    login: {
+      description: 'Log in to pick up your request right where you left off.',
+      google: 'Continue with Google',
+      apple: 'Continue with Apple',
+      terms:
+        'By logging in, you agree to BomBom’s Terms of Service and Privacy Policy.',
+      notMember: 'Not a member yet?',
+      signup: 'Sign up',
+    },
+    suggestions: {
+      existing: 'Already on BomBom',
+      requesting: 'Already requested',
+      summary:
+        '{{newsletters}} newsletters on BomBom, {{requests}} pending requests',
+    },
+    registered: {
+      viewDetailNamed: 'View {{name}} details',
+      viewDetail: 'View newsletter details',
+      alreadyExists: 'This newsletter is already on BomBom',
+      detail: 'View details',
+      detailShort: 'Details',
+      subscribed: 'Subscribed',
+      goSubscribeNamed: 'Subscribe to {{name}}',
+      subscribe: 'Subscribe',
+      goSubscribe: 'Subscribe',
+    },
+    funnel: {
+      back: 'Go back',
+      timePromise: '3 questions, about 1 minute',
+      seconds: '{{seconds}}s',
+      minutesSeconds: '{{minutes}}m {{seconds}}s',
+      elapsed: 'Requested in {{time}}',
+      doneTitle: 'Request received',
+      doneNotify: 'We’ll let you know when {{name}} is added.',
+      doneDescription: 'You can check its progress in My requests.',
+      viewMine: 'View my requests',
+      progress: 'Progress',
+      steps: {
+        received: { title: 'Request received', description: 'Just now' },
+        collecting: {
+          title: 'Gathering info automatically',
+          description: 'Name, description, schedule, thumbnail',
+        },
+        review: { title: 'Team review', description: 'Usually takes 2–3 days' },
+        registered: {
+          title: 'Added to BomBom',
+          description: 'The Subscribe button becomes available',
+        },
+      },
+      noMatch: 'Not what I’m looking for — make a new request',
+      next: 'Next',
+      retryLink: 'Enter a different link',
+      skip: 'Skip',
+      submit: 'Submit request',
+      submitFailed:
+        'Couldn’t submit your request. Please try again in a moment.',
+      invalidUrl:
+        'That link doesn’t look right. Please enter an address starting with https://.',
+      linkCheckFailed: 'Couldn’t check the link. Please try again.',
+      nameTitleLine1: 'Which newsletter',
+      nameTitleLine2: 'would you like to get?',
+      nameDescription: 'Tell us the newsletter’s name.',
+      nameLabel: 'Newsletter name',
+      namePlaceholder: 'e.g. Weekly Dev Notes',
+      linkTitleLine1: 'Share a link',
+      linkTitleLine2: 'for {{name}}',
+      linkDescription:
+        'A subscription page or homepage works. BomBom will find and fill in the rest.',
+      linkLabel: 'Newsletter link',
+      linkExists: 'The newsletter at this link is already on BomBom',
+      reasonTitleLine1: 'Why do you',
+      reasonTitleLine2: 'recommend this newsletter?',
+      reasonDescription: 'It really helps us when we review requests.',
+      reasonLabel: 'Why you recommend it (optional)',
+      reasonPlaceholder:
+        'e.g. It sums up dev trends every week — perfect for my commute',
+      confirmTitle: 'Here’s your request',
+      confirmDescription:
+        'After you submit, BomBom will gather details like the name, description, category, and schedule.',
+      summaryName: 'Name',
+      summaryLink: 'Link',
+      summaryReason: 'Reason',
+      noReason: 'Not provided',
+      edit: 'Edit',
+      notify: 'Notify me when it’s added',
+    },
+  };

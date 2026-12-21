@@ -1,6 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { useEffect } from 'react';
 import LandingAppDownload from '@/pages/landing/components/LandingAppDownload';
 import LandingFeatures from '@/pages/landing/components/LandingFeatures';
@@ -20,7 +21,7 @@ export const Route = createFileRoute('/landing')({
         content: 'index, follow',
       },
       {
-        title: '봄봄 | 읽고 남기고 쌓는 뉴스레터 리딩 플랫폼',
+        title: t('meta.title.home'),
       },
       { property: 'og:url', content: 'https://www.bombom.news/landing' },
     ],

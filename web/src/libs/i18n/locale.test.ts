@@ -22,34 +22,27 @@ describe('normalizeLocale', () => {
 });
 
 describe('resolveLocale', () => {
-  it('저장된 언어가 있으면 선호 언어보다 저장된 언어를 사용한다', () => {
+  it('저장된 계정 언어가 있으면 선호 언어보다 먼저 사용한다', () => {
     expect(
-      resolveLocale({ storedLocale: 'ko', preferredLanguages: ['en-US'] }),
-    ).toBe('ko');
-  });
-
-  it('저장된 언어가 없으면 선호 언어 중 처음 지원하는 언어를 사용한다', () => {
-    expect(
-      resolveLocale({
-        storedLocale: undefined,
-        preferredLanguages: ['ja-JP', 'en-US', 'ko-KR'],
-      }),
+      resolveLocale({ accountLocale: 'en', preferredLanguages: ['ko-KR'] }),
     ).toBe('en');
   });
 
-  it('저장된 언어가 지원하지 않는 값이면 선호 언어를 사용한다', () => {
+  it('저장된 계정 언어가 없으면 선호 언어 중 처음 지원하는 언어를 사용한다', () => {
     expect(
-      resolveLocale({ storedLocale: 'ja', preferredLanguages: ['en-US'] }),
+      resolveLocale({ preferredLanguages: ['ja-JP', 'en-US', 'ko-KR'] }),
     ).toBe('en');
   });
 
-  it('지원하는 언어를 찾지 못하면 한국어를 사용한다', () => {
+  it('저장된 계정 언어가 지원하지 않는 값이면 선호 언어를 사용한다', () => {
     expect(
-      resolveLocale({ storedLocale: undefined, preferredLanguages: ['ja-JP'] }),
+      resolveLocale({ accountLocale: 'ja', preferredLanguages: ['ko-KR'] }),
     ).toBe('ko');
-    expect(
-      resolveLocale({ storedLocale: undefined, preferredLanguages: [] }),
-    ).toBe('ko');
+  });
+
+  it('지원하는 언어를 찾지 못하면 영어를 사용한다', () => {
+    expect(resolveLocale({ preferredLanguages: ['ja-JP'] })).toBe('en');
+    expect(resolveLocale({ preferredLanguages: [] })).toBe('en');
   });
 });
 

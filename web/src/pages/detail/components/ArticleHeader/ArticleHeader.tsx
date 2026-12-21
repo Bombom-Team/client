@@ -1,5 +1,7 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import Chip from '@/components/Chip/Chip';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { textIconSize } from '@/libs/webview/appFontScale';
 import { formatDate } from '@/utils/date';
 import ClockIcon from '#/assets/svg/clock.svg';
@@ -19,18 +21,22 @@ const ArticleHeader = ({
   arrivedDateTime,
   expectedReadTime,
 }: ArticleHeaderProps) => {
+  const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   return (
     <Container>
       <TitleRow>
         <Title>{title}</Title>
       </TitleRow>
       <MetaInfoRow>
-        <Chip text={newsletterCategory} />
+        <Chip text={getCategoryName(newsletterCategory)} />
         <MetaInfoText>from {newsletterName}</MetaInfoText>
         <MetaInfoText>{formatDate(arrivedDateTime)}</MetaInfoText>
         <ReadTimeBox>
           <ClockIcon />
-          <MetaInfoText>{expectedReadTime}분</MetaInfoText>
+          <MetaInfoText>
+            {t('detail.readTime', { minutes: expectedReadTime })}
+          </MetaInfoText>
         </ReadTimeBox>
       </MetaInfoRow>
     </Container>

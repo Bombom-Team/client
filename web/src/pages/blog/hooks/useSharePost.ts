@@ -1,14 +1,17 @@
 import { toast } from '@bombom/shared/ui-web';
+import { t } from 'i18next';
 import { useCallback } from 'react';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { copyToClipboard } from '@/utils/copy';
 
 export const useSharePost = () => {
   const copyShareLink = useCallback(async () => {
     try {
       await copyToClipboard(window.location.href);
-      toast.success('공유 링크가 복사되었습니다.');
+      trackPostHogEvent('blog_link_copied', {});
+      toast.success(t('blog.linkCopied'));
     } catch {
-      toast.error('링크 복사에 문제가 발생했습니다. 다시 시도해주세요.');
+      toast.error(t('blog.linkCopyFailed'));
     }
   }, []);
 

@@ -2,8 +2,7 @@ addReviewers: true
 addAssignees: author
 reviewers:
   - JeLee-river
-  - sanghee01
-numberOfReviewers: 2
+numberOfReviewers: 1
 numberOfAssignees: 1
 skipKeywords:
   - wip

@@ -1,12 +1,14 @@
 import { useDevice, sendMessageToRN, isWebView } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import SlideCardList from '../SlideCardList/SlideCardList';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import logo from '#/assets/avif/logo.avif';
 
 const NewsletterHero = () => {
+  const { t } = useTranslation();
   const { isLoggedIn } = useAuth();
   const navigate = useNavigate();
   const device = useDevice();
@@ -28,11 +30,9 @@ const NewsletterHero = () => {
         <Container>
           <HeroContent isPC={isPC}>
             <HeroIcon src={logo} alt="logo" width={48} height={48} />
-            <HeroTitle isPC={isPC}>
-              새로운 뉴스레터를 발견해보세요! 📚
-            </HeroTitle>
+            <HeroTitle isPC={isPC}>{t('recommend.hero.title')}</HeroTitle>
             <HeroSubtitle isPC={isPC}>
-              당신의 관심사에 맞는 최고의 뉴스레터를 추천해드립니다.
+              {t('recommend.hero.subtitle')}
             </HeroSubtitle>
             <CTAButton
               isPC={isPC}
@@ -45,7 +45,7 @@ const NewsletterHero = () => {
                 });
               }}
             >
-              로그인하고 맞춤 추천 받기
+              {t('recommend.hero.cta')}
             </CTAButton>
           </HeroContent>
         </Container>

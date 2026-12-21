@@ -1,30 +1,48 @@
 import { sendMessageToRN, isWebView } from '@bombom/shared/ui-web';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { openSubscribeLink } from '../utils';
 import { useAuth } from '@/contexts/AuthContext';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import { openExternalLink } from '@/utils/externalLink';
 import type { GetNewsletterWithDetailResponse } from '@/apis/newsletters/newsletters.api';
 
 export const useNewsletterHeroActions = (
   newsletter: GetNewsletterWithDetailResponse,
 ) => {
+  const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const { userProfile, isLoggedIn } = useAuth();
   const navigate = useNavigate();
+  const params = useParams({ strict: false });
+  const newsletterId = Number(params.newsletterId);
+  useTrackedView('newsletter_viewed', {
+    newsletter_id: newsletterId,
+    enabled: !!newsletter.isSubscribed,
+  });
 
   const subscribeButtonText = !isLoggedIn
-    ? '로그인 후 구독할 수 있어요'
+    ? t('newsletterDetail.subscribeButton.loginRequired')
     : newsletter.isSubscribed
-      ? '구독 중'
-      : '구독 하기';
+      ? t('newsletterDetail.subscribeButton.subscribed')
+      : t('newsletterDetail.subscribeButton.subscribe');
 
   const isSubscribeDisabled = Boolean(isLoggedIn && newsletter.isSubscribed);
 
   const openMainSite = () => {
+    trackPostHogEvent('newsletter_website_clicked', {
+      newsletter_id: newsletterId,
+    });
     openExternalLink(newsletter.mainPageUrl);
   };
 
   const handleSubscribeButtonClick = () => {
+    trackPostHogEvent('newsletter_subscribe_clicked', {
+      newsletter_id: newsletterId,
+    });
     if (!isLoggedIn) {
       trackEvent({
         category: 'Newsletter',
@@ -58,10 +76,20 @@ export const useNewsletterHeroActions = (
       return;
     }
 
-    openSubscribeLink(newsletter.subscribeUrl, newsletter.name, userProfile);
+    openSubscribeLink(
+      newsletter.subscribeUrl,
+      newsletter.name,
+      userProfile,
+      newsletterId,
+    );
   };
 
-  const newsletterSummary = `${newsletter.name}, ${newsletter.category} 카테고리, ${newsletter.issueCycle} 발행. ${newsletter.description}`;
+  const newsletterSummary = t('newsletterDetail.summary', {
+    name: newsletter.name,
+    category: getCategoryName(newsletter.category),
+    issueCycle: newsletter.issueCycle,
+    description: newsletter.description,
+  });
 
   return {
     subscribeButtonText,

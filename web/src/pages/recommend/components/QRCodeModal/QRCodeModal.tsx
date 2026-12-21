@@ -1,5 +1,7 @@
 import { Flex, Modal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
+import { observeExposure } from '@/libs/posthog/exposure';
 import type { StoreType } from '../PromotionBanner/PromotionBanner.types';
 import appStoreQRCodeIcon from '#/assets/avif/app_store_qr_code.avif';
 import playStoreQRCodeIcon from '#/assets/avif/play_store_qr_code.avif';
@@ -17,22 +19,36 @@ const QRCodeModal = ({
   onClose,
   storeType,
 }: QRCodeModalProps) => {
+  const { t } = useTranslation();
   const getStoreInfo = () => {
     if (storeType === 'appStore') {
-      return { title: 'App Store 앱 설치', src: appStoreQRCodeIcon, alt: '' };
+      return {
+        title: t('recommend.qr.appStoreTitle'),
+        src: appStoreQRCodeIcon,
+        alt: '',
+      };
     }
-    return { title: 'Google Play 앱 설치', src: playStoreQRCodeIcon, alt: '' };
+    return {
+      title: t('recommend.qr.playStoreTitle'),
+      src: playStoreQRCodeIcon,
+      alt: '',
+    };
   };
 
   const storeInfo = getStoreInfo();
 
   return (
     <Modal
+      trackingName="store_qr"
       modalRef={modalRef}
       isOpen={isOpen && storeType !== null}
       closeModal={onClose}
     >
-      <Container>
+      <Container
+        ref={observeExposure('store_qr_viewed', {
+          provider: storeType ?? undefined,
+        })}
+      >
         {storeType === 'all' ? (
           <>
             <QRCodesWrapper>
@@ -61,7 +77,7 @@ const QRCodeModal = ({
               </Flex>
             </QRCodesWrapper>
             <QRModalDescription>
-              QR 코드를 스캔하여 앱을 설치하세요
+              {t('recommend.qr.description')}
             </QRModalDescription>
           </>
         ) : (
@@ -76,7 +92,7 @@ const QRCodeModal = ({
               />
             </QRCodeWrapper>
             <QRModalDescription>
-              QR 코드를 스캔하여 앱을 설치하세요
+              {t('recommend.qr.description')}
             </QRModalDescription>
           </>
         )}

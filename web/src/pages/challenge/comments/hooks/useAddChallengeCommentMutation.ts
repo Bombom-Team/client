@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { postChallengeComment } from '@/apis/challenge/challenge.api';
 import { queries } from '@/apis/queries';
 import { trackRetentionEvent } from '@/libs/googleAnalytics/retentionEvents';
+import { trackAction } from '@/libs/posthog/actions';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type {
   PostChallengeCommentParams,
   PostChallengeCommentResponse,
@@ -20,16 +22,23 @@ const useAddChallengeCommentMutation = ({
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: trackAction('challenge_comment_created', {
+      challenge_id: challengeId,
+    }),
     mutationFn: (params: PostChallengeCommentParams) =>
       postChallengeComment(challengeId, params),
     onSuccess: (response) => {
       if (response.isFirstCompletion) {
+        trackPostHogEvent('challenge_attendance_completed', {
+          challenge_id: challengeId,
+        });
         trackRetentionEvent('challenge_attendance_completed', {
           challenge_id: String(challengeId),
         });
       }
 
       if (response.isChallengeCompleted) {
+        trackPostHogEvent('challenge_completed', { challenge_id: challengeId });
         trackRetentionEvent('challenge_completed', {
           challenge_id: String(challengeId),
         });

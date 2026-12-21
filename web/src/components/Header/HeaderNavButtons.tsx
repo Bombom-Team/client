@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { trackRankingMenuClick } from '@/libs/googleAnalytics/rankingAnalytics';
 import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
 import type { Nav } from '@/types/nav';
@@ -11,15 +12,6 @@ import PenIcon from '#/assets/svg/pen.svg';
 import StorageIcon from '#/assets/svg/storage.svg';
 import ChallengeIcon from '#/assets/svg/trophy.svg';
 
-const NAV_LABEL = {
-  today: '투데이',
-  storage: '보관함',
-  ranking: '랭킹',
-  challenge: '챌린지',
-  blog: '블로그',
-  recommend: '둘러보기',
-} as const;
-
 // 랭킹이 열리기 전까지 메뉴에 붙이는 예고 표시. 두 언어에서 같은 글자를 쓴다.
 const SOON_LABEL = 'SOON';
 
@@ -29,6 +21,7 @@ interface HeaderNavButtonsProps {
 }
 
 const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
+  const { t } = useTranslation();
   const isPC = device === 'pc';
 
   const handleRankingClick = () => trackRankingMenuClick(device);
@@ -46,7 +39,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'today' ? 'white' : 'black'}
         />
-        <NavLabel isPC={isPC}>{NAV_LABEL.today}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.today')}</NavLabel>
       </NavButton>
       <NavButton
         active={activeNav === 'storage'}
@@ -59,7 +52,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'storage' ? 'white' : 'black'}
         />
-        <NavLabel isPC={isPC}>{NAV_LABEL.storage}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.storage')}</NavLabel>
       </NavButton>
       <NavButton
         active={activeNav === 'ranking'}
@@ -80,7 +73,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
             </SoonBadge>
           )}
         </IconWrapper>
-        <NavLabel isPC={isPC}>{NAV_LABEL.ranking}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.ranking')}</NavLabel>
         {isPC && (
           <SoonBadge active={activeNav === 'ranking'} isPC={isPC}>
             {SOON_LABEL}
@@ -98,7 +91,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'challenge' ? 'white' : 'black'}
         />
-        <NavLabel isPC={isPC}>{NAV_LABEL.challenge}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.challenge')}</NavLabel>
       </NavButton>
       {isPC && (
         <NavButton
@@ -112,7 +105,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
             height={20}
             color={activeNav === 'blog' ? 'white' : 'black'}
           />
-          <NavLabel isPC={isPC}>{NAV_LABEL.blog}</NavLabel>
+          <NavLabel isPC={isPC}>{t('header.nav.blog')}</NavLabel>
         </NavButton>
       )}
       <NavButton
@@ -126,7 +119,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'recommend' ? 'white' : 'black'}
         />
-        <NavLabel isPC={isPC}>{NAV_LABEL.recommend}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.recommend')}</NavLabel>
       </NavButton>
     </>
   );

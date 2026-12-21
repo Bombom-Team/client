@@ -1,11 +1,13 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { Trans, useTranslation } from 'react-i18next';
 import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
 import type { Device } from '@bombom/shared/ui-web';
 import landingCharacter from '#/assets/avif/landing-banner-cat.avif';
 
 const LandingIntroBanner = () => {
+  const { t } = useTranslation();
   const device = useDevice();
 
   return (
@@ -14,13 +16,21 @@ const LandingIntroBanner = () => {
         <TextWrapper>
           <TextGroup>
             <Title device={device}>
-              <Highlight>봄봄</Highlight>이 처음이라면
+              <Trans
+                i18nKey="recommend.intro.title"
+                components={{ highlight: <Highlight /> }}
+              />
             </Title>
-            <Description device={device}>봄봄 서비스를 소개합니다.</Description>
+            <Description device={device}>
+              {t('recommend.intro.description')}
+            </Description>
           </TextGroup>
-          <ActionText device={device}>서비스 소개 보기</ActionText>
+          <ActionText device={device}>{t('recommend.intro.action')}</ActionText>
         </TextWrapper>
-        <CharacterImage src={landingCharacter} alt="봄봄 캐릭터" />
+        <CharacterImage
+          src={landingCharacter}
+          alt={t('recommend.intro.characterAlt')}
+        />
       </Content>
     </Container>
   );

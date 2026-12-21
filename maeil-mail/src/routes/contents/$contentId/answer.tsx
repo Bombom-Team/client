@@ -1,11 +1,13 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { useEffect, useRef } from 'react';
 import { queries } from '@/apis/queries';
 import ChatIcon from '@/assets/svg/chat.svg';
 import Header from '@/components/Header/Header';
 
 import { MAEIL_MAIL_URL } from '@/constants/urls';
+import { track } from '@/libs/posthog';
 
 export const Route = createFileRoute('/contents/$contentId/answer')({
   validateSearch: (search: { articleId?: string | number }) => {
@@ -57,6 +59,14 @@ function RouteComponent() {
     enabled: articleId !== undefined,
   });
 
+  const viewedRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!data || isMyAnswerLoading || viewedRef.current === contentId) return;
+    viewedRef.current = contentId;
+    track('maeil_mail_answer_viewed', {
+      has_answer: Boolean(myAnswer?.answer),
+    });
+  }, [contentId, data, isMyAnswerLoading, myAnswer]);
   const showMyAnswer =
     articleId !== undefined &&
     !isMyAnswerError &&

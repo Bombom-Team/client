@@ -1,9 +1,12 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import Pagination from '@/components/Pagination/Pagination';
 import Skeleton from '@/components/Skeleton/Skeleton';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import ReadOnlyMemoCard from '@/pages/detail/components/MemoCard/ReadOnlyMemoCard';
 import EmptyLetterCard from '@/pages/today/components/EmptyLetterCard/EmptyLetterCard';
 import type { GetHighlightsParams } from '@/apis/highlight/highlight.api';
@@ -20,6 +23,7 @@ export default function PCMemoContent({
   onPageChange,
   page,
 }: PCMemoContentProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const { data: highlights, isLoading } = useQuery(
@@ -33,8 +37,8 @@ export default function PCMemoContent({
 
   const haveNoContent = !isLoading && highlightContent.length === 0;
 
-  if (haveNoContent)
-    return <EmptyLetterCard title="메모한 뉴스레터가 없어요" />;
+  useTrackedView('memo_list_viewed', { count: totalElements }, !!highlights);
+  if (haveNoContent) return <EmptyLetterCard title={t('archive.memo.empty')} />;
 
   return (
     <>
@@ -42,7 +46,9 @@ export default function PCMemoContent({
         {isLoading ? (
           <Skeleton width="80px" height="20px" />
         ) : (
-          <ResultsInfo>총 {totalElements}개의 메모</ResultsInfo>
+          <ResultsInfo>
+            {t('archive.memo.total', { count: totalElements })}
+          </ResultsInfo>
         )}
       </SummaryBar>
 
@@ -52,13 +58,18 @@ export default function PCMemoContent({
             <ReadOnlyMemoCard
               data={highlight}
               as="button"
-              onClick={() =>
+              onClick={() => {
+                trackPostHogEvent('memo_article_clicked', {
+                  article_id: highlight.articleId,
+                  highlight_id: highlight.id,
+                  has_memo: !!highlight.memo,
+                });
                 navigate({
                   to: '/articles/$articleId',
                   params: { articleId: String(highlight.articleId) },
                   search: { highlightId: highlight.id },
-                })
-              }
+                });
+              }}
             />
           </li>
         ))}

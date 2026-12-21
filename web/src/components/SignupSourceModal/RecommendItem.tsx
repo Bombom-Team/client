@@ -1,10 +1,14 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
+import { trackCardClick, observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { SignupRecommendation } from '@/apis/signupSource/signupSource.api';
 import type { KeyboardEvent } from 'react';
 import CalendarIcon from '#/assets/svg/calendar.svg';
 
 interface RecommendItemProps {
   newsletter: SignupRecommendation;
+  position?: number;
   isExpanded: boolean;
   isOpened: boolean;
   isFocusable: boolean;
@@ -14,12 +18,29 @@ interface RecommendItemProps {
 
 const RecommendItem = ({
   newsletter,
+  position,
   isExpanded,
   isOpened,
   isFocusable,
-  onExpand,
+  onExpand: expand,
   onSubscribe,
 }: RecommendItemProps) => {
+  const { t } = useTranslation();
+  const onExpand = () => {
+    if (!isExpanded) {
+      trackPostHogEvent('onboarding_card_expanded', {
+        newsletter_id: newsletter.newsletterId,
+        position,
+        section: 'onboarding',
+      });
+      trackCardClick('newsletter_clicked', {
+        newsletter_id: newsletter.newsletterId,
+        position,
+        section: 'onboarding',
+      });
+    }
+    expand();
+  };
   const tabIndex = isFocusable ? 0 : -1;
 
   const handleHeadKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -31,7 +52,14 @@ const RecommendItem = ({
   };
 
   return (
-    <Container isExpanded={isExpanded}>
+    <Container
+      ref={observeExposure('newsletter_impression', {
+        newsletter_id: newsletter.newsletterId,
+        position,
+        section: 'onboarding',
+      })}
+      isExpanded={isExpanded}
+    >
       <Head
         role="button"
         tabIndex={tabIndex}
@@ -42,14 +70,16 @@ const RecommendItem = ({
       >
         <Logo
           src={newsletter.imageUrl ?? ''}
-          alt={`${newsletter.name} 로고`}
+          alt={t('signupSource.recommend.logoAlt', { name: newsletter.name })}
           isExpanded={isExpanded}
           draggable={false}
         />
         <Meta isExpanded={isExpanded}>
           <NameRow>
             <Name>{newsletter.name}</Name>
-            {isOpened && <OpenedBadge>열어봤어요</OpenedBadge>}
+            {isOpened && (
+              <OpenedBadge>{t('signupSource.recommend.opened')}</OpenedBadge>
+            )}
           </NameRow>
           <SubInfo>
             {newsletter.arrivalDays && (
@@ -61,8 +91,12 @@ const RecommendItem = ({
                 {' · '}
               </>
             )}
-            <SubscriberCount>{newsletter.subscriberCount}명</SubscriberCount>{' '}
-            구독 중
+            <SubscriberCount>
+              {t('signupSource.recommend.subscriberCount', {
+                count: newsletter.subscriberCount,
+              })}
+            </SubscriberCount>{' '}
+            {t('signupSource.recommend.subscribing')}
           </SubInfo>
         </Meta>
         <MiniSubscribeButton
@@ -75,7 +109,7 @@ const RecommendItem = ({
             onSubscribe();
           }}
         >
-          구독
+          {t('signupSource.recommend.subscribe')}
         </MiniSubscribeButton>
       </Head>
       <Body isExpanded={isExpanded}>
@@ -87,7 +121,7 @@ const RecommendItem = ({
               tabIndex={isExpanded ? tabIndex : -1}
               onClick={onSubscribe}
             >
-              구독
+              {t('signupSource.recommend.subscribe')}
             </SubscribeButton>
           </BodyContent>
         </BodyInner>

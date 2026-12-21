@@ -1,80 +1,78 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { Trans, useTranslation } from 'react-i18next';
 import guideSubscribe1 from '#/assets/gif/guide_subscribe_1.gif';
 import guideSubscribe2 from '#/assets/gif/guide_subscribe_2.gif';
 import guideSubscribe3 from '#/assets/gif/guide_subscribe_3.gif';
 
 export default function GuideMail1() {
+  const { t } = useTranslation();
+
   return (
     <Container>
       <HeaderBox>
-        <HeaderTag>봄봄 사용 가이드</HeaderTag>
-        <HeaderTitle>뉴스레터 구독하기</HeaderTitle>
+        <HeaderTag>{t('guide.tag')}</HeaderTag>
+        <HeaderTitle>{t('guide.subscribe.headerTitle')}</HeaderTitle>
         <HeaderDescription>
-          관심 뉴스레터를 선택하고 구독해서 <strong>봄봄</strong>에서
-          받아보세요.
+          <Trans i18nKey="guide.subscribe.headerDescription" />
         </HeaderDescription>
       </HeaderBox>
 
-      <SectionTitle>🔍 뉴스레터 둘러보기</SectionTitle>
+      <SectionTitle>{t('guide.subscribe.browseTitle')}</SectionTitle>
       <TipBox>
         <TipText>
-          상단 네비게이션에서 <strong>「뉴스레터 추천」</strong> 페이지로
-          이동해보세요.
-          <br />
-          관심 카테고리를 선택하고 발행 사이트 리스트를 확인할 수 있어요.
-          <br />
-          원하는 사이트를 클릭해서 상세 소개를 확인해보세요.
+          <Trans i18nKey="guide.subscribe.browseText" />
         </TipText>
       </TipBox>
 
       <WarningBox>
-        <WarningTitle>⚠️ 주의사항</WarningTitle>
+        <WarningTitle>{t('guide.warning')}</WarningTitle>
         <WarningDescription>
-          각 뉴스레터의 발행 요일을 꼭 확인해주세요.
+          {t('guide.subscribe.browseWarning')}
         </WarningDescription>
       </WarningBox>
 
-      <SectionTitle>📧 구독 페이지 접속하기</SectionTitle>
+      <SectionTitle>{t('guide.subscribe.pageTitle')}</SectionTitle>
       <BodyText>
-        원하는 뉴스레터에서 <strong>「구독하기」</strong> 버튼을 눌러 구독
-        페이지로 이동해보세요.
+        <Trans i18nKey="guide.subscribe.pageText" />
       </BodyText>
-      <Image src={guideSubscribe1} alt="뉴스레터 구독 - 1" />
+      <Image
+        src={guideSubscribe1}
+        alt={t('guide.subscribe.imageAlt', { step: 1 })}
+      />
 
       <WarningBox>
-        <WarningTitle>⚠️ 주의사항</WarningTitle>
+        <WarningTitle>{t('guide.warning')}</WarningTitle>
         <WarningDescription>
-          버튼을 누르면 봄봄 메일이 자동으로 복사돼요.
+          {t('guide.subscribe.pageWarning')}
         </WarningDescription>
       </WarningBox>
 
-      <SectionTitle>📝 봄봄 메일 붙여넣기</SectionTitle>
+      <SectionTitle>{t('guide.subscribe.pasteTitle')}</SectionTitle>
       <BodyText>
-        구독 페이지의 이메일 입력 칸에 복사된 봄봄 메일을 붙여넣기 해주세요.
-        <br />
-        봄봄 계정으로 접속 중이라면 자동으로 붙여넣기가 가능해요.
+        <Trans i18nKey="guide.subscribe.pasteText" />
       </BodyText>
-      <Image src={guideSubscribe2} alt="뉴스레터 구독 - 2" />
+      <Image
+        src={guideSubscribe2}
+        alt={t('guide.subscribe.imageAlt', { step: 2 })}
+      />
 
-      <SectionTitle>✅ 구독 완료</SectionTitle>
-      <BodyText>
-        🎉 축하해요! 이제 정기적으로 뉴스레터를 받아보실 수 있어요.
-      </BodyText>
-      <Image src={guideSubscribe3} alt="뉴스레터 구독 - 3" />
+      <SectionTitle>{t('guide.subscribe.doneTitle')}</SectionTitle>
+      <BodyText>{t('guide.subscribe.doneText')}</BodyText>
+      <Image
+        src={guideSubscribe3}
+        alt={t('guide.subscribe.imageAlt', { step: 3 })}
+      />
 
       <WarningBox>
-        <WarningTitle>⚠️ 주의사항</WarningTitle>
+        <WarningTitle>{t('guide.warning')}</WarningTitle>
         <WarningDescription>
-          일부 뉴스레터는 환영 메일을 따로 발송하지 않을 수 있어요.
-          <br />
-          구독 후에는 <strong>「오늘의 뉴스레터」</strong>에서 도착한 아티클을
-          깔끔하게 확인할 수 있어요.
+          <Trans i18nKey="guide.subscribe.doneWarning" />
         </WarningDescription>
       </WarningBox>
 
       <ButtonWrapper>
-        <SubscribeLink to="/">지금 구독하러 가기</SubscribeLink>
+        <SubscribeLink to="/">{t('guide.subscribe.cta')}</SubscribeLink>
       </ButtonWrapper>
     </Container>
   );

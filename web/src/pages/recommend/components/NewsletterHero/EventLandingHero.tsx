@@ -1,9 +1,11 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 
 const EventLandingHero = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const device = useDevice();
   const isPC = device === 'pc';
@@ -26,9 +28,9 @@ const EventLandingHero = () => {
       }}
     >
       <HeroContent isPC={isPC}>
-        <HeroBadge isPC={isPC}>회원가입 500명 돌파</HeroBadge>
-        <HeroTitle isPC={isPC}>봄봄이{'\n'}커피 쏜다!</HeroTitle>
-        <IndicateText isPC={isPC}>지금 확인하기</IndicateText>
+        <HeroBadge isPC={isPC}>{t('event.landingHero.badge')}</HeroBadge>
+        <HeroTitle isPC={isPC}>{t('event.landingHero.title')}</HeroTitle>
+        <IndicateText isPC={isPC}>{t('event.landingHero.cta')}</IndicateText>
       </HeroContent>
       <EventImage src="/assets/png/event-logo.png" alt="" />
     </Container>

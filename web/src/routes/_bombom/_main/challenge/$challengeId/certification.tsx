@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useParams } from '@tanstack/react-router';
 import { queries } from '@/apis/queries';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import Certificate from '@/pages/challenge/certification/components/Certificate';
 import { useCertificateDownload } from '@/pages/challenge/certification/hooks/useCertificateDownload';
 
@@ -33,6 +34,11 @@ function ChallengeCertification() {
     certificationInfo?.nickname,
   );
 
+  useTrackedView(
+    'challenge_certificate_viewed',
+    { challenge_id: Number(challengeId) },
+    !!certificationInfo,
+  );
   if (!certificationInfo) {
     return null;
   }

@@ -1,7 +1,9 @@
 import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
 import { putNotificationSettings } from '@/apis/notification/notification.api';
 import { queries } from '@/apis/queries';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 interface UseGlobalNotificationMutationParams {
   memberId: number;
@@ -17,13 +19,17 @@ const useGlobalNotificationMutation = ({
   return useMutation({
     mutationFn: (enabled: boolean) =>
       putNotificationSettings({ memberId, deviceUuid, enabled }),
-    onSuccess: () => {
+    onSuccess: (_, enabled) => {
+      trackPostHogEvent('notification_setting_changed', {
+        enabled,
+        step: 'global',
+      });
       queryClient.invalidateQueries({
         queryKey: queries.notificationSettings.all(memberId),
       });
     },
     onError: () => {
-      toast.error('전체 알림 설정 변경에 실패했습니다. 다시 시도해주세요.');
+      toast.error(t('my.notification.globalUpdateFailed'));
     },
   });
 };

@@ -2,8 +2,10 @@ import { useDevice, isWebView } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
 import ReadingKingLeaderboard from '../../../pages/recommend/components/ReadingKingLeaderboard/ReadingKingLeaderboard';
 import { queries } from '@/apis/queries';
+import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import { useLocale } from '@/libs/i18n/useLocale';
 import AppInstallSection from '@/pages/recommend/components/AppInstallSection/AppInstallSection';
 import ChallengeSection from '@/pages/recommend/components/ChallengeSection/ChallengeSection';
@@ -18,7 +20,7 @@ export const Route = createFileRoute('/_bombom/_main/')({
   head: () => ({
     meta: [
       {
-        title: HOME_TITLE,
+        title: t('meta.title.home'),
       },
       { property: 'og:title', content: HOME_TITLE },
       { name: 'twitter:title', content: HOME_TITLE },
@@ -32,6 +34,7 @@ export const Route = createFileRoute('/_bombom/_main/')({
 function Index() {
   const device = useDevice();
   const language = useLocale();
+  const isChallengeAvailable = useIsChallengeAvailable();
   const { data: representativeNotice } = useQuery(
     queries.representativeNotice({ language }),
   );
@@ -39,13 +42,17 @@ function Index() {
   return (
     <Container device={device}>
       {representativeNotice && (
-        <NoticeAnnounceBar notice={representativeNotice} />
+        <NoticeAnnounceBar
+          // 공지별 숨김 상태를 마운트 때 읽으므로 대표 공지가 바뀌면 새로 마운트한다
+          key={representativeNotice.noticeId}
+          notice={representativeNotice}
+        />
       )}
 
       <MainContent device={device}>
         <MainSection device={device}>
           <SlideCardList />
-          <ChallengeSection />
+          {isChallengeAvailable && <ChallengeSection />}
           <TrendySection />
         </MainSection>
         <SideSection device={device}>

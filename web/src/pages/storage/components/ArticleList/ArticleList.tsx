@@ -2,12 +2,15 @@ import { useModal, useDevice, Checkbox } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
 import ArticleDeleteModal from '../ArticleDeleteModal/ArticleDeleteModal';
+import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import ArticleCard from '@/pages/today/components/ArticleCard/ArticleCard';
 import type { Article } from '@/types/articles';
 import type { Device } from '@bombom/shared/ui-web';
 
 interface ArticleListProps {
   articles: Article[];
+  listId?: string;
   editMode?: boolean;
   checkedIds?: number[];
   onCheck?: (id: number) => void;
@@ -16,6 +19,7 @@ interface ArticleListProps {
 
 const ArticleList = ({
   articles,
+  listId,
   editMode,
   checkedIds,
   onCheck,
@@ -30,6 +34,11 @@ const ArticleList = ({
   const hasBookmarkedArticles = pendingDeleteArticle?.isBookmarked ?? false;
 
   const handleDeleteClick = (article: Article) => {
+    trackPostHogEvent('article_delete_started', {
+      article_id: article.articleId,
+      count: 1,
+      has_bookmark: article.isBookmarked,
+    });
     setPendingDeleteArticle(article);
     openModal();
   };
@@ -44,8 +53,25 @@ const ArticleList = ({
   return (
     <>
       <Container device={device}>
-        {articles.map((article) => (
-          <ArticleItem key={article.articleId} isMobile={isMobile}>
+        {articles.map((article, index) => (
+          <ArticleItem
+            ref={observeExposure('article_impression', {
+              list_id: listId,
+              position: index + 1,
+              article_id: article.articleId,
+              is_read: article.isRead,
+              section:
+                location.pathname === '/bookmark'
+                  ? 'bookmark'
+                  : location.search.includes('search=')
+                    ? 'search'
+                    : 'storage',
+              content_type: 'article',
+              is_bookmarked: article.isBookmarked,
+            })}
+            key={article.articleId}
+            isMobile={isMobile}
+          >
             {editMode && checkedIds && (
               <Checkbox
                 id={String(article.articleId)}
@@ -54,6 +80,22 @@ const ArticleList = ({
               />
             )}
             <ArticleCard
+              onClick={() => {
+                trackCardClick('article_clicked', {
+                  list_id: listId,
+                  position: index + 1,
+                  article_id: article.articleId,
+                  is_read: article.isRead,
+                  section:
+                    location.pathname === '/bookmark'
+                      ? 'bookmark'
+                      : location.search.includes('search=')
+                        ? 'search'
+                        : 'storage',
+                  content_type: 'article',
+                  is_bookmarked: article.isBookmarked,
+                });
+              }}
               data={article}
               readVariant="badge"
               onDelete={() => handleDeleteClick(article)}

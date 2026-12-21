@@ -3,11 +3,17 @@ import styled from '@emotion/styled';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState, type ChangeEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { postWithdraw } from '@/apis/auth/auth.api';
 import { patchMemberInfo } from '@/apis/members/members.api';
 import Divider from '@/components/Divider/Divider';
 import InputField from '@/components/InputField/InputField';
 import { useUserInfoValidation } from '@/hooks/useUserInfoValidation';
+import { accountLocaleStorage } from '@/libs/i18n/accountLocaleStorage';
+import { trackAction } from '@/libs/posthog/actions';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { syncPostHogMember } from '@/libs/posthog/syncPostHogMember';
 import type { Gender } from '@/pages/signup/components/SignupCard.types';
 import type { UserInfo } from '@/types/me';
 import type { ApiError } from '@bombom/shared/apis';
@@ -17,6 +23,7 @@ interface ProfileSectionProps {
 }
 
 const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const device = useDevice();
   const isMobile = device === 'mobile';
@@ -39,28 +46,37 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
 
   const { mutate: mutateWithdraw } = useMutation({
     mutationKey: ['withdraw'],
+    meta: trackAction('withdrawal_completed', {}),
     mutationFn: postWithdraw,
     onSuccess: () => {
       window.gtag?.('set', { user_id: null });
+      syncPostHogMember(null);
+      // 로그아웃한 기기에는 계정 언어를 남기지 않는다
+      accountLocaleStorage.remove();
       window.location.reload();
     },
     onError: () => {
-      toast.error('회원탈퇴에 실패했습니다. 다시 시도해주세요.');
+      toast.error(t('my.profile.withdrawFailed'));
     },
   });
 
   const { mutate: mutateMemberInfo, isPending: isMemberInfoUpdating } =
     useMutation({
+      meta: trackAction('profile_updated', {
+        nickname_changed: nickname !== userInfo.nickname,
+        gender_changed: gender !== (userInfo.gender ?? 'NONE'),
+        birth_date_changed: birthDate !== userInfo.birthDate,
+      }),
       mutationFn: patchMemberInfo,
       onSuccess: () => {
-        toast.success('프로필 정보가 변경되었습니다.');
+        toast.success(t('my.profile.updated'));
         clearNicknameError();
         clearBirthDateError();
         queryClient.invalidateQueries({ queryKey: ['members', 'me'] });
       },
       onError: (error: ApiError) => {
         const errorMessage =
-          error?.rawBody?.message || '프로필 정보 변경에 실패했습니다.';
+          error?.rawBody?.message || t('my.profile.updateFailed');
         setNicknameError(errorMessage);
       },
     });
@@ -86,10 +102,14 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
   };
 
   const handleWithdrawClick = () => {
-    const confirmWithdraw = confirm(
-      '회원 탈퇴 시, 회원님의 모든 정보가 삭제됩니다. 정말 탈퇴하시겠습니까?',
-    );
+    trackPostHogEvent('withdrawal_started', {});
+    const confirmWithdraw = confirm(t('my.profile.withdrawConfirm'));
 
+    if (!confirmWithdraw)
+      trackPostHogEvent('action_cancelled', {
+        action: 'withdrawal_completed',
+        step: 'confirm',
+      });
     if (confirmWithdraw) {
       mutateWithdraw();
     }
@@ -99,7 +119,7 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
     if (!validateNicknameField(nickname)) return;
 
     if (!birthDate) {
-      setBirthDateError('생년월일을 입력해주세요');
+      setBirthDateError(t('my.profile.birthDateRequired'));
       return;
     }
 
@@ -126,30 +146,32 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
     hasNicknameChanged || hasBirthDateChanged || hasGenderChanged;
 
   return (
-    <Container>
+    <Container
+      ref={observeExposure('my_page_section_viewed', { section: 'profile' })}
+    >
       <InputField
         name="nickname"
-        label="닉네임"
+        label={t('my.profile.nickname')}
         inputValue={nickname}
         onInputChange={handleNicknameChange}
-        placeholder="2자 이상 10자 이하로 입력해주세요"
+        placeholder={t('my.profile.nicknamePlaceholder')}
         errorString={nicknameError}
       />
 
       <FieldGroup>
-        <Label>이메일</Label>
+        <Label>{t('my.profile.email')}</Label>
         <ValueText>{userInfo.email}</ValueText>
       </FieldGroup>
 
       {hasBirthDate ? (
         <FieldGroup>
-          <Label>생년월일</Label>
+          <Label>{t('my.profile.birthDate')}</Label>
           <DisabledText>{birthDate}</DisabledText>
         </FieldGroup>
       ) : (
         <InputField
           name="birthDate"
-          label="생년월일"
+          label={t('my.profile.birthDate')}
           inputValue={birthDate}
           onInputChange={handleBirthDateChange}
           onBlur={handleBirthDateBlur}
@@ -159,14 +181,14 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
       )}
 
       <FieldGroup>
-        <Label as="p">성별</Label>
+        <Label as="p">{t('my.profile.gender')}</Label>
         {hasGender ? (
           <DisabledText>
             {gender === 'MALE'
-              ? '남성'
+              ? t('my.profile.male')
               : gender === 'FEMALE'
-                ? '여성'
-                : '선택 안 함'}
+                ? t('my.profile.female')
+                : t('my.profile.none')}
           </DisabledText>
         ) : (
           <RadioGroup role="radiogroup">
@@ -183,7 +205,7 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
                 selected={gender === 'MALE'}
                 htmlFor="gender-male"
               >
-                남성
+                {t('my.profile.male')}
               </RadioButtonLabel>
             </RadioItem>
 
@@ -200,7 +222,7 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
                 selected={gender === 'FEMALE'}
                 htmlFor="gender-female"
               >
-                여성
+                {t('my.profile.female')}
               </RadioButtonLabel>
             </RadioItem>
 
@@ -217,7 +239,7 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
                 selected={gender === 'NONE'}
                 htmlFor="gender-none"
               >
-                선택 안 함
+                {t('my.profile.none')}
               </RadioButtonLabel>
             </RadioItem>
           </RadioGroup>
@@ -229,18 +251,18 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
         disabled={isMemberInfoUpdating || hasError || !hasChanges}
         style={{ marginLeft: 'auto' }}
       >
-        변경
+        {t('my.profile.update')}
       </Button>
 
       <Divider />
 
       <AccountActionWrapper>
         <WithdrawButton type="button" onClick={handleWithdrawClick}>
-          회원 탈퇴
+          {t('my.profile.withdraw')}
         </WithdrawButton>
         {isMobile && (
           <PrivacyPolicyLink to="/privacy-policy">
-            개인정보 처리방침
+            {t('my.profile.privacyPolicy')}
           </PrivacyPolicyLink>
         )}
       </AccountActionWrapper>

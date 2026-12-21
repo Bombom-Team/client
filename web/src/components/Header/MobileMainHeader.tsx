@@ -2,6 +2,7 @@ import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import HeaderLogo from './HeaderLogo';
 import HeaderProfile from './HeaderProfile';
 import LoginButton from './LoginButton';
@@ -12,6 +13,7 @@ import HeadsetIcon from '#/assets/svg/headset.svg';
 import MegaphoneIcon from '#/assets/svg/megaphone.svg';
 
 const MobileMainHeader = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { userProfile } = useAuth();
   const { data: unreadStatus } = useQuery(queries.inquiryUnreadStatus());
@@ -27,8 +29,8 @@ const MobileMainHeader = () => {
               variant="transparent"
               aria-label={
                 unreadStatus?.hasUnread
-                  ? '1:1 채팅 문의 (읽지 않은 문의 있음)'
-                  : '1:1 채팅 문의'
+                  ? t('header.inquiryUnread')
+                  : t('header.inquiry')
               }
             >
               <HeadsetIconWrapper>

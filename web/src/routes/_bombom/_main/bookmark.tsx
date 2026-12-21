@@ -2,8 +2,11 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useSearch } from '@tanstack/react-router';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import Skeleton from '@/components/Skeleton/Skeleton';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import ArticleList from '@/pages/storage/components/ArticleList/ArticleList';
 import NewsLetterFilter from '@/pages/storage/components/NewsletterFilter/NewsletterFilter';
 import NewsletterFilterSkeleton from '@/pages/storage/components/NewsletterFilter/NewsletterFilterSkeleton';
@@ -22,7 +25,7 @@ export const Route = createFileRoute('/_bombom/_main/bookmark')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 북마크 보관함',
+        title: t('meta.title.bookmark'),
       },
     ],
   }),
@@ -35,6 +38,7 @@ export const Route = createFileRoute('/_bombom/_main/bookmark')({
 });
 
 function BookmarkPage() {
+  const { t } = useTranslation();
   const newsletterIdParam = useSearch({
     from: '/_bombom/_main/bookmark',
     select: (state) => state.newsletterId,
@@ -44,6 +48,11 @@ function BookmarkPage() {
       newsletterId: newsletterIdParam,
       size: 100, // 페이지네이션 없이 구현
     }),
+  );
+  useTrackedView(
+    'bookmark_list_viewed',
+    { count: articles?.content?.length },
+    !!articles,
   );
   const device = useDevice();
 
@@ -62,7 +71,7 @@ function BookmarkPage() {
       <MainSection>
         <TitleWrapper>
           <BookmarkStorageIcon />
-          <Title>북마크 보관함</Title>
+          <Title>{t('archive.bookmark.title')}</Title>
         </TitleWrapper>
 
         <ContentWrapper device={device}>
@@ -82,13 +91,15 @@ function BookmarkPage() {
               {isLoading ? (
                 <Skeleton width="80px" height="20px" />
               ) : (
-                <ResultsInfo>총 {totalElements}개의 북마크</ResultsInfo>
+                <ResultsInfo>
+                  {t('archive.bookmark.total', { count: totalElements })}
+                </ResultsInfo>
               )}
             </SummaryBar>
             {isLoading ? (
               <ArticleCardListSkeleton />
             ) : haveNoContent ? (
-              <EmptyLetterCard title="북마크한 뉴스레터가 없어요" />
+              <EmptyLetterCard title={t('archive.bookmark.empty')} />
             ) : (
               <ArticleList
                 articles={bookmarkContent}

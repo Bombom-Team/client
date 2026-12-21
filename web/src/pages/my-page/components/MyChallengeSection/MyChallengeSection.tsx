@@ -5,6 +5,8 @@ import ChallengeStatsHeader from './ChallengeStatsHeader';
 import CompletedChallengeSection from './CompletedChallengeSection';
 import OngoingChallengeCard from './OngoingChallengeCard';
 import { queries } from '@/apis/queries';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 
 const MyChallengeSection = () => {
   const [summaryResult, ongoingResult] = useSuspenseQueries({
@@ -14,8 +16,11 @@ const MyChallengeSection = () => {
   const summary = summaryResult.data;
   const ongoing = ongoingResult.data?.challenges ?? [];
 
+  useTrackedView('my_challenges_viewed', { count: ongoing.length }, true);
   return (
-    <Container>
+    <Container
+      ref={observeExposure('my_page_section_viewed', { section: 'challenges' })}
+    >
       <Header>
         <PageTitle>나의 챌린지</PageTitle>
         <PageDesc>참여한 챌린지와 상위 기록을 한눈에 확인해보세요.</PageDesc>

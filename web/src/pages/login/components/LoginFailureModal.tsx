@@ -5,6 +5,8 @@ import { captureMessage } from '@sentry/react';
 /* eslint-enable import/named */
 import { Link } from '@tanstack/react-router';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { finishLogin } from '@/libs/posthog/login';
 
 type OAuthLoginFailureReason =
   | 'server_error'
@@ -23,6 +25,7 @@ export const getOAuthLoginFailureReason = (
 };
 
 const LoginFailureModal = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const { modalRef, openModal, closeModal, isOpen } = useModal();
@@ -31,6 +34,7 @@ const LoginFailureModal = () => {
     const url = new URL(window.location.href);
     const error = url.searchParams.get('error');
     if (error === null) return;
+    finishLogin(error === 'access_denied' ? 'cancelled' : 'failure');
 
     // 처리한 실패 상태만 제거하고, 로그인 후 돌아갈 경로는 보존한다.
     url.searchParams.delete('error');
@@ -57,19 +61,22 @@ const LoginFailureModal = () => {
 
   return (
     <Modal
+      trackingName="login_failure"
       modalRef={modalRef}
       closeModal={closeModal}
       isOpen={isOpen}
       showCloseButton={false}
     >
       <Container isMobile={isMobile}>
-        <Title>로그인을 완료하지 못했어요</Title>
-        <Description>
-          잠시 후 다시 시도해주세요. 같은 문제가 계속되면 문의하기로 알려주세요.
-        </Description>
+        <Title>{t('login.failure.title')}</Title>
+        <Description>{t('login.failure.description')}</Description>
         <ButtonGroup>
-          <SupportLink to="/support/inquiry">문의하기</SupportLink>
-          <ConfirmButton onClick={closeModal}>확인</ConfirmButton>
+          <SupportLink to="/support/inquiry">
+            {t('login.failure.contact')}
+          </SupportLink>
+          <ConfirmButton onClick={closeModal}>
+            {t('login.failure.confirm')}
+          </ConfirmButton>
         </ButtonGroup>
       </Container>
     </Modal>

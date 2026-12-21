@@ -1,12 +1,18 @@
 import { toast } from '@bombom/shared/ui-web';
 import { useMutation } from '@tanstack/react-query';
+import { t } from 'i18next';
 import { postCaptcha } from '@/apis/event/event.api';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 export const useValidateCaptchaMutation = () => {
   return useMutation({
     mutationFn: (token: string) => postCaptcha(token),
+    onSuccess: () => {
+      trackPostHogEvent('captcha_checked', { is_success: true });
+    },
     onError: () => {
-      toast.error('CAPTCHA 인증에 실패했습니다. 다시 시도해주세요.');
+      trackPostHogEvent('captcha_checked', { is_success: false });
+      toast.error(t('event.toast.captchaFailed'));
     },
   });
 };

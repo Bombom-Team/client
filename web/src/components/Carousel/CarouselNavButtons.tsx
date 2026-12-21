@@ -1,6 +1,7 @@
 import { theme } from '@bombom/shared';
 import { ChevronIcon } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import { useCarouselContext } from './contexts/CarouselContext';
 import type { SlideButtonPosition } from './Carousel.types';
 
@@ -11,6 +12,7 @@ interface CarouselNavButtonsProps {
 const CarouselNavButtons = ({
   position = 'middle',
 }: CarouselNavButtonsProps) => {
+  const { t } = useTranslation();
   const { goNext, goPrev, canGoPrev, canGoNext, startTransition } =
     useCarouselContext();
 
@@ -30,7 +32,7 @@ const CarouselNavButtons = ({
         type="button"
         onClick={handlePrev}
         disabled={!canGoPrev}
-        aria-label="이전 슬라이드 이동"
+        aria-label={t('components.carousel.prev')}
       >
         <ChevronIcon
           direction="left"
@@ -46,7 +48,7 @@ const CarouselNavButtons = ({
         type="button"
         onClick={handleNext}
         disabled={!canGoNext}
-        aria-label="다음 슬라이드 이동"
+        aria-label={t('components.carousel.next')}
       >
         <ChevronIcon
           direction="right"

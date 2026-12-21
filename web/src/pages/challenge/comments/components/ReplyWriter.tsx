@@ -3,6 +3,7 @@ import { Button, Text, Checkbox } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
 import { useAddCommentReplyMutation } from '../hooks/useAddCommentReplyMutation';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import SendIcon from '#/assets/svg/send.svg';
 
 interface ReplyWriterProps {
@@ -20,6 +21,11 @@ const ReplyWriter = ({ challengeId, commentId }: ReplyWriterProps) => {
   };
 
   const toggleIsPrivate = () => {
+    trackPostHogEvent('comment_visibility_changed', {
+      is_private: !isPrivate,
+      challenge_id: challengeId,
+      comment_id: commentId,
+    });
     setIsPrivate((prev) => !prev);
   };
 

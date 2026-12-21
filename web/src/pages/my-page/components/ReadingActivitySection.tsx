@@ -3,6 +3,7 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import FrequentNewsletters from './ReadingActivityStats/FrequentNewsletters';
 import MonthNavigator from './ReadingActivityStats/MonthNavigator';
 import ReadCategoryStats from './ReadingActivityStats/ReadCategoryStats';
@@ -16,9 +17,12 @@ import {
   shiftViewMonth,
   toMonthKey,
 } from '../utils/viewMonth';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { ViewMonth } from '../types/viewMonth';
 
 const ReadingActivitySection = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
   const [viewMonth, setViewMonth] = useState<ViewMonth>(getCurrentViewMonth);
@@ -32,17 +36,32 @@ const ReadingActivitySection = () => {
     monthKey > toMonthKey(getViewMonthFromDate(joinDays.joinedAt));
 
   const moveMonth = (offset: number) => {
+    trackPostHogEvent('reading_activity_month_changed', {
+      ...shiftViewMonth(viewMonth, offset),
+      direction: offset < 0 ? 'previous' : 'next',
+    });
     setViewMonth((previous) => shiftViewMonth(previous, offset));
   };
 
   return (
-    <Container>
+    <Container
+      ref={observeExposure('my_page_section_viewed', {
+        section: 'reading_activity',
+      })}
+    >
       <Header>
         <TitleWrapper>
-          <Title>읽기 활동</Title>
+          <Title>{t('my.activity.title')}</Title>
           {device === 'mobile' && joinDays && (
-            <Description>
-              봄봄과 함께한 지 {joinDays.daysSinceJoined}일째
+            <Description
+              ref={observeExposure('reading_stat_viewed', {
+                stat: 'membership_days',
+                data_state: 'ready',
+              })}
+            >
+              {t('my.activity.daysTogether', {
+                days: joinDays.daysSinceJoined,
+              })}
             </Description>
           )}
         </TitleWrapper>

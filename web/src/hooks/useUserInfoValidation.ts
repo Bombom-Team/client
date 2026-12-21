@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { useState, useCallback } from 'react';
 
 export type FieldError = string | null;
@@ -8,21 +9,21 @@ const consecutiveDots = /\.\./;
 
 export const validateNickname = (nickname: string): FieldError => {
   const trimmedNickname = nickname.trim();
-  if (!trimmedNickname) return '닉네임을 입력해주세요.';
+  if (!trimmedNickname) return t('userInfo.validation.nicknameRequired');
   if (!nicknameRegex.test(trimmedNickname))
-    return '닉네임은 2–12자, 한글/영문/숫자/밑줄만 가능합니다.';
+    return t('userInfo.validation.nicknameFormat');
   return null;
 };
 
 export const validateEmailLocal = (emailLocal: string): FieldError => {
   const trimmedEmailLocal = emailLocal.trim();
-  if (!trimmedEmailLocal) return '이메일을 입력해주세요.';
+  if (!trimmedEmailLocal) return t('userInfo.validation.emailRequired');
   if (trimmedEmailLocal.length > 64)
-    return '이메일 로컬파트 길이는 64자 이하여야 합니다.';
+    return t('userInfo.validation.emailTooLong');
   if (consecutiveDots.test(trimmedEmailLocal))
-    return '이메일에 연속된 마침표(..)는 사용할 수 없습니다.';
+    return t('userInfo.validation.emailConsecutiveDots');
   if (!emailLocalRegex.test(trimmedEmailLocal))
-    return '이메일 형식이 올바르지 않습니다.';
+    return t('userInfo.validation.emailFormat');
   return null;
 };
 
@@ -30,14 +31,14 @@ export const validateBirthDate = (input: string): FieldError => {
   const trimmedInput = input.trim();
   if (!trimmedInput) return null;
   if (trimmedInput.length < 7 || trimmedInput[4] !== '-') {
-    return '생년월일 형식이 올바르지 않습니다. 예) 1999-01-23';
+    return t('userInfo.validation.birthDateFormatExample');
   }
   if (
     trimmedInput.length !== 10 ||
     trimmedInput[4] !== '-' ||
     trimmedInput[7] !== '-'
   ) {
-    return '생년월일은 YYYY-MM-DD 형식이어야 합니다.';
+    return t('userInfo.validation.birthDateFormat');
   }
 
   const [yStr, mStr, dStr] = trimmedInput.split('-');
@@ -51,11 +52,11 @@ export const validateBirthDate = (input: string): FieldError => {
     inputDate.getUTCFullYear() === year &&
     inputDate.getUTCMonth() + 1 === month &&
     inputDate.getUTCDate() === day;
-  if (!isValid) return '존재하지 않는 날짜입니다.';
+  if (!isValid) return t('userInfo.validation.birthDateNotExist');
 
   const today = Date.now();
   const inputTime = inputDate.getTime();
-  if (inputTime > today) return '미래 날짜는 입력할 수 없습니다.';
+  if (inputTime > today) return t('userInfo.validation.birthDateFuture');
 
   return null;
 };

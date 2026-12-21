@@ -1,5 +1,6 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import RegisteredNewsletterCard from './RegisteredNewsletterCard';
 import RequestedNewsletterRow from './RequestedNewsletterRow';
 import type {
@@ -24,6 +25,7 @@ const NameSuggestionList = ({
   isLikePending,
   onLike,
 }: NameSuggestionListProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device === 'mobile';
   const hasResults = requests.length > 0 || newsletters.length > 0;
@@ -33,8 +35,10 @@ const NameSuggestionList = ({
   return (
     <Container isPanel={!isMobile}>
       {newsletters.length > 0 && (
-        <Section aria-label="봄봄에 이미 있어요">
-          <SectionLabel>봄봄에 이미 있어요</SectionLabel>
+        <Section aria-label={t('newsletterRequest.suggestions.existing')}>
+          <SectionLabel>
+            {t('newsletterRequest.suggestions.existing')}
+          </SectionLabel>
           {newsletters.map((newsletter) => (
             <RegisteredNewsletterCard
               key={newsletter.newsletterId}
@@ -48,8 +52,10 @@ const NameSuggestionList = ({
         </Section>
       )}
       {requests.length > 0 && (
-        <Section aria-label="신청 중이에요">
-          <SectionLabel>신청 중이에요</SectionLabel>
+        <Section aria-label={t('newsletterRequest.suggestions.requesting')}>
+          <SectionLabel>
+            {t('newsletterRequest.suggestions.requesting')}
+          </SectionLabel>
           {requests.map((request) => (
             <RequestedNewsletterRow
               key={request.id}

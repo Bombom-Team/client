@@ -3,12 +3,16 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import { useMemo } from 'react';
+import { t } from 'i18next';
+import { useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import RequireLogin from '@/hocs/RequireLogin';
+import { observeToday } from '@/libs/posthog/today';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import {
   GUIDE_MAIL_STORAGE_KEY,
-  GUIDE_MAILS,
+  getGuideMails,
 } from '@/pages/guide-detail/constants/guideMail';
 import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticlesMutation';
 import ArticleCardList from '@/pages/today/components/ArticleCardList/ArticleCardList';
@@ -27,7 +31,7 @@ export const Route = createFileRoute('/_bombom/_main/today')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 오늘의 뉴스레터',
+        title: t('meta.title.today'),
       },
     ],
   }),
@@ -39,6 +43,7 @@ export const Route = createFileRoute('/_bombom/_main/today')({
 });
 
 function Index() {
+  const { t } = useTranslation();
   const today = useMemo(() => new Date(), []);
   const todayDateStr = useMemo(() => formatDate(today, '-'), [today]);
 
@@ -56,7 +61,7 @@ function Index() {
 
   const guideArticles =
     guideMails?.createdAt && guideMails.createdAt === formatDate(new Date())
-      ? GUIDE_MAILS
+      ? getGuideMails()
       : [];
 
   const mergedArticles = [
@@ -74,6 +79,16 @@ function Index() {
 
   const device = useDevice();
   const isEmpty = !isArticlesLoading && mergedArticles.length === 0;
+  const unread = mergedArticles.filter((item) => !item.isRead);
+  useTrackedView(
+    'today_viewed',
+    { count: mergedArticles.length, unread_count: unread.length },
+    !!todayArticles,
+  );
+  useTrackedView('today_empty_viewed', {}, !!todayArticles && isEmpty);
+  useEffect(() => {
+    if (todayArticles) observeToday(mergedArticles);
+  });
 
   return (
     <Container isPC={device === 'pc'}>
@@ -83,7 +98,7 @@ function Index() {
             <TitleIconBox>
               <HomeIcon width={20} height={20} color={theme.colors.white} />
             </TitleIconBox>
-            <Title>오늘의 뉴스레터</Title>
+            <Title>{t('today.title')}</Title>
           </TitleWrapper>
         </>
       )}

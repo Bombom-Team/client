@@ -1,14 +1,12 @@
 import { theme } from '@bombom/shared/theme';
 import { toast, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import { useAddBookmarkMutation } from '@/hooks/useAddBookmarkMutation';
 import { useRemoveBookmarkMutation } from '@/hooks/useRemoveBookmarkMutation';
 import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
 import BookmarkActiveIcon from '#/assets/svg/bookmark-active.svg';
 import BookmarkInactiveIcon from '#/assets/svg/bookmark-inactive.svg';
-
-const BOOKMARK_ERROR_MESSAGE =
-  '북마크를 반영하지 못했어요. 다시 시도해 주세요.';
 
 interface ArticleBookmarkButtonProps {
   articleId: number;
@@ -19,6 +17,7 @@ const ArticleBookmarkButton = ({
   articleId,
   isBookmarked,
 }: ArticleBookmarkButtonProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device === 'mobile';
   const iconSize = isMobile ? 20 : 24;
@@ -35,7 +34,7 @@ const ArticleBookmarkButton = ({
     const mutate = isBookmarked ? removeBookmark : addBookmark;
     mutate(undefined, {
       onError: () => {
-        toast.error(BOOKMARK_ERROR_MESSAGE);
+        toast.error(t('today.bookmark.error'));
       },
     });
   };
@@ -43,7 +42,9 @@ const ArticleBookmarkButton = ({
   return (
     <Container
       type="button"
-      aria-label={isBookmarked ? '북마크 해제' : '북마크 추가'}
+      aria-label={
+        isBookmarked ? t('today.bookmark.remove') : t('today.bookmark.add')
+      }
       aria-pressed={isBookmarked}
       aria-busy={isPending}
       isPending={isPending}

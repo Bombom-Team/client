@@ -27,6 +27,7 @@ import { Route as BombomMainIndexRouteImport } from './routes/_bombom/_main/inde
 import { Route as NewslettersNewsletterIdNameRouteImport } from './routes/newsletters.$newsletterId.$name';
 import { Route as LiteracyCAttemptCodeRouteImport } from './routes/literacy/c.$attemptCode';
 import { Route as ChallengeChallengeIdLandingRouteImport } from './routes/challenge/$challengeId/landing';
+import { Route as BombomNoticeNoticeIdRouteImport } from './routes/_bombom/notice.$noticeId';
 import { Route as BombomNewsletterRequestsNewRouteImport } from './routes/_bombom/newsletter-requests_.new';
 import { Route as BombomArticlesArticleIdRouteImport } from './routes/_bombom/articles.$articleId';
 import { Route as BombomMainTodayRouteImport } from './routes/_bombom/_main/today';
@@ -155,6 +156,11 @@ const ChallengeChallengeIdLandingRoute =
     path: '/challenge/$challengeId/landing',
     getParentRoute: () => rootRouteImport,
   } as any);
+const BombomNoticeNoticeIdRoute = BombomNoticeNoticeIdRouteImport.update({
+  id: '/notice/$noticeId',
+  path: '/notice/$noticeId',
+  getParentRoute: () => BombomRoute,
+} as any);
 const BombomNewsletterRequestsNewRoute =
   BombomNewsletterRequestsNewRouteImport.update({
     id: '/newsletter-requests_/new',
@@ -379,6 +385,7 @@ export interface FileRoutesByFullPath {
   '/today': typeof BombomMainTodayRoute;
   '/articles/$articleId': typeof BombomArticlesArticleIdRoute;
   '/newsletter-requests/new': typeof BombomNewsletterRequestsNewRoute;
+  '/notice/$noticeId': typeof BombomNoticeNoticeIdRoute;
   '/challenge/$challengeId/landing': typeof ChallengeChallengeIdLandingRoute;
   '/literacy/c/$attemptCode': typeof LiteracyCAttemptCodeRoute;
   '/newsletters/$newsletterId/$name': typeof NewslettersNewsletterIdNameRoute;
@@ -429,6 +436,7 @@ export interface FileRoutesByTo {
   '/today': typeof BombomMainTodayRoute;
   '/articles/$articleId': typeof BombomArticlesArticleIdRoute;
   '/newsletter-requests/new': typeof BombomNewsletterRequestsNewRoute;
+  '/notice/$noticeId': typeof BombomNoticeNoticeIdRoute;
   '/challenge/$challengeId/landing': typeof ChallengeChallengeIdLandingRoute;
   '/literacy/c/$attemptCode': typeof LiteracyCAttemptCodeRoute;
   '/newsletters/$newsletterId/$name': typeof NewslettersNewsletterIdNameRoute;
@@ -484,6 +492,7 @@ export interface FileRoutesById {
   '/_bombom/_main/today': typeof BombomMainTodayRoute;
   '/_bombom/articles/$articleId': typeof BombomArticlesArticleIdRoute;
   '/_bombom/newsletter-requests_/new': typeof BombomNewsletterRequestsNewRoute;
+  '/_bombom/notice/$noticeId': typeof BombomNoticeNoticeIdRoute;
   '/challenge/$challengeId/landing': typeof ChallengeChallengeIdLandingRoute;
   '/literacy/c/$attemptCode': typeof LiteracyCAttemptCodeRoute;
   '/newsletters/$newsletterId/$name': typeof NewslettersNewsletterIdNameRoute;
@@ -540,6 +549,7 @@ export interface FileRouteTypes {
     | '/today'
     | '/articles/$articleId'
     | '/newsletter-requests/new'
+    | '/notice/$noticeId'
     | '/challenge/$challengeId/landing'
     | '/literacy/c/$attemptCode'
     | '/newsletters/$newsletterId/$name'
@@ -590,6 +600,7 @@ export interface FileRouteTypes {
     | '/today'
     | '/articles/$articleId'
     | '/newsletter-requests/new'
+    | '/notice/$noticeId'
     | '/challenge/$challengeId/landing'
     | '/literacy/c/$attemptCode'
     | '/newsletters/$newsletterId/$name'
@@ -644,6 +655,7 @@ export interface FileRouteTypes {
     | '/_bombom/_main/today'
     | '/_bombom/articles/$articleId'
     | '/_bombom/newsletter-requests_/new'
+    | '/_bombom/notice/$noticeId'
     | '/challenge/$challengeId/landing'
     | '/literacy/c/$attemptCode'
     | '/newsletters/$newsletterId/$name'
@@ -819,6 +831,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/challenge/$challengeId/landing';
       preLoaderRoute: typeof ChallengeChallengeIdLandingRouteImport;
       parentRoute: typeof rootRouteImport;
+    };
+    '/_bombom/notice/$noticeId': {
+      id: '/_bombom/notice/$noticeId';
+      path: '/notice/$noticeId';
+      fullPath: '/notice/$noticeId';
+      preLoaderRoute: typeof BombomNoticeNoticeIdRouteImport;
+      parentRoute: typeof BombomRoute;
     };
     '/_bombom/newsletter-requests_/new': {
       id: '/_bombom/newsletter-requests_/new';
@@ -1212,6 +1231,7 @@ interface BombomRouteChildren {
   BombomMainRoute: typeof BombomMainRouteWithChildren;
   BombomArticlesArticleIdRoute: typeof BombomArticlesArticleIdRoute;
   BombomNewsletterRequestsNewRoute: typeof BombomNewsletterRequestsNewRoute;
+  BombomNoticeNoticeIdRoute: typeof BombomNoticeNoticeIdRoute;
   BombomArticlesGuideGuideIdRoute: typeof BombomArticlesGuideGuideIdRoute;
   BombomArticlesPreviousArticleIdRoute: typeof BombomArticlesPreviousArticleIdRoute;
 }
@@ -1220,6 +1240,7 @@ const BombomRouteChildren: BombomRouteChildren = {
   BombomMainRoute: BombomMainRouteWithChildren,
   BombomArticlesArticleIdRoute: BombomArticlesArticleIdRoute,
   BombomNewsletterRequestsNewRoute: BombomNewsletterRequestsNewRoute,
+  BombomNoticeNoticeIdRoute: BombomNoticeNoticeIdRoute,
   BombomArticlesGuideGuideIdRoute: BombomArticlesGuideGuideIdRoute,
   BombomArticlesPreviousArticleIdRoute: BombomArticlesPreviousArticleIdRoute,
 };

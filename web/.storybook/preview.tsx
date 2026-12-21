@@ -8,6 +8,10 @@ import {
 } from '@tanstack/react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import reset from '@/styles/reset';
+import { initI18n } from '@/libs/i18n/initI18n';
+
+// 번역 문구를 쓰는 컴포넌트가 키 대신 문구로 그려지도록 앱과 같은 방식으로 초기화한다.
+initI18n();
 
 const queryClient = new QueryClient();
 

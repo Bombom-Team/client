@@ -8,11 +8,15 @@ import { Platform } from 'react-native';
 import { AuthProvider } from '../contexts/AuthContext';
 import { EmotionThemeProvider } from '../contexts/ThemeContext';
 import { WebViewProvider } from '../contexts/WebViewContext';
+import { loadAppLocale } from '../libs/i18n/appLocale';
 import { initSentry } from '../libs/sentry/initSentry';
 
 import * as Sentry from '@sentry/react-native';
+import { PostHogProvider } from 'posthog-react-native';
+import { posthog } from '@/libs/posthog';
 
 initSentry();
+loadAppLocale();
 SplashScreen.preventAutoHideAsync();
 
 function RootLayout() {
@@ -26,7 +30,7 @@ function RootLayout() {
     };
   }, []);
 
-  return (
+  const content = (
     <EmotionThemeProvider>
       <WebViewProvider>
         <AuthProvider>
@@ -35,6 +39,20 @@ function RootLayout() {
         </AuthProvider>
       </WebViewProvider>
     </EmotionThemeProvider>
+  );
+  return posthog ? (
+    <PostHogProvider
+      client={posthog}
+      autocapture={{
+        captureScreens: false,
+        captureTouches: true,
+        propsToCapture: ['ph-label'],
+      }}
+    >
+      {content}
+    </PostHogProvider>
+  ) : (
+    content
   );
 }
 

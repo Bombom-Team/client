@@ -1,6 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import RankingComingSoon from '@/pages/ranking/components/RankingComingSoon/RankingComingSoon';
 
@@ -12,7 +13,7 @@ export const Route = createFileRoute('/_bombom/_main/ranking')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 랭킹',
+        title: t('meta.title.ranking'),
       },
     ],
   }),

@@ -9,6 +9,7 @@ import { GOOGLE_ANALYTICS_ID } from './libs/googleAnalytics/constants';
 import { initGA } from './libs/googleAnalytics/initGA';
 import { routeTree } from './routeTree.gen';
 import reset from './styles/reset';
+import { initTracking, enterPage } from '@/libs/posthog';
 
 if (import.meta.env.PROD) initGA(GOOGLE_ANALYTICS_ID);
 
@@ -36,6 +37,14 @@ const router = createRouter({
   scrollRestoration: true,
 });
 
+initTracking();
+router.subscribe('onResolved', ({ pathChanged, fromLocation, toLocation }) => {
+  if (!fromLocation || pathChanged)
+    enterPage(
+      router.getMatchedRoutes(toLocation.pathname, undefined).foundRoute
+        ?.fullPath ?? '/unknown',
+    );
+});
 declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router;

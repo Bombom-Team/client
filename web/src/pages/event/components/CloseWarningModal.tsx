@@ -1,5 +1,6 @@
 import { Button, Flex, Text } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 
 interface CloseWarningModalProps {
   onDownload: () => Promise<void>;
@@ -7,6 +8,7 @@ interface CloseWarningModalProps {
 }
 
 const CloseWarningModal = ({ onDownload, onClose }: CloseWarningModalProps) => {
+  const { t } = useTranslation();
   const handleDownloadAndClose = async () => {
     try {
       await onDownload();
@@ -18,19 +20,19 @@ const CloseWarningModal = ({ onDownload, onClose }: CloseWarningModalProps) => {
   return (
     <Container>
       <Flex direction="column" gap={8} align="center">
-        <Text font="t7Bold">이미지를 저장하셨나요?</Text>
+        <Text font="t7Bold">{t('event.closeWarning.title')}</Text>
         <Description>
-          이벤트가 종료되면 추후 선물함에서 확인할 수 있지만,
+          {t('event.closeWarning.description')}
           <br />
-          <Highlight>이미지 다운로드를 권장해요.</Highlight>
+          <Highlight>{t('event.closeWarning.recommend')}</Highlight>
         </Description>
       </Flex>
       <ButtonGroup direction="column" gap={8} align="center">
         <PrimaryButton onClick={handleDownloadAndClose}>
-          💾 이미지 저장 후 닫기
+          {t('event.closeWarning.saveAndClose')}
         </PrimaryButton>
         <SecondaryButton variant="outlined" onClick={onClose}>
-          그냥 닫기
+          {t('event.closeWarning.close')}
         </SecondaryButton>
       </ButtonGroup>
     </Container>
