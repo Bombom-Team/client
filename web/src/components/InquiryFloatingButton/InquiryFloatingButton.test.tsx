@@ -101,10 +101,10 @@ describe('InquiryFloatingButton', () => {
     expect(screen.queryByRole('dialog', { name: PANEL_NAME })).toBeNull();
   });
 
-  it('모바일 비회원이라도 홈이 아닌 화면에서는 문의 버튼을 노출하지 않는다.', () => {
-    renderButton({ device: 'mobile', path: '/storage', isLoggedIn: false });
+  it('모바일 비회원에게는 홈이 아닌 탭에서도 문의 버튼을 노출한다.', () => {
+    renderButton({ device: 'mobile', path: '/ranking', isLoggedIn: false });
 
-    expect(screen.queryByLabelText(BUTTON_LABEL)).toBeNull();
+    expect(screen.queryByLabelText(BUTTON_LABEL)).not.toBeNull();
   });
 
   it('로그인 여부를 확인하는 동안에는 모바일에서 문의 버튼을 노출하지 않는다.', () => {

@@ -36,11 +36,9 @@ const InquiryFloatingButton = () => {
   const isOnArticleDetail =
     Boolean(matchRoute({ to: '/articles/$articleId' })) ||
     Boolean(matchRoute({ to: '/articles/guide/$guideId' }));
-  // 비회원이 머무는 화면은 홈뿐이라 모바일에서는 홈에만 띄운다.
-  // 비회원도 하단 탭으로 다른 화면에 갈 수는 있는데, 보관함 등은 같은 자리에 다른 플로팅 버튼이 있어 이 버튼을 덮는다.
-  const isOnHome = Boolean(matchRoute({ to: '/' }));
+  // 같은 자리에 빠른 메뉴 플로팅 버튼을 띄우는 보관함 등은 로그인해야 열리므로 비회원 화면에서는 겹치지 않는다.
   const isVisible =
-    (isPC || (isGuest && isOnHome)) && !isOnSupportPage && !isOnArticleDetail;
+    (isPC || isGuest) && !isOnSupportPage && !isOnArticleDetail;
   const hasUnread = Boolean(unreadStatus?.hasUnread);
   const [isNoticeOpen, setIsNoticeOpen] = useState(false);
   // 패널 상태를 레이아웃에 상주하는 이 컴포넌트가 가져, 화면을 옮겨 다니거나 패널이 숨겨져도 유지한다.
