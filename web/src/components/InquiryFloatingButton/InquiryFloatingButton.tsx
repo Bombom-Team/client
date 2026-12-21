@@ -37,8 +37,7 @@ const InquiryFloatingButton = () => {
     Boolean(matchRoute({ to: '/articles/$articleId' })) ||
     Boolean(matchRoute({ to: '/articles/guide/$guideId' }));
   // 같은 자리에 빠른 메뉴 플로팅 버튼을 띄우는 보관함 등은 로그인해야 열리므로 비회원 화면에서는 겹치지 않는다.
-  const isVisible =
-    (isPC || isGuest) && !isOnSupportPage && !isOnArticleDetail;
+  const isVisible = (isPC || isGuest) && !isOnSupportPage && !isOnArticleDetail;
   const hasUnread = Boolean(unreadStatus?.hasUnread);
   const [isNoticeOpen, setIsNoticeOpen] = useState(false);
   // 패널 상태를 레이아웃에 상주하는 이 컴포넌트가 가져, 화면을 옮겨 다니거나 패널이 숨겨져도 유지한다.
