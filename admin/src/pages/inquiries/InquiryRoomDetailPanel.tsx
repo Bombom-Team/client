@@ -28,7 +28,7 @@ import { CopyableText } from '@/pages/inquiries/CopyableText';
 import { InquiryAvatar } from '@/pages/inquiries/InquiryAvatar';
 import { InquiryMessageBubble } from '@/pages/inquiries/InquiryMessageBubble';
 import { InquiryMessageInput } from '@/pages/inquiries/InquiryMessageInput';
-import { INQUIRY_SUPER_ADMIN } from '@/types/adminPermission';
+import { INQUIRY_SUPER_PERMISSION } from '@/types/adminPermission';
 import {
   CLOSED_INQUIRY_STATUSES,
   INQUIRY_STATUS_COLORS,
@@ -120,7 +120,8 @@ export function InquiryRoomDetailPanel({
     me !== undefined && room.assigneeId === null && !isClosed;
   // 채팅방 삭제는 문의 최고 권한이 있는 운영자에게만 보여준다. 서버도 403으로 막는다.
   // 권한 목록이 없는 서버 응답(배포 전·롤백)에서도 화면이 깨지지 않게 permissions까지 확인한다.
-  const canDeleteRoom = me?.permissions?.includes(INQUIRY_SUPER_ADMIN) ?? false;
+  const canDeleteRoom =
+    me?.permissions?.includes(INQUIRY_SUPER_PERMISSION) ?? false;
 
   // 상세 조회 응답에는 문의자 닉네임이 없다. 목록에서 받아온 값이 있으면 그것을 쓰고,
   // 없으면 상세 응답의 식별자만으로 표시한다.

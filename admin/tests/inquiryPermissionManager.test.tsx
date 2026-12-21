@@ -79,7 +79,7 @@ beforeEach(() => {
     last: true,
   } as Awaited<ReturnType<typeof getMembers>>);
   vi.mocked(getMe).mockReset();
-  mockMe(['INQUIRY_SUPER_ADMIN']);
+  mockMe(['INQUIRY_SUPER_PERMISSION']);
   vi.mocked(getPermissionMembers).mockReset();
   vi.mocked(getPermissionMembers).mockResolvedValue([
     { memberId: ME_ID, nickname: '나', email: 'me@bombom.news' },
@@ -136,7 +136,7 @@ describe('문의 최고 관리자 권한 관리', () => {
 
     await waitFor(() =>
       expect(vi.mocked(putPermissionMember).mock.calls[0]?.[0]).toEqual({
-        permission: 'INQUIRY_SUPER_ADMIN',
+        permission: 'INQUIRY_SUPER_PERMISSION',
         memberId: CANDIDATE_ID,
       }),
     );
@@ -157,7 +157,7 @@ describe('문의 최고 관리자 권한 관리', () => {
 
     await waitFor(() =>
       expect(vi.mocked(deletePermissionMember).mock.calls[0]?.[0]).toEqual({
-        permission: 'INQUIRY_SUPER_ADMIN',
+        permission: 'INQUIRY_SUPER_PERMISSION',
         memberId: OTHER_HOLDER_ID,
       }),
     );
@@ -184,7 +184,7 @@ describe('문의 최고 관리자 권한 관리', () => {
 
     await screen.findByText(/권한을 가진 운영자만 부여·회수할 수 있습니다/);
     expect(vi.mocked(deletePermissionMember).mock.calls[0]?.[0]).toEqual({
-      permission: 'INQUIRY_SUPER_ADMIN',
+      permission: 'INQUIRY_SUPER_PERMISSION',
       memberId: ME_ID,
     });
     expect(screen.queryByRole('button', { name: '회수' })).toBeNull();

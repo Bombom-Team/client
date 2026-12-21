@@ -340,7 +340,7 @@ describe('문의 상세 패널', () => {
       id: 99,
       email: 'me@bombom.news',
       nickname: '나',
-      permissions: ['INQUIRY_SUPER_ADMIN'],
+      permissions: ['INQUIRY_SUPER_PERMISSION'],
     });
     vi.mocked(getInquiryRoomDetail).mockResolvedValue(assignedRoom);
     vi.spyOn(window, 'confirm').mockReturnValue(true);
@@ -361,7 +361,7 @@ describe('문의 상세 패널', () => {
       id: 99,
       email: 'me@bombom.news',
       nickname: '나',
-      permissions: ['INQUIRY_SUPER_ADMIN'],
+      permissions: ['INQUIRY_SUPER_PERMISSION'],
     });
     vi.mocked(getInquiryRoomDetail).mockResolvedValue(assignedRoom);
     vi.spyOn(window, 'confirm').mockReturnValue(false);
@@ -378,7 +378,7 @@ describe('문의 상세 패널', () => {
       id: 99,
       email: 'me@bombom.news',
       nickname: '나',
-      permissions: ['INQUIRY_SUPER_ADMIN'],
+      permissions: ['INQUIRY_SUPER_PERMISSION'],
     });
     vi.mocked(getInquiryRoomDetail).mockResolvedValue(assignedRoom);
     let rejectDelete: (error: Error) => void = () => {};

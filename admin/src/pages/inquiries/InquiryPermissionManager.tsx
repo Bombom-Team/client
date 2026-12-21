@@ -8,12 +8,12 @@ import {
   useRevokePermissionMutation,
 } from '@/apis/permissions/permissions.query';
 import { Button } from '@/components/Button';
-import { INQUIRY_SUPER_ADMIN } from '@/types/adminPermission';
+import { INQUIRY_SUPER_PERMISSION } from '@/types/adminPermission';
 import type { PermissionMember } from '@/apis/permissions/permissions.api';
 
 export function InquiryPermissionManager() {
   const { data: holders } = useSuspenseQuery(
-    permissionsQueries.members(INQUIRY_SUPER_ADMIN),
+    permissionsQueries.members(INQUIRY_SUPER_PERMISSION),
   );
   const { data: admins } = useSuspenseQuery(
     membersQueries.list({ role: 'ADMIN', size: 100 }),
@@ -30,7 +30,8 @@ export function InquiryPermissionManager() {
   const [selectedMemberId, setSelectedMemberId] = useState('');
 
   // 권한 목록이 없는 서버 응답(배포 전·롤백)에서도 화면이 깨지지 않게 permissions까지 확인한다.
-  const canManage = me?.permissions?.includes(INQUIRY_SUPER_ADMIN) ?? false;
+  const canManage =
+    me?.permissions?.includes(INQUIRY_SUPER_PERMISSION) ?? false;
   const holderIds = new Set(holders.map((holder) => holder.memberId));
   const candidates = admins.content.filter((admin) => !holderIds.has(admin.id));
   // 마지막 보유자를 회수하면 아무도 권한을 줄 수 없게 된다. 서버도 409로 막는다.
@@ -41,7 +42,10 @@ export function InquiryPermissionManager() {
     if (!selectedMemberId) return;
 
     grantPermission(
-      { permission: INQUIRY_SUPER_ADMIN, memberId: Number(selectedMemberId) },
+      {
+        permission: INQUIRY_SUPER_PERMISSION,
+        memberId: Number(selectedMemberId),
+      },
       // 실패 안내는 mutation 훅이 맡는다.
       { onSuccess: () => setSelectedMemberId('') },
     );
@@ -56,7 +60,7 @@ export function InquiryPermissionManager() {
 
     // 실패 안내는 mutation 훅이 맡는다.
     revokePermission({
-      permission: INQUIRY_SUPER_ADMIN,
+      permission: INQUIRY_SUPER_PERMISSION,
       memberId: holder.memberId,
     });
   };
