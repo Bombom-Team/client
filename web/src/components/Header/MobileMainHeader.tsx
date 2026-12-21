@@ -1,22 +1,15 @@
 import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useTranslation } from 'react-i18next';
 import HeaderLogo from './HeaderLogo';
 import HeaderProfile from './HeaderProfile';
 import LoginButton from './LoginButton';
-import UnreadDot from '../UnreadDot/UnreadDot';
-import { queries } from '@/apis/queries';
 import { useAuth } from '@/contexts/AuthContext';
-import HeadsetIcon from '#/assets/svg/headset.svg';
 import MegaphoneIcon from '#/assets/svg/megaphone.svg';
 
 const MobileMainHeader = () => {
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const { userProfile } = useAuth();
-  const { data: unreadStatus } = useQuery(queries.inquiryUnreadStatus());
 
   return (
     <Container>
@@ -24,20 +17,6 @@ const MobileMainHeader = () => {
         <HeaderLogo />
         <UserInfoWrapper>
           <IconButtonGroup>
-            <NavButton
-              onClick={() => navigate({ to: '/support' })}
-              variant="transparent"
-              aria-label={
-                unreadStatus?.hasUnread
-                  ? t('header.inquiryUnread')
-                  : t('header.inquiry')
-              }
-            >
-              <HeadsetIconWrapper>
-                <HeadsetIcon width={20} height={20} />
-                {unreadStatus?.hasUnread && <UnreadDot />}
-              </HeadsetIconWrapper>
-            </NavButton>
             <NavButton
               onClick={() => navigate({ to: '/notice' })}
               variant="transparent"
@@ -116,12 +95,4 @@ const IconButtonGroup = styled.div`
 
 const LoginButtonWrapper = styled.div`
   margin-left: 4px;
-`;
-
-const HeadsetIconWrapper = styled.span`
-  position: relative;
-
-  display: inline-flex;
-
-  line-height: 0;
 `;
