@@ -2,12 +2,13 @@ import { theme } from '@bombom/shared';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { useMatchRoute } from '@tanstack/react-router';
+import { useMatchRoute, useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import InquiryChatPanel from './InquiryChatPanel';
 import { queries } from '@/apis/queries';
+import { useAuth } from '@/contexts/AuthContext';
 import type { InquiryPanelView } from '@/types/inquiry';
 import ChatBubbleDotsIcon from '#/assets/svg/chat-bubble-dots.svg';
 import CloseIcon from '#/assets/svg/close.svg';
@@ -17,19 +18,29 @@ const NOTICE_DURATION = 5000;
 
 /**
  * PC에서 어느 화면에 있든 보던 화면을 떠나지 않고 문의할 수 있도록 띄우는 버튼과 문의 패널이다.
- * 모바일은 하단 네비게이션과 겹치고 헤더 진입점이 이미 가까워 노출하지 않는다.
+ * 모바일 회원은 프로필 메뉴로 고객센터에 들어가므로 노출하지 않는다.
+ * 모바일 비회원은 프로필 메뉴가 없어 이 버튼이 유일한 진입점이므로 노출하고, 패널이 들어갈 폭이 없어 새 문의 화면으로 이동시킨다.
  */
 const InquiryFloatingButton = () => {
   const { t } = useTranslation();
   const device = useDevice();
+  const isPC = device === 'pc';
   const matchRoute = useMatchRoute();
+  const navigate = useNavigate();
+  const { isLoading: isAuthLoading, isLoggedIn } = useAuth();
+  // 로그인 확인 중에는 회원에게 버튼이 잠깐 보였다 사라지지 않도록 비회원으로 보지 않는다.
+  const isGuest = !isAuthLoading && !isLoggedIn;
   const { data: unreadStatus } = useQuery(queries.inquiryUnreadStatus());
   const isOnSupportPage = Boolean(matchRoute({ to: '/support', fuzzy: true }));
   // 읽기 노트 패널이 오른쪽 아래를 차지해 버튼이 메모 입력칸을 덮으므로 아티클 상세에서는 숨긴다
   const isOnArticleDetail =
     Boolean(matchRoute({ to: '/articles/$articleId' })) ||
     Boolean(matchRoute({ to: '/articles/guide/$guideId' }));
-  const isVisible = device === 'pc' && !isOnSupportPage && !isOnArticleDetail;
+  // 비회원이 머무는 화면은 홈뿐이라 모바일에서는 홈에만 띄운다.
+  // 비회원도 하단 탭으로 다른 화면에 갈 수는 있는데, 보관함 등은 같은 자리에 다른 플로팅 버튼이 있어 이 버튼을 덮는다.
+  const isOnHome = Boolean(matchRoute({ to: '/' }));
+  const isVisible =
+    (isPC || (isGuest && isOnHome)) && !isOnSupportPage && !isOnArticleDetail;
   const hasUnread = Boolean(unreadStatus?.hasUnread);
   const [isNoticeOpen, setIsNoticeOpen] = useState(false);
   // 패널 상태를 레이아웃에 상주하는 이 컴포넌트가 가져, 화면을 옮겨 다니거나 패널이 숨겨져도 유지한다.
@@ -79,17 +90,19 @@ const InquiryFloatingButton = () => {
 
   // 닫는 도중 패널이 숨겨지면 애니메이션 종료를 받을 수 없으므로 바로 닫힌 상태로 정리한다.
   useEffect(() => {
-    if (isVisible || !isPanelClosing) return;
+    if ((isVisible && isPC) || !isPanelClosing) return;
 
     setIsPanelOpen(false);
     setIsPanelClosing(false);
-  }, [isVisible, isPanelClosing]);
+  }, [isVisible, isPC, isPanelClosing]);
 
   if (!isVisible) {
     return null;
   }
 
-  const isPanelExpanded = isPanelOpen && !isPanelClosing;
+  // 패널을 연 채 창이 좁아져 PC가 아니게 되면 패널이 들어갈 폭이 없으므로 그리지 않는다.
+  const isPanelShown = isPC && isPanelOpen;
+  const isPanelExpanded = isPanelShown && !isPanelClosing;
   const buttonLabel = hasUnread
     ? t('header.inquiryUnread')
     : t('header.inquiry');
@@ -100,6 +113,12 @@ const InquiryFloatingButton = () => {
 
   const handleTogglePanel = () => {
     setIsNoticeOpen(false);
+
+    // 모바일 비회원은 문의하려고 누르는 경우라 고객센터를 거치지 않고 바로 새 문의를 연다.
+    if (!isPC) {
+      navigate({ to: '/support/inquiry/new' });
+      return;
+    }
 
     if (isPanelExpanded) {
       // 플로팅 버튼으로 닫으면 포커스가 이미 이 버튼에 있으므로 돌려줄 필요가 없다.
@@ -135,6 +154,12 @@ const InquiryFloatingButton = () => {
 
   // 답변 도착 안내를 누르면 답변을 확인할 수 있도록 대화 목록으로 연다.
   const handleNoticeClick = () => {
+    if (!isPC) {
+      setIsNoticeOpen(false);
+      navigate({ to: '/support/inquiry' });
+      return;
+    }
+
     setPanelView({ type: 'list' });
     shouldFocusPanelRef.current = true;
     setIsPanelOpen(true);
@@ -143,8 +168,8 @@ const InquiryFloatingButton = () => {
   };
 
   return createPortal(
-    <Container>
-      {isNoticeOpen && !isPanelOpen && (
+    <Container isPC={isPC}>
+      {isNoticeOpen && !isPanelShown && (
         <Notice role="status">
           <NoticeButton type="button" onClick={handleNoticeClick}>
             {t('components.inquiry.unreadNotice')}
@@ -163,7 +188,7 @@ const InquiryFloatingButton = () => {
         </Notice>
       )}
 
-      {isPanelOpen && (
+      {isPanelShown && (
         <InquiryChatPanel
           ref={panelRef}
           id={PANEL_ID}
@@ -179,18 +204,19 @@ const InquiryFloatingButton = () => {
 
       <FloatingButton
         ref={floatingButtonRef}
+        isPC={isPC}
         type="button"
         aria-label={
           isPanelExpanded ? t('components.inquiry.close') : buttonLabel
         }
-        aria-expanded={isPanelExpanded}
-        aria-controls={PANEL_ID}
+        aria-expanded={isPC ? isPanelExpanded : undefined}
+        aria-controls={isPC ? PANEL_ID : undefined}
         onClick={handleTogglePanel}
       >
         {isPanelExpanded ? (
           <CloseIcon width={28} height={28} fill={theme.colors.white} />
         ) : (
-          <ChatBubbleDotsIcon width={32} height={32} />
+          <ChatBubbleDotsIcon width={isPC ? 32 : 28} height={isPC ? 32 : 28} />
         )}
       </FloatingButton>
     </Container>,
@@ -200,10 +226,13 @@ const InquiryFloatingButton = () => {
 
 export default InquiryFloatingButton;
 
-const Container = styled.div`
+const Container = styled.div<{ isPC: boolean }>`
   position: fixed;
-  right: 48px;
-  bottom: 48px;
+  right: ${({ isPC }) => (isPC ? '48px' : '20px')};
+  bottom: ${({ isPC, theme }) =>
+    isPC
+      ? '48px'
+      : `calc(${theme.heights.bottomNav} + ${theme.safeArea.bottom} + 24px)`};
 
   /* 패널을 연 채 페이지 모달이 뜨면 모달이 패널을 덮도록 모달(overlay)보다 낮춘다.
      패널 안 삭제·이미지 모달은 이 요소 안에서 그려지므로 여전히 패널 위에 뜬다. */
@@ -256,9 +285,9 @@ const CloseButton = styled.button`
   line-height: 0;
 `;
 
-const FloatingButton = styled.button`
-  width: 64px;
-  height: 64px;
+const FloatingButton = styled.button<{ isPC: boolean }>`
+  width: ${({ isPC }) => (isPC ? '64px' : '56px')};
+  height: ${({ isPC }) => (isPC ? '64px' : '56px')};
   border-radius: 50%;
   box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
 
