@@ -3,12 +3,16 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import MaeilMailSubscriptionCard from './MaeilMailSubscriptionCard';
 import MySubscriptionCard from './MySubscriptionCard';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
 import { useUnsubscribe } from '../../hooks/useUnsubscribe';
 import { queries } from '@/apis/queries';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
 import type { Device } from '@bombom/shared/ui-web';
 import InfoIcon from '#/assets/svg/info-circle.svg';
@@ -22,13 +26,14 @@ interface SubscribedNewslettersSectionProps {
 const SubscribedNewslettersSection = ({
   device,
 }: SubscribedNewslettersSectionProps) => {
+  const { t } = useTranslation();
   const countRef = useRef(0);
   const [actionType, setActionType] = useState<'UNSUBSCRIBE' | 'REMOVE'>(
     'UNSUBSCRIBE',
   );
 
   const language = useLocale();
-  const { data: newsletters = [] } = useQuery({
+  const { data: newsletters = [], isSuccess: loaded } = useQuery({
     ...queries.mySubscriptions.list({ language }),
     refetchInterval: () => {
       if (countRef.current >= 60) return false;
@@ -37,16 +42,31 @@ const SubscribedNewslettersSection = ({
     },
   });
 
-  const { selectNewsletter, confirmUnsubscribe } = useUnsubscribe();
+  const { selectedSubscriptionId, selectNewsletter, confirmUnsubscribe } =
+    useUnsubscribe();
   const { modalRef, openModal, closeModal, isOpen } = useModal({
     onClose: () => {
       selectNewsletter(null);
     },
   });
 
-  const handleUnsubscribeRequest = (newsletterId: number) => {
+  useTrackedView(
+    'subscription_list_viewed',
+    { count: newsletters.length },
+    loaded,
+  );
+
+  const getNewsletterId = (subscriptionId: number | null) =>
+    newsletters.find(
+      (newsletter) => newsletter.subscriptionId === subscriptionId,
+    )?.newsletterId;
+
+  const handleUnsubscribeRequest = (subscriptionId: number) => {
+    trackPostHogEvent('newsletter_unsubscribe_started', {
+      newsletter_id: getNewsletterId(subscriptionId),
+    });
     setActionType('UNSUBSCRIBE');
-    selectNewsletter(newsletterId);
+    selectNewsletter(subscriptionId);
     openModal();
   };
 
@@ -57,19 +77,23 @@ const SubscribedNewslettersSection = ({
   };
 
   const confirmUnsubscribeNewsletter = () => {
-    confirmUnsubscribe();
+    confirmUnsubscribe({
+      newsletterId: getNewsletterId(selectedSubscriptionId),
+      isRemoval: actionType === 'REMOVE',
+    });
     closeModal();
   };
 
   return (
     <>
-      <Container>
-        <NoticeBox as="aside" aria-label="구독 뉴스레터 안내">
+      <Container
+        ref={observeExposure('my_page_section_viewed', {
+          section: 'subscriptions',
+        })}
+      >
+        <NoticeBox as="aside" aria-label={t('my.subscriptions.noticeLabel')}>
           <NoticeIcon aria-hidden="true" />
-          <NoticeText>
-            첫 번째 뉴스레터(또는 웰컴 메일)가 수신되는 시점부터 구독 목록에
-            자동으로 반영됩니다.
-          </NoticeText>
+          <NoticeText>{t('my.subscriptions.notice')}</NoticeText>
         </NoticeBox>
 
         {newsletters.length > 0 ? (
@@ -91,11 +115,12 @@ const SubscribedNewslettersSection = ({
             )}
           </NewsletterGrid>
         ) : (
-          <EmptyMessage>구독 중인 뉴스레터가 없습니다.</EmptyMessage>
+          <EmptyMessage>{t('my.subscriptions.empty')}</EmptyMessage>
         )}
       </Container>
       {createPortal(
         <Modal
+          trackingName="unsubscribe"
           modalRef={modalRef}
           closeModal={closeModal}
           isOpen={isOpen}

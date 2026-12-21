@@ -11,6 +11,7 @@ import {
   getWebViewLoginFailureReason,
 } from './nativeLoginError';
 import { postAppleLogin, postGoogleLogin } from '@/apis/auth/auth.api';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { NativeLoginErrorStage } from './nativeLoginError';
 import type { RNToWebMessage } from '@bombom/shared/webview';
 
@@ -66,9 +67,11 @@ export const useWebViewAuth = () => {
             return;
           }
 
+          trackPostHogEvent('login_completed', { provider });
           window.location.reload();
         } catch (error) {
           logger.error(`${providerLabel} 로그인 실패`);
+          trackPostHogEvent('login_failed', { provider });
           captureNativeLoginError({ provider, error, stage });
           sendMessageToRN({
             type: 'LOGIN_FAILED',

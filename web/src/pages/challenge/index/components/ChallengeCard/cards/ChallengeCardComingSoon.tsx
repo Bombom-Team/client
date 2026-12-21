@@ -5,6 +5,7 @@ import { CardDetailButton, Tag, Title } from '../CardElements';
 import CardFooter from '../CardFooter';
 import CardHeader from '../CardHeader';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackCardClick } from '@/libs/posthog/exposure';
 import { getDatesDiff } from '@/utils/date';
 import { openExternalLink } from '@/utils/externalLink';
 import type { ChallengeCardProps } from '../ChallengeCard';
@@ -28,6 +29,11 @@ const ChallengeCardComingSoon = (props: ChallengeCardProps) => {
         'https://maroon-geranium-880.notion.site/1-2fb03dcf20568089a20ad05cd3de78fe?pvs=74',
       );
     } else {
+      trackCardClick('challenge_card_clicked', {
+        challenge_id: id,
+        position: props.position,
+        section: 'challenge',
+      });
       navigate({
         to: '/challenge/$challengeId/landing',
         params: { challengeId: id.toString() },
@@ -36,7 +42,7 @@ const ChallengeCardComingSoon = (props: ChallengeCardProps) => {
   };
 
   return (
-    <CardContainer onClick={handleCardClick}>
+    <CardContainer challenge={props} onClick={handleCardClick}>
       <CardHeader>
         <Tag>{generation}기</Tag>
       </CardHeader>

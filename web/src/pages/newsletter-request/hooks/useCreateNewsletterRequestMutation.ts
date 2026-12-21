@@ -4,6 +4,7 @@ import {
   type PostNewsletterRequestResponse,
 } from '@/apis/newsletterRequests/newsletterRequests.api';
 import { queries } from '@/apis/queries';
+import { trackAction } from '@/libs/posthog/actions';
 
 interface UseCreateNewsletterRequestMutationParams {
   onSuccess?: (response: PostNewsletterRequestResponse) => void;
@@ -16,6 +17,7 @@ const useCreateNewsletterRequestMutation = (
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: trackAction('newsletter_request_completed', {}),
     mutationFn: postNewsletterRequest,
     onSuccess: async (response) => {
       await queryClient.invalidateQueries({

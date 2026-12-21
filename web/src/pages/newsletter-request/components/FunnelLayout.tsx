@@ -1,5 +1,6 @@
 import { ChevronIcon } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import ProgressBar from '@/components/ProgressBar/ProgressBar';
 import type { PropsWithChildren, ReactNode } from 'react';
 
@@ -18,10 +19,15 @@ const FunnelLayout = ({
   footer,
   children,
 }: FunnelLayoutProps) => {
+  const { t } = useTranslation();
   return (
     <Container>
       <HeaderWrapper>
-        <BackButton type="button" aria-label="뒤로 가기" onClick={onBack}>
+        <BackButton
+          type="button"
+          aria-label={t('newsletterRequest.funnel.back')}
+          onClick={onBack}
+        >
           <ChevronIcon direction="left" width={24} height={24} />
         </BackButton>
         <StepCount>

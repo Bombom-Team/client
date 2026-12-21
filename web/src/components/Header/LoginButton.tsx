@@ -1,5 +1,6 @@
 import { Button, sendMessageToRN, isWebView } from '@bombom/shared/ui-web';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 
@@ -8,6 +9,7 @@ interface LoginButtonProps {
 }
 
 const LoginButton = ({ className }: LoginButtonProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { isLoading } = useAuth();
 
@@ -35,7 +37,7 @@ const LoginButton = ({ className }: LoginButtonProps) => {
 
   return (
     <Button className={className} onClick={handleLoginClick}>
-      로그인
+      {t('header.login')}
     </Button>
   );
 };

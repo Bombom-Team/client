@@ -1,6 +1,7 @@
 import { theme } from '@bombom/shared';
 import { Checkbox } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import CancelIcon from '#/assets/svg/close.svg';
 import DeleteIcon from '#/assets/svg/delete.svg';
 
@@ -23,8 +24,13 @@ const SelectionControl = ({
   onToggleSelectAll,
   onDeleteClick,
 }: SelectionControlProps) => {
+  const { t } = useTranslation();
   if (!editMode) {
-    return <TextButton onClick={onEnterEditMode}>선택 삭제</TextButton>;
+    return (
+      <TextButton onClick={onEnterEditMode}>
+        {t('storage.controls.selectDelete')}
+      </TextButton>
+    );
   }
 
   const isDeleteDisabled = checkedCount === 0;
@@ -32,7 +38,9 @@ const SelectionControl = ({
   return (
     <DeleteWrapper>
       <Checkbox id="all" checked={isAllSelected} onChange={onToggleSelectAll} />
-      <DeleteCount>{checkedCount}개 선택됨</DeleteCount>
+      <DeleteCount>
+        {t('storage.controls.selectedCount', { count: checkedCount })}
+      </DeleteCount>
       <HorizontalDivider />
       <DeleteIconButton disabled={isDeleteDisabled} onClick={onDeleteClick}>
         <DeleteIcon

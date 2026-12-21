@@ -14,13 +14,6 @@ export type InquiryRoom = components['schemas']['InquiryRoomResponse'];
 
 export type InquiryMessage = components['schemas']['InquiryMessageResponse'];
 
-export const INQUIRY_ROOM_STATUS_LABELS: Record<InquiryRoomStatus, string> = {
-  UNCONFIRMED: '접수됨',
-  IN_PROGRESS: '답변중',
-  DONE: '답변완료',
-  ON_HOLD: '보류',
-};
-
 export const INQUIRY_ROOM_STATUS_BADGE_VARIANTS: Record<
   InquiryRoomStatus,
   'default' | 'softPrimary'

@@ -2,6 +2,7 @@ import { theme } from '@bombom/shared/theme';
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createLink, useSearch } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { navigateToOAuthLogin } from '@/utils/auth';
 import { downloadApp } from '@/utils/downloadApp';
 import { getResponsiveValue } from '@/utils/responsive';
@@ -10,6 +11,7 @@ import logo from '#/assets/avif/logo.avif';
 import AppleIcon from '#/assets/svg/apple.svg';
 
 const InAppBrowserGuide = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device === 'mobile';
 
@@ -26,25 +28,24 @@ const InAppBrowserGuide = () => {
       <ContentWrapper device={device}>
         <Card isMobile={isMobile}>
           <LogoWrapper>
-            <LogoImage src={logo} alt="봄봄 로고" />
+            <LogoImage src={logo} alt={t('login.logoAlt')} />
           </LogoWrapper>
-          <Title>인앱브라우저에서는{'\n'}구글 로그인이 어려워요</Title>
-          <Description>
-            카카오톡·인스타그램 등 인앱브라우저에서는 보안 정책상{'\n'}구글
-            로그인이 제한돼요.{'\n'}봄봄 앱에서 1초 만에 로그인할 수 있어요.
-          </Description>
+          <Title>{t('login.inAppGuide.title')}</Title>
+          <Description>{t('login.inAppGuide.description')}</Description>
           <Divider />
-          <ActionButton onClick={downloadApp}>봄봄 앱에서 열기</ActionButton>
+          <ActionButton onClick={downloadApp}>
+            {t('login.inAppGuide.openApp')}
+          </ActionButton>
           <ActionButton onClick={handleAppleLogin} variant="outlined">
             <AppleIcon width={24} height={24} fill="black" />
-            Apple로 계속하기
+            {t('login.continueWithApple')}
           </ActionButton>
           <BackLink
             to="/login"
             search={{ redirect: redirectPath }}
             device={device}
           >
-            ← 로그인으로 돌아가기
+            {t('login.inAppGuide.backToLogin')}
           </BackLink>
         </Card>
       </ContentWrapper>

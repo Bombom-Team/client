@@ -50,6 +50,7 @@ jobs:
       - name: Build
         if: inputs.run-build == true
         env:
+          VITE_POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}
           VITE_API_BASE_URL: ${{ vars.MAEIL_MAIL_API_BASE_URL }}
         run: pnpm run maeil-mail:build
 

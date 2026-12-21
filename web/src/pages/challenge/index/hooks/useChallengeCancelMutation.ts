@@ -2,6 +2,7 @@ import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { cancelChallengeApplication } from '@/apis/challenge/challenge.api';
 import { challengeQueries } from '@/apis/challenge/challenge.query';
+import { trackAction } from '@/libs/posthog/actions';
 
 interface UseChallengeCancelMutationProps {
   challengeId: number;
@@ -13,6 +14,9 @@ const useChallengeCancelMutation = ({
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: trackAction('challenge_application_cancelled', {
+      challenge_id: challengeId,
+    }),
     mutationFn: () => cancelChallengeApplication(challengeId),
     onSuccess: () => {
       queryClient.invalidateQueries({

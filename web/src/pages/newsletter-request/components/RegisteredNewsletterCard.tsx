@@ -2,12 +2,16 @@ import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import HighlightedText from './HighlightedText';
 import { queries } from '@/apis/queries';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import { useAuth } from '@/contexts/AuthContext';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { openSubscribeLink } from '@/pages/newsletter-detail/utils';
 
 export type RegisteredCardVariant = 'card' | 'tinted' | 'row';
@@ -30,6 +34,8 @@ const RegisteredNewsletterCard = ({
   keyword = '',
   variant = 'card',
 }: RegisteredNewsletterCardProps) => {
+  const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const navigate = useNavigate();
   const { userProfile } = useAuth();
   const language = useLocale();
@@ -41,7 +47,10 @@ const RegisteredNewsletterCard = ({
 
   const displayName = detail?.name ?? name ?? '';
   const thumbnailUrl = detail?.imageUrl ?? imageUrl ?? null;
-  const meta = [detail?.category, detail?.issueCycle]
+  const meta = [
+    detail?.category && getCategoryName(detail.category),
+    detail?.issueCycle,
+  ]
     .filter(Boolean)
     .join(' · ');
   const isRow = variant === 'row';
@@ -52,6 +61,10 @@ const RegisteredNewsletterCard = ({
   const hasSubscribeAction = Boolean(detail?.isSubscribed) || canSubscribe;
 
   const goToDetail = () => {
+    trackPostHogEvent('newsletter_clicked', {
+      section: 'request',
+      newsletter_id: newsletterId,
+    });
     navigate({
       to: '/newsletters/$newsletterId',
       params: { newsletterId: String(newsletterId) },
@@ -60,6 +73,10 @@ const RegisteredNewsletterCard = ({
 
   // 상세 화면의 구독 버튼과 같은 경로로 연다. 봄봄 이메일로 구독해야 뉴스레터가 봄봄에 도착한다.
   const subscribe = () => {
+    trackPostHogEvent('newsletter_subscribe_clicked', {
+      section: 'request',
+      newsletter_id: newsletterId,
+    });
     if (!detail) return;
     trackEvent({
       category: 'Newsletter',
@@ -70,12 +87,17 @@ const RegisteredNewsletterCard = ({
       navigate({ href: MAEIL_MAIL_URL });
       return;
     }
-    openSubscribeLink(detail.subscribeUrl, detail.name, userProfile);
+    openSubscribeLink(
+      detail.subscribeUrl,
+      detail.name,
+      userProfile,
+      newsletterId,
+    );
   };
 
   const detailLabel = displayName
-    ? `${displayName} 자세히 보기`
-    : '뉴스레터 자세히 보기';
+    ? t('newsletterRequest.registered.viewDetailNamed', { name: displayName })
+    : t('newsletterRequest.registered.viewDetail');
 
   if (isPending) {
     return (
@@ -106,34 +128,54 @@ const RegisteredNewsletterCard = ({
   // 상세를 못 불러와도 이미 있다는 사실과 상세 이동은 남긴다.
   if (isError || !detail) {
     return (
-      <Container variant={variant}>
-        <Name>{displayName || '이미 봄봄에 있는 뉴스레터예요'}</Name>
+      <Container
+        ref={observeExposure('newsletter_impression', {
+          section: 'request',
+          newsletter_id: newsletterId,
+        })}
+        variant={variant}
+      >
+        <Name>
+          {displayName || t('newsletterRequest.registered.alreadyExists')}
+        </Name>
         <ActionButton
           variant="outlined"
           onClick={goToDetail}
           aria-label={detailLabel}
         >
-          자세히 보기
+          {t('newsletterRequest.registered.detail')}
         </ActionButton>
       </Container>
     );
   }
 
   const subscribeButton = detail.isSubscribed ? (
-    <ActionButton disabled>구독 중</ActionButton>
+    <ActionButton disabled>
+      {t('newsletterRequest.registered.subscribed')}
+    </ActionButton>
   ) : (
     canSubscribe && (
       <ActionButton
         onClick={subscribe}
-        aria-label={`${detail.name} 구독하러 가기`}
+        aria-label={t('newsletterRequest.registered.goSubscribeNamed', {
+          name: detail.name,
+        })}
       >
-        {isRow ? '구독하기' : '구독하러 가기'}
+        {isRow
+          ? t('newsletterRequest.registered.subscribe')
+          : t('newsletterRequest.registered.goSubscribe')}
       </ActionButton>
     )
   );
 
   return (
-    <Container variant={variant}>
+    <Container
+      ref={observeExposure('newsletter_impression', {
+        section: 'request',
+        newsletter_id: newsletterId,
+      })}
+      variant={variant}
+    >
       <InfoRow>
         <Thumbnail isRow={isRow}>
           {thumbnailUrl ? (
@@ -161,7 +203,7 @@ const RegisteredNewsletterCard = ({
               onClick={goToDetail}
               aria-label={detailLabel}
             >
-              자세히
+              {t('newsletterRequest.registered.detailShort')}
             </ActionButton>
             {subscribeButton}
           </RowActions>
@@ -177,7 +219,7 @@ const RegisteredNewsletterCard = ({
             onClick={goToDetail}
             aria-label={detailLabel}
           >
-            자세히 보기
+            {t('newsletterRequest.registered.detail')}
           </ActionButton>
           {subscribeButton}
         </ActionGrid>

@@ -250,11 +250,11 @@ describe('ArticleBody 형광펜 추가', () => {
   });
 
   it.each([
-    ['하이라이트', '하이라이트'],
-    ['메모', '메모'],
+    ['하이라이트', 'highlight'],
+    ['메모', 'memo'],
   ])(
     '%s 버튼을 누르면 누른 시점의 선택 범위 전체를 저장한다',
-    (_, buttonName) => {
+    (buttonName, trigger) => {
       const contentRef = createRef<HTMLDivElement>();
       render(renderArticleBody(contentRef));
       mockGetSelectionRange.mockReturnValue(selectWholeParagraph(contentRef));
@@ -264,7 +264,10 @@ describe('ArticleBody 형광펜 추가', () => {
 
       expect(mockGetSelectionRange).toHaveBeenCalled();
       expect(mockAddHighlight).toHaveBeenCalledWith(
-        expect.objectContaining({ text: '첫 번째 문단입니다.' }),
+        expect.objectContaining({
+          params: expect.objectContaining({ text: '첫 번째 문단입니다.' }),
+          trigger,
+        }),
       );
     },
   );

@@ -1,6 +1,7 @@
 import { theme } from '@bombom/shared/theme';
 import styled from '@emotion/styled';
 import { type ComponentProps } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useClickOutsideRef } from '@/hooks/useClickOutsideRef';
 import ReadingGlassesIcon from '#/assets/svg/reading-glasses.svg';
 
@@ -10,6 +11,7 @@ interface SearchInputProps extends ComponentProps<'input'> {
 }
 
 const SearchInput = ({ ref, onBlur, ...props }: SearchInputProps) => {
+  const { t } = useTranslation();
   const containerRef = useClickOutsideRef<HTMLDivElement>(onBlur || null);
 
   return (
@@ -24,7 +26,7 @@ const SearchInput = ({ ref, onBlur, ...props }: SearchInputProps) => {
       <StyledInput
         ref={ref}
         type="search"
-        aria-label={props['aria-label'] || '검색'}
+        aria-label={props['aria-label'] || t('components.search.label')}
         {...props}
       />
     </Container>

@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
-import { formatDateToKorean } from '@/utils/date';
+import { useLocale } from '@/libs/i18n/useLocale';
+import { formatLongDate } from '@/utils/date';
 
 interface InquiryMessageDateDividerProps {
   date: Date;
@@ -8,9 +9,11 @@ interface InquiryMessageDateDividerProps {
 const InquiryMessageDateDivider = ({
   date,
 }: InquiryMessageDateDividerProps) => {
+  const locale = useLocale();
+
   return (
     <Container>
-      <DateLabel>{formatDateToKorean(date)}</DateLabel>
+      <DateLabel>{formatLongDate(date, locale)}</DateLabel>
     </Container>
   );
 };

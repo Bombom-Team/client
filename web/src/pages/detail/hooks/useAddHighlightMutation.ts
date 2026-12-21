@@ -1,8 +1,10 @@
 import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
 import { addHighlightToDOM } from '../utils/highlight';
 import { postHighlight } from '@/apis/highlight/highlight.api';
 import { queries } from '@/apis/queries';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import {
   countHighlightMarks,
   getErrorLogAttributes,
@@ -27,10 +29,21 @@ export const useAddHighlightMutation = ({
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (params: PostHighlightParams) => postHighlight(params),
+    mutationFn: ({
+      params,
+    }: {
+      params: PostHighlightParams;
+      trigger: 'memo' | 'highlight';
+    }) => postHighlight(params),
     // 요청부터 응답까지 걸린 시간을 남기려고 시작 시각을 기억한다.
     onMutate: () => ({ requestedAt: Date.now() }),
-    onSuccess: (addedHighlight, _, context) => {
+    onSuccess: (addedHighlight, { trigger }, context) => {
+      trackPostHogEvent('highlight_created', {
+        article_id: addedHighlight.articleId,
+        highlight_id: addedHighlight.id,
+        persistence: 'server',
+        trigger,
+      });
       const contentEl = contentRef.current;
       const isSameArticle = addedHighlight.articleId === articleId;
 
@@ -57,13 +70,13 @@ export const useAddHighlightMutation = ({
         }).queryKey,
       });
     },
-    onError: (error, params, context) => {
+    onError: (error, { params }, context) => {
       logHighlight('highlight.add.error', {
         articleId: params.articleId ?? articleId,
         ...getErrorLogAttributes(error),
         durationMs: context ? Date.now() - context.requestedAt : -1,
       });
-      toast.error('형광펜을 저장하지 못했어요. 잠시 후 다시 시도해주세요.');
+      toast.error(t('detail.highlight.saveFailed'));
     },
   });
 };

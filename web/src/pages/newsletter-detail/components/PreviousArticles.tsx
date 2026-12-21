@@ -1,8 +1,10 @@
 import { theme } from '@bombom/shared';
 import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import PreviousArticleListItem from './PreviousArticleListItem';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { openExternalLink } from '@/utils/externalLink';
 import type { GetPreviousArticlesResponse } from '@/apis/previousArticles/previousArticles.api';
 import sadBom from '#/assets/avif/sad-bom.avif';
@@ -24,9 +26,11 @@ const PreviousArticles = ({
   previousNewsletterUrl,
   isMobile,
 }: PreviousArticlesProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const handlePreviousButtonClick = () => {
+    trackPostHogEvent('newsletter_archive_clicked', {});
     if (!previousNewsletterUrl) return;
     trackEvent({
       category: 'Newsletter',
@@ -63,7 +67,7 @@ const PreviousArticles = ({
           <img width={isMobile ? 130 : 180} src={subscribeBom} alt="empty" />
         </ImageWrapper>
         <OpenSubscribeButton onClick={handlePreviousButtonClick}>
-          지난 소식 보러가기
+          {t('newsletterDetail.openPrevious')}
           <OpenIcon fill={theme.colors.primaryBomBom} width={16} height={16} />
         </OpenSubscribeButton>
       </Container>
@@ -73,7 +77,7 @@ const PreviousArticles = ({
   return (
     <Container>
       <img width={isMobile ? 160 : 200} src={sadBom} alt="empty" />
-      지난 뉴스레터가 존재하지 않습니다.
+      {t('newsletterDetail.noPrevious')}
     </Container>
   );
 };

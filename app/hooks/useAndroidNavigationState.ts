@@ -1,4 +1,5 @@
 import { useWebView } from '@/contexts/WebViewContext';
+import { getMessages } from '@/libs/i18n/messages';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, BackHandler, Platform } from 'react-native';
 import { WebViewNavigation } from 'react-native-webview';
@@ -21,10 +22,11 @@ const useAndroidNavigationState = () => {
       if (canGoBack) {
         webViewRef.current?.goBack();
       } else {
-        Alert.alert('앱 종료', '앱을 종료하시겠습니까?', [
-          { text: '취소', style: 'cancel' },
+        const { exitApp } = getMessages();
+        Alert.alert(exitApp.title, exitApp.message, [
+          { text: exitApp.cancel, style: 'cancel' },
           {
-            text: '종료',
+            text: exitApp.exit,
             style: 'destructive',
             onPress: () => BackHandler.exitApp(),
           },

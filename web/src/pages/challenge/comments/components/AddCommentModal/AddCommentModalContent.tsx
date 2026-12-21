@@ -9,6 +9,7 @@ import QuotationSelector from './QuotationSelector';
 import { COMMENT_VALIDATION } from '../../constants/comment';
 import useAddChallengeCommentMutation from '../../hooks/useAddChallengeCommentMutation';
 import { queries } from '@/apis/queries';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { useChallengeActivityStartTracking } from '@/pages/challenge/hooks/useChallengeActivityStartTracking';
 import type { CandidateArticles } from '../../types/comment';
 import SparklesIcon from '#/assets/svg/sparkles.svg';
@@ -81,6 +82,10 @@ const AddCommentModalContent = ({
   });
 
   const selectArticle = (articleId: number) => {
+    trackPostHogEvent('comment_source_selected', {
+      article_id: articleId,
+      challenge_id: Number(challengeId),
+    });
     setShowArticleError(false);
     setSelectedArticleId(articleId);
     setSelectedQuotationId(null);
@@ -96,6 +101,10 @@ const AddCommentModalContent = ({
   };
 
   const selectQuotation = (id: number, text: string) => {
+    trackPostHogEvent('comment_quote_changed', {
+      enabled: id !== selectedQuotationId,
+      challenge_id: Number(challengeId),
+    });
     if (selectedQuotationId === id) {
       setSelectedQuotationId(null);
     } else {
@@ -105,6 +114,10 @@ const AddCommentModalContent = ({
   };
 
   const removeQuotation = () => {
+    trackPostHogEvent('comment_quote_changed', {
+      enabled: false,
+      challenge_id: Number(challengeId),
+    });
     setSelectedQuotationId(null);
   };
 

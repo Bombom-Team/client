@@ -46,7 +46,12 @@ const ArticleContent = ({
 
   return (
     <Container ref={containerRef}>
-      <Content ref={ref} scale={scale} dangerouslySetInnerHTML={innerHTML} />
+      <Content
+        className="ph-no-capture"
+        ref={ref}
+        scale={scale}
+        dangerouslySetInnerHTML={innerHTML}
+      />
     </Container>
   );
 };

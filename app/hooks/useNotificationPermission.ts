@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 import { useWebView } from '@/contexts/WebViewContext';
-import { checkNotificationPermission } from '@/utils/notification';
+import { trackNative } from '@/libs/posthog';
+import {
+  checkNotificationPermission,
+  isPermissionRequestInProgress,
+} from '@/utils/notification';
 
 interface UseNotificationPermissionParams {
   onPermissionGranted?: () => void | Promise<void>;
@@ -39,6 +43,13 @@ export const useNotificationPermission = ({
         }
 
         if (previousPermission !== hasPermission) {
+          // 시스템 권한 창을 닫을 때도 앱이 다시 활성화된다. 그 결과는 요청한 쪽에서 이미 기록한다.
+          if (previousPermission !== null && !isPermissionRequestInProgress()) {
+            trackNative('notification_permission_result', {
+              trigger: 'settings',
+              enabled: hasPermission,
+            });
+          }
           permissionRef.current = hasPermission;
           sendMessageToWeb({
             type: 'NOTIFICATION_PERMISSION',

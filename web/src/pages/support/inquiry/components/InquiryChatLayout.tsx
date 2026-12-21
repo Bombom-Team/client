@@ -2,6 +2,7 @@ import { ChevronIcon, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useElementHeight } from '../hooks/useElementHeight';
 import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import InquiryResponseTimeNotice from '@/components/InquiryResponseTimeNotice/InquiryResponseTimeNotice';
@@ -26,6 +27,7 @@ const InquiryChatLayout = ({
   footer,
   children,
 }: PropsWithChildren<InquiryChatLayoutProps>) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device !== 'pc';
   // 휴대폰은 페이지 전체가 스크롤되어 메시지가 적으면 입력창이 화면 중간에 뜨므로 하단에 고정한다.
@@ -51,7 +53,7 @@ const InquiryChatLayout = ({
         {isMobile && (
           <BackLink to="/support/inquiry">
             <ChevronIcon direction="left" width={20} height={20} />
-            목록으로
+            {t('support.inquiry.backToList')}
           </BackLink>
         )}
 

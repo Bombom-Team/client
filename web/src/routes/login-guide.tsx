@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
 import InAppBrowserGuide from '../pages/login/components/InAppBrowserGuide';
 import { isVisitorId } from '@/utils/literacyVisitorId';
 
@@ -17,7 +18,7 @@ export const Route = createFileRoute('/login-guide')({
         content: 'noindex, follow',
       },
       {
-        title: '봄봄 | 로그인',
+        title: t('meta.title.login'),
       },
     ],
   }),

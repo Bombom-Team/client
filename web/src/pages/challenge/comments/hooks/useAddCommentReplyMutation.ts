@@ -5,6 +5,7 @@ import {
   type PostCommentReplyParams,
 } from '@/apis/challenge/challenge.api';
 import { queries } from '@/apis/queries';
+import { trackAction } from '@/libs/posthog/actions';
 
 interface UseAddCommentReplyMutationParams {
   challengeId: number;
@@ -18,6 +19,10 @@ export const useAddCommentReplyMutation = ({
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: trackAction('comment_reply_created', {
+      challenge_id: challengeId,
+      comment_id: commentId,
+    }),
     mutationFn: (params: PostCommentReplyParams) =>
       postCommentReply(challengeId, commentId, params),
     onSuccess: () => {

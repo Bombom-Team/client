@@ -18,6 +18,8 @@ const APP_CONFIG = {
   icon: './app/assets/images/logo.png',
 };
 
+const EAS_PROJECT_ID = 'd2ce3cbd-5c00-4471-8f7f-b4309d071e84';
+
 const SENTRY_RN_ORGANIZATION = process.env.SENTRY_RN_ORG;
 const SENTRY_RN_PROJECT = process.env.SENTRY_RN_PROJECT;
 const SENTRY_RN_REQUIRE_PLUGIN_CONFIG =
@@ -51,6 +53,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     runtimeVersion: {
       policy: 'appVersion',
     },
+    updates: {
+      url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
+      fallbackToCacheTimeout: 3000,
+    },
     orientation: 'default',
     icon: APP_CONFIG.icon,
     scheme: 'bombom',
@@ -58,7 +64,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     newArchEnabled: true,
     ios: {
       supportsTablet: true,
-      googleServicesFile: './GoogleService-Info.plist',
+      googleServicesFile:
+        process.env.GOOGLE_SERVICE_INFO_PLIST ?? './GoogleService-Info.plist',
       infoPlist: {
         UIBackgroundModes: ['remote-notification'],
         NSExceptionDomains: {
@@ -84,7 +91,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       },
       edgeToEdgeEnabled: true,
       package: APP_CONFIG.bundleIdentifier,
-      googleServicesFile: './google-services.json',
+      googleServicesFile:
+        process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
       blockedPermissions: ['com.google.android.gms.permission.AD_ID'],
     },
     web: {
@@ -184,7 +192,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     extra: {
       router: {},
       eas: {
-        projectId: 'd2ce3cbd-5c00-4471-8f7f-b4309d071e84',
+        projectId: EAS_PROJECT_ID,
       },
     },
     owner: 'antarctica-bombom',

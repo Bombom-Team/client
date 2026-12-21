@@ -3,6 +3,8 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { queries } from '@/apis/queries';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 const FIRST_DAY_INDEX = 1;
 
@@ -27,6 +29,10 @@ const DailyGuideCard = ({
   });
 
   const handleFlip = () => {
+    trackPostHogEvent('daily_guide_mode_changed', {
+      challenge_id: challengeId,
+      step: isRemindView ? 'guide' : 'remind',
+    });
     setIsRemindView((prev) => !prev);
   };
 
@@ -42,7 +48,11 @@ const DailyGuideCard = ({
           {isRemindView ? '🔁 데일리 가이드 보기' : '🔁 첫날 각오 다시보기'}
         </RemindButton>
       )}
-      <FlipCard>
+      <FlipCard
+        ref={observeExposure('daily_guide_viewed', {
+          challenge_id: challengeId,
+        })}
+      >
         <FlipCardInner isRemindView={isRemindView}>
           <FlipCardFront>
             <GuideImage src={imageUrl} alt={`Day guide image`} />

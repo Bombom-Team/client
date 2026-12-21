@@ -1,6 +1,7 @@
 import { theme } from '@bombom/shared/theme';
 import { ChevronIcon } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import { ELLIPSIS } from './Pagination.constants';
 import {
   getPageNumbers,
@@ -8,6 +9,7 @@ import {
   canGoToNextPage,
   shouldShowPagination,
 } from './Pagination.utils';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 interface PaginationProps {
   currentPage: number;
@@ -18,9 +20,16 @@ interface PaginationProps {
 const Pagination = ({
   currentPage,
   totalPages,
-  onPageChange,
+  onPageChange: changePage,
 }: PaginationProps) => {
+  const { t } = useTranslation();
   const pageNumbers = getPageNumbers(currentPage, totalPages);
+
+  const onPageChange = (page: number) => {
+    if (page !== currentPage)
+      trackPostHogEvent('list_page_changed', { page, trigger: 'manual' });
+    changePage(page);
+  };
 
   const handlePrevPage = () => {
     if (canGoToPreviousPage(currentPage)) {
@@ -41,7 +50,7 @@ const Pagination = ({
       <NavigationButton
         onClick={handlePrevPage}
         disabled={!canGoToPreviousPage(currentPage)}
-        aria-label="이전 페이지"
+        aria-label={t('components.pagination.prev')}
       >
         <ChevronIcon direction="left" width={16} color={theme.colors.black} />
       </NavigationButton>
@@ -65,7 +74,7 @@ const Pagination = ({
       <NavigationButton
         onClick={handleNextPage}
         disabled={!canGoToNextPage(currentPage, totalPages)}
-        aria-label="다음 페이지"
+        aria-label={t('components.pagination.next')}
       >
         <ChevronIcon direction="right" width={16} color={theme.colors.black} />
       </NavigationButton>

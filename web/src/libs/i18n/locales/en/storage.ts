@@ -1,0 +1,64 @@
+import type { Translation } from '../../types';
+import type { KO_STORAGE } from '../ko/storage';
+
+export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
+  title: 'Newsletter library',
+  empty: 'No saved newsletters',
+  loading: 'Loading...',
+  warning: {
+    lowCapacity: 'Your library is almost full.',
+    autoDelete: 'Older content is deleted automatically after 500 items.',
+  },
+  announce: {
+    dontShowAgain: "Don't show again",
+    close: 'Close notice',
+  },
+  search: {
+    placeholder: 'Search by newsletter title...',
+    open: 'Open search',
+    close: 'Close search',
+    emptyTitle: 'No results found',
+    emptyLead: 'No results found for "{{query}}".',
+    emptySupport: 'Try a different search term or adjust the category filter.',
+    tooShort: 'For better results,\nplease enter at least two characters.',
+  },
+  controls: {
+    unreadOnly: 'Unread only',
+    sortNewest: 'Newest',
+    sortOldest: 'Oldest',
+    selectDelete: 'Select to delete',
+    selectedCount: '{{count}} selected',
+  },
+  deleteModal: {
+    title: 'Delete the selected articles?',
+    bookmarkWarning: 'Some of the selected articles are bookmarked.',
+    descriptionWithBookmark:
+      "Deleted articles can't be recovered, and their bookmarks will be removed too. \n Do you really want to delete them?",
+    description:
+      "Deleted articles can't be recovered. \n Do you want to delete them?",
+    delete: 'Delete',
+    cancel: 'Cancel',
+  },
+  filter: {
+    title: 'Newsletters',
+    all: 'All',
+  },
+  quickMenu: {
+    title: 'Shortcuts',
+    bookmark: 'Bookmarks',
+    memo: 'Notes',
+    guide: 'Guide',
+  },
+  usage: {
+    caption: 'Library usage {{current}} / {{max}}',
+    helpLabel: 'About library usage',
+    guideTitle: 'What is library usage?',
+    autoDelete:
+      'When you have more than {{max}} articles, the oldest ones are deleted automatically every day at 3 AM.',
+    keepReceiving:
+      "You'll still receive every new newsletter even after {{max}} articles.",
+    bookmarkExcluded:
+      "Bookmarked articles don't count toward the {{max}} and are never deleted.",
+    deletedGone: "Deleted articles can't be viewed again.",
+  },
+};

@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
 import CertificateModal from './CertificateModal';
 import { MEDAL_COLORS } from '../../constants/challenge';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { MyCompletedChallenge } from '@/apis/members/members.api';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import MedalBronzeIcon from '#/assets/svg/medal-bronze.svg';
@@ -38,6 +39,10 @@ const CompletedChallengeCard = ({ challenge }: CompletedChallengeCardProps) => {
 
   const handleCardClick = () => {
     if (isFail || challengeId == null) return;
+    trackPostHogEvent('my_challenge_clicked', {
+      challenge_id: challengeId,
+      section: 'completed',
+    });
 
     navigate({
       to: '/challenge/$challengeId/dashboard',

@@ -1,5 +1,6 @@
 import { Flex, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import { INSTAGRAM_URL } from '@/constants/socialLinks';
 import type { Device } from '@bombom/shared/ui-web';
 import InstagramIcon from '#/assets/svg/instagram.svg';
@@ -7,14 +8,15 @@ import TistoryIcon from '#/assets/svg/tistory.svg';
 import YoutubeIcon from '#/assets/svg/youtube.svg';
 
 const BlogFooter = () => {
+  const { t } = useTranslation();
   const device = useDevice();
 
   return (
     <Container device={device}>
       <FooterWrapper device={device}>
         <Flex gap={device === 'mobile' ? 4 : 8} direction="column">
-          <LogoText>봄봄 Blog</LogoText>
-          <Description>읽고 남기고 쌓는 뉴스레터 리딩 플랫폼</Description>
+          <LogoText>{t('blog.footerLogo')}</LogoText>
+          <Description>{t('blog.footerDescription')}</Description>
         </Flex>
 
         <Flex

@@ -2,6 +2,7 @@ import { ServiceSwitcher, Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import HeaderLogo from './HeaderLogo';
 import HeaderNavButtons from './HeaderNavButtons';
 import HeaderProfile from './HeaderProfile';
@@ -18,6 +19,7 @@ interface PCHeaderProps {
 }
 
 const PCHeader = ({ activeNav }: PCHeaderProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { userProfile } = useAuth();
   const { data: unreadStatus } = useQuery(queries.inquiryUnreadStatus());
@@ -39,8 +41,8 @@ const PCHeader = ({ activeNav }: PCHeaderProps) => {
                 variant={'transparent'}
                 aria-label={
                   unreadStatus?.hasUnread
-                    ? '1:1 채팅 문의 (읽지 않은 문의 있음)'
-                    : '1:1 채팅 문의'
+                    ? t('header.inquiryUnread')
+                    : t('header.inquiry')
                 }
               >
                 <HeadsetIconWrapper>

@@ -4,6 +4,9 @@ export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = 'ko';
 
+// 기기·브라우저 언어에 한국어도 영어도 없으면 영어로 표시한다
+const UNSUPPORTED_LANGUAGE_LOCALE: Locale = 'en';
+
 const isSupportedLocale = (value: string): value is Locale =>
   SUPPORTED_LOCALES.some((locale) => locale === value);
 
@@ -30,20 +33,21 @@ export const getPreferredLanguages = ({
     : browserLanguages;
 
 interface ResolveLocaleParams {
-  storedLocale: string | undefined;
+  // 지난 로그인 때 저장한 계정 언어. 로그인 회원은 계정 언어를 우선한다.
+  accountLocale?: string;
   preferredLanguages: readonly string[];
 }
 
 export const resolveLocale = ({
-  storedLocale,
+  accountLocale,
   preferredLanguages,
 }: ResolveLocaleParams): Locale => {
-  const languageTags = storedLocale
-    ? [storedLocale, ...preferredLanguages]
-    : preferredLanguages;
+  const languageTags = [accountLocale, ...preferredLanguages].filter(
+    (languageTag): languageTag is string => Boolean(languageTag),
+  );
 
   return (
     languageTags.map(normalizeLocale).find((locale) => locale !== null) ??
-    DEFAULT_LOCALE
+    UNSUPPORTED_LANGUAGE_LOCALE
   );
 };

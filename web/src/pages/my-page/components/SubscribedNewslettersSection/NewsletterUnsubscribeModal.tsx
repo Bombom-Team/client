@@ -1,20 +1,11 @@
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 
-const MODAL_CONTENT = {
-  UNSUBSCRIBE: {
-    title: '구독을 취소하시겠습니까?',
-    description:
-      '구독을 취소하면 해당 뉴스레터의\n새로운 소식을 받아볼 수 없습니다.',
-    confirmButtonText: '네, 취소할래요',
-  },
-  REMOVE: {
-    title: '구독 취소를 완료하셨나요?',
-    description:
-      '취소하지 않고 목록에서 제거하면\n뉴스레터가 계속 올 수 있어요.',
-    confirmButtonText: '네, 취소했어요',
-  },
-};
+const MODAL_CONTENT_KEY = {
+  UNSUBSCRIBE: 'unsubscribe',
+  REMOVE: 'remove',
+} as const;
 
 interface NewsletterUnsubscribeModalProps {
   onClose: () => void;
@@ -27,15 +18,18 @@ const NewsletterUnsubscribeModal = ({
   onUnsubscribe,
   type,
 }: NewsletterUnsubscribeModalProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device === 'mobile';
 
   return (
     <Container isMobile={isMobile}>
-      <Title>{MODAL_CONTENT[type].title}</Title>
+      <Title>
+        {t(`my.subscriptions.modal.${MODAL_CONTENT_KEY[type]}.title`)}
+      </Title>
 
       <UnsubscribeDescription>
-        {MODAL_CONTENT[type].description}
+        {t(`my.subscriptions.modal.${MODAL_CONTENT_KEY[type]}.description`)}
       </UnsubscribeDescription>
 
       <ModalButtonWrapper>
@@ -47,10 +41,10 @@ const NewsletterUnsubscribeModal = ({
             onClose();
           }}
         >
-          {MODAL_CONTENT[type].confirmButtonText}
+          {t(`my.subscriptions.modal.${MODAL_CONTENT_KEY[type]}.confirm`)}
         </ModalButton>
         <ModalButton isMobile={isMobile} variant="outlined" onClick={onClose}>
-          아니요, 유지할래요
+          {t('my.subscriptions.keep')}
         </ModalButton>
       </ModalButtonWrapper>
     </Container>

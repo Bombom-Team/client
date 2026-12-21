@@ -1,9 +1,12 @@
 import styled from '@emotion/styled';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import ProgressBar from '../../../../components/ProgressBar/ProgressBar';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import { useClickOutsideRef } from '@/hooks/useClickOutsideRef';
 import useKeydownEscape from '@/hooks/useKeydownEscape';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { scaleRemLikeText } from '@/libs/webview/appFontScale';
 import { calculateRate } from '@/utils/math';
 import type { PointerEvent } from 'react';
@@ -18,6 +21,7 @@ interface StorageUsageBarProps {
 }
 
 const StorageUsageBar = ({ cur, max }: StorageUsageBarProps) => {
+  const { t } = useTranslation();
   const [isGuideOpened, setIsGuideOpened] = useState(false);
   const helpButtonRef = useRef<HTMLButtonElement>(null);
   const rate = calculateRate(cur, max);
@@ -32,6 +36,7 @@ const StorageUsageBar = ({ cur, max }: StorageUsageBarProps) => {
 
   const openGuide = () => {
     cancelScheduledClose();
+    if (!isGuideOpened) trackPostHogEvent('storage_usage_help_opened', {});
     setIsGuideOpened(true);
   };
 
@@ -67,17 +72,21 @@ const StorageUsageBar = ({ cur, max }: StorageUsageBarProps) => {
 
   return (
     <Container ref={containerRef}>
-      <BarWrapper>
+      <BarWrapper
+        ref={observeExposure('storage_usage_viewed', {
+          value: Math.floor(rate / 10) * 10,
+        })}
+      >
         <ProgressBar
           rate={rate}
-          caption={`보관함 사용량 ${cur} / ${max}`}
+          caption={t('storage.usage.caption', { current: cur, max })}
           variant="rounded"
         />
       </BarWrapper>
       <HelpButton
         ref={helpButtonRef}
         type="button"
-        aria-label="보관함 사용량 안내"
+        aria-label={t('storage.usage.helpLabel')}
         aria-describedby={isGuideOpened ? TOOLTIP_ID : undefined}
         onClick={openGuide}
         onPointerEnter={handlePointerEnter}
@@ -95,18 +104,12 @@ const StorageUsageBar = ({ cur, max }: StorageUsageBarProps) => {
         onPointerEnter={handleGuidePointerEnter}
         onPointerLeave={handlePointerLeave}
       >
-        <GuideTitle>보관함 사용량이란?</GuideTitle>
+        <GuideTitle>{t('storage.usage.guideTitle')}</GuideTitle>
         <GuideList>
-          <GuideItem>
-            {`아티클이 ${max}개를 넘으면, 매일 새벽\u00A03시에 오래된 아티클부터 자동으로 삭제돼요.`}
-          </GuideItem>
-          <GuideItem>
-            {`${max}개가 넘어도 새 뉴스레터는 빠짐없이 받아요.`}
-          </GuideItem>
-          <GuideItem>
-            {`북마크한 아티클은 ${max}개에 포함되지 않고, 삭제되지도 않아요.`}
-          </GuideItem>
-          <GuideItem>삭제된 아티클은 다시 볼 수 없어요.</GuideItem>
+          <GuideItem>{t('storage.usage.autoDelete', { max })}</GuideItem>
+          <GuideItem>{t('storage.usage.keepReceiving', { max })}</GuideItem>
+          <GuideItem>{t('storage.usage.bookmarkExcluded', { max })}</GuideItem>
+          <GuideItem>{t('storage.usage.deletedGone')}</GuideItem>
         </GuideList>
       </Tooltip>
     </Container>

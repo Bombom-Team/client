@@ -1,5 +1,6 @@
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import CloseIcon from '#/assets/svg/close.svg';
 
 interface AnnounceBarProps {
@@ -17,6 +18,7 @@ const AnnounceBar = ({
   onClose,
   onClick,
 }: AnnounceBarProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
   const isMobile = device === 'mobile';
@@ -42,11 +44,13 @@ const AnnounceBar = ({
               onClick={(e) => e.stopPropagation()}
               onChange={(e) => onChangeChecked?.(e.target.checked)}
             />
-            <CheckboxText isPC={isPC}>다시 보지 않기</CheckboxText>
+            <CheckboxText isPC={isPC}>
+              {t('storage.announce.dontShowAgain')}
+            </CheckboxText>
           </CheckboxWrapper>
         )}
         <CloseButton
-          aria-label="공지 닫기"
+          aria-label={t('storage.announce.close')}
           onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
             e.stopPropagation();
             onClose();

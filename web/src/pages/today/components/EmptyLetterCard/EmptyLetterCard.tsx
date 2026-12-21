@@ -1,7 +1,10 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 
+import { useTranslation } from 'react-i18next';
 import ArrowIcon from '@/components/icons/ArrowIcon';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import CompassIcon from '#/assets/svg/compass.svg';
 import PostboxIcon from '#/assets/svg/postbox.svg';
 
@@ -10,6 +13,9 @@ interface EmptyLetterCardProps {
 }
 
 function EmptyLetterCard({ title }: EmptyLetterCardProps) {
+  const { t } = useTranslation();
+  useTrackedView('screen_state_viewed', { state: 'empty' });
+
   return (
     <Container>
       <PostboxIconWrapper>
@@ -19,15 +25,22 @@ function EmptyLetterCard({ title }: EmptyLetterCardProps) {
       <EmptyTitle>{title}</EmptyTitle>
 
       <DescriptionWrapper>
-        <Lead>뉴스레터를 구독하고 봄봄에서 편리하게 관리해보세요.</Lead>
-        <Support>
-          구독한 뉴스레터들이 여기에 깔끔하게 정리되어 나타납니다.
-        </Support>
+        <Lead>{t('today.emptyCard.lead')}</Lead>
+        <Support>{t('today.emptyCard.support')}</Support>
       </DescriptionWrapper>
 
-      <LinkButton to="/">
+      <LinkButton
+        to="/"
+        onClick={() =>
+          trackPostHogEvent('navigation_clicked', {
+            section: 'recommended',
+            location: 'empty',
+            trigger: 'link',
+          })
+        }
+      >
         <CompassIcon width={16} height={16} />
-        추천 뉴스레터 보기
+        {t('today.emptyCard.recommendLink')}
         <StyledArrowIcon direction="right" />
       </LinkButton>
     </Container>

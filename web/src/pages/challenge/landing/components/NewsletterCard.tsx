@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
 import { type MouseEvent } from 'react';
 import Badge from '@/components/Badge/Badge';
+import { trackCardClick } from '@/libs/posthog/exposure';
 import { createSlug } from '@/utils/url';
 import type { components } from '@/types/openapi';
 import type { Device } from '@bombom/shared/ui-web';
@@ -38,6 +39,10 @@ const NewsletterCard = ({
   };
 
   const handleNavigateDetail = (e: MouseEvent) => {
+    trackCardClick('newsletter_clicked', {
+      newsletter_id: newsletter.newsletterId,
+      section: 'challenge',
+    });
     e.stopPropagation();
     navigate({
       to: '/newsletters/$newsletterId/$name',

@@ -6,6 +6,7 @@ import { createFileRoute, useParams } from '@tanstack/react-router';
 import { queries } from '@/apis/queries';
 import Tab from '@/components/Tab/Tab';
 import Tabs from '@/components/Tabs/Tabs';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import ChallengeDashboard from '@/pages/challenge/dashboard/components/ChallengeDashboard/ChallengeDashboard';
 import UserChallengeInfo from '@/pages/challenge/dashboard/components/UserChallengeInfo/UserChallengeInfo';
 import { useChallengeTeamProgressTabs } from '@/pages/challenge/index/hooks/useChallengeTeamProgressTabs';
@@ -70,6 +71,11 @@ function ChallengeDashboardRoute() {
       ? challengeInfo.totalDays - challengeInfo.requiredDays
       : 0;
 
+  useTrackedView(
+    'challenge_dashboard_viewed',
+    { challenge_id: Number(challengeId) },
+    !!challengeInfo,
+  );
   return (
     <Container>
       {challengeInfo && memberChallengeProgressInfo && (

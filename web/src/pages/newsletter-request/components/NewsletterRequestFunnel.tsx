@@ -3,7 +3,9 @@ import { Button, useModal, toast, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import DoneTimeline from './DoneTimeline';
 import DuplicateRequestSheet, {
   type DuplicateRelation,
@@ -26,6 +28,9 @@ import InputField from '@/components/InputField/InputField';
 import RequireLoginCard from '@/components/RequireLoginCard/RequireLoginCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { flowStep } from '@/libs/posthog/flow';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import type { NewsletterRequest } from '@/apis/newsletterRequests/newsletterRequests.api';
 import type { ChangeEvent } from 'react';
 import CheckIcon from '#/assets/svg/check.svg';
@@ -61,11 +66,15 @@ interface HandleLinkNextParams {
 
 const formatElapsed = (milliseconds: number) => {
   const seconds = Math.max(1, Math.round(milliseconds / 1000));
-  if (seconds < 60) return `${seconds}초`;
-  return `${Math.floor(seconds / 60)}분 ${seconds % 60}초`;
+  if (seconds < 60) return t('newsletterRequest.funnel.seconds', { seconds });
+  return t('newsletterRequest.funnel.minutesSeconds', {
+    minutes: Math.floor(seconds / 60),
+    seconds: seconds % 60,
+  });
 };
 
 const NewsletterRequestFunnel = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { isLoggedIn } = useAuth();
@@ -100,7 +109,10 @@ const NewsletterRequestFunnel = () => {
   const suggestions = useNameSuggestions(name);
   // 스크린리더에는 목록 전체 대신 결과 개수만 알린다.
   const suggestionSummary = suggestions.hasResults
-    ? `봄봄에 있는 뉴스레터 ${suggestions.newsletters.length}개, 신청 중 ${suggestions.requests.length}개`
+    ? t('newsletterRequest.suggestions.summary', {
+        newsletters: suggestions.newsletters.length,
+        requests: suggestions.requests.length,
+      })
     : '';
   const device = useDevice();
   const isMobile = device === 'mobile';
@@ -140,7 +152,7 @@ const NewsletterRequestFunnel = () => {
           handleLinkNext({ isFromSubmit: true });
           return;
         }
-        toast.error('신청하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        toast.error(t('newsletterRequest.funnel.submitFailed'));
       },
     });
   const { mutate: toggleLike, isPending: isLiking } =
@@ -150,6 +162,8 @@ const NewsletterRequestFunnel = () => {
   // 신청을 보내거나 중복 링크를 다시 확인하는 동안에는 보낸 값과 화면이 어긋나지 않게 입력을 잠근다.
   const isSubmitLocked = step === 'confirm' && (isCreating || isChecking);
 
+  useEffect(() => flowStep(step), [step]);
+  useTrackedView('request_step_viewed', { step }, isLoggedIn);
   const goBack = () => {
     if (isSubmitLocked) return;
     const previousStep = QUESTION_STEPS[stepNumber - 2];
@@ -161,6 +175,7 @@ const NewsletterRequestFunnel = () => {
   };
 
   const openDuplicateSheet = (target: DuplicateTarget) => {
+    trackPostHogEvent('request_duplicate_viewed', { state: 'duplicate' });
     setDuplicateTarget(target);
     duplicateModal.openModal();
   };
@@ -186,9 +201,7 @@ const NewsletterRequestFunnel = () => {
     isFromSubmit = false,
   }: HandleLinkNextParams = {}) => {
     if (!isValidNewsletterUrl(url)) {
-      setUrlError(
-        '링크 형식이 맞지 않아요. https://로 시작하는 주소를 넣어 주세요.',
-      );
+      setUrlError(t('newsletterRequest.funnel.invalidUrl'));
       return;
     }
     const requestedUrl = url;
@@ -203,10 +216,22 @@ const NewsletterRequestFunnel = () => {
         queries.newsletterRequestCheck({ url: toAbsoluteUrl(requestedUrl) }),
       );
       if (isStale()) return;
+      trackPostHogEvent('request_link_checked', {
+        state:
+          check.result === 'REGISTERED'
+            ? 'registered'
+            : check.result === 'REQUESTED'
+              ? 'duplicate'
+              : 'available',
+      });
       if (check.result === 'REGISTERED' && check.newsletterId) {
         // 신청 직전 중복으로 돌아온 경우에만 링크 단계로 되돌려 결과를 보여준다.
         if (isFromSubmit) setStep('link');
         setRegisteredNewsletterId(check.newsletterId);
+        trackPostHogEvent('request_duplicate_viewed', {
+          state: 'registered',
+          newsletter_id: check.newsletterId,
+        });
         return;
       }
       if (check.result === 'REQUESTED' && check.newsletterRequestId) {
@@ -237,7 +262,7 @@ const NewsletterRequestFunnel = () => {
     } catch {
       // 확인하는 사이 고친 링크의 실패는 알리지 않는다.
       if (isStale()) return;
-      toast.error('링크를 확인하지 못했어요. 다시 시도해 주세요.');
+      toast.error(t('newsletterRequest.funnel.linkCheckFailed'));
     } finally {
       setIsChecking(false);
     }
@@ -278,20 +303,24 @@ const NewsletterRequestFunnel = () => {
           {elapsed && (
             <ElapsedBox>
               <ClockIcon width={14} height={14} />
-              {elapsed} 만에 신청했어요
+              {t('newsletterRequest.funnel.elapsed', { time: elapsed })}
             </ElapsedBox>
           )}
           <FunnelTitle
-            title="신청을 받았어요"
+            title={t('newsletterRequest.funnel.doneTitle')}
             description={
               isNotificationEnabled
-                ? `${name.trim()} 등록되면 알려드릴게요.`
-                : '진행 상황은 내 신청에서 확인할 수 있어요.'
+                ? t('newsletterRequest.funnel.doneNotify', {
+                    name: name.trim(),
+                  })
+                : t('newsletterRequest.funnel.doneDescription')
             }
           />
         </DoneHeroWrapper>
         <DoneTimeline />
-        <PrimaryButton onClick={goToMyRequests}>내 신청 보기</PrimaryButton>
+        <PrimaryButton onClick={goToMyRequests}>
+          {t('newsletterRequest.funnel.viewMine')}
+        </PrimaryButton>
       </DoneContainer>
     );
   }
@@ -310,21 +339,21 @@ const NewsletterRequestFunnel = () => {
                 onClick={() => setStep('link')}
               >
                 {suggestions.hasResults
-                  ? '찾는 게 없어요, 새로 신청할게요'
-                  : '다음'}
+                  ? t('newsletterRequest.funnel.noMatch')
+                  : t('newsletterRequest.funnel.next')}
               </PrimaryButton>
             )}
             {step === 'link' &&
               (registeredNewsletterId ? (
                 <TextButton variant="transparent" onClick={resetLink}>
-                  다른 링크로 다시 입력하기
+                  {t('newsletterRequest.funnel.retryLink')}
                 </TextButton>
               ) : (
                 <PrimaryButton
                   disabled={!url.trim() || isChecking}
                   onClick={() => handleLinkNext()}
                 >
-                  다음
+                  {t('newsletterRequest.funnel.next')}
                 </PrimaryButton>
               ))}
             {step === 'reason' && (
@@ -336,19 +365,19 @@ const NewsletterRequestFunnel = () => {
                     setStep('confirm');
                   }}
                 >
-                  건너뛰기
+                  {t('newsletterRequest.funnel.skip')}
                 </SecondaryButton>
                 <PrimaryButton
                   disabled={!reason.trim()}
                   onClick={() => setStep('confirm')}
                 >
-                  다음
+                  {t('newsletterRequest.funnel.next')}
                 </PrimaryButton>
               </ButtonRow>
             )}
             {step === 'confirm' && (
               <PrimaryButton disabled={isSubmitLocked} onClick={handleSubmit}>
-                신청하기
+                {t('newsletterRequest.funnel.submit')}
               </PrimaryButton>
             )}
           </>
@@ -360,22 +389,22 @@ const NewsletterRequestFunnel = () => {
               showTimePromise
               title={
                 <>
-                  어떤 뉴스레터를
+                  {t('newsletterRequest.funnel.nameTitleLine1')}
                   <br />
-                  받고 싶나요?
+                  {t('newsletterRequest.funnel.nameTitleLine2')}
                 </>
               }
-              description="뉴스레터 이름을 알려주세요."
+              description={t('newsletterRequest.funnel.nameDescription')}
             />
             <NameFieldWrapper ref={nameFieldRef}>
               <InputField
                 name="newsletter-name"
-                label="뉴스레터 이름"
+                label={t('newsletterRequest.funnel.nameLabel')}
                 inputValue={name}
                 onInputChange={(event) =>
                   setName(event.target.value.slice(0, NAME_MAX_LENGTH))
                 }
-                placeholder="예: 주간 개발 노트"
+                placeholder={t('newsletterRequest.funnel.namePlaceholder')}
               />
             </NameFieldWrapper>
             <VisuallyHiddenStatus role="status">
@@ -395,16 +424,20 @@ const NewsletterRequestFunnel = () => {
             <FunnelTitle
               title={
                 <>
-                  {name.trim()}의
+                  {t('newsletterRequest.funnel.linkTitleLine1', {
+                    name: name.trim(),
+                  })}
                   <br />
-                  링크를 알려주세요
+                  {t('newsletterRequest.funnel.linkTitleLine2', {
+                    name: name.trim(),
+                  })}
                 </>
               }
-              description="구독 페이지나 홈페이지 링크면 돼요. 나머지 정보는 봄봄이 찾아서 채워요."
+              description={t('newsletterRequest.funnel.linkDescription')}
             />
             <InputField
               name="newsletter-url"
-              label="뉴스레터 링크"
+              label={t('newsletterRequest.funnel.linkLabel')}
               type="url"
               inputMode="url"
               inputValue={url}
@@ -420,7 +453,7 @@ const NewsletterRequestFunnel = () => {
                   role="status"
                   tabIndex={-1}
                 >
-                  이 링크의 뉴스레터는 이미 봄봄에 있어요
+                  {t('newsletterRequest.funnel.linkExists')}
                 </RegisteredNotice>
                 <RegisteredNewsletterCard
                   newsletterId={registeredNewsletterId}
@@ -435,22 +468,22 @@ const NewsletterRequestFunnel = () => {
             <FunnelTitle
               title={
                 <>
-                  이 뉴스레터를
+                  {t('newsletterRequest.funnel.reasonTitleLine1')}
                   <br />
-                  추천하는 이유가 있나요?
+                  {t('newsletterRequest.funnel.reasonTitleLine2')}
                 </>
               }
-              description="적어 주시면 검토할 때 큰 도움이 돼요."
+              description={t('newsletterRequest.funnel.reasonDescription')}
             />
             <ReasonField>
               <FieldLabel htmlFor="newsletter-reason">
-                추천 이유 (선택)
+                {t('newsletterRequest.funnel.reasonLabel')}
               </FieldLabel>
               <ReasonTextarea
                 id="newsletter-reason"
                 value={reason}
                 maxLength={REASON_MAX_LENGTH}
-                placeholder="예: 매주 개발 트렌드를 짧게 정리해줘서 출근길에 읽기 좋아요"
+                placeholder={t('newsletterRequest.funnel.reasonPlaceholder')}
                 onChange={(event) => setReason(event.target.value)}
               />
               <Counter>
@@ -462,48 +495,54 @@ const NewsletterRequestFunnel = () => {
         {step === 'confirm' && (
           <>
             <FunnelTitle
-              title="이렇게 신청할게요"
-              description="신청 후에는 봄봄이 이름, 소개, 분야, 발행 주기 같은 정보를 자동으로 모아요."
+              title={t('newsletterRequest.funnel.confirmTitle')}
+              description={t('newsletterRequest.funnel.confirmDescription')}
             />
             <SummaryList>
               <SummaryRow>
-                <SummaryTerm>이름</SummaryTerm>
+                <SummaryTerm>
+                  {t('newsletterRequest.funnel.summaryName')}
+                </SummaryTerm>
                 <SummaryValue>{name.trim()}</SummaryValue>
                 <EditButton
                   type="button"
                   disabled={isSubmitLocked}
                   onClick={() => setStep('name')}
                 >
-                  수정
+                  {t('newsletterRequest.funnel.edit')}
                 </EditButton>
               </SummaryRow>
               <SummaryRow>
-                <SummaryTerm>링크</SummaryTerm>
+                <SummaryTerm>
+                  {t('newsletterRequest.funnel.summaryLink')}
+                </SummaryTerm>
                 <SummaryValue>{toHostLabel(url)}</SummaryValue>
                 <EditButton
                   type="button"
                   disabled={isSubmitLocked}
                   onClick={() => setStep('link')}
                 >
-                  수정
+                  {t('newsletterRequest.funnel.edit')}
                 </EditButton>
               </SummaryRow>
               <SummaryRow>
-                <SummaryTerm>추천 이유</SummaryTerm>
+                <SummaryTerm>
+                  {t('newsletterRequest.funnel.summaryReason')}
+                </SummaryTerm>
                 <SummaryValue isMuted={!reason.trim()}>
-                  {reason.trim() || '적지 않았어요'}
+                  {reason.trim() || t('newsletterRequest.funnel.noReason')}
                 </SummaryValue>
                 <EditButton
                   type="button"
                   disabled={isSubmitLocked}
                   onClick={() => setStep('reason')}
                 >
-                  수정
+                  {t('newsletterRequest.funnel.edit')}
                 </EditButton>
               </SummaryRow>
             </SummaryList>
             <NotifyLabel htmlFor="newsletter-notify">
-              등록되면 알림 받기
+              {t('newsletterRequest.funnel.notify')}
               <NotifyCheckbox
                 id="newsletter-notify"
                 type="checkbox"

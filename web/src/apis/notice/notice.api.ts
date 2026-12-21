@@ -13,6 +13,18 @@ export const getNotices = async (params: GetNoticesParams) => {
   });
 };
 
+export type GetNoticeParams = operations['getNotice']['parameters']['path'] &
+  NonNullable<operations['getNotice']['parameters']['query']>;
+export type GetNoticeResponse = NoticeResponse;
+
+// 비공개·삭제된 공지는 서버가 404를 반환한다
+export const getNotice = async ({ noticeId, ...params }: GetNoticeParams) => {
+  return await fetcher.get<GetNoticeResponse>({
+    path: `/notices/${noticeId}`,
+    query: params,
+  });
+};
+
 export type GetRepresentativeNoticeParams = NonNullable<
   operations['getRepresentativeNotice']['parameters']['query']
 >;

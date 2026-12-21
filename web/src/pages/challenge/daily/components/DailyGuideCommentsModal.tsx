@@ -41,6 +41,7 @@ const DailyGuideCommentsModal = ({
 
   return (
     <Modal
+      trackingName="daily_comments"
       modalRef={modalRef}
       closeModal={closeModal}
       isOpen={isOpen}

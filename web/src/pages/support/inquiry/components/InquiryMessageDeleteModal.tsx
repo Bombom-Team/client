@@ -1,5 +1,6 @@
 import { Text, Button, Modal, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 
 interface InquiryMessageDeleteModalProps {
   modalRef: (node: HTMLDivElement) => void;
@@ -14,6 +15,7 @@ const InquiryMessageDeleteModal = ({
   closeModal,
   onDelete,
 }: InquiryMessageDeleteModalProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device === 'mobile';
 
@@ -24,27 +26,28 @@ const InquiryMessageDeleteModal = ({
 
   return (
     <Modal
+      trackingName="inquiry_delete"
       modalRef={modalRef}
       isOpen={isOpen}
       closeModal={closeModal}
       showCloseButton={false}
     >
       <Container isMobile={isMobile}>
-        <ModalTitle>메시지를 삭제할까요?</ModalTitle>
+        <ModalTitle>{t('support.inquiry.deleteModal.title')}</ModalTitle>
         <Text font={isMobile ? 't4Regular' : 't6Regular'} color="textSecondary">
-          삭제된 메시지는 복구할 수 없습니다.
+          {t('support.inquiry.deleteModal.description')}
         </Text>
 
         <ModalButtonGroup>
           <ModalButton isMobile={isMobile} onClick={handleDeleteClick}>
-            삭제
+            {t('support.inquiry.deleteModal.confirm')}
           </ModalButton>
           <ModalButton
             isMobile={isMobile}
             onClick={closeModal}
             variant="outlined"
           >
-            취소
+            {t('support.inquiry.deleteModal.cancel')}
           </ModalButton>
         </ModalButtonGroup>
       </Container>

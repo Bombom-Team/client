@@ -1,9 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
-import { translationLanguagesQueries } from '@/apis/translationLanguages/translationLanguages.query';
-import { noticeExtensions } from './noticeExtensions';
+import { getNoticeBodyStyles } from '@bombom/shared/ui-web/notice-body-styles';
 import styled from '@emotion/styled';
+import { useQuery } from '@tanstack/react-query';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { parseTiptapDoc } from './noticeContent';
+import { noticeExtensions } from './noticeExtensions';
+import { translationLanguagesQueries } from '@/apis/translationLanguages/translationLanguages.query';
 import { NOTICE_CATEGORY_LABELS, type Notice } from '@/types/notice';
 
 interface NoticeDetailViewProps {
@@ -103,110 +104,14 @@ const LanguageCard = styled.section`
 `;
 
 const Content = styled.div`
+  max-width: 700px;
+  margin: 0 auto;
+
   /* stylelint-disable-next-line selector-class-pattern */
   .ProseMirror {
     outline: none;
 
-    color: ${({ theme }) => theme.colors.gray700};
-    font-size: ${({ theme }) => theme.fontSize.base};
-    line-height: 1.7;
-
-    p {
-      margin-bottom: 12px;
-    }
-
-    h1 {
-      margin: 20px 0 8px;
-
-      font-weight: bold;
-      font-size: 28px;
-    }
-
-    h2 {
-      margin: 18px 0 8px;
-
-      font-weight: bold;
-      font-size: 24px;
-    }
-
-    h3 {
-      margin: 16px 0 8px;
-
-      font-weight: bold;
-      font-size: 20px;
-    }
-
-    ul,
-    ol {
-      margin-bottom: 12px;
-      padding-left: 24px;
-    }
-
-    blockquote {
-      padding-left: 16px;
-      border-left: 3px solid ${({ theme }) => theme.colors.gray300};
-
-      color: ${({ theme }) => theme.colors.gray600};
-    }
-
-    img {
-      max-width: 100%;
-      margin: 8px 0;
-      border-radius: 8px;
-    }
-
-    a {
-      color: ${({ theme }) => theme.colors.primary};
-      text-decoration: underline;
-    }
-
-    p[data-caption] {
-      margin-bottom: 8px;
-
-      color: ${({ theme }) => theme.colors.gray400};
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    code {
-      padding: 1px 5px;
-      border-radius: 4px;
-
-      background: ${({ theme }) => theme.colors.gray100};
-      color: ${({ theme }) => theme.colors.gray700};
-      font-family: 'Courier New', Consolas, monospace;
-      font-size: 0.875em;
-    }
-
-    pre {
-      margin-bottom: 12px;
-      padding: 16px;
-      border-radius: 8px;
-
-      background: #1e1e2e;
-
-      overflow-x: auto;
-
-      code {
-        padding: 0;
-        border-radius: 0;
-
-        background: none;
-        color: #cdd6f4;
-        font-size: 14px;
-        line-height: 1.6;
-      }
-    }
-
-    hr {
-      margin: 24px 0;
-      border: none;
-      border-top: 1px solid ${({ theme }) => theme.colors.gray200};
-    }
-
-    s {
-      color: ${({ theme }) => theme.colors.gray400};
-    }
+    ${getNoticeBodyStyles({ isMobile: false })}
   }
 `;
 

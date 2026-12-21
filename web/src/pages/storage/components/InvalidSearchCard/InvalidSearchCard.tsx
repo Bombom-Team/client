@@ -1,16 +1,16 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import EmptySearchIcon from '#/assets/svg/empty-search.svg';
 
 function InvalidSearchCard() {
+  const { t } = useTranslation();
   return (
     <Container>
       <EmptySearchIconWrapper>
         <EmptySearchIcon width={100} height={100} />
       </EmptySearchIconWrapper>
 
-      <EmptyTitle>
-        {`더 정확한 검색을 위해\n두 글자 이상 입력해주세요.`}
-      </EmptyTitle>
+      <EmptyTitle>{t('storage.search.tooShort')}</EmptyTitle>
     </Container>
   );
 }

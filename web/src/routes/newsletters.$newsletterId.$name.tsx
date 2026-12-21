@@ -1,5 +1,6 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { Suspense } from 'react';
 import { queries } from '@/apis/queries';
 import BomBomPageLayout from '@/components/PageLayout/BomBomPageLayout';
@@ -43,7 +44,7 @@ export const Route = createFileRoute('/newsletters/$newsletterId/$name')({
     if (!newsletter) {
       return {
         meta: [
-          { title: '봄봄 | 뉴스레터 상세' },
+          { title: t('meta.title.newsletterDetail') },
           { name: 'robots', content: 'noindex' },
         ],
       };

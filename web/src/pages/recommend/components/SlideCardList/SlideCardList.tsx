@@ -6,27 +6,68 @@ import LiteracyQuizBanner from '../LiteracyQuizBanner/LiteracyQuizBanner';
 import BlogOpenBanner from '../PromotionBanner/BlogOpenBanner';
 import { Carousel } from '@/components/Carousel/Carousel';
 import CarouselNavButtons from '@/components/Carousel/CarouselNavButtons';
+import { useIsLiteracyQuizAvailable } from '@/hooks/useIsLiteracyQuizAvailable';
+import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
 import type { Device } from '@bombom/shared/ui-web';
 
 const SlideCardList = () => {
   const device = useDevice();
+  const isLiteracyQuizAvailable = useIsLiteracyQuizAvailable();
 
   return (
     <>
       <Carousel.Root loop autoPlay>
         <Carousel.Slides>
+          {isLiteracyQuizAvailable && (
+            <Carousel.Slide>
+              <BannerWrapper
+                ref={observeExposure('banner_impression', {
+                  section: 'banner',
+                  position: 1,
+                })}
+                onClick={() =>
+                  trackCardClick('banner_clicked', {
+                    section: 'banner',
+                    position: 1,
+                  })
+                }
+                device={device}
+              >
+                <LiteracyQuizBanner />
+              </BannerWrapper>
+            </Carousel.Slide>
+          )}
           <Carousel.Slide>
-            <BannerWrapper device={device}>
-              <LiteracyQuizBanner />
-            </BannerWrapper>
-          </Carousel.Slide>
-          <Carousel.Slide>
-            <BannerWrapper device={device}>
+            <BannerWrapper
+              ref={observeExposure('banner_impression', {
+                section: 'banner',
+                position: 2,
+              })}
+              onClick={() =>
+                trackCardClick('banner_clicked', {
+                  section: 'banner',
+                  position: 2,
+                })
+              }
+              device={device}
+            >
               <BlogOpenBanner />
             </BannerWrapper>
           </Carousel.Slide>
           <Carousel.Slide>
-            <BannerWrapper device={device}>
+            <BannerWrapper
+              ref={observeExposure('banner_impression', {
+                section: 'banner',
+                position: 3,
+              })}
+              onClick={() =>
+                trackCardClick('banner_clicked', {
+                  section: 'banner',
+                  position: 3,
+                })
+              }
+              device={device}
+            >
               <LandingIntroBanner />
             </BannerWrapper>
           </Carousel.Slide>

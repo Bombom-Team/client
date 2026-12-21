@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { openExternalLink } from '@/utils/externalLink';
 import type { RefObject } from 'react';
 
@@ -12,6 +13,7 @@ export const useExternalLinkHandler = (
     const handleClick = (e: MouseEvent) => {
       const link = (e.target as HTMLElement).closest('a');
       if (link && link.href) {
+        trackPostHogEvent('article_external_link_clicked', {});
         e.preventDefault();
         openExternalLink(link.href);
       }

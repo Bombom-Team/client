@@ -2,15 +2,18 @@ import { theme } from '@bombom/shared';
 import { ChevronIcon, Text, sendMessageToRN } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQueries } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import SettingList, { NOTIFICATION_SETTINGS } from './SettingList';
 import useCategoryNotificationMutation from '../../hooks/useCategoryNotificationMutation';
 import { queries } from '@/apis/queries';
 import { useAuth } from '@/contexts/AuthContext';
+import { observeExposure } from '@/libs/posthog/exposure';
 import { useWebViewNotificationPermission } from '@/libs/webview/useWebViewNotificationPermission';
 import type { Category } from '../../types/notification';
 import InfoIcon from '#/assets/svg/info-circle.svg';
 
 const NotificationSettingsSection = () => {
+  const { t } = useTranslation();
   const { userProfile } = useAuth();
   const memberId = userProfile?.id ?? 0;
   const { hasPermission } = useWebViewNotificationPermission();
@@ -43,16 +46,20 @@ const NotificationSettingsSection = () => {
   };
 
   return (
-    <Container>
+    <Container
+      ref={observeExposure('my_page_section_viewed', {
+        section: 'notifications',
+      })}
+    >
       {hasPermission === false && (
         <GoToDeviceSettingSection onClick={openSystemSettings}>
           <InfoText>
             <InfoIcon width={24} height={24} />
-            알림을 수신하려면 앱 설정에서 알림 권한을 허용해 주세요.
+            {t('my.notification.permissionRequired')}
           </InfoText>
 
           <SubInfoText>
-            앱 설정 열기
+            {t('my.notification.openSettings')}
             <ChevronIcon
               direction="right"
               width={20}
@@ -66,7 +73,7 @@ const NotificationSettingsSection = () => {
       <SettingSection>
         <SectionHeader>
           <Text font="t5Regular" color="textSecondary">
-            * 알림 설정은 계정과 연동돼요.
+            {t('my.notification.accountLinked')}
           </Text>
         </SectionHeader>
 

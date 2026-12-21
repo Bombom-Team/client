@@ -2,9 +2,11 @@ import { theme } from '@bombom/shared/theme';
 import { ChevronIcon, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMemoPanelViewport } from '../../hooks/useMemoPanelViewport';
 import EditableMemoCard from '../MemoCard/EditableMemoCard';
 import type { Highlight } from '../../types/highlight';
+import type { MemoSaveCallback } from '@/libs/posthog/memoEdit';
 import CloseIcon from '#/assets/svg/close.svg';
 import MemoIcon from '#/assets/svg/memo.svg';
 
@@ -12,7 +14,8 @@ interface MemoPanelProps {
   opened: boolean;
   memos: Highlight[];
   removeHighlight: ({ id }: { id: number }) => void;
-  updateMemo: (id: number, memo: string) => void;
+  isLocal?: boolean;
+  updateMemo: (id: number, memo: string, onSettled?: MemoSaveCallback) => void;
   onCloseButtonClick: () => void;
   onToggleButtonClick: () => void;
 }
@@ -20,11 +23,13 @@ interface MemoPanelProps {
 const MemoPanel = ({
   opened,
   memos,
+  isLocal = false,
   removeHighlight,
   updateMemo,
   onCloseButtonClick,
   onToggleButtonClick,
 }: MemoPanelProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
   const notesId = useId();
@@ -37,7 +42,9 @@ const MemoPanel = ({
         opened={opened}
         isPC={isPC}
         onClick={onToggleButtonClick}
-        aria-label={opened ? '읽기 노트 접기' : '읽기 노트 펼치기'}
+        aria-label={
+          opened ? t('detail.memo.collapse') : t('detail.memo.expand')
+        }
         aria-expanded={opened}
         aria-controls={notesId}
       >
@@ -59,17 +66,27 @@ const MemoPanel = ({
             />
           </IconWrapper>
           <HeaderTitleBox>
-            <HeaderTitleText>읽기 노트</HeaderTitleText>
-            <HeaderTitleCaption>{memos.length}개의 메모</HeaderTitleCaption>
+            <HeaderTitleText>{t('detail.memo.panelTitle')}</HeaderTitleText>
+            <HeaderTitleCaption>
+              {t('detail.memo.panelCount', { count: memos.length })}
+            </HeaderTitleCaption>
           </HeaderTitleBox>
         </HeaderLeft>
 
-        <CloseButton onClick={onCloseButtonClick} aria-label="읽기 노트 닫기">
+        <CloseButton
+          onClick={onCloseButtonClick}
+          aria-label={t('detail.memo.close')}
+        >
           <CloseIcon fill={theme.colors.black} />
         </CloseButton>
       </Header>
 
-      <NotesList id={notesId} inert={!opened} aria-hidden={!opened}>
+      <NotesList
+        className="ph-no-capture"
+        id={notesId}
+        inert={!opened}
+        aria-hidden={!opened}
+      >
         {memos.length === 0 ? (
           <EmptyWrapper>
             <EmptyIconWrapper>
@@ -79,15 +96,19 @@ const MemoPanel = ({
                 fill={theme.colors.primaryBomBom}
               />
             </EmptyIconWrapper>
-            <HeaderTitleText>아직 메모가 없어요</HeaderTitleText>
+            <HeaderTitleText>
+              {t('detail.memo.panelEmptyTitle')}
+            </HeaderTitleText>
             <HeaderTitleCaption>
-              중요한 내용을 메모로 기록해보세요
+              {t('detail.memo.panelEmptyDescription')}
             </HeaderTitleCaption>
           </EmptyWrapper>
         ) : (
           memos?.map((note) => (
             <EditableMemoCard
               key={note.id}
+              articleId={note.articleId}
+              isLocal={isLocal}
               id={note.id}
               content={note.text}
               memo={note.memo}

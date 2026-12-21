@@ -3,6 +3,7 @@ import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useMemo } from 'react';
 import ReCAPTCHA from 'react-google-recaptcha';
+import { Trans, useTranslation } from 'react-i18next';
 import { useCaptcha } from '../../hooks/useCaptcha';
 import { useIssueCouponMutation } from '../../hooks/useIssueCouponMutation';
 import { ENV } from '@/apis/env';
@@ -16,6 +17,7 @@ interface ReadyStateProps {
 }
 
 const ReadyState = ({ queueEntry, refetchQueueEntry }: ReadyStateProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const { isCaptchaValid } = useCaptcha();
   const { mutate: issueCoupon } = useIssueCouponMutation({
@@ -48,7 +50,7 @@ const ReadyState = ({ queueEntry, refetchQueueEntry }: ReadyStateProps) => {
 
   return (
     <Flex direction="column" gap={16} align="center">
-      <ReadyMessage>인증 후 지금 바로 쿠폰을 발급받으세요!</ReadyMessage>
+      <ReadyMessage>{t('event.queue.ready.message')}</ReadyMessage>
 
       <ReCAPTCHA
         sitekey={ENV.captchaSiteKey}
@@ -60,13 +62,13 @@ const ReadyState = ({ queueEntry, refetchQueueEntry }: ReadyStateProps) => {
         <Flex direction="column" gap={4} align="center" justify="center">
           <Text font={device === 'mobile' ? 't3Regular' : 't5Regular'}>
             {isCompleting ? (
-              '인증 시간이 만료되었어요.'
+              t('event.queue.ready.expired')
             ) : (
-              <>
-                ⏰ 이 창은
-                <HighLight>{leftTime.totalSeconds}</HighLight>초 후에
-                만료됩니다.
-              </>
+              <Trans
+                i18nKey="event.queue.ready.expiresIn"
+                values={{ seconds: leftTime.totalSeconds }}
+                components={{ highlight: <HighLight /> }}
+              />
             )}
           </Text>
           <Text
@@ -74,8 +76,8 @@ const ReadyState = ({ queueEntry, refetchQueueEntry }: ReadyStateProps) => {
             color="textTertiary"
           >
             {isCompleting
-              ? '대기열에서 곧 나가져요. 참여를 원하시면 다시 신청해주세요.'
-              : '만료 전에 인증을 통과해주세요!'}
+              ? t('event.queue.ready.leaving')
+              : t('event.queue.ready.passBeforeExpiry')}
           </Text>
           {isCompleting && (
             <LoadingSpinner device={device}>

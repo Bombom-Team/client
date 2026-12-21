@@ -2,9 +2,11 @@ import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import ProgressBar from '@/components/ProgressBar/ProgressBar';
 import useScrollProgress from '@/hooks/useScrollProgress';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import FloatingPostPanel from '@/pages/blog/components/PostDetail/FloatingPostPanel';
 import PostDetail from '@/pages/blog/components/PostDetail/PostDetail';
 import PostDetailSkeleton from '@/pages/blog/components/PostDetail/PostDetailSkeleton';
@@ -85,7 +87,13 @@ export const Route = createFileRoute('/blog/post/$postId/$title')({
 });
 
 const PostDetailContent = () => {
+  const { t } = useTranslation();
   const { post } = Route.useLoaderData();
+  useTrackedView(
+    'blog_post_viewed',
+    { post_id: Number(Route.useParams().postId) },
+    !!post,
+  );
   const navigate = useRouter().navigate;
   const device = useDevice();
   const { progressPercentage } = useScrollProgress();
@@ -116,7 +124,7 @@ const PostDetailContent = () => {
               onClick={goToPostList}
               device={device}
             >
-              ← 목록으로 돌아가기
+              {t('blog.backToList')}
             </GoToListButton>
 
             <PostDetail post={post} />

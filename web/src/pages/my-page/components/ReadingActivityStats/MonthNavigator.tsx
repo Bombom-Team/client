@@ -1,5 +1,8 @@
 import { ChevronIcon } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
+import { useLocale } from '@/libs/i18n/useLocale';
+import { formatYearMonthLabel } from '@/utils/date';
 import type { ViewMonth } from '../../types/viewMonth';
 
 interface MonthNavigatorProps {
@@ -17,22 +20,24 @@ const MonthNavigator = ({
   onMovePrev,
   onMoveNext,
 }: MonthNavigatorProps) => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   return (
     <Container>
       <NavButton
         type="button"
-        aria-label="이전 달"
+        aria-label={t('my.activity.prevMonth')}
         onClick={onMovePrev}
         disabled={!canMovePrev}
       >
         <ChevronIcon direction="left" width={16} height={16} />
       </NavButton>
       <MonthLabel aria-live="polite">
-        {viewMonth.year}년 {viewMonth.month}월
+        {formatYearMonthLabel(viewMonth.year, viewMonth.month, locale)}
       </MonthLabel>
       <NavButton
         type="button"
-        aria-label="다음 달"
+        aria-label={t('my.activity.nextMonth')}
         onClick={onMoveNext}
         disabled={!canMoveNext}
       >
