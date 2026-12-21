@@ -17,7 +17,6 @@ export const EN_NOTICE: Translation<typeof KO_NOTICE> = {
     이벤트: 'Event',
     점검: 'Maintenance',
   },
-  pinned: 'Pinned',
   newNotice: 'New notice',
   neighbors: 'Other notices',
   next: 'Next',
