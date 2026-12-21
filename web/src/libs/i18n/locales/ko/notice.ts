@@ -16,7 +16,6 @@ export const KO_NOTICE = {
     이벤트: '이벤트',
     점검: '점검',
   },
-  pinned: '상단 고정',
   newNotice: '새 공지',
   neighbors: '다른 공지',
   next: '다음 글',

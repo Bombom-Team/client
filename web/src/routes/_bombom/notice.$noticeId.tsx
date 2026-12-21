@@ -110,7 +110,7 @@ function NoticeDetailPage() {
 const Container = styled.div<{ isMobile: boolean }>`
   width: 100%;
   max-width: ${NOTICE_MAX_WIDTH}px;
-  padding-bottom: ${({ isMobile }) => (isMobile ? '24px' : '56px')};
+  padding: ${({ isMobile }) => (isMobile ? '12px 0 24px' : '0 0 56px')};
 
   display: flex;
   flex-direction: column;

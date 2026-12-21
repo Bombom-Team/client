@@ -27,16 +27,13 @@ const NoticeListItem = ({ notice, isPinned = false }: NoticeListItemProps) => {
         {isMobile ? (
           <MetaRow>
             <NoticeCategoryLabel categoryName={notice.categoryName} />
-            <MetaText>
-              {isPinned ? `${t('notice.pinned')} · ${date}` : date}
-            </MetaText>
+            <MetaText isMobile={isMobile}>{date}</MetaText>
           </MetaRow>
         ) : (
           <NoticeCategoryLabel categoryName={notice.categoryName} />
         )}
 
         <TextWrapper>
-          {isPinned && !isMobile && <MetaText>{t('notice.pinned')}</MetaText>}
           <TitleRow>
             <Title isMobile={isMobile}>{notice.title}</Title>
             {isNewNotice(notice.createdAt) && (
@@ -46,7 +43,7 @@ const NoticeListItem = ({ notice, isPinned = false }: NoticeListItemProps) => {
           {preview && <Preview isMobile={isMobile}>{preview}</Preview>}
         </TextWrapper>
 
-        {!isMobile && <MetaText>{date}</MetaText>}
+        {!isMobile && <MetaText isMobile={isMobile}>{date}</MetaText>}
       </ItemLink>
     </Container>
   );
@@ -71,6 +68,7 @@ const ItemLink = styled(Link, {
 
   display: grid;
   gap: ${({ isMobile }) => (isMobile ? '6px' : '16px')};
+  align-items: baseline;
 
   color: ${({ theme }) => theme.colors.textPrimary};
 
@@ -84,9 +82,11 @@ const MetaRow = styled.div`
   align-items: center;
 `;
 
-const MetaText = styled.span`
+// 모바일은 같은 줄의 카테고리 라벨(t4Bold)과 크기를 맞춘다
+const MetaText = styled.span<{ isMobile: boolean }>`
   color: ${({ theme }) => theme.colors.textTertiary};
-  font: ${({ theme }) => theme.fonts.t5Regular};
+  font: ${({ theme, isMobile }) =>
+    isMobile ? theme.fonts.t4Regular : theme.fonts.t5Regular};
   white-space: nowrap;
 `;
 
