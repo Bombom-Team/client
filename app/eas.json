@@ -12,6 +12,7 @@
     "preview": {
       "distribution": "internal",
       "environment": "preview",
+      "channel": "preview",
       "env": {
         "SENTRY_RN_REQUIRE_PLUGIN_CONFIG": "true"
       }
@@ -19,6 +20,7 @@
     "production": {
       "autoIncrement": true,
       "environment": "production",
+      "channel": "production",
       "env": {
         "SENTRY_RN_REQUIRE_PLUGIN_CONFIG": "true"
       },

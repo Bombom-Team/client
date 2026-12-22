@@ -1,7 +1,9 @@
 import { Flex, Text, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 
 const UnregisteredState = () => {
+  const { t } = useTranslation();
   const device = useDevice();
 
   return (
@@ -10,13 +12,13 @@ const UnregisteredState = () => {
         font={device === 'mobile' ? 't10Bold' : 't11Bold'}
         color="textPrimary"
       >
-        대기열 미등록
+        {t('event.queue.unregistered.title')}
       </Text>
       <Description
         font={device === 'mobile' ? 't6Regular' : 't7Regular'}
         color="textPrimary"
       >
-        선착순 경품 받기를 클릭하여 대기열에 등록해주세요.
+        {t('event.queue.unregistered.description')}
       </Description>
 
       <Flex
@@ -28,9 +30,7 @@ const UnregisteredState = () => {
           font={device === 'mobile' ? 't5Regular' : 't6Regular'}
           color="textSecondary"
         >
-          ※ 대기 중에 발생하는 인증 요구를 시간 내에 완료하지 못한 경우 인증이
-          만료되어 이 창이 뜰 수 있습니다.{'\n'}경품 받기 버튼을 클릭해서 다시
-          대기열에 등록해주세요.
+          {t('event.queue.unregistered.caution')}
         </Caution>
       </Flex>
     </Flex>

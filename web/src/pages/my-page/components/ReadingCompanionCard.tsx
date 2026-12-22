@@ -1,6 +1,8 @@
 import { myPageQueries } from '@bombom/shared/apis/mypage';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { observeExposure } from '@/libs/posthog/exposure';
 
 const COLORS = {
   bgFrom: '#FFF9F6',
@@ -11,12 +13,18 @@ const COLORS = {
 } as const;
 
 const ReadingCompanionCard = () => {
+  const { t } = useTranslation();
   const { data } = useQuery(myPageQueries.getMemberJoinDays());
 
   if (!data) return null;
 
   return (
-    <Card>
+    <Card
+      ref={observeExposure('reading_stat_viewed', {
+        stat: 'membership_days',
+        data_state: 'ready',
+      })}
+    >
       <Heart viewBox="104 47 52 42" aria-hidden="true">
         <defs>
           <linearGradient
@@ -39,13 +47,15 @@ const ReadingCompanionCard = () => {
         />
       </Heart>
 
-      <Label>봄봄과 함께한 지</Label>
-      <Days>{data.daysSinceJoined}일째</Days>
+      <Label>{t('my.activity.companion.label')}</Label>
+      <Days>
+        {t('my.activity.companion.days', { count: data.daysSinceJoined })}
+      </Days>
 
       <Message>
-        꾸준한 읽기 습관이
+        {t('my.activity.companion.messageFirst')}
         <MessageRow>
-          쌓이고 있어요!
+          {t('my.activity.companion.messageSecond')}
           <Sprout viewBox="140 236 50 32" aria-hidden="true">
             <path
               d="M164 247C175 242 184 246 187 256C176 259 168 256 164 247Z"

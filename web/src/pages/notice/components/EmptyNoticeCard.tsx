@@ -1,7 +1,9 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import sadBom from '#/assets/avif/sad-bom.avif';
 
 const EmptyNoticeCard = () => {
+  const { t } = useTranslation();
   return (
     <Container>
       <EmptySearchIconWrapper>
@@ -9,10 +11,10 @@ const EmptyNoticeCard = () => {
         <img width={200} src={sadBom} alt="empty" />
       </EmptySearchIconWrapper>
 
-      <EmptyTitle>아직 등록된 공지사항이 없어요</EmptyTitle>
+      <EmptyTitle>{t('notice.emptyTitle')}</EmptyTitle>
 
       <DescriptionWrapper>
-        <Lead>공지사항이 등록되면 이 페이지에서 확인하실 수 있습니다.</Lead>
+        <Lead>{t('notice.emptyLead')}</Lead>
       </DescriptionWrapper>
     </Container>
   );

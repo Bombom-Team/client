@@ -1,6 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { Suspense } from 'react';
 import PostList from '@/pages/blog/components/PostList/PostList';
 import PostListSkeleton from '@/pages/blog/components/PostList/PostListSkeleton';
@@ -10,7 +11,7 @@ export const Route = createFileRoute('/blog/')({
   head: () => ({
     meta: [
       { name: 'robots', content: 'index, follow' },
-      { title: '봄봄 | 블로그' },
+      { title: t('meta.title.blog') },
       {
         name: 'description',
         content: '봄봄 블로그 - 뉴스레터 정보를 한 눈에',

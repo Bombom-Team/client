@@ -2,6 +2,7 @@ import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { putChallengeCommentLike } from '@/apis/challenge/challenge.api';
 import { queries } from '@/apis/queries';
+import { trackAction } from '@/libs/posthog/actions';
 
 interface UseAddCommentLikeMutationParams {
   challengeId: number;
@@ -15,6 +16,11 @@ export const useAddCommentLikeMutation = ({
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: trackAction('comment_like_changed', {
+      challenge_id: challengeId,
+      comment_id: commentId,
+      enabled: true,
+    }),
     mutationFn: () => putChallengeCommentLike(challengeId, commentId),
     onSuccess: () => {
       queryClient.invalidateQueries({

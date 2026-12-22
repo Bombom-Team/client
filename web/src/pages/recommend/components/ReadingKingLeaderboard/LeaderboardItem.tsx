@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import UserBadgeInfo from './UserBadgeInfo';
 import type { Badges } from '../../types/badges';
 
@@ -11,23 +12,26 @@ const RANK_ICON_MAP: Record<number, string> = {
 interface LeaderboardItemProps {
   rank: number;
   name: string;
-  readCount: number;
-  readCountLabel?: string;
+  countText: string;
   badges?: Badges;
 }
 
 const LeaderboardItem = ({
   rank,
   name,
-  readCount,
-  readCountLabel = '개 읽음',
+  countText,
   badges,
 }: LeaderboardItemProps) => {
+  const { t } = useTranslation();
   return (
     <Container
       role="listitem"
       tabIndex={0}
-      aria-label={`${rank}위: ${name}, ${readCount}${readCountLabel}`}
+      aria-label={t('recommend.leaderboard.itemLabel', {
+        rank,
+        name,
+        countText,
+      })}
     >
       <ContentWrapper>
         <RankIconWrapper aria-hidden="true">
@@ -36,10 +40,7 @@ const LeaderboardItem = ({
 
         <UserInfoBox aria-hidden="true">
           <UserName>{name}</UserName>
-          <ReadCount>
-            {readCount}
-            {readCountLabel}
-          </ReadCount>
+          <ReadCount>{countText}</ReadCount>
         </UserInfoBox>
       </ContentWrapper>
 

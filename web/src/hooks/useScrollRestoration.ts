@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo } from 'react';
 import { useDebounce } from './useDebounce';
 import { READ_THRESHOLD } from '@/constants/article';
 import { createStorage } from '@/utils/localStorage';
@@ -20,22 +20,10 @@ const useScrollRestoration = ({
   threshold = READ_THRESHOLD,
 }: UseScrollRestorationParams) => {
   const storageKey: StorageKey = `scroll-${pathname}`;
-  const timerIdRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const scrollStorage = createStorage<number>(
-    storageKey,
-    DEFAULT_SCROLL_LOCATION,
+  const scrollStorage = useMemo(
+    () => createStorage<number>(storageKey, DEFAULT_SCROLL_LOCATION),
+    [storageKey],
   );
-
-  const restoreScroll = useCallback((scrollLocation: number) => {
-    if (timerIdRef.current) {
-      clearTimeout(timerIdRef.current);
-    }
-
-    window.scroll({
-      top: scrollLocation,
-      behavior: 'instant',
-    });
-  }, []);
 
   const handleScroll = useDebounce(() => {
     const scrollPercent = getScrollPercent();
@@ -47,18 +35,17 @@ const useScrollRestoration = ({
     scrollStorage.set(window.scrollY);
   }, 100);
 
-  // 모바일 화면 전환과 겹치지 않도록 화면이 보이기 전에 읽던 위치로 바로 옮긴다.
-  // 라우터가 같은 커밋에서 새 화면의 스크롤을 맨 위로 되돌리므로 다음 프레임에서 복원한다.
+  const restoreSavedPosition = useCallback(() => {
+    const top = scrollStorage.get();
+    if (top) window.scroll({ top, behavior: 'instant' });
+  }, [scrollStorage]);
+
+  // 라우터의 스크롤 초기화 직후, 모바일 화면 전환 전에 읽던 위치를 복원한다.
   useLayoutEffect(() => {
-    const scrollLocation = scrollStorage.get();
-    if (!scrollLocation || !enabled) return;
-
-    const frameId = requestAnimationFrame(() => restoreScroll(scrollLocation));
-
+    if (!enabled) return;
+    const frameId = requestAnimationFrame(restoreSavedPosition);
     return () => cancelAnimationFrame(frameId);
-    // store 생성될 때마다 다시 복구하는 이슈
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [restoreScroll, enabled]);
+  }, [enabled, restoreSavedPosition]);
 
   useEffect(() => {
     window.addEventListener('scroll', handleScroll);
@@ -67,6 +54,8 @@ const useScrollRestoration = ({
       window.removeEventListener('scroll', handleScroll);
     };
   }, [handleScroll]);
+
+  return restoreSavedPosition;
 };
 
 export default useScrollRestoration;

@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { useState } from 'react';
 import { TRACKS } from '../constants/subscribe';
 import { useSubscribeNewsletterMutation } from '../hooks/useSubscribeNewsletterMutation';
+import { track } from '@/libs/posthog';
 import type { SubscribeTrack } from '../types/subscribe';
 import type { Device } from '@bombom/shared/ui-web';
 import type { Ref } from 'react';
@@ -30,6 +31,10 @@ const MaeilMailSubscribeModal = ({
     });
 
   const toggleTrack = (value: SubscribeTrack) => {
+    track('maeil_mail_track_changed', {
+      step: value,
+      enabled: !selectedTracks.includes(value),
+    });
     setSelectedTracks((prev) =>
       prev.includes(value)
         ? prev.filter((track) => track !== value)

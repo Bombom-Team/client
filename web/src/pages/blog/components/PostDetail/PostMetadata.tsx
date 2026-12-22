@@ -1,6 +1,7 @@
 import { theme } from '@bombom/shared/theme';
 import { Flex, Text, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import { formatDate } from '@/utils/date';
 import type { Device } from '@bombom/shared/ui-web';
 import ClockIcon from '#/assets/svg/clock.svg';
@@ -18,6 +19,7 @@ const PostMetadata = ({
   readingTime,
   hashTags,
 }: PostMetadataProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const formattedDate = formatDate(new Date(publishedAt));
 
@@ -62,7 +64,7 @@ const PostMetadata = ({
                 color="textTertiary"
                 font={device === 'mobile' ? 't3Regular' : 't7Regular'}
               >
-                {readingTime}분
+                {t('blog.readingTime', { minutes: readingTime })}
               </Text>
             </MetaInfo>
           </>

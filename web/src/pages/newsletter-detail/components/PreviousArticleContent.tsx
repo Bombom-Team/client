@@ -32,6 +32,7 @@ const PreviousArticleContent = ({
   return (
     <Container ref={layoutRef}>
       <Content
+        className="ph-no-capture"
         ref={contentRef}
         scale={scale}
         showGradient={showGradient}

@@ -1,8 +1,10 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { Suspense } from 'react';
 import { queries } from '@/apis/queries';
 import BomBomPageLayout from '@/components/PageLayout/BomBomPageLayout';
+import { getCurrentLocale } from '@/libs/i18n/currentLocale';
 import NewsletterDetailDesktop from '@/pages/newsletter-detail/NewsletterDetailDesktop';
 import NewsletterDetailDesktopSkeleton from '@/pages/newsletter-detail/NewsletterDetailDesktopSkeleton';
 import NewsletterDetailMobile from '@/pages/newsletter-detail/NewsletterDetailMobile';
@@ -21,7 +23,7 @@ export const Route = createFileRoute('/newsletters/$newsletterId/$name')({
   loader: async ({ context, params, deps }) => {
     const id = Number(params.newsletterId);
     const newsletter = await context.queryClient.ensureQueryData(
-      queries.newsletterDetail({ id }),
+      queries.newsletterDetail({ id, language: getCurrentLocale() }),
     );
     const slug = createSlug(newsletter.name, params.newsletterId);
 
@@ -42,7 +44,7 @@ export const Route = createFileRoute('/newsletters/$newsletterId/$name')({
     if (!newsletter) {
       return {
         meta: [
-          { title: '봄봄 | 뉴스레터 상세' },
+          { title: t('meta.title.newsletterDetail') },
           { name: 'robots', content: 'noindex' },
         ],
       };

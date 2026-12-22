@@ -1,6 +1,7 @@
 import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import NewsletterSubscribeGuide from './components/NewsletterSubscribeGuide';
 import NewsletterTabs from './components/NewsletterTabs';
 import PreviousArticles from './components/PreviousArticles';
@@ -10,7 +11,9 @@ import { queries } from '@/apis/queries';
 import Badge from '@/components/Badge/Badge';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
+import { useLocale } from '@/libs/i18n/useLocale';
 import type { NewsletterTab } from './types';
 import HomeIcon from '#/assets/svg/home.svg';
 import InfoIcon from '#/assets/svg/info-circle.svg';
@@ -22,12 +25,15 @@ interface NewsletterDetailMobileProps {
 const NewsletterDetailMobile = ({
   newsletterId,
 }: NewsletterDetailMobileProps) => {
+  const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const [activeTab, setActiveTab] = useSearchParamState<NewsletterTab>('tab', {
     defaultValue: 'detail',
   });
 
+  const language = useLocale();
   const { data: newsletterDetail } = useSuspenseQuery(
-    queries.newsletterDetail({ id: newsletterId }),
+    queries.newsletterDetail({ id: newsletterId, language }),
   );
   const { data: previousArticles } = useQuery({
     ...queries.previousArticles({ newsletterId, limit: 10 }),
@@ -50,7 +56,7 @@ const NewsletterDetailMobile = ({
       />
       <Container>
         <VisuallyHidden aria-label={newsletterSummary}>
-          뉴스레터 정보
+          {t('newsletterDetail.info')}
         </VisuallyHidden>
         <HeroSection>
           <InfoWrapper aria-hidden="true">
@@ -60,15 +66,21 @@ const NewsletterDetailMobile = ({
                 <NewsletterTitle>{newsletterDetail.name}</NewsletterTitle>
                 <DetailLink
                   onClick={openMainSite}
-                  aria-description="클릭 시 뉴스레터 공식 페이지로 이동합니다."
+                  aria-description={t('newsletterDetail.mainSiteDescription')}
                 >
                   <StyledHomeIcon aria-hidden="true" />
                 </DetailLink>
               </TitleWrapper>
 
               <NewsletterInfo>
-                <StyledBadge text={newsletterDetail.category} />
-                <IssueCycle>{`${newsletterDetail.issueCycle} 발행`}</IssueCycle>
+                <StyledBadge
+                  text={getCategoryName(newsletterDetail.category)}
+                />
+                <IssueCycle>
+                  {t('newsletterDetail.issueCycle', {
+                    issueCycle: newsletterDetail.issueCycle,
+                  })}
+                </IssueCycle>
               </NewsletterInfo>
             </InfoBox>
           </InfoWrapper>

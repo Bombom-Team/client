@@ -1,6 +1,7 @@
 import { Button, Text, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { Device } from '@bombom/shared/ui-web';
 import type { MouseEvent } from 'react';
 
@@ -16,6 +17,7 @@ const ChallengeApplySection = ({
   const device = useDevice();
 
   const handleApplyClick = (e: MouseEvent) => {
+    trackPostHogEvent('challenge_apply_clicked', { section: 'detail' });
     e.stopPropagation();
     onApply(e);
 

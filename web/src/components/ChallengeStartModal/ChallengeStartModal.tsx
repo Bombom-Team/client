@@ -22,6 +22,7 @@ const ChallengeStartModal = () => {
 
   return (
     <Modal
+      trackingName="challenge_start"
       modalRef={modalRef}
       isOpen={isOpen}
       closeModal={handleClose}

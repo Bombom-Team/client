@@ -1,8 +1,10 @@
 import { monthlyReportQueries } from '@bombom/shared/apis/monthlyreport';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import ActivityBlock from './ActivityBlock';
 import { FREQUENT_NEWSLETTER_LIMIT } from '../../constants/readingActivity';
+import { observeExposure } from '@/libs/posthog/exposure';
 import type { ViewMonth } from '../../types/viewMonth';
 
 interface FrequentNewslettersProps {
@@ -10,6 +12,7 @@ interface FrequentNewslettersProps {
 }
 
 const FrequentNewsletters = ({ viewMonth }: FrequentNewslettersProps) => {
+  const { t } = useTranslation();
   const {
     data: dashboard,
     isLoading,
@@ -25,19 +28,37 @@ const FrequentNewsletters = ({ viewMonth }: FrequentNewslettersProps) => {
   const newsletters = dashboard?.frequentReadNewsletters ?? [];
 
   return (
-    <ActivityBlock title="자주 읽은 뉴스레터">
-      <Container>
+    <ActivityBlock title={t('my.activity.frequent.title')}>
+      <Container
+        ref={
+          dashboard
+            ? observeExposure('reading_stat_viewed', {
+                stat: 'frequent_newsletters',
+                ...viewMonth,
+                data_state: !newsletters.length ? 'empty' : 'ready',
+              })
+            : isFailed
+              ? observeExposure('screen_state_viewed', {
+                  ...viewMonth,
+                  state: 'error',
+                  stat: 'frequent_newsletters',
+                })
+              : undefined
+        }
+      >
         {isFailed && (
-          <EmptyMessage>자주 읽은 뉴스레터를 불러오지 못했어요.</EmptyMessage>
+          <EmptyMessage>{t('my.activity.frequent.failed')}</EmptyMessage>
         )}
         {!isLoading && !isFailed && newsletters.length === 0 && (
-          <EmptyMessage>이 달에 읽은 뉴스레터가 없어요.</EmptyMessage>
+          <EmptyMessage>{t('my.activity.frequent.empty')}</EmptyMessage>
         )}
         {newsletters.map(({ newsletterId, rank, name, readCount }) => (
           <NewsletterRow key={newsletterId}>
             <RankBadge>{rank}</RankBadge>
             <NewsletterName>{name}</NewsletterName>
-            <ReadCount>{readCount}개</ReadCount>
+            <ReadCount>
+              {t('my.activity.frequent.count', { count: readCount })}
+            </ReadCount>
           </NewsletterRow>
         ))}
       </Container>

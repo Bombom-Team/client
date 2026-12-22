@@ -5,6 +5,7 @@ import { CardDetailButton, Tag, Title } from '../CardElements';
 import CardFooter from '../CardFooter';
 import CardHeader from '../CardHeader';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackCardClick } from '@/libs/posthog/exposure';
 import type { ChallengeCardProps } from '../ChallengeCard';
 
 type GradeType = 'GOLD' | 'SILVER' | 'BRONZE';
@@ -30,6 +31,11 @@ const ChallengeCardCompleted = (props: ChallengeCardProps) => {
       label: title,
     });
 
+    trackCardClick('challenge_card_clicked', {
+      challenge_id: id,
+      position: props.position,
+      section: 'challenge',
+    });
     navigate({
       to: '/challenge/$challengeId/certification',
       params: { challengeId: String(id) },
@@ -37,7 +43,7 @@ const ChallengeCardCompleted = (props: ChallengeCardProps) => {
   };
 
   return (
-    <CardContainer onClick={moveToDetail}>
+    <CardContainer challenge={props} onClick={moveToDetail}>
       <CardHeader>
         <Tag>{generation}기</Tag>
         {participationInfo?.isSurvived && gradeConfig && (

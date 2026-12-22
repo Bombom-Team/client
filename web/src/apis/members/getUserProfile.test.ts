@@ -60,7 +60,12 @@ describe('프로필 조회 제한', () => {
   });
 
   it('재시도에 성공하면 프로필을 반환한다', async () => {
-    const profile = { id: 1, email: 'test@example.com', nickname: '봄봄' };
+    const profile = {
+      id: 1,
+      email: 'test@example.com',
+      nickname: '봄봄',
+      preferredLocale: 'ko' as const,
+    };
     FETCHER_GET.mockRejectedValueOnce(new Error('network error'));
     FETCHER_GET.mockResolvedValueOnce(profile);
     const result = queryClient.fetchQuery(membersQueries.userProfile());
@@ -81,7 +86,12 @@ describe('프로필 조회 제한', () => {
 
   it('프로필 갱신에 실패해도 기존 프로필 캐시를 삭제하지 않는다', async () => {
     const query = membersQueries.userProfile();
-    const profile = { id: 1, email: 'test@example.com', nickname: '봄봄' };
+    const profile = {
+      id: 1,
+      email: 'test@example.com',
+      nickname: '봄봄',
+      preferredLocale: 'ko' as const,
+    };
     queryClient.setQueryData(query.queryKey, profile);
     FETCHER_GET.mockRejectedValue(new Error('network error'));
     const result = expect(

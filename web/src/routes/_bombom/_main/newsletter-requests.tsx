@@ -2,10 +2,14 @@ import { Button, useModal, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import LoginSheet from '@/pages/newsletter-request/components/LoginSheet';
 import NewsletterRequestItem from '@/pages/newsletter-request/components/NewsletterRequestItem';
 import useToggleNewsletterRequestLikeMutation from '@/pages/newsletter-request/hooks/useToggleNewsletterRequestLikeMutation';
@@ -22,12 +26,13 @@ export const Route = createFileRoute('/_bombom/_main/newsletter-requests')({
     tab: search.tab === 'mine' ? 'mine' : undefined,
   }),
   head: () => ({
-    meta: [{ title: '봄봄 | 뉴스레터 신청' }],
+    meta: [{ title: t('meta.title.newsletterRequests') }],
   }),
   component: NewsletterRequestBoardPage,
 });
 
 function NewsletterRequestBoardPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { tab = 'all' } = Route.useSearch();
   const { isLoggedIn } = useAuth();
@@ -69,12 +74,19 @@ function NewsletterRequestBoardPage() {
     !isVisibleError &&
     visibleRequests.length === 0;
 
+  useTrackedView(
+    'newsletter_requests_viewed',
+    { step: tab, count: visibleRequests.length },
+    !needsLoginForMine && !isVisibleLoading && !isVisibleError,
+  );
   const handleRetry = () => {
     if (isMineTab) void refetchMyRequests();
     else void refetchRequests();
   };
 
   const handleTabChange = (nextTab: BoardTab) => {
+    if (nextTab !== tab)
+      trackPostHogEvent('request_tab_changed', { step: nextTab });
     navigate({
       to: BOARD_PATH,
       search: nextTab === 'mine' ? { tab: 'mine' } : {},
@@ -110,11 +122,14 @@ function NewsletterRequestBoardPage() {
   return (
     <Container>
       <HeadWrapper>
-        <Eyebrow>뉴스레터 신청</Eyebrow>
-        <Title>함께 받고 싶은 뉴스레터</Title>
+        <Eyebrow>{t('newsletterRequest.board.eyebrow')}</Eyebrow>
+        <Title>{t('newsletterRequest.board.title')}</Title>
       </HeadWrapper>
 
-      <TabWrapper role="tablist" aria-label="목록 보기">
+      <TabWrapper
+        role="tablist"
+        aria-label={t('newsletterRequest.board.tabsLabel')}
+      >
         <TabButton
           role="tab"
           type="button"
@@ -122,7 +137,7 @@ function NewsletterRequestBoardPage() {
           isSelected={tab === 'all'}
           onClick={() => handleTabChange('all')}
         >
-          신청 현황
+          {t('newsletterRequest.board.allTab')}
         </TabButton>
         <TabButton
           role="tab"
@@ -131,12 +146,12 @@ function NewsletterRequestBoardPage() {
           isSelected={tab === 'mine'}
           onClick={() => handleTabChange('mine')}
         >
-          내 신청
+          {t('newsletterRequest.board.mineTab')}
         </TabButton>
       </TabWrapper>
 
       {needsLoginForMine ? (
-        <EmptyBox>로그인하면 내 신청을 볼 수 있어요</EmptyBox>
+        <EmptyBox>{t('newsletterRequest.board.loginToSeeMine')}</EmptyBox>
       ) : (
         <RequestList>
           {visibleRequests.map((request) => (
@@ -151,17 +166,17 @@ function NewsletterRequestBoardPage() {
       )}
       {isVisibleError && (
         <ErrorBox>
-          <ErrorText>목록을 불러오지 못했어요</ErrorText>
+          <ErrorText>{t('newsletterRequest.board.loadFailed')}</ErrorText>
           <Button variant="outlined" onClick={handleRetry}>
-            다시 시도
+            {t('newsletterRequest.board.retry')}
           </Button>
         </ErrorBox>
       )}
       {isEmpty && (
         <EmptyBox>
           {isMineTab
-            ? '아직 신청한 뉴스레터가 없어요'
-            : '아직 신청된 뉴스레터가 없어요. 첫 신청을 남겨 보세요'}
+            ? t('newsletterRequest.board.emptyMine')
+            : t('newsletterRequest.board.empty')}
         </EmptyBox>
       )}
 
@@ -169,11 +184,14 @@ function NewsletterRequestBoardPage() {
         <TimePromise>
           <ClockIcon width={14} height={14} />
           <span>
-            <TimeHighlight>1분</TimeHighlight>이면 신청이 끝나요
+            <TimeHighlight>
+              {t('newsletterRequest.board.timeHighlight')}
+            </TimeHighlight>
+            {t('newsletterRequest.board.timeSuffix')}
           </span>
         </TimePromise>
         <StartButton onClick={handleStartClick}>
-          새 뉴스레터 신청하기
+          {t('newsletterRequest.board.start')}
         </StartButton>
       </CtaWrapper>
 
@@ -183,8 +201,8 @@ function NewsletterRequestBoardPage() {
         closeModal={closeModal}
         title={
           loginRedirectPath === FUNNEL_PATH
-            ? '신청하려면 로그인해 주세요'
-            : '공감하려면 로그인해 주세요'
+            ? t('newsletterRequest.board.loginToRequest')
+            : t('newsletterRequest.board.loginToLike')
         }
         redirectPath={loginRedirectPath}
       />

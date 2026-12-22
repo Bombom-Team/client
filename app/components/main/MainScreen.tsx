@@ -22,6 +22,9 @@ import * as MediaLibrary from 'expo-media-library';
 import { getLocales } from 'expo-localization';
 
 import { ENV } from '@/constants/env';
+import { isAppLocale, setAppLocale } from '@/libs/i18n/appLocale';
+import { getMessages } from '@/libs/i18n/messages';
+import { syncPostHogMember, trackNative } from '@/libs/posthog';
 import { WEBVIEW_USER_AGENT } from '@/constants/webview';
 import { goToSystemPermission, updateMemberId } from '@/utils/notification';
 import useNotification from '@/hooks/useNotification';
@@ -47,16 +50,18 @@ const IOS_SUPPRESSED_MENU_ITEMS: SuppressMenuItem[] = [
   'share',
 ];
 
-const saveImageToGallery = async (base64: string, fileName: string) => {
+const saveImageToGallery = async (
+  base64: string,
+  fileName: string,
+  imageKind?: 'certificate' | 'coupon',
+) => {
+  const { saveImage } = getMessages();
   try {
     const { status } = await MediaLibrary.requestPermissionsAsync(true, [
       'photo',
     ]);
     if (status !== 'granted') {
-      Alert.alert(
-        '권한 필요',
-        '이미지를 저장하려면 갤러리 접근 권한이 필요합니다.',
-      );
+      Alert.alert(saveImage.permissionTitle, saveImage.permissionMessage);
       return;
     }
 
@@ -73,10 +78,12 @@ const saveImageToGallery = async (base64: string, fileName: string) => {
     file.write(base64Data, { encoding: 'base64' });
 
     await MediaLibrary.saveToLibraryAsync(file.uri);
-    Alert.alert('저장 완료', '이미지가 갤러리에 저장되었습니다.');
+    if (imageKind === 'certificate') trackNative('certificate_saved');
+    if (imageKind === 'coupon') trackNative('coupon_saved');
+    Alert.alert(saveImage.savedTitle, saveImage.savedMessage);
   } catch (error) {
     console.error('이미지 저장 실패:', error);
-    Alert.alert('저장 실패', '이미지 저장 중 오류가 발생했습니다.');
+    Alert.alert(saveImage.failedTitle, saveImage.failedMessage);
   }
 };
 
@@ -165,6 +172,7 @@ export const MainScreen = () => {
             } catch {
               console.log('외부 브라우저 열기: URL 형식 확인 필요');
             }
+            trackNative('external_browser_requested');
             WebBrowser.openBrowserAsync(message.payload.url, {
               // iPad에서 POPOVER는 화면 하단의 작은 창으로 열려 페이지가 보이지 않는다.
               presentationStyle:
@@ -177,6 +185,12 @@ export const MainScreen = () => {
         case 'REQUEST_DEVICE_UUID':
           console.log('디바이스 정보 요청');
           sendDeviceInfoToWeb();
+          break;
+
+        case 'SYNC_POSTHOG_MEMBER':
+          if (new URL(event.nativeEvent.url).origin === new URL(ENV.webUrl).origin) {
+            syncPostHogMember(message.payload.memberId);
+          }
           break;
 
         case 'REGISTER_FCM_TOKEN':
@@ -198,10 +212,17 @@ export const MainScreen = () => {
           goToSystemPermission();
           break;
 
+        case 'LOCALE_CHANGED':
+          if (isAppLocale(message.payload.locale)) {
+            setAppLocale(message.payload.locale);
+          }
+          break;
+
         case 'SAVE_IMAGE':
           saveImageToGallery(
             message.payload.imageFileBase64,
             message.payload.fileName,
+            message.payload.imageKind,
           );
           break;
 

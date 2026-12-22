@@ -1,6 +1,8 @@
 import styled from '@emotion/styled';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Tooltip from '@/components/Tooltip/Tooltip';
+import { trackRankingItemClick } from '@/libs/googleAnalytics/rankingAnalytics';
 import type { Badges, StreakBadgeTier } from '../../types/badges';
 
 const STREAK_BADGE_IMAGE_MAP: Record<StreakBadgeTier, string> = {
@@ -15,16 +17,16 @@ const STREAK_BADGE_IMAGE_MAP: Record<StreakBadgeTier, string> = {
   FIVE_HUNDRED: '/assets/png/streak-badge-500.png',
 };
 
-const STREAK_BADGE_LABEL_MAP: Record<StreakBadgeTier, string> = {
-  SEVEN: '7일',
-  FIFTEEN: '15일',
-  THIRTY: '30일',
-  FIFTY: '50일',
-  HUNDRED: '100일',
-  TWO_HUNDRED: '200일',
-  THREE_HUNDRED: '300일',
-  FOUR_HUNDRED: '400일',
-  FIVE_HUNDRED: '500일',
+const STREAK_BADGE_DAYS_MAP: Record<StreakBadgeTier, number> = {
+  SEVEN: 7,
+  FIFTEEN: 15,
+  THIRTY: 30,
+  FIFTY: 50,
+  HUNDRED: 100,
+  TWO_HUNDRED: 200,
+  THREE_HUNDRED: 300,
+  FOUR_HUNDRED: 400,
+  FIVE_HUNDRED: 500,
 };
 
 interface StreakBadgeInfoProps {
@@ -32,6 +34,7 @@ interface StreakBadgeInfoProps {
 }
 
 const StreakBadgeInfo = ({ badges }: StreakBadgeInfoProps) => {
+  const { t } = useTranslation();
   const [tooltipOpened, setTooltipOpened] = useState(false);
   const badgeRef = useRef<HTMLDivElement>(null);
 
@@ -39,8 +42,13 @@ const StreakBadgeInfo = ({ badges }: StreakBadgeInfoProps) => {
     ? STREAK_BADGE_IMAGE_MAP[badges.streak.tier]
     : null;
 
+  const daysLabel = badges?.streak
+    ? t('recommend.leaderboard.badge.streakDays', {
+        days: STREAK_BADGE_DAYS_MAP[badges.streak.tier],
+      })
+    : '';
   const tooltipText = badges?.streak
-    ? `${STREAK_BADGE_LABEL_MAP[badges.streak.tier]} 연속 읽기`
+    ? t('recommend.leaderboard.badge.streakTooltip', { days: daysLabel })
     : '';
 
   const openTooltip = () => setTooltipOpened(true);
@@ -56,10 +64,13 @@ const StreakBadgeInfo = ({ badges }: StreakBadgeInfoProps) => {
           onMouseLeave={closeTooltip}
           onFocus={openTooltip}
           onBlur={closeTooltip}
+          onClick={() => trackRankingItemClick('streak_badge')}
         >
           <Badge
             src={streakBadgeSrc}
-            alt={`${STREAK_BADGE_LABEL_MAP[badges.streak.tier]} 연속 읽기 뱃지`}
+            alt={t('recommend.leaderboard.badge.streakAlt', {
+              days: daysLabel,
+            })}
             loading="lazy"
           />
           <Tooltip opened={tooltipOpened} placement="top" anchorRef={badgeRef}>

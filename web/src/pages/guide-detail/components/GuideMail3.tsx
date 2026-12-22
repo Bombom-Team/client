@@ -1,31 +1,28 @@
 import styled from '@emotion/styled';
+import { Trans, useTranslation } from 'react-i18next';
 
 export default function GuideMail3() {
+  const { t } = useTranslation();
+
   return (
     <Container>
       <HeaderBox>
-        <HeaderTag>봄봄 사용 가이드</HeaderTag>
-        <HeaderTitle>하이라이트 & 메모 사용법</HeaderTitle>
+        <HeaderTag>{t('guide.tag')}</HeaderTag>
+        <HeaderTitle>{t('guide.highlight.headerTitle')}</HeaderTitle>
         <HeaderDescription>
-          읽기 중 중요한 구절을 <strong>하이라이트</strong>하고{' '}
-          <strong>개인 메모</strong>를 남겨서 지식을 체계적으로 정리해보세요.
+          <Trans i18nKey="guide.highlight.intro" />
         </HeaderDescription>
       </HeaderBox>
 
-      <SectionTitle>🎯 중요한 문장만 쏙! 하이라이트 & 메모</SectionTitle>
+      <SectionTitle>{t('guide.highlight.overviewTitle')}</SectionTitle>
       <BodyText>
-        읽기 중 중요한 구절을 <strong>하이라이트</strong>하고{' '}
-        <strong>개인 메모</strong>를 남겨서 지식을 체계적으로 정리해보세요.
+        <Trans i18nKey="guide.highlight.intro" />
       </BodyText>
 
-      <SectionTitle>🖍️ 하이라이트 만들기</SectionTitle>
+      <SectionTitle>{t('guide.highlight.createTitle')}</SectionTitle>
       <HighlightBox>
         <BodyTextSub>
-          아티클에서 중요한 구절을 마우스로 드래그해서 선택하면 퀵 메뉴가
-          나타나요.
-          <br />
-          <strong>하이라이트</strong> 버튼을 클릭하면 선택한 텍스트가 노란색으로
-          강조 표시돼요.
+          <Trans i18nKey="guide.highlight.createText" />
         </BodyTextSub>
 
         <Center>
@@ -41,18 +38,15 @@ export default function GuideMail3() {
         <SuccessBox>
           <SuccessIcon>✅</SuccessIcon>
           <SuccessText>
-            <strong>완료!</strong> 이제 중요한 구절이 하이라이트되었어요.
+            <Trans i18nKey="guide.highlight.createDone" />
           </SuccessText>
         </SuccessBox>
       </HighlightBox>
 
-      <SectionTitle>📝 메모 추가하기</SectionTitle>
+      <SectionTitle>{t('guide.highlight.memoTitle')}</SectionTitle>
       <HighlightBox>
         <BodyTextSub>
-          텍스트를 선택한 후 퀵 메뉴에서 <strong>메모</strong> 버튼을 클릭하면
-          메모 입력창이 나타나요.
-          <br />
-          해당 구절에 대한 생각, 질문, 아이디어를 자유롭게 작성해보세요.
+          <Trans i18nKey="guide.highlight.memoText" />
         </BodyTextSub>
 
         <Center>
@@ -66,21 +60,19 @@ export default function GuideMail3() {
         </Center>
       </HighlightBox>
 
-      <SectionTitle>📚 내 하이라이트 & 메모 모아보기</SectionTitle>
+      <SectionTitle>{t('guide.highlight.collectTitle')}</SectionTitle>
       <TipBox>
         <TipText>
-          <strong>경로</strong>: 좌측 바로가기에서 한 번에 확인할 수 있어요.
+          <Trans i18nKey="guide.highlight.collectPath" />
         </TipText>
       </TipBox>
 
       <List>
         <ListItem>
-          <strong>🖍️ 하이라이트</strong>: 중요 구절만 모아본 목록을 확인할 수
-          있어요
+          <Trans i18nKey="guide.highlight.collectHighlight" />
         </ListItem>
         <ListItem>
-          <strong>📝 메모</strong>: 내가 남긴 메모가 포함된 하이라이트 목록을 볼
-          수 있어요
+          <Trans i18nKey="guide.highlight.collectMemo" />
         </ListItem>
       </List>
 
@@ -95,12 +87,9 @@ export default function GuideMail3() {
       </DashedBox>
 
       <InfoBox>
-        <InfoTitle>🎓 학습 효과 UP!</InfoTitle>
+        <InfoTitle>{t('guide.highlight.tipTitle')}</InfoTitle>
         <InfoText>
-          하이라이트와 메모를 활용하면 단순 읽기를 넘어{' '}
-          <strong>능동적 학습</strong>이 가능해요.
-          <br />
-          나만의 지식 아카이브를 만들어서 언제든 다시 찾아볼 수 있어요!
+          <Trans i18nKey="guide.highlight.tipText" />
         </InfoText>
       </InfoBox>
     </Container>

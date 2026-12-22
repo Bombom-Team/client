@@ -1,6 +1,8 @@
 import { ChevronIcon } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useRouter } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { ReactNode } from 'react';
 
 interface MobileDetailHeaderProps {
@@ -9,9 +11,14 @@ interface MobileDetailHeaderProps {
 }
 
 const MobileDetailHeader = ({ left, right }: MobileDetailHeaderProps) => {
+  const { t } = useTranslation();
   const router = useRouter();
 
   const handleBackClick = () => {
+    trackPostHogEvent('navigation_clicked', {
+      location: 'header',
+      trigger: 'back',
+    });
     router.history.back();
   };
 
@@ -21,7 +28,7 @@ const MobileDetailHeader = ({ left, right }: MobileDetailHeaderProps) => {
         <BackButton
           type="button"
           onClick={handleBackClick}
-          aria-label="뒤로가기"
+          aria-label={t('header.back')}
         >
           <ChevronIcon width={32} height={32} direction="left" />
         </BackButton>

@@ -1,13 +1,18 @@
 import { Button, Text } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import { useChunkLoadErrorReload } from './hooks/useChunkLoadErrorReload';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 
 interface PageErrorFallbackProps {
   error: unknown;
 }
 
 const PageErrorFallback = ({ error }: PageErrorFallbackProps) => {
+  const { t } = useTranslation();
   const isReloading = useChunkLoadErrorReload(error);
+
+  useTrackedView('screen_state_viewed', { state: 'error' }, !isReloading);
 
   const handleRefresh = () => {
     window.location.reload();
@@ -18,14 +23,16 @@ const PageErrorFallback = ({ error }: PageErrorFallbackProps) => {
   return (
     <Container role="alert">
       <Text as="h1" font="t11Bold" color="textPrimary">
-        문제가 발생했어요
+        {t('components.pageError.title')}
       </Text>
       <Text as="p" font="t6Regular" color="textSecondary">
-        예상치 못한 오류가 발생했어요.
+        {t('components.pageError.description')}
         <br />
-        잠시 후 다시 시도해주세요.
+        {t('components.pageError.retryHint')}
       </Text>
-      <Button onClick={handleRefresh}>새로고침</Button>
+      <Button onClick={handleRefresh}>
+        {t('components.pageError.refresh')}
+      </Button>
     </Container>
   );
 };

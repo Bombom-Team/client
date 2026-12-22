@@ -20,8 +20,12 @@ const ChallengeListSection = ({ title, challenges }: ChallengeSectionProps) => {
     <Section>
       <SectionTitle>{title}</SectionTitle>
       <ChallengeGrid isMobile={isMobile}>
-        {challenges.map((challenge) => (
-          <ChallengeCard key={challenge.id} {...challenge} />
+        {challenges.map((challenge, index) => (
+          <ChallengeCard
+            position={index + 1}
+            key={challenge.id}
+            {...challenge}
+          />
         ))}
       </ChallengeGrid>
     </Section>

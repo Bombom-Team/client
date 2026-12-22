@@ -1,6 +1,7 @@
 import { Flex, Text, useDevice } from '@bombom/shared/ui-web';
 import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
+import { Trans, useTranslation } from 'react-i18next';
 import type { QueueEntry } from '@/apis/event/event.api';
 import type { Device } from '@bombom/shared/ui-web';
 
@@ -9,6 +10,7 @@ interface WaitingStateProps {
 }
 
 const WaitingState = ({ queueEntry }: WaitingStateProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
 
   const remainingUserCount = (queueEntry.position ?? 1) - 1;
@@ -19,21 +21,25 @@ const WaitingState = ({ queueEntry }: WaitingStateProps) => {
         font={device === 'mobile' ? 't11Bold' : 't13Bold'}
         color="textPrimary"
       >
-        접속 대기
+        {t('event.queue.waiting.title')}
       </Text>
       <WaitingInfo
         font={device === 'mobile' ? 't7Bold' : 't10Bold'}
         color="textPrimary"
       >
-        내 앞에 <Highlight>{remainingUserCount}명</Highlight>이 대기 중이에요.
+        <Trans
+          i18nKey="event.queue.waiting.ahead"
+          values={{ count: remainingUserCount }}
+          components={{ highlight: <Highlight /> }}
+        />
       </WaitingInfo>
       <WaitingInfo
         font={device === 'mobile' ? 't7Bold' : 't10Bold'}
         color="textPrimary"
       >
         {remainingUserCount === 0
-          ? '잠시후 자동으로 접속돼요.'
-          : '대기 순서에 따라 자동으로 접속돼요.'}
+          ? t('event.queue.waiting.soon')
+          : t('event.queue.waiting.inOrder')}
       </WaitingInfo>
 
       <LoadingSpinner device={device}>
@@ -51,14 +57,13 @@ const WaitingState = ({ queueEntry }: WaitingStateProps) => {
           font={device === 'mobile' ? 't5Regular' : 't6Regular'}
           color="textSecondary"
         >
-          ※ 이 창을 닫거나 새로고침 또는 뒤로가기를 누를 경우 대기 시간이
-          초기화돼요.
+          {t('event.queue.waiting.resetCaution')}
         </Caution>
         <Caution
           font={device === 'mobile' ? 't5Regular' : 't6Regular'}
           color="textSecondary"
         >
-          ※ 접속 대기 중에 쿠폰이 모두 소진되면 이벤트가 조기 마감될 수 있어요.
+          {t('event.queue.waiting.soldOutCaution')}
         </Caution>
       </Flex>
     </Flex>

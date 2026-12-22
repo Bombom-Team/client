@@ -2,6 +2,7 @@ import styled from '@emotion/styled';
 import ChallengeBadgeInfo from './ChallengeBadgeInfo';
 import RankingBadgeInfo from './RankingBadgeInfo';
 import StreakBadgeInfo from './StreakBadgeInfo';
+import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import type { Badges } from '../../types/badges';
 
 interface UserBadgeInfoProps {
@@ -9,9 +10,11 @@ interface UserBadgeInfoProps {
 }
 
 const UserBadgeInfo = ({ badges }: UserBadgeInfoProps) => {
+  const isChallengeAvailable = useIsChallengeAvailable();
+
   return (
     <Container>
-      <ChallengeBadgeInfo badges={badges} />
+      {isChallengeAvailable && <ChallengeBadgeInfo badges={badges} />}
       <RankingBadgeInfo badges={badges} />
       <StreakBadgeInfo badges={badges} />
     </Container>

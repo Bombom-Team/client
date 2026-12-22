@@ -5,16 +5,17 @@ import {
   useModal,
   Text,
   useDevice,
-  sendMessageToRN,
-  isWebView,
 } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import html2canvas from 'html2canvas';
-import { useCallback, useRef } from 'react';
-import { formatEventDateTime } from '../../utils/date';
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { formatEventIssuedAt } from '../../utils/date';
 import CloseWarningModal from '../CloseWarningModal';
 import { queries } from '@/apis/queries';
+import { useSaveElementAsImage } from '@/hooks/useSaveElementAsImage';
+import { useLocale } from '@/libs/i18n/useLocale';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 interface IssuedStateProps {
   onClose: () => void;
@@ -23,8 +24,11 @@ interface IssuedStateProps {
 const COUPON_IMAGE_BASE_URL = 'https://www.bombom.news/';
 
 const IssuedState = ({ onClose }: IssuedStateProps) => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const device = useDevice();
-  const couponRef = useRef<HTMLDivElement>(null);
+  const { elementRef: couponRef, saveAsImage } =
+    useSaveElementAsImage('coupon');
   const {
     modalRef,
     openModal: openWarningModal,
@@ -36,33 +40,17 @@ const IssuedState = ({ onClose }: IssuedStateProps) => {
 
   const { data: coupons } = useQuery(queries.myCoupons());
 
-  const handleDownload = useCallback(async () => {
-    if (!couponRef.current) return;
-    const canvas = await html2canvas(couponRef.current);
-    const dataUrl = canvas.toDataURL('image/png');
-    const fileName = '봄봄_이벤트 당첨_쿠폰.png';
-
-    if (isWebView()) {
-      sendMessageToRN({
-        type: 'SAVE_IMAGE',
-        payload: { imageFileBase64: dataUrl, fileName },
-      });
-    } else {
-      const link = document.createElement('a');
-      link.download = fileName;
-      link.href = dataUrl;
-      link.click();
-    }
-  }, []);
+  const handleDownload = useCallback(() => {
+    trackPostHogEvent('coupon_download_requested', {});
+    return saveAsImage(t('event.queue.issued.fileName'));
+  }, [saveAsImage, t]);
 
   if (!coupons || coupons.length === 0) return null;
 
   return (
     <>
       <Flex direction="column" gap={16} align="center">
-        <CompletedMessage>
-          쿠폰이 성공적으로 발급되었습니다! 🎉
-        </CompletedMessage>
+        <CompletedMessage>{t('event.queue.issued.message')}</CompletedMessage>
         <CouponContainer ref={couponRef}>
           <Flex
             direction={device === 'mobile' ? 'column' : 'row'}
@@ -81,12 +69,17 @@ const IssuedState = ({ onClose }: IssuedStateProps) => {
                 >
                   <img
                     src={`${COUPON_IMAGE_BASE_URL}${coupon.imageUrl}`}
-                    alt="선착순 경품 쿠폰"
+                    alt={t('event.queue.issued.couponAlt')}
                     width="90%"
                     height="auto"
                   />
                   <Text font={device === 'mobile' ? 't5Regular' : 't6Regular'}>
-                    {`${formatEventDateTime(new Date(coupon.issuedAt))} 발급`}
+                    {t('event.queue.issued.issuedAt', {
+                      date: formatEventIssuedAt(
+                        new Date(coupon.issuedAt),
+                        locale,
+                      ),
+                    })}
                   </Text>
                 </Flex>
               );
@@ -100,12 +93,15 @@ const IssuedState = ({ onClose }: IssuedStateProps) => {
           gap={device === 'mobile' ? 8 : 16}
         >
           <DownloadButton variant="outlined" onClick={handleDownload}>
-            💾 이미지로 저장하기
+            {t('event.queue.issued.save')}
           </DownloadButton>
-          <CloseButton onClick={openWarningModal}>닫기</CloseButton>
+          <CloseButton onClick={openWarningModal}>
+            {t('event.close')}
+          </CloseButton>
         </Flex>
       </Flex>
       <Modal
+        trackingName="coupon_close"
         modalRef={modalRef}
         closeModal={closeWarningModal}
         isOpen={isOpen}

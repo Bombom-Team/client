@@ -7,11 +7,13 @@ import type { Newsletter } from '@/types/newsletter';
 
 interface NewsletterListProps {
   newsletters: Newsletter[];
+  listId?: string;
   handleCardClick: (newsletter: Newsletter) => void;
 }
 
 const NewsletterList = ({
   newsletters,
+  listId,
   handleCardClick,
 }: NewsletterListProps) => {
   const device = useDevice();
@@ -22,12 +24,14 @@ const NewsletterList = ({
 
   return device === 'mobile' ? (
     <NewsletterCarousel
+      listId={listId}
       newsletters={newsletters}
       handleCardClick={handleCardClick}
       trailing={<RequestNewsletterCard />}
     />
   ) : (
     <NewsletterCardList
+      listId={listId}
       newsletters={newsletters}
       handleCardClick={handleCardClick}
       trailing={<RequestNewsletterCard />}

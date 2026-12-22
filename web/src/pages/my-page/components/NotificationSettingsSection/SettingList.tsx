@@ -1,35 +1,37 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import { CATEGORY } from '../../constants/notification';
+import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import type { Category, NotificationSetting } from '../../types/notification';
 import type { UseQueryResult } from '@tanstack/react-query';
 
 export const NOTIFICATION_SETTINGS = [
   {
     category: CATEGORY.article,
-    label: '아티클 알림',
-    hint: '새로운 아티클 도착 알림',
+    labelKey: 'article',
   },
   {
     category: CATEGORY.event,
-    label: '이벤트 알림',
-    hint: '이벤트 및 프로모션 알림',
+    labelKey: 'event',
   },
   {
     category: CATEGORY.challengeStart,
-    label: '챌린지 시작 알림',
-    hint: '챌린지 시작일 알림',
+    labelKey: 'challengeStart',
   },
   {
     category: CATEGORY.challengeTodoReminder,
-    label: '챌린지 리마인드 알림',
-    hint: '오늘의 챌린지 목표 리마인드 알림',
+    labelKey: 'challengeTodoReminder',
   },
   {
     category: CATEGORY.inquiryMessageArrival,
-    label: '1:1 채팅 문의 알림',
-    hint: '문의 답변이 도착하면 알림',
+    labelKey: 'inquiryMessageArrival',
   },
 ] as const;
+
+const CHALLENGE_CATEGORIES: Category[] = [
+  CATEGORY.challengeStart,
+  CATEGORY.challengeTodoReminder,
+];
 
 interface SettingListProps {
   hasPermission: boolean;
@@ -42,12 +44,18 @@ const SettingList = ({
   notificationsEnabled,
   onToggle,
 }: SettingListProps) => {
+  const { t } = useTranslation();
+  const isChallengeAvailable = useIsChallengeAvailable();
+  // notificationsEnabled가 NOTIFICATION_SETTINGS 순서를 따르므로 index로 값을 연결한 뒤 숨길 항목을 거른다
   const settings = NOTIFICATION_SETTINGS.map((config, index) => ({
     category: config.category,
-    label: config.label,
-    hint: config.hint,
+    label: t(`my.notification.settings.${config.labelKey}.label`),
+    hint: t(`my.notification.settings.${config.labelKey}.hint`),
     enabled: notificationsEnabled[index]?.data?.enabled ?? false,
-  }));
+  })).filter(
+    ({ category }) =>
+      isChallengeAvailable || !CHALLENGE_CATEGORIES.includes(category),
+  );
 
   return (
     <Container hasPermission={hasPermission}>

@@ -10,7 +10,7 @@ const ChallengeCardFailed = (props: ChallengeCardProps) => {
   const { participantCount, generation, startDate, title } = props;
 
   return (
-    <CardContainer disabled>
+    <CardContainer challenge={props} disabled>
       <CardHeader>
         <Flex gap={8} align="center">
           <Tag>{generation}기</Tag>

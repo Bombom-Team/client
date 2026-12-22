@@ -13,6 +13,7 @@ import { LITERACY_COLORS, LITERACY_FONTS } from '../constants/style';
 import { useExamProtection } from '../hooks/useExamProtection';
 import { useExamTimer } from '../hooks/useExamTimer';
 import { formatRemaining, getTimerState } from '../utils/formatTime';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { LeaveReason, TimerState } from '../types/literacyQuiz';
 
 interface ExamSheetProps {
@@ -54,6 +55,9 @@ const ExamSheet = ({
   const timerState = getTimerState(elapsedSeconds);
 
   const scrollToQuestion = (questionIndex: number) => {
+    trackPostHogEvent('literacy_question_changed', {
+      question: questionIndex + 1,
+    });
     questionRefs.current[questionIndex]?.scrollIntoView({
       behavior: shouldReduceMotion ? 'auto' : 'smooth',
       block: 'start',

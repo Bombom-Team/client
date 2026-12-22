@@ -97,7 +97,12 @@ describe('봄봄 첫 화면', () => {
     jest.mocked(useAuth).mockReturnValue({
       isLoading: false,
       isLoggedIn: true,
-      userProfile: { id: 1, nickname: '봄봄', email: 'test@example.com' },
+      userProfile: {
+        id: 1,
+        nickname: '봄봄',
+        email: 'test@example.com',
+        preferredLocale: 'ko',
+      },
     });
     rerender(<Component />);
 

@@ -3,16 +3,19 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useSearch } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import AnnounceBar from '@/components/AnnounceBar/AnnounceBar';
 import RequireLogin from '@/hocs/RequireLogin';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import MobileStorageContent from '@/pages/storage/components/MobileStorageContent/MobileStorageContent';
 import NewsLetterFilter from '@/pages/storage/components/NewsletterFilter/NewsletterFilter';
 import NewsletterFilterSkeleton from '@/pages/storage/components/NewsletterFilter/NewsletterFilterSkeleton';
 import PCStorageContent from '@/pages/storage/components/PCStorageContent/PCStorageContent';
 import QuickMenu from '@/pages/storage/components/QuickMenu/QuickMenu';
-import { warningVisible } from '@/pages/storage/constants/announceMessage';
 import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticlesMutation';
 import { useStorageArticleFreshness } from '@/pages/storage/hooks/useStorageArticleFreshness';
 import { useStorageFilters } from '@/pages/storage/hooks/useStorageFilters';
@@ -33,7 +36,7 @@ export const Route = createFileRoute('/_bombom/_main/storage')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 뉴스레터 보관함',
+        title: t('meta.title.storage'),
       },
     ],
   }),
@@ -60,6 +63,11 @@ export const Route = createFileRoute('/_bombom/_main/storage')({
 });
 
 function Storage() {
+  const { t } = useTranslation();
+  const warningMessages = [
+    t('storage.warning.lowCapacity'),
+    t('storage.warning.autoDelete'),
+  ];
   const device = useDevice();
   const isPC = device === 'pc';
   const isMobile = device === 'mobile';
@@ -98,7 +106,11 @@ function Storage() {
     (newsletterFilters?.totalCount ?? 0) >= MIN_WARNING_LIMIT;
   const { mutate: postWarningVisible } = useWarningVisibleMutation();
 
+  useTrackedView('storage_warning_viewed', {}, !!isWarningVisible);
   const handleCloseWarning = () => {
+    trackPostHogEvent('storage_warning_dismissed', {
+      enabled: warningChecked || !isPC,
+    });
     if (warningChecked || !isPC) {
       postWarningVisible({
         isVisible: false,
@@ -108,10 +120,12 @@ function Storage() {
   };
 
   const enableEditMode = () => {
+    trackPostHogEvent('storage_edit_mode_changed', { enabled: true });
     setEditMode(true);
   };
 
   const disableEditMode = () => {
+    trackPostHogEvent('storage_edit_mode_changed', { enabled: false });
     setEditMode(false);
   };
 
@@ -124,7 +138,7 @@ function Storage() {
         <>
           {isWarningVisible && (
             <AnnounceBar
-              announceText={warningVisible}
+              announceText={warningMessages}
               checked={warningChecked}
               onChangeChecked={setWarningChecked}
               onClose={handleCloseWarning}
@@ -134,7 +148,7 @@ function Storage() {
             <TitleIconBox>
               <StorageIcon color={theme.colors.white} />
             </TitleIconBox>
-            <Title>뉴스레터 보관함</Title>
+            <Title>{t('storage.title')}</Title>
           </TitleWrapper>
         </>
       )}
@@ -142,7 +156,7 @@ function Storage() {
       <ContentWrapper isPC={isPC}>
         {isMobile && isWarningVisible && (
           <AnnounceBar
-            announceText={warningVisible}
+            announceText={warningMessages}
             checked={warningChecked}
             onChangeChecked={setWarningChecked}
             onClose={handleCloseWarning}

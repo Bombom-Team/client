@@ -24,7 +24,12 @@ const mockLoggedIn = (memberId?: number) => {
     userProfile:
       memberId === undefined
         ? undefined
-        : { id: memberId, email: 'a@bombom.news', nickname: '봄봄' },
+        : {
+            id: memberId,
+            email: 'a@bombom.news',
+            nickname: '봄봄',
+            preferredLocale: 'ko',
+          },
   });
 };
 

@@ -35,6 +35,7 @@ export const initSentry = ({ router }: InitSentryParams) => {
     tracesSampleRate: 0.1,
     replaysSessionSampleRate: 0,
     replaysOnErrorSampleRate: 1.0,
+    enableLogs: true,
     beforeBreadcrumb,
     beforeSend,
   });

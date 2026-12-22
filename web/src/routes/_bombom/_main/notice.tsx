@@ -1,20 +1,36 @@
 import { theme } from '@bombom/shared/theme';
-import { Accordion } from '@bombom/shared/ui-web';
+import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
-import Badge from '@/components/Badge/Badge';
+import { useLocale } from '@/libs/i18n/useLocale';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import EmptyNoticeCard from '@/pages/notice/components/EmptyNoticeCard';
-import NoticeContent from '@/pages/notice/components/NoticeContent';
-import MenuIcon from '#/assets/svg/menu.svg';
+import NoticeCategoryFilter from '@/pages/notice/components/NoticeCategoryFilter';
+import NoticeListItem from '@/pages/notice/components/NoticeListItem';
+import NoticeListItemSkeleton from '@/pages/notice/components/NoticeListItemSkeleton';
+import {
+  NOTICE_LIST_SIZE,
+  type NoticeCategory,
+} from '@/pages/notice/constants/notice';
+import { isNoticeCategory } from '@/pages/notice/utils/noticeCategory';
+import MegaphoneIcon from '#/assets/svg/megaphone.svg';
+
+const SKELETON_COUNT = 5;
 
 export const Route = createFileRoute('/_bombom/_main/notice')({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { category?: NoticeCategory } => ({
+    category: isNoticeCategory(search.category) ? search.category : undefined,
+  }),
   head: () => ({
     meta: [
       {
-        title: '봄봄 | 공지사항',
+        title: t('meta.title.notice'),
       },
       {
         name: 'robots',
@@ -26,58 +42,103 @@ export const Route = createFileRoute('/_bombom/_main/notice')({
 });
 
 function NoticePage() {
-  const { data: notices } = useQuery(queries.notices());
-
-  const [openNoticeId, setOpenNoticeId] = useState<number | null | undefined>(
-    null,
+  const { t } = useTranslation();
+  const { category } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const language = useLocale();
+  const {
+    data: notices,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery(queries.notices({ size: NOTICE_LIST_SIZE, language }));
+  const { data: representativeNotice } = useQuery(
+    queries.representativeNotice({ language }),
   );
 
-  useEffect(() => {
-    if (notices?.content?.length) {
-      setOpenNoticeId(notices?.content[0]?.noticeId);
-    }
-  }, [notices]);
+  const noticeList = notices?.content ?? [];
+  const categoryCounts = noticeList.reduce<
+    Partial<Record<NoticeCategory, number>>
+  >(
+    (counts, { categoryName }) =>
+      isNoticeCategory(categoryName)
+        ? { ...counts, [categoryName]: (counts[categoryName] ?? 0) + 1 }
+        : counts,
+    {},
+  );
 
-  const handleToggle = (noticeId: number) => {
-    setOpenNoticeId((prev) => (prev === noticeId ? null : noticeId));
+  // 대표 공지는 상단에 고정하고 아래 목록에서는 뺀다
+  const pinnedNotice =
+    representativeNotice &&
+    (!category || representativeNotice.categoryName === category)
+      ? representativeNotice
+      : undefined;
+  const filteredNotices = noticeList.filter(
+    ({ noticeId, categoryName }) =>
+      noticeId !== pinnedNotice?.noticeId &&
+      (!category || categoryName === category),
+  );
+
+  // 빈 목록 안내는 조회에 성공했을 때만 보여준다
+  const isFetchFailed = isError && !notices;
+  const isEmpty = !!notices && noticeList.length === 0 && !pinnedNotice;
+  const isFilteredEmpty =
+    !!notices && !isEmpty && !pinnedNotice && filteredNotices.length === 0;
+
+  useTrackedView('notice_list_viewed', { count: noticeList.length }, !!notices);
+  const handleCategorySelect = (nextCategory?: NoticeCategory) => {
+    navigate({ search: { category: nextCategory }, replace: true });
+  };
+
+  const handleRetryClick = () => {
+    refetch();
   };
 
   return (
     <Container>
       <TitleWrapper>
         <TitleIconBox>
-          <StyledMenuIcon color={theme.colors.white} />
+          <StyledMegaphoneIcon color={theme.colors.white} />
         </TitleIconBox>
-        <Title>공지사항</Title>
+        <Title>{t('notice.title')}</Title>
       </TitleWrapper>
 
-      <ContentWrapper>
-        {notices?.content?.length === 0 && <EmptyNoticeCard />}
-        {notices?.content?.map((content) => {
-          const isOpen = openNoticeId === content.noticeId;
+      {isFetchFailed && (
+        <FetchErrorWrapper role="alert">
+          <FetchErrorText>{t('notice.loadFailed')}</FetchErrorText>
+          <Button variant="outlined" onClick={handleRetryClick}>
+            {t('notice.retry')}
+          </Button>
+        </FetchErrorWrapper>
+      )}
 
-          return (
-            <Accordion key={content.noticeId}>
-              <Accordion.Header
-                isOpen={isOpen}
-                onToggle={() => handleToggle(content.noticeId)}
-              >
-                <HeaderTextWrapper>
-                  <Badge text={content.categoryName} variant="outlineDefault" />
-                  <AccordionTitle>{content.title}</AccordionTitle>
-                  <AccordionDescription>
-                    {content.createdAt.split('T')[0]}
-                  </AccordionDescription>
-                </HeaderTextWrapper>
-              </Accordion.Header>
+      {isEmpty && <EmptyNoticeCard />}
 
-              <Accordion.Content isOpen={isOpen}>
-                <NoticeContent content={content.content} />
-              </Accordion.Content>
-            </Accordion>
-          );
-        })}
-      </ContentWrapper>
+      {!isFetchFailed && !isEmpty && (
+        <>
+          <NoticeCategoryFilter
+            totalCount={noticeList.length}
+            categoryCounts={categoryCounts}
+            selectedCategory={category}
+            onSelect={handleCategorySelect}
+          />
+
+          <NoticeList>
+            {isLoading &&
+              Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                <NoticeListItemSkeleton key={index} />
+              ))}
+            {pinnedNotice && <NoticeListItem notice={pinnedNotice} isPinned />}
+            {filteredNotices.map((notice) => (
+              <NoticeListItem key={notice.noticeId} notice={notice} />
+            ))}
+          </NoticeList>
+
+          {isFilteredEmpty && (
+            <FilteredEmptyText>{t('notice.emptyCategory')}</FilteredEmptyText>
+          )}
+        </>
+      )}
     </Container>
   );
 }
@@ -90,12 +151,11 @@ const Container = styled.div`
   display: flex;
   gap: 24px;
   flex-direction: column;
-  align-items: flex-start;
 
   box-sizing: border-box;
 `;
 
-const StyledMenuIcon = styled(MenuIcon)`
+const StyledMegaphoneIcon = styled(MegaphoneIcon)`
   display: block;
 `;
 
@@ -103,7 +163,6 @@ const TitleWrapper = styled.div`
   display: flex;
   gap: 8px;
   align-items: center;
-  justify-content: center;
 `;
 
 const TitleIconBox = styled.div`
@@ -123,25 +182,29 @@ const Title = styled.h1`
   font: ${({ theme }) => theme.fonts.t11Bold};
 `;
 
-const ContentWrapper = styled.div`
-  width: 100%;
-
+const NoticeList = styled.ul`
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  align-self: stretch;
 `;
 
-const HeaderTextWrapper = styled.div`
+const FetchErrorWrapper = styled.div`
+  padding: 40px 0;
+
   display: flex;
-  gap: 8px;
+  gap: 16px;
   flex-direction: column;
+  align-items: center;
 `;
 
-const AccordionTitle = styled.span`
-  font: ${({ theme }) => theme.fonts.t6Bold};
+const FetchErrorText = styled.p`
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t6Regular};
 `;
 
-const AccordionDescription = styled.span`
-  font: ${({ theme }) => theme.fonts.t3Regular};
+const FilteredEmptyText = styled.p`
+  padding: 40px 0;
+
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t6Regular};
+  text-align: center;
 `;

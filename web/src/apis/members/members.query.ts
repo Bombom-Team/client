@@ -21,6 +21,7 @@ import {
   type GetRecentStreakParams,
   type GetCategoryStatsParams,
   type GetMyCompletedChallengesParams,
+  type GetMySubscriptionsParams,
 } from './members.api';
 
 const getCurrentCategoryStatsParams = (): GetCategoryStatsParams => {
@@ -98,11 +99,14 @@ export const membersQueries = {
       queryFn: () => getCategoryStats(params),
     }),
 
-  mySubscriptions: () =>
-    queryOptions({
-      queryKey: ['members', 'me', 'subscriptions'],
-      queryFn: getMySubscriptions,
-    }),
+  mySubscriptions: {
+    all: () => ['members', 'me', 'subscriptions'] as const,
+    list: (params: GetMySubscriptionsParams) =>
+      queryOptions({
+        queryKey: [...membersQueries.mySubscriptions.all(), params],
+        queryFn: () => getMySubscriptions(params),
+      }),
+  },
 
   warningVisibleStatus: () =>
     queryOptions({

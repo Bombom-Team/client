@@ -7,22 +7,23 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import InquiryMessageBubble from './InquiryMessageBubble';
 import InquiryMessageDateDivider from './InquiryMessageDateDivider';
 import InquiryMessageInput from './InquiryMessageInput';
 import { useInquiryMessageDeleteMutation } from '../hooks/useInquiryMessageDeleteMutation';
 import { useInquiryMessageScroll } from '../hooks/useInquiryMessageScroll';
 import { useInquiryMessageSendMutation } from '../hooks/useInquiryMessageSendMutation';
-import { formatAssigneeLabel } from '../utils/assignee';
 import { INQUIRY_ROOMS_QUERY_KEY } from '@/apis/inquiry/inquiry.query';
 import { queries } from '@/apis/queries';
 import Badge from '@/components/Badge/Badge';
 import { useIntersectionTrigger } from '@/hooks/useIntersectionTrigger';
-import {
-  INQUIRY_ROOM_STATUS_BADGE_VARIANTS,
-  INQUIRY_ROOM_STATUS_LABELS,
-} from '@/types/inquiry';
-import { compareDates, formatDateToKorean } from '@/utils/date';
+import { useLocale } from '@/libs/i18n/useLocale';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useLoadMoreTracking } from '@/libs/posthog/useLoadMoreTracking';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
+import { INQUIRY_ROOM_STATUS_BADGE_VARIANTS } from '@/types/inquiry';
+import { compareDates, formatLongDate } from '@/utils/date';
 import type { InquiryChatFrame } from '../types/inquiryChat';
 import type { SendInquiryMessageBody } from '@/apis/inquiry/inquiry.api';
 
@@ -36,6 +37,8 @@ interface InquiryChatRoomProps {
  * 문의 화면과 PC 플로팅 패널이 함께 쓰며, 바깥 틀은 layout으로 받는다.
  */
 const InquiryChatRoom = ({ roomId, layout: Layout }: InquiryChatRoomProps) => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const isValidRoomId = !Number.isNaN(roomId);
   const device = useDevice();
   const isMobile = device !== 'pc';
@@ -192,7 +195,14 @@ const InquiryChatRoom = ({ roomId, layout: Layout }: InquiryChatRoomProps) => {
     scrollToBottom,
   ]);
 
+  useTrackedView('inquiry_room_viewed', {}, !!room && !!messagePages);
+  useLoadMoreTracking({
+    listKey: String(roomId),
+    pageCount: messagePages?.pages.length ?? 0,
+    properties: {},
+  });
   const handleScrollToBottom = () => {
+    trackPostHogEvent('inquiry_latest_clicked', {});
     scrollToBottom();
     setHasNewMessageArrived(false);
   };
@@ -255,16 +265,19 @@ const InquiryChatRoom = ({ roomId, layout: Layout }: InquiryChatRoomProps) => {
           {room && (
             <HeaderTitleGroup>
               <CreatedAtText>
-                {formatDateToKorean(new Date(room.createdAt ?? ''))}
+                {formatLongDate(new Date(room.createdAt ?? ''), locale)}
               </CreatedAtText>
               <AssigneeText>
-                {formatAssigneeLabel(room.assigneeNickname)}
+                {t('support.inquiry.assignee', {
+                  name:
+                    room.assigneeNickname ?? t('support.inquiry.unassigned'),
+                })}
               </AssigneeText>
             </HeaderTitleGroup>
           )}
           {room?.status && (
             <Badge
-              text={INQUIRY_ROOM_STATUS_LABELS[room.status]}
+              text={t(`support.inquiry.status.${room.status}`)}
               variant={INQUIRY_ROOM_STATUS_BADGE_VARIANTS[room.status]}
             />
           )}
@@ -272,13 +285,11 @@ const InquiryChatRoom = ({ roomId, layout: Layout }: InquiryChatRoomProps) => {
       }
       footer={
         isRoomNotFound ? (
-          <ClosedNotice>문의를 찾을 수 없습니다.</ClosedNotice>
+          <ClosedNotice>{t('support.inquiry.notFound')}</ClosedNotice>
         ) : isRoomFetchError ? (
-          <ClosedNotice>
-            문의를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
-          </ClosedNotice>
+          <ClosedNotice>{t('support.inquiry.loadFailed')}</ClosedNotice>
         ) : isRoomLoaded && !canSendMessage ? (
-          <ClosedNotice>문의가 종료되었습니다.</ClosedNotice>
+          <ClosedNotice>{t('support.inquiry.closed')}</ClosedNotice>
         ) : (
           <InquiryMessageInput
             disabled={!isRoomLoaded}
@@ -321,7 +332,7 @@ const InquiryChatRoom = ({ roomId, layout: Layout }: InquiryChatRoomProps) => {
           isMobile={isMobile}
           onClick={handleScrollToBottom}
         >
-          새 메시지가 도착했어요
+          {t('support.inquiry.newMessage')}
         </NewMessageButton>
       )}
     </Layout>

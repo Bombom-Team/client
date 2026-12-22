@@ -1,5 +1,6 @@
 import { useScrollVisible, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import type { AlignType } from '../types/position';
 import type { Device } from '@bombom/shared/ui-web';
@@ -8,29 +9,31 @@ import mails from '#/assets/avif/mails.avif';
 
 const PAIN_POINTS = [
   {
-    text: '메일함에 섞여있어서 찾기가 불편해요',
+    key: 'hardToFind' as const,
     align: 'left' as const,
   },
   {
-    text: '뉴스레터를 구독해놔도 자꾸 안 읽게 돼요',
+    key: 'notReading' as const,
     align: 'right' as const,
   },
   {
-    text: '읽고는 싶은데 한번 쌓이니까 계속 쌓아두게 돼요',
+    key: 'pilingUp' as const,
     align: 'left' as const,
   },
 ];
 
 const PainPoint = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const { visibleRef, isVisible } = useScrollVisible(0.4);
 
   return (
     <Container ref={visibleRef} device={device}>
-      <Title device={device}>왜 봄봄일까요?</Title>
+      <Title device={device}>{t('landing.painPoint.title')}</Title>
       <Subtitle device={device}>
-        복잡한 메일함 속에서 놓쳐버리는 가치 있는 글들
-        <br />꼭 읽고 싶은 뉴스레터조차 흘려보내는 우리의 바쁜 일상
+        {t('landing.painPoint.subtitleLine1')}
+        <br />
+        {t('landing.painPoint.subtitleLine2')}
       </Subtitle>
       <Ellipsis device={device}>...</Ellipsis>
       <PainPointWrapper device={device}>
@@ -42,15 +45,15 @@ const PainPoint = () => {
             device={device}
             index={index}
           >
-            {point.text}
+            {t(`landing.painPoint.points.${point.key}`)}
           </SpeechBubble>
         ))}
       </PainPointWrapper>
       <PromoteWrapper device={device}>
         <MailsImage src={mails} alt="mails" device={device} />
         <PromoteTextBox device={device}>
-          <Lead>메일함에 이렇게 뉴스레터가 쌓여만 있지는 않으신가요?</Lead>
-          <Support>이제는 봄봄에서 한 번에 관리해요</Support>
+          <Lead>{t('landing.painPoint.lead')}</Lead>
+          <Support>{t('landing.painPoint.support')}</Support>
         </PromoteTextBox>
       </PromoteWrapper>
     </Container>

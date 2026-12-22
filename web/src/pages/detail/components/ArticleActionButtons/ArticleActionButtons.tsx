@@ -1,7 +1,9 @@
 import { theme } from '@bombom/shared/theme';
 import { ChevronIcon } from '@bombom/shared/ui-web';
-import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+import { useTranslation } from 'react-i18next';
+import ReadCompleteCheck from '../ReadCompleteCheck/ReadCompleteCheck';
 import FloatingActionPanel from '@/components/FloatingActionPanel/FloatingActionPanel';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import ArticleFontSizeControl from '@/pages/detail/components/ArticleFontSizeControl/ArticleFontSizeControl';
 import type { ArticleFontSizePercentage } from '../../constants/articleFontSize';
 import BookmarkActiveIcon from '#/assets/svg/bookmark-active.svg';
@@ -24,6 +26,7 @@ const ArticleActionButtons = ({
   onBookmarkClick,
   onFontSizeSelect,
 }: ArticleActionButtonsProps) => {
+  const { t } = useTranslation();
   return (
     <FloatingActionPanel
       top="80vh"
@@ -32,15 +35,8 @@ const ArticleActionButtons = ({
         ...(isRead
           ? [
               {
-                icon: (
-                  <DotLottieReact
-                    src="/assets/lottie/success-check.lottie"
-                    style={{ width: '32px', height: '32px' }}
-                    loop={false}
-                    autoplay
-                  />
-                ),
-                ariaLabel: '아티클 읽기 완료',
+                icon: <ReadCompleteCheck size={32} />,
+                ariaLabel: t('detail.actions.readComplete'),
               },
             ]
           : []),
@@ -52,7 +48,7 @@ const ArticleActionButtons = ({
               onSelect={onFontSizeSelect}
             />
           ),
-          ariaLabel: '글자 크기 조절',
+          ariaLabel: t('detail.actions.fontSize'),
         },
         {
           icon: bookmarked ? (
@@ -65,7 +61,7 @@ const ArticleActionButtons = ({
             />
           ),
           onClick: onBookmarkClick,
-          ariaLabel: '북마크',
+          ariaLabel: t('detail.actions.bookmark'),
         },
         {
           icon: (
@@ -76,8 +72,11 @@ const ArticleActionButtons = ({
               color={theme.colors.icons}
             />
           ),
-          onClick: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
-          ariaLabel: '맨 위로',
+          onClick: () => {
+            trackPostHogEvent('article_scroll_to_top', {});
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          },
+          ariaLabel: t('detail.actions.scrollTop'),
         },
       ]}
     />

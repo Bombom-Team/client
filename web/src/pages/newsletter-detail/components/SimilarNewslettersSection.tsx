@@ -1,8 +1,10 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import SimilarNewsletterCard from './SimilarNewsletterCard';
 import { queries } from '@/apis/queries';
+import { useLocale } from '@/libs/i18n/useLocale';
 
 interface SimilarNewslettersSectionProps {
   currentNewsletterId: number;
@@ -13,7 +15,9 @@ const SimilarNewslettersSection = ({
   currentNewsletterId,
   currentCategory,
 }: SimilarNewslettersSectionProps) => {
-  const { data } = useQuery(queries.newsletters());
+  const { t } = useTranslation();
+  const language = useLocale();
+  const { data } = useQuery(queries.newsletters({ language }));
 
   const similarNewsletters = useMemo(() => {
     if (!data?.newsletters) return [];
@@ -28,7 +32,7 @@ const SimilarNewslettersSection = ({
 
   return (
     <Container>
-      <Header>비슷한 뉴스레터</Header>
+      <Header>{t('newsletterDetail.similarNewsletters')}</Header>
       <List>
         {similarNewsletters.map((newsletter, index) => (
           <ListItem key={newsletter.newsletterId} isFirst={index === 0}>

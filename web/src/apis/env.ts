@@ -9,6 +9,7 @@ export const ENV = {
   sentryRelease: `${process.env.SENTRY_RELEASE}`,
   nodeEnv: `${process.env.NODE_ENV}`,
   clarityProjectId: `${process.env.CLARITY_PROJECT_ID}`,
+  posthogProjectToken: process.env.POSTHOG_PROJECT_TOKEN,
   monitoringStatusUrl: `${process.env.MONITORING_STATUS_URL}`,
   captchaSiteKey: `${process.env.CAPTCHA_SITE_KEY}`,
 } as const;

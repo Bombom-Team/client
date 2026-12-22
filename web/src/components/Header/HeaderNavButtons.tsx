@@ -1,21 +1,19 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+import { trackRankingMenuClick } from '@/libs/googleAnalytics/rankingAnalytics';
 import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
 import type { Nav } from '@/types/nav';
 import type { Device } from '@bombom/shared/ui-web';
 import CompassIcon from '#/assets/svg/compass.svg';
+import RankingIcon from '#/assets/svg/leaderboard.svg';
 import MailIcon from '#/assets/svg/mail.svg';
 import PenIcon from '#/assets/svg/pen.svg';
 import StorageIcon from '#/assets/svg/storage.svg';
 import ChallengeIcon from '#/assets/svg/trophy.svg';
 
-const NAV_LABEL = {
-  today: '투데이',
-  storage: '보관함',
-  challenge: '챌린지',
-  blog: '블로그',
-  recommend: '둘러보기',
-} as const;
+// 랭킹이 열리기 전까지 메뉴에 붙이는 예고 표시. 두 언어에서 같은 글자를 쓴다.
+const SOON_LABEL = 'SOON';
 
 interface HeaderNavButtonsProps {
   activeNav: Nav;
@@ -23,7 +21,10 @@ interface HeaderNavButtonsProps {
 }
 
 const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
+  const { t } = useTranslation();
   const isPC = device === 'pc';
+
+  const handleRankingClick = () => trackRankingMenuClick(device);
 
   return (
     <>
@@ -38,7 +39,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'today' ? 'white' : 'black'}
         />
-        <NavLabel isPC={isPC}>{NAV_LABEL.today}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.today')}</NavLabel>
       </NavButton>
       <NavButton
         active={activeNav === 'storage'}
@@ -51,7 +52,33 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'storage' ? 'white' : 'black'}
         />
-        <NavLabel isPC={isPC}>{NAV_LABEL.storage}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.storage')}</NavLabel>
+      </NavButton>
+      <NavButton
+        active={activeNav === 'ranking'}
+        isPC={isPC}
+        to="/ranking"
+        className="nav-link"
+        onClick={handleRankingClick}
+      >
+        <IconWrapper>
+          <RankingIcon
+            width={24}
+            height={24}
+            color={activeNav === 'ranking' ? 'white' : 'black'}
+          />
+          {!isPC && (
+            <SoonBadge active={activeNav === 'ranking'} isPC={isPC}>
+              {SOON_LABEL}
+            </SoonBadge>
+          )}
+        </IconWrapper>
+        <NavLabel isPC={isPC}>{t('header.nav.ranking')}</NavLabel>
+        {isPC && (
+          <SoonBadge active={activeNav === 'ranking'} isPC={isPC}>
+            {SOON_LABEL}
+          </SoonBadge>
+        )}
       </NavButton>
       <NavButton
         active={activeNav === 'challenge'}
@@ -64,7 +91,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'challenge' ? 'white' : 'black'}
         />
-        <NavLabel isPC={isPC}>{NAV_LABEL.challenge}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.challenge')}</NavLabel>
       </NavButton>
       {isPC && (
         <NavButton
@@ -78,7 +105,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
             height={20}
             color={activeNav === 'blog' ? 'white' : 'black'}
           />
-          <NavLabel isPC={isPC}>{NAV_LABEL.blog}</NavLabel>
+          <NavLabel isPC={isPC}>{t('header.nav.blog')}</NavLabel>
         </NavButton>
       )}
       <NavButton
@@ -92,7 +119,7 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           height={24}
           color={activeNav === 'recommend' ? 'white' : 'black'}
         />
-        <NavLabel isPC={isPC}>{NAV_LABEL.recommend}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.recommend')}</NavLabel>
       </NavButton>
     </>
   );
@@ -148,4 +175,33 @@ const NavLabel = styled.p<{ isPC: boolean }>`
   line-height: ${({ isPC }) =>
     isPC ? 'inherit' : scaleByReducedFontScale('0.875rem')};
   white-space: nowrap;
+`;
+
+const IconWrapper = styled.span`
+  position: relative;
+
+  display: inline-flex;
+
+  line-height: 0;
+`;
+
+const SoonBadge = styled.span<{ active: boolean; isPC: boolean }>`
+  position: ${({ isPC }) => (isPC ? 'static' : 'absolute')};
+  top: -8px;
+  left: 16px;
+  margin-left: ${({ isPC }) => (isPC ? '4px' : '0')};
+  padding: 0 4px;
+  border: 2px solid
+    ${({ active, theme }) =>
+      active ? theme.colors.primaryBomBom : theme.colors.white};
+  border-radius: 8px;
+
+  background: ${({ active, theme }) =>
+    active ? theme.colors.white : theme.colors.primaryBomBom};
+  color: ${({ active, theme }) =>
+    active ? theme.colors.primaryDark : theme.colors.white};
+  font: ${({ theme }) => theme.fonts.t1Bold};
+  white-space: nowrap;
+
+  text-shadow: none;
 `;

@@ -1,10 +1,12 @@
 import { Flex, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import MailIcon from '#/assets/svg/mail.svg';
 import PlusIcon from '#/assets/svg/plus.svg';
 
 const RequestNewsletterCard = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const navigate = useNavigate();
 
@@ -16,7 +18,7 @@ const RequestNewsletterCard = () => {
     <Container
       type="button"
       onClick={requestAddNewsletter}
-      aria-label="찾는 뉴스레터가 없다면 등록 요청하기"
+      aria-label={t('recommend.trendy.requestLabel')}
     >
       <IconSlot align="center" justify="center">
         <PlusIcon
@@ -29,11 +31,9 @@ const RequestNewsletterCard = () => {
         />
       </IconSlot>
       <InfoBox>
-        <Title>뉴스레터 등록 요청</Title>
+        <Title>{t('recommend.trendy.requestTitle')}</Title>
         {device !== 'tablet' && (
-          <Description>
-            찾는 뉴스레터가 없다면 등록을 요청할 수 있어요.
-          </Description>
+          <Description>{t('recommend.trendy.requestDescription')}</Description>
         )}
       </InfoBox>
     </Container>

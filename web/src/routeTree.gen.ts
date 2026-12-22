@@ -27,11 +27,13 @@ import { Route as BombomMainIndexRouteImport } from './routes/_bombom/_main/inde
 import { Route as NewslettersNewsletterIdNameRouteImport } from './routes/newsletters.$newsletterId.$name';
 import { Route as LiteracyCAttemptCodeRouteImport } from './routes/literacy/c.$attemptCode';
 import { Route as ChallengeChallengeIdLandingRouteImport } from './routes/challenge/$challengeId/landing';
+import { Route as BombomNoticeNoticeIdRouteImport } from './routes/_bombom/notice.$noticeId';
 import { Route as BombomNewsletterRequestsNewRouteImport } from './routes/_bombom/newsletter-requests_.new';
 import { Route as BombomArticlesArticleIdRouteImport } from './routes/_bombom/articles.$articleId';
 import { Route as BombomMainTodayRouteImport } from './routes/_bombom/_main/today';
 import { Route as BombomMainSupportRouteImport } from './routes/_bombom/_main/support';
 import { Route as BombomMainStorageRouteImport } from './routes/_bombom/_main/storage';
+import { Route as BombomMainRankingRouteImport } from './routes/_bombom/_main/ranking';
 import { Route as BombomMainNoticeRouteImport } from './routes/_bombom/_main/notice';
 import { Route as BombomMainNewsletterRequestsRouteImport } from './routes/_bombom/_main/newsletter-requests';
 import { Route as BombomMainMyRouteImport } from './routes/_bombom/_main/my';
@@ -154,6 +156,11 @@ const ChallengeChallengeIdLandingRoute =
     path: '/challenge/$challengeId/landing',
     getParentRoute: () => rootRouteImport,
   } as any);
+const BombomNoticeNoticeIdRoute = BombomNoticeNoticeIdRouteImport.update({
+  id: '/notice/$noticeId',
+  path: '/notice/$noticeId',
+  getParentRoute: () => BombomRoute,
+} as any);
 const BombomNewsletterRequestsNewRoute =
   BombomNewsletterRequestsNewRouteImport.update({
     id: '/newsletter-requests_/new',
@@ -178,6 +185,11 @@ const BombomMainSupportRoute = BombomMainSupportRouteImport.update({
 const BombomMainStorageRoute = BombomMainStorageRouteImport.update({
   id: '/storage',
   path: '/storage',
+  getParentRoute: () => BombomMainRoute,
+} as any);
+const BombomMainRankingRoute = BombomMainRankingRouteImport.update({
+  id: '/ranking',
+  path: '/ranking',
   getParentRoute: () => BombomMainRoute,
 } as any);
 const BombomMainNoticeRoute = BombomMainNoticeRouteImport.update({
@@ -367,11 +379,13 @@ export interface FileRoutesByFullPath {
   '/my': typeof BombomMainMyRouteWithChildren;
   '/newsletter-requests': typeof BombomMainNewsletterRequestsRoute;
   '/notice': typeof BombomMainNoticeRoute;
+  '/ranking': typeof BombomMainRankingRoute;
   '/storage': typeof BombomMainStorageRoute;
   '/support': typeof BombomMainSupportRouteWithChildren;
   '/today': typeof BombomMainTodayRoute;
   '/articles/$articleId': typeof BombomArticlesArticleIdRoute;
   '/newsletter-requests/new': typeof BombomNewsletterRequestsNewRoute;
+  '/notice/$noticeId': typeof BombomNoticeNoticeIdRoute;
   '/challenge/$challengeId/landing': typeof ChallengeChallengeIdLandingRoute;
   '/literacy/c/$attemptCode': typeof LiteracyCAttemptCodeRoute;
   '/newsletters/$newsletterId/$name': typeof NewslettersNewsletterIdNameRoute;
@@ -417,10 +431,12 @@ export interface FileRoutesByTo {
   '/memo': typeof BombomMainMemoRoute;
   '/newsletter-requests': typeof BombomMainNewsletterRequestsRoute;
   '/notice': typeof BombomMainNoticeRoute;
+  '/ranking': typeof BombomMainRankingRoute;
   '/storage': typeof BombomMainStorageRoute;
   '/today': typeof BombomMainTodayRoute;
   '/articles/$articleId': typeof BombomArticlesArticleIdRoute;
   '/newsletter-requests/new': typeof BombomNewsletterRequestsNewRoute;
+  '/notice/$noticeId': typeof BombomNoticeNoticeIdRoute;
   '/challenge/$challengeId/landing': typeof ChallengeChallengeIdLandingRoute;
   '/literacy/c/$attemptCode': typeof LiteracyCAttemptCodeRoute;
   '/newsletters/$newsletterId/$name': typeof NewslettersNewsletterIdNameRoute;
@@ -470,11 +486,13 @@ export interface FileRoutesById {
   '/_bombom/_main/my': typeof BombomMainMyRouteWithChildren;
   '/_bombom/_main/newsletter-requests': typeof BombomMainNewsletterRequestsRoute;
   '/_bombom/_main/notice': typeof BombomMainNoticeRoute;
+  '/_bombom/_main/ranking': typeof BombomMainRankingRoute;
   '/_bombom/_main/storage': typeof BombomMainStorageRoute;
   '/_bombom/_main/support': typeof BombomMainSupportRouteWithChildren;
   '/_bombom/_main/today': typeof BombomMainTodayRoute;
   '/_bombom/articles/$articleId': typeof BombomArticlesArticleIdRoute;
   '/_bombom/newsletter-requests_/new': typeof BombomNewsletterRequestsNewRoute;
+  '/_bombom/notice/$noticeId': typeof BombomNoticeNoticeIdRoute;
   '/challenge/$challengeId/landing': typeof ChallengeChallengeIdLandingRoute;
   '/literacy/c/$attemptCode': typeof LiteracyCAttemptCodeRoute;
   '/newsletters/$newsletterId/$name': typeof NewslettersNewsletterIdNameRoute;
@@ -525,11 +543,13 @@ export interface FileRouteTypes {
     | '/my'
     | '/newsletter-requests'
     | '/notice'
+    | '/ranking'
     | '/storage'
     | '/support'
     | '/today'
     | '/articles/$articleId'
     | '/newsletter-requests/new'
+    | '/notice/$noticeId'
     | '/challenge/$challengeId/landing'
     | '/literacy/c/$attemptCode'
     | '/newsletters/$newsletterId/$name'
@@ -575,10 +595,12 @@ export interface FileRouteTypes {
     | '/memo'
     | '/newsletter-requests'
     | '/notice'
+    | '/ranking'
     | '/storage'
     | '/today'
     | '/articles/$articleId'
     | '/newsletter-requests/new'
+    | '/notice/$noticeId'
     | '/challenge/$challengeId/landing'
     | '/literacy/c/$attemptCode'
     | '/newsletters/$newsletterId/$name'
@@ -627,11 +649,13 @@ export interface FileRouteTypes {
     | '/_bombom/_main/my'
     | '/_bombom/_main/newsletter-requests'
     | '/_bombom/_main/notice'
+    | '/_bombom/_main/ranking'
     | '/_bombom/_main/storage'
     | '/_bombom/_main/support'
     | '/_bombom/_main/today'
     | '/_bombom/articles/$articleId'
     | '/_bombom/newsletter-requests_/new'
+    | '/_bombom/notice/$noticeId'
     | '/challenge/$challengeId/landing'
     | '/literacy/c/$attemptCode'
     | '/newsletters/$newsletterId/$name'
@@ -808,6 +832,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChallengeChallengeIdLandingRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/_bombom/notice/$noticeId': {
+      id: '/_bombom/notice/$noticeId';
+      path: '/notice/$noticeId';
+      fullPath: '/notice/$noticeId';
+      preLoaderRoute: typeof BombomNoticeNoticeIdRouteImport;
+      parentRoute: typeof BombomRoute;
+    };
     '/_bombom/newsletter-requests_/new': {
       id: '/_bombom/newsletter-requests_/new';
       path: '/newsletter-requests/new';
@@ -841,6 +872,13 @@ declare module '@tanstack/react-router' {
       path: '/storage';
       fullPath: '/storage';
       preLoaderRoute: typeof BombomMainStorageRouteImport;
+      parentRoute: typeof BombomMainRoute;
+    };
+    '/_bombom/_main/ranking': {
+      id: '/_bombom/_main/ranking';
+      path: '/ranking';
+      fullPath: '/ranking';
+      preLoaderRoute: typeof BombomMainRankingRouteImport;
       parentRoute: typeof BombomMainRoute;
     };
     '/_bombom/_main/notice': {
@@ -1163,6 +1201,7 @@ interface BombomMainRouteChildren {
   BombomMainMyRoute: typeof BombomMainMyRouteWithChildren;
   BombomMainNewsletterRequestsRoute: typeof BombomMainNewsletterRequestsRoute;
   BombomMainNoticeRoute: typeof BombomMainNoticeRoute;
+  BombomMainRankingRoute: typeof BombomMainRankingRoute;
   BombomMainStorageRoute: typeof BombomMainStorageRoute;
   BombomMainSupportRoute: typeof BombomMainSupportRouteWithChildren;
   BombomMainTodayRoute: typeof BombomMainTodayRoute;
@@ -1177,6 +1216,7 @@ const BombomMainRouteChildren: BombomMainRouteChildren = {
   BombomMainMyRoute: BombomMainMyRouteWithChildren,
   BombomMainNewsletterRequestsRoute: BombomMainNewsletterRequestsRoute,
   BombomMainNoticeRoute: BombomMainNoticeRoute,
+  BombomMainRankingRoute: BombomMainRankingRoute,
   BombomMainStorageRoute: BombomMainStorageRoute,
   BombomMainSupportRoute: BombomMainSupportRouteWithChildren,
   BombomMainTodayRoute: BombomMainTodayRoute,
@@ -1191,6 +1231,7 @@ interface BombomRouteChildren {
   BombomMainRoute: typeof BombomMainRouteWithChildren;
   BombomArticlesArticleIdRoute: typeof BombomArticlesArticleIdRoute;
   BombomNewsletterRequestsNewRoute: typeof BombomNewsletterRequestsNewRoute;
+  BombomNoticeNoticeIdRoute: typeof BombomNoticeNoticeIdRoute;
   BombomArticlesGuideGuideIdRoute: typeof BombomArticlesGuideGuideIdRoute;
   BombomArticlesPreviousArticleIdRoute: typeof BombomArticlesPreviousArticleIdRoute;
 }
@@ -1199,6 +1240,7 @@ const BombomRouteChildren: BombomRouteChildren = {
   BombomMainRoute: BombomMainRouteWithChildren,
   BombomArticlesArticleIdRoute: BombomArticlesArticleIdRoute,
   BombomNewsletterRequestsNewRoute: BombomNewsletterRequestsNewRoute,
+  BombomNoticeNoticeIdRoute: BombomNoticeNoticeIdRoute,
   BombomArticlesGuideGuideIdRoute: BombomArticlesGuideGuideIdRoute,
   BombomArticlesPreviousArticleIdRoute: BombomArticlesPreviousArticleIdRoute,
 };

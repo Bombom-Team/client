@@ -8,7 +8,16 @@ import ErrorModal from './modals/ErrorModal';
 import LoginRequiredModal from './modals/LoginRequiredModal';
 import SubscribeRequiredModal from './modals/SubscribeRequiredModal';
 import { challengeQueries } from '@/apis/challenge/challenge.query';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import type { Challenge } from '@/apis/challenge/challenge.api';
+
+const BLOCKED_STEPS = {
+  NOT_LOGGED_IN: 'login',
+  NOT_SUBSCRIBED: 'subscription',
+  ALREADY_STARTED: 'start',
+  ALREADY_APPLIED: 'apply',
+  ELIGIBLE: undefined,
+} as const;
 
 interface ChallengeApplyModalProps {
   challengeId: number;
@@ -25,6 +34,16 @@ const ChallengeApplyModal = ({
 }: ChallengeApplyModalProps) => {
   const { data: eligibility } = useSuspenseQuery(
     challengeQueries.eligibility(challengeId),
+  );
+
+  const blockedStep = eligibility.canApply
+    ? undefined
+    : BLOCKED_STEPS[eligibility.reason];
+
+  useTrackedView(
+    'screen_state_viewed',
+    { challenge_id: challengeId, state: 'blocked', step: blockedStep },
+    !!blockedStep,
   );
 
   if (eligibility.canApply) {

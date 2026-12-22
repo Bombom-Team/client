@@ -2,10 +2,12 @@ import { theme } from '@bombom/shared';
 import { Modal, useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import InquiryMessageDeleteModal from './InquiryMessageDeleteModal';
-import { ADMIN_FALLBACK_NAME } from '../constants/inquiry';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
-import { formatTimeToKorean } from '@/utils/date';
+import { useLocale } from '@/libs/i18n/useLocale';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { formatTime } from '@/utils/date';
 import type { InquiryMessage } from '@/types/inquiry';
 import CloseIcon from '#/assets/svg/close.svg';
 import DeleteIcon from '#/assets/svg/delete.svg';
@@ -26,6 +28,8 @@ const InquiryMessageBubble = ({
   isDeletePending,
   onDelete,
 }: InquiryMessageBubbleProps) => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const { modalRef, isOpen, openModal, closeModal } = useModal();
   const {
@@ -39,7 +43,8 @@ const InquiryMessageBubble = ({
   });
 
   const imageUrls = message.imageUrls ?? [];
-  const senderName = message.adminNickname ?? ADMIN_FALLBACK_NAME;
+  const senderName =
+    message.adminNickname ?? t('support.inquiry.adminFallbackName');
 
   const handleDeleteClick = () => {
     openModal();
@@ -52,6 +57,7 @@ const InquiryMessageBubble = ({
   };
 
   const handleImageClick = (url: string) => {
+    trackPostHogEvent('inquiry_image_previewed', {});
     setPreviewUrl(url);
     openPreviewModal();
   };
@@ -65,10 +71,10 @@ const InquiryMessageBubble = ({
             width={16}
             height={16}
             color={theme.colors.primaryBomBom}
-            aria-label="봄봄 운영팀"
+            aria-label={t('support.inquiry.adminLabel')}
           />
           <SentTime>
-            {formatTimeToKorean(new Date(message.createdAt ?? ''))}
+            {formatTime(new Date(message.createdAt ?? ''), locale)}
           </SentTime>
         </SenderRow>
       )}
@@ -78,7 +84,7 @@ const InquiryMessageBubble = ({
           <ActionMenu>
             <ActionButton
               type="button"
-              aria-label="메시지 삭제"
+              aria-label={t('support.inquiry.message.delete')}
               disabled={isDeletePending}
               aria-busy={isDeletePending}
               onClick={handleDeleteClick}
@@ -104,12 +110,12 @@ const InquiryMessageBubble = ({
                 <ImageThumbnailButton
                   key={url}
                   type="button"
-                  aria-label="첨부 이미지 크게 보기"
+                  aria-label={t('support.inquiry.message.viewImage')}
                   onClick={() => handleImageClick(url)}
                 >
                   <ImageWithFallback
                     src={url}
-                    alt="첨부 이미지"
+                    alt={t('support.inquiry.message.image')}
                     width={240}
                     height={240}
                   />
@@ -122,11 +128,12 @@ const InquiryMessageBubble = ({
 
       {isOwnMessage && (
         <DateText>
-          {formatTimeToKorean(new Date(message.createdAt ?? ''))}
+          {formatTime(new Date(message.createdAt ?? ''), locale)}
         </DateText>
       )}
 
       <Modal
+        trackingName="inquiry_image"
         isOpen={isPreviewOpen}
         modalRef={previewModalRef}
         closeModal={closePreviewModal}
@@ -138,12 +145,15 @@ const InquiryMessageBubble = ({
           <PreviewBackdrop>
             <PreviewCloseButton
               type="button"
-              aria-label="이미지 미리보기 닫기"
+              aria-label={t('support.inquiry.message.closePreview')}
               onClick={closePreviewModal}
             >
               <CloseIcon fill={theme.colors.white} width={24} height={24} />
             </PreviewCloseButton>
-            <PreviewImage src={previewUrl} alt="첨부 이미지 크게 보기" />
+            <PreviewImage
+              src={previewUrl}
+              alt={t('support.inquiry.message.viewImage')}
+            />
           </PreviewBackdrop>
         )}
       </Modal>

@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useParams } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { queries } from '@/apis/queries';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import AddCommentModalContent from '@/pages/challenge/comments/components/AddCommentModal/AddCommentModalContent';
 import CommentTimeline from '@/pages/challenge/comments/components/CommentTimeline';
 import MobileDateFilter from '@/pages/challenge/comments/components/DateFilter/MobileDateFilter';
@@ -83,6 +85,11 @@ function ChallengeComments() {
     setSelectedDate(date);
   };
 
+  useTrackedView(
+    'challenge_comments_viewed',
+    { challenge_id: Number(challengeId) },
+    !!challengeInfo,
+  );
   return (
     <Container>
       <StickyHeader isMobile={isMobile}>
@@ -92,14 +99,26 @@ function ChallengeComments() {
               today={today}
               dates={challengeDates}
               selectedDate={activeDate}
-              onDateSelect={selectDate}
+              onDateSelect={(date) => {
+                trackPostHogEvent('comment_date_selected', {
+                  challenge_id: Number(challengeId),
+                  day: Number(date.slice(-2)),
+                });
+                selectDate(date);
+              }}
             />
           ) : (
             <PCDateFilter
               today={today}
               dates={challengeDates}
               selectedDate={activeDate}
-              onDateSelect={selectDate}
+              onDateSelect={(date) => {
+                trackPostHogEvent('comment_date_selected', {
+                  challenge_id: Number(challengeId),
+                  day: Number(date.slice(-2)),
+                });
+                selectDate(date);
+              }}
             />
           )}
         </FilterWrapper>
@@ -110,7 +129,13 @@ function ChallengeComments() {
               오늘 읽은 뉴스레터, 한 줄만 남겨요.
             </AddCommentTitle>
             <AddCommentButton
-              onClick={openModal}
+              onClick={() => {
+                trackPostHogEvent('comment_editor_opened', {
+                  challenge_id: Number(challengeId),
+                  is_edit: false,
+                });
+                openModal();
+              }}
               disabled={isFirstDay(today) || candidateArticles.length === 0}
             >
               {isFirstDay(today)
@@ -145,6 +170,7 @@ function ChallengeComments() {
 
       {candidateArticles.length > 0 && (
         <Modal
+          trackingName="comment_write"
           modalRef={modalRef}
           isOpen={isOpen}
           closeModal={closeModal}
@@ -161,6 +187,7 @@ function ChallengeComments() {
       )}
 
       <Modal
+        trackingName="challenge_attendance"
         modalRef={firstCompletionModalRef}
         isOpen={isFirstCompletionModalOpen}
         closeModal={closeFirstCompletionModal}

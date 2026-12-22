@@ -1,11 +1,13 @@
 import { useModal, Select, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import SelectionControl from './SelectionControl';
 import ArticleDeleteModal from '../ArticleDeleteModal/ArticleDeleteModal';
 import SearchInput from '@/components/SearchInput/SearchInput';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import StorageUsageBar from '@/pages/storage/components/StorageUsageBar/StorageUsageBar';
 import type { Sort } from './ArticleListControls.types';
 import CancelIcon from '#/assets/svg/close.svg';
@@ -34,6 +36,7 @@ const ArticleListControls = ({
   hasBookmarkedArticles = false,
   totalStorageCount,
 }: ArticleListControlsProps) => {
+  const { t } = useTranslation();
   const [searchParam, setSearchParam] = useSearchParamState('search');
   const [search, setSearch] = useState(searchParam ?? '');
   const [isSearchExpanded, setIsSearchExpanded] = useState(
@@ -58,16 +61,25 @@ const ArticleListControls = ({
   };
 
   const handleSortChange = (value: 'DESC' | 'ASC') => {
+    if (sort !== value)
+      trackPostHogEvent('storage_sort_changed', {
+        direction: value === 'DESC' ? 'newest' : 'oldest',
+      });
     setSort(value);
   };
 
   const handleSearchClose = () => {
+    trackPostHogEvent('storage_search_closed', {});
     setSearch('');
     setSearchParam(null);
     setIsSearchExpanded(false);
   };
 
   const handleUnreadOnlyToggle = () => {
+    trackPostHogEvent('storage_filter_changed', {
+      step: 'unread',
+      enabled: !showUnreadOnly,
+    });
     setUnreadOnlyParam((prev) => (prev ? null : true));
     if (!showUnreadOnly) setIsSearchExpanded(false);
   };
@@ -89,7 +101,10 @@ const ArticleListControls = ({
     <Container>
       {!isMobile && (
         <StorageSearchInput
-          placeholder="뉴스레터 제목으로 검색하세요..."
+          onFocus={() => {
+            trackPostHogEvent('storage_search_opened', {});
+          }}
+          placeholder={t('storage.search.placeholder')}
           value={search}
           onChange={handleSearchChange}
           disabled={showUnreadOnly}
@@ -105,7 +120,13 @@ const ArticleListControls = ({
               onEnterEditMode={onEnterEditMode}
               onExitEditMode={onExitEditMode}
               onToggleSelectAll={onToggleSelectAll}
-              onDeleteClick={openModal}
+              onDeleteClick={() => {
+                trackPostHogEvent('article_delete_started', {
+                  count: checkedCount,
+                  is_all: isAllSelected,
+                });
+                openModal();
+              }}
             />
           )}
           <StorageUsageBarWrapper>
@@ -114,9 +135,12 @@ const ArticleListControls = ({
           {isMobile && !isSearchExpanded && (
             <SearchIconButton
               type="button"
-              aria-label="검색 열기"
+              aria-label={t('storage.search.open')}
               disabled={showUnreadOnly}
-              onClick={() => setIsSearchExpanded(true)}
+              onClick={() => {
+                trackPostHogEvent('storage_search_opened', {});
+                setIsSearchExpanded(true);
+              }}
             >
               <ReadingGlassesIcon width={20} height={20} />
             </SearchIconButton>
@@ -125,7 +149,7 @@ const ArticleListControls = ({
             <ExpandableSearchWrapper isExpanded={isSearchExpanded}>
               <StorageSearchInput
                 ref={searchInputRef}
-                placeholder="뉴스레터 제목으로 검색하세요..."
+                placeholder={t('storage.search.placeholder')}
                 value={search}
                 onChange={handleSearchChange}
                 disabled={showUnreadOnly}
@@ -135,7 +159,7 @@ const ArticleListControls = ({
               />
               <CloseSearchButton
                 type="button"
-                aria-label="검색 닫기"
+                aria-label={t('storage.search.close')}
                 onClick={handleSearchClose}
               >
                 <CancelIcon width={20} height={20} />
@@ -153,7 +177,13 @@ const ArticleListControls = ({
               onEnterEditMode={onEnterEditMode}
               onExitEditMode={onExitEditMode}
               onToggleSelectAll={onToggleSelectAll}
-              onDeleteClick={openModal}
+              onDeleteClick={() => {
+                trackPostHogEvent('article_delete_started', {
+                  count: checkedCount,
+                  is_all: isAllSelected,
+                });
+                openModal();
+              }}
             />
           )}
           <FilterControls>
@@ -164,12 +194,12 @@ const ArticleListControls = ({
               disabled={hasSearch}
               onClick={handleUnreadOnlyToggle}
             >
-              안 읽은 뉴스레터만
+              {t('storage.controls.unreadOnly')}
             </UnreadFilterButton>
             <Select
               options={[
-                { value: 'DESC', label: '최신순' },
-                { value: 'ASC', label: '오래된순' },
+                { value: 'DESC', label: t('storage.controls.sortNewest') },
+                { value: 'ASC', label: t('storage.controls.sortOldest') },
               ]}
               selectedValue={sort as Sort}
               onSelectOption={handleSortChange}

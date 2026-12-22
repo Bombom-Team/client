@@ -149,6 +149,7 @@ export const membersHandlers = [
       id: 1,
       email: 'mock@example.com',
       nickname: 'mock-user',
+      preferredLocale: 'ko',
     });
   }),
 

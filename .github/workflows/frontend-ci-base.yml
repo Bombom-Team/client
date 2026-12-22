@@ -56,12 +56,14 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_RELEASE: ${{ github.sha }}
           CLARITY_PROJECT_ID: ${{ secrets.CLARITY_PROJECT_ID }}
+          POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}
           API_BASE_URL: ${{ vars.API_BASE_URL }}
           API_BASE_URL_EVENT: ${{ vars.API_BASE_URL_EVENT }}
           API_BASE_URL_NOTIFICATION: ${{ vars.API_BASE_URL_NOTIFICATION }}
           MONITORING_STATUS_URL: ${{ vars.MONITORING_STATUS_URL }}
           SERVER_TYPE: ${{ vars.SERVER_TYPE }}
           CAPTCHA_SITE_KEY: ${{ vars.CAPTCHA_SITE_KEY }}
+          ENABLE_I18N: ${{ vars.ENABLE_I18N }}
         run: pnpm run web:build
 
       - name: Upload dist artifact

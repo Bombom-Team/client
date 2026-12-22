@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import type { StoreType } from './PromotionBanner.types';
 import appleIcon from '#/assets/avif/apple.avif';
 import bookBomIcon from '#/assets/avif/book_bom.avif';
@@ -9,12 +10,13 @@ interface PromotionBannerProps {
 }
 
 const PromotionBanner = ({ openModal }: PromotionBannerProps) => {
+  const { t } = useTranslation();
   return (
     <Container>
       <Content>
         <TextWrapper>
-          <Text>뉴스레터</Text>
-          <Text>더 이상 놓치지 않도록</Text>
+          <Text>{t('recommend.promotion.firstLine')}</Text>
+          <Text>{t('recommend.promotion.secondLine')}</Text>
           <StoreButtons>
             <StoreButton onClick={() => openModal('appStore')}>
               <img src={appleIcon} alt="App Store" width={20} height={20} />
@@ -31,7 +33,11 @@ const PromotionBanner = ({ openModal }: PromotionBannerProps) => {
             </StoreButton>
           </StoreButtons>
         </TextWrapper>
-        <Character src={bookBomIcon} width={200} alt="봄이 캐릭터" />
+        <Character
+          src={bookBomIcon}
+          width={200}
+          alt={t('recommend.promotion.characterAlt')}
+        />
       </Content>
     </Container>
   );

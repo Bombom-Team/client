@@ -3,6 +3,9 @@ import {
   convertRelativeTime,
   filterWeekdays,
   formatDate,
+  formatMonthDayLabel,
+  formatMonthLabel,
+  formatYearMonthLabel,
   getDatesDiff,
   getDatesInRange,
 } from './date';
@@ -170,5 +173,26 @@ describe('convertRelativeTime', () => {
 
   it('날짜 형식이 올바르지 않으면 빈 문자열을 반환한다.', () => {
     expect(convertRelativeTime('날짜가 아님')).toBe('');
+  });
+});
+
+describe('formatMonthLabel', () => {
+  it('화면 언어에 맞춘 월 이름을 반환한다.', () => {
+    expect(formatMonthLabel(9, 'ko')).toBe('9월');
+    expect(formatMonthLabel(9, 'en')).toBe('Sep');
+  });
+});
+
+describe('formatYearMonthLabel', () => {
+  it('화면 언어에 맞춘 연월을 반환한다.', () => {
+    expect(formatYearMonthLabel(2026, 9, 'ko')).toBe('2026년 9월');
+    expect(formatYearMonthLabel(2026, 9, 'en')).toBe('Sep 2026');
+  });
+});
+
+describe('formatMonthDayLabel', () => {
+  it('화면 언어에 맞춘 월일을 반환한다.', () => {
+    expect(formatMonthDayLabel(9, 7, 'ko')).toBe('9월 7일');
+    expect(formatMonthDayLabel(9, 7, 'en')).toBe('Sep 7');
   });
 });

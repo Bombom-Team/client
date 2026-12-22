@@ -1,6 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import HeaderLogo from '@/components/Header/HeaderLogo';
 import LoginButton from '@/components/Header/LoginButton';
 import Skeleton from '@/components/Skeleton/Skeleton';
@@ -8,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { Device } from '@bombom/shared/ui-web';
 
 const LandingHeader = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const { isLoggedIn, isLoading } = useAuth();
 
@@ -19,7 +21,7 @@ const LandingHeader = () => {
           <Skeleton width="100px" height="40px" borderRadius={12} />
         ) : isLoggedIn ? (
           <GoToService device={device} to="/">
-            서비스 이동
+            {t('landing.goToService')}
           </GoToService>
         ) : (
           <LoginButton />

@@ -1,16 +1,25 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import Badge from '@/components/Badge/Badge';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
+import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
 import type { components } from '@/types/openapi';
 import ClockIcon from '#/assets/svg/clock.svg';
 
 interface NewsletterItemCardProps {
+  position?: number;
   data: components['schemas']['ArticleResponse'];
 }
 
-export default function NewsletterItemCard({ data }: NewsletterItemCardProps) {
+export default function NewsletterItemCard({
+  data,
+  position,
+}: NewsletterItemCardProps) {
+  const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const device = useDevice();
   const {
     articleId,
@@ -22,7 +31,25 @@ export default function NewsletterItemCard({ data }: NewsletterItemCardProps) {
   } = data;
 
   return (
-    <Container to={`/articles/${articleId}`}>
+    <Container
+      ref={observeExposure('article_impression', {
+        position,
+        article_id: articleId,
+        section: 'recommended',
+        content_type: 'article',
+        is_read: false,
+      })}
+      onClick={() =>
+        trackCardClick('article_clicked', {
+          position,
+          article_id: articleId,
+          section: 'recommended',
+          content_type: 'article',
+          is_read: false,
+        })
+      }
+      to={`/articles/${articleId}`}
+    >
       <ImageWrapper>
         <NewsletterImage
           src={thumbnailUrl ?? newsletter?.imageUrl ?? ''}
@@ -30,7 +57,7 @@ export default function NewsletterItemCard({ data }: NewsletterItemCardProps) {
         />
         {device === 'mobile' && (
           <CategoryBadgeBox>
-            <Badge text={newsletter?.category ?? ''} />
+            <Badge text={getCategoryName(newsletter?.category ?? '')} />
           </CategoryBadgeBox>
         )}
       </ImageWrapper>
@@ -42,12 +69,18 @@ export default function NewsletterItemCard({ data }: NewsletterItemCardProps) {
         </TextContent>
 
         <MetaContent>
-          {device !== 'mobile' && <Badge text={newsletter?.category ?? ''} />}
+          {device !== 'mobile' && (
+            <Badge text={getCategoryName(newsletter?.category ?? '')} />
+          )}
           <MetaInfo>
-            <NewsletterName>from {newsletter?.name ?? ''}</NewsletterName>
+            <NewsletterName>
+              {t('today.card.from', { name: newsletter?.name ?? '' })}
+            </NewsletterName>
             <ReadTimeBox>
               <ClockIcon width={16} height={16} />
-              <SourceText>{`${expectedReadTime}분`}</SourceText>
+              <SourceText>
+                {t('detail.readTime', { minutes: expectedReadTime })}
+              </SourceText>
             </ReadTimeBox>
           </MetaInfo>
         </MetaContent>

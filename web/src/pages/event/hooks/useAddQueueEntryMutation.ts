@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { EVENT_STATUS_TYPE } from '../constants/constants';
 import { postQueueEntry } from '@/apis/event/event.api';
 import { queries } from '@/apis/queries';
+import { trackAction } from '@/libs/posthog/actions';
 import type { EventErrorStatus } from '../types/event';
 import type { CouponName } from '@/apis/event/event.api';
 
@@ -37,6 +38,7 @@ export const useAddQueueEntryMutation = ({
   }, []);
 
   return useMutation({
+    meta: trackAction('event_queue_joined', {}),
     mutationFn: () => postQueueEntry(couponName),
     onSuccess: () => {
       queryClient.invalidateQueries({

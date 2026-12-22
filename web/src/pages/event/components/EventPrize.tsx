@@ -1,17 +1,19 @@
 import { Flex } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 
 const EventPrize = () => {
+  const { t } = useTranslation();
   return (
     <Container>
       <Flex direction="column" align="center" gap={8}>
-        <SectionLabel>선착순 70명!</SectionLabel>
-        <SectionTitle>이벤트 경품</SectionTitle>
+        <SectionLabel>{t('event.prize.label')}</SectionLabel>
+        <SectionTitle>{t('event.prize.title')}</SectionTitle>
       </Flex>
 
       <PrizeCard>
         <CoffeeImage src="/assets/png/event-coffee.png" alt="" />
-        <PrizeTitle>메가커피 아메리카노(ICE)</PrizeTitle>
+        <PrizeTitle>{t('event.prize.name')}</PrizeTitle>
       </PrizeCard>
     </Container>
   );

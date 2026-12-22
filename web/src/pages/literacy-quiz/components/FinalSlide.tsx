@@ -17,6 +17,8 @@ import { useShareChallenge } from '../hooks/useShareChallenge';
 import { markLastResultNicknameRegistered } from '../utils/lastResult';
 import { trackLiteracyEvent } from '../utils/trackLiteracyEvent';
 import { queries } from '@/apis/queries';
+import { useLocale } from '@/libs/i18n/useLocale';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type {
   LiteracyQuizPlatform,
   PostLiteracyQuizSubmissionResponse,
@@ -45,7 +47,8 @@ const FinalSlide = ({
   const { data: ranking } = useQuery(
     queries.literacyQuizRanking({ attemptCode }),
   );
-  const { data: newsletterList } = useQuery(queries.newsletters());
+  const language = useLocale();
+  const { data: newsletterList } = useQuery(queries.newsletters({ language }));
 
   const logoById = useMemo(
     () =>
@@ -63,6 +66,7 @@ const FinalSlide = ({
 
   const handleCopied = useCallback(() => {
     showToast('링크가 클립보드에 복사되었어요');
+    trackPostHogEvent('literacy_result_shared', {});
     trackLiteracyEvent('literacy_quiz_challenge_share', {
       attemptCode,
       platform,
@@ -84,6 +88,7 @@ const FinalSlide = ({
     setHasRegistered(true);
     markLastResultNicknameRegistered(attemptCode);
     showToast('랭킹에 등록했어요');
+    trackPostHogEvent('literacy_nickname_registered', {});
     trackLiteracyEvent('literacy_quiz_nickname_register', {
       attemptCode,
       platform,
@@ -96,6 +101,11 @@ const FinalSlide = ({
     position: number,
     target: 'card' | 'subscribe',
   ) => {
+    trackPostHogEvent('newsletter_clicked', {
+      newsletter_id: newsletterId,
+      position,
+      section: 'recommended',
+    });
     trackLiteracyEvent('literacy_quiz_newsletter_click', {
       attemptCode,
       platform,
@@ -144,7 +154,14 @@ const FinalSlide = ({
         <Note>결과 화면 캐릭터: {FLUENT_ATTRIBUTION}</Note>
       </Content>
       <CtaBar>
-        <CtaButton type="button" variant="main" onClick={shareChallenge}>
+        <CtaButton
+          type="button"
+          variant="main"
+          onClick={() => {
+            trackPostHogEvent('literacy_share_requested', {});
+            shareChallenge();
+          }}
+        >
           도전장 보내기
         </CtaButton>
         <CtaButton type="button" variant="sub" onClick={onReview}>

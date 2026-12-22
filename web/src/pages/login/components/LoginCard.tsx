@@ -2,6 +2,7 @@ import { theme } from '@bombom/shared/theme';
 import { Button, useDevice, isIOS, isWebView } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
+import { Trans, useTranslation } from 'react-i18next';
 import { getRedirectPathFromSearch, navigateToOAuthLogin } from '@/utils/auth';
 import { isInAppBrowser } from '@/utils/inAppBrowser';
 import { withLiteracyVisitorId } from '@/utils/literacyVisitorId';
@@ -10,6 +11,7 @@ import AppleIcon from '#/assets/svg/apple.svg';
 import GoogleIcon from '#/assets/svg/google.svg';
 
 const LoginCard = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const navigate = useNavigate();
   const isMobile = device === 'mobile';
@@ -30,16 +32,14 @@ const LoginCard = () => {
   return (
     <Container isMobile={isMobile}>
       <GreetingWrapper>
-        <LogoImage src={logo} alt="봄봄 로고" />
-        <GreetingTitle>봄봄에 오신 걸 환영해요</GreetingTitle>
-        <GreetingMessage>
-          당신의 하루에 찾아오는 작은 설렘 뉴스레터를 한 곳에서 쉽게 관리하세요
-        </GreetingMessage>
+        <LogoImage src={logo} alt={t('login.logoAlt')} />
+        <GreetingTitle>{t('login.greetingTitle')}</GreetingTitle>
+        <GreetingMessage>{t('login.greetingMessage')}</GreetingMessage>
       </GreetingWrapper>
       <Divider />
       <LoginButton onClick={handleGoogleLogin} variant="outlined">
         <GoogleIcon width={24} height={24} fill="black" />
-        Google로 계속하기
+        {t('login.continueWithGoogle')}
       </LoginButton>
       {(!isWebView() || isIOS()) && (
         <LoginButton
@@ -49,13 +49,14 @@ const LoginCard = () => {
           variant="outlined"
         >
           <AppleIcon width={24} height={24} fill="black" />
-          Apple로 계속하기
+          {t('login.continueWithApple')}
         </LoginButton>
       )}
       <Terms>
-        로그인하시면 봄봄의 <Highlight>서비스 약관</Highlight>과{' '}
-        <Highlight>개인정보 처리방침</Highlight>에{'\n'}
-        동의하는 것으로 간주됩니다.
+        <Trans
+          i18nKey="login.terms"
+          components={{ highlight: <Highlight /> }}
+        />
       </Terms>
     </Container>
   );

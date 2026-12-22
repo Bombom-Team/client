@@ -1,21 +1,27 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { useQuery } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  useElementScrollRestoration,
+  useRouterState,
+} from '@tanstack/react-router';
+import { t } from 'i18next';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
 import ProgressBar from '@/components/ProgressBar/ProgressBar';
 import Spacing from '@/components/Spacing/Spacing';
 import useScrollProgress from '@/hooks/useScrollProgress';
-import useScrollRestoration from '@/hooks/useScrollRestoration';
 import { useScrollThreshold } from '@/hooks/useScrollThreshold';
+import { useReadingSession } from '@/libs/posthog/useReadingSession';
 import ArticleActionButtons from '@/pages/detail/components/ArticleActionButtons/ArticleActionButtons';
 import ArticleBody from '@/pages/detail/components/ArticleBody/ArticleBody';
 import ArticleFontSizeControl from '@/pages/detail/components/ArticleFontSizeControl/ArticleFontSizeControl';
 import ArticleHeader from '@/pages/detail/components/ArticleHeader/ArticleHeader';
+import ReadCompleteCheck from '@/pages/detail/components/ReadCompleteCheck/ReadCompleteCheck';
 import TodayUnreadArticlesSection from '@/pages/detail/components/TodayUnreadArticlesSection/TodayUnreadArticlesSection';
 import useArticleAsReadMutation from '@/pages/detail/hooks/useArticleAsReadMutation';
 import { useArticleBookmark } from '@/pages/detail/hooks/useArticleBookmark';
@@ -28,6 +34,12 @@ import BookmarkInactiveIcon from '#/assets/svg/bookmark-inactive.svg';
 const ARTICLE_MAX_WIDTH = 700;
 
 export const Route = createFileRoute('/_bombom/articles/$articleId')({
+  validateSearch: (search): { highlightId?: number } => {
+    const id = search.highlightId;
+    return typeof id === 'number' && Number.isSafeInteger(id) && id > 0
+      ? { highlightId: id }
+      : {};
+  },
   loader: async ({ context, params }) => {
     try {
       const currentArticle = await context.queryClient.fetchQuery(
@@ -46,7 +58,7 @@ export const Route = createFileRoute('/_bombom/articles/$articleId')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 아티클 상세',
+        title: t('meta.title.articleDetail'),
       },
     ],
   }),
@@ -54,8 +66,16 @@ export const Route = createFileRoute('/_bombom/articles/$articleId')({
 });
 
 function ArticleDetailPage() {
+  const { t } = useTranslation();
   const { articleId } = Route.useParams();
   const { currentArticle: loadedArticle } = Route.useLoaderData();
+  const { highlightId } = Route.useSearch();
+  const entryKey = useRouterState({
+    select: (state) => state.location.state.__TSR_key,
+  });
+  const savedEntryPosition = useElementScrollRestoration({
+    getElement: () => window,
+  });
   const articleIdNumber = Number(articleId);
   const contentRef = useRef<HTMLDivElement>(null);
   const device = useDevice();
@@ -75,6 +95,12 @@ function ArticleDetailPage() {
   });
 
   const { progressPercentage } = useScrollProgress();
+  useReadingSession(
+    contentRef,
+    articleIdNumber,
+    'article',
+    currentArticle?.isRead,
+  );
 
   useScrollThreshold({
     enabled: !currentArticle?.isRead && !!currentArticle,
@@ -84,22 +110,13 @@ function ArticleDetailPage() {
     onTrigger: updateArticleAsRead,
   });
 
-  useScrollRestoration({ pathname: articleId, enabled: !!currentArticle });
-
   return (
     <>
       {device !== 'pc' && (
         <MobileDetailHeader
           right={
             <RightActions>
-              {currentArticle.isRead && (
-                <DotLottieReact
-                  src="/assets/lottie/success-check.lottie"
-                  style={{ width: '28px', height: '28px' }}
-                  loop={false}
-                  autoplay
-                />
-              )}
+              {currentArticle.isRead && <ReadCompleteCheck size={28} />}
               <ArticleFontSizeControl
                 percentage={percentage}
                 onSelect={selectFontSize}
@@ -137,6 +154,9 @@ function ArticleDetailPage() {
 
           <ArticleBodyWrapper device={device}>
             <ArticleBody
+              key={entryKey}
+              hasSavedEntryPosition={savedEntryPosition !== undefined}
+              highlightId={highlightId}
               contentRef={contentRef}
               articleId={articleIdNumber}
               articleTitle={currentArticle.title}
@@ -148,10 +168,7 @@ function ArticleDetailPage() {
           <Spacing size={24} />
           <Divider />
 
-          <ContentDescription>
-            이 뉴스레터가 유용했다면 동료들과 공유해주세요. 피드백이나
-            제안사항이 있으시면 언제든 연락 주시기 바랍니다.
-          </ContentDescription>
+          <ContentDescription>{t('detail.shareMessage')}</ContentDescription>
 
           <TodayUnreadArticlesSection articleId={articleIdNumber} />
         </ArticleContent>

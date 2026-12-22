@@ -1,11 +1,12 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { t } from 'i18next';
 import InquiryChatLayout from '@/pages/support/inquiry/components/InquiryChatLayout';
 import InquiryNewChat from '@/pages/support/inquiry/components/InquiryNewChat';
 
 export const Route = createFileRoute('/_bombom/_main/support/inquiry/new')({
   head: () => ({
     meta: [
-      { title: '봄봄 | 1:1 채팅 문의' },
+      { title: t('meta.title.inquiry') },
       { name: 'robots', content: 'noindex, nofollow' },
     ],
   }),

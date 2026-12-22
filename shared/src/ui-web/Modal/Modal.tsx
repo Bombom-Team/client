@@ -14,6 +14,7 @@ interface ModalProps extends PropsWithChildren {
   position?: Position;
   showCloseButton?: boolean;
   showBackdrop?: boolean;
+  trackingName?: string;
 }
 
 const Modal = ({
@@ -23,6 +24,7 @@ const Modal = ({
   showCloseButton = true,
   showBackdrop = true,
   isOpen,
+  trackingName,
   children,
 }: ModalProps) => {
   if (!isOpen) return null;
@@ -33,6 +35,7 @@ const Modal = ({
       <Container
         role="dialog"
         aria-modal="true"
+        data-dialog={trackingName}
         ref={modalRef}
         position={position}
       >
@@ -41,6 +44,7 @@ const Modal = ({
             type="button"
             onClick={closeModal}
             aria-label="모달 닫기"
+            data-dialog-close
           >
             <CloseIcon width={36} height={36} fill={theme.colors.black} />
           </CloseButton>

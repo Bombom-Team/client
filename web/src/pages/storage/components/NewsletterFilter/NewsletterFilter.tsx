@@ -1,10 +1,12 @@
 import { theme } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import Badge from '@/components/Badge/Badge';
 import Tab from '@/components/Tab/Tab';
 import Tabs from '@/components/Tabs/Tabs';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type {
   BookmarkFilters,
   HighlightFilters,
@@ -22,6 +24,7 @@ interface NewsLetterFilterProps {
 }
 
 function NewsLetterFilter({ filters }: NewsLetterFilterProps) {
+  const { t } = useTranslation();
   const device = useDevice();
   const [selectedNewsletterId, setSelectedNewsletterId] = useSearchParamState<
     number | null
@@ -42,7 +45,7 @@ function NewsLetterFilter({ filters }: NewsLetterFilterProps) {
   const newsletterFiltersWithAll = [
     {
       id: null,
-      name: '전체',
+      name: t('storage.filter.all'),
       articleCount: filters?.totalCount ?? 0,
       imageUrl: '',
     },
@@ -59,12 +62,19 @@ function NewsLetterFilter({ filters }: NewsLetterFilterProps) {
   ];
 
   const handleSelectNewsletterId = (id: number | null) => {
+    if (id === selectedNewsletterId) return;
+    trackPostHogEvent(
+      location.pathname === '/memo'
+        ? 'memo_filter_applied'
+        : 'storage_filter_changed',
+      { newsletter_id: id ?? undefined, is_all: id == null },
+    );
     setSelectedNewsletterId(id);
   };
 
   return (
     <Container
-      aria-label="뉴스레터"
+      aria-label={t('storage.filter.title')}
       isPc={device === 'pc'}
       isMobile={device === 'mobile'}
     >
@@ -73,7 +83,7 @@ function NewsLetterFilter({ filters }: NewsLetterFilterProps) {
           <IconWrapper>
             <NewsIcon width={16} height={16} color={theme.colors.white} />
           </IconWrapper>
-          <Title>뉴스레터</Title>
+          <Title>{t('storage.filter.title')}</Title>
         </TitleWrapper>
       )}
       <StyledTabs
