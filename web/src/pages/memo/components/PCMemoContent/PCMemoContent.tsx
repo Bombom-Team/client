@@ -108,6 +108,12 @@ export default function PCMemoContent({
     (currentPage + 1) * MEMO_PAGE_SIZE,
   );
   const selected = visible.find((item) => item.key === selectedId);
+  const isMobileDetail = isMobile && Boolean(selected);
+  const scrollToDetail = () => {
+    requestAnimationFrame(() =>
+      detailRef.current?.scrollIntoView({ block: 'start' }),
+    );
+  };
   const active = selected ?? visible[0];
   const article = active?.latest;
   const activeIndex = active ? matches.indexOf(active) : -1;
@@ -117,7 +123,7 @@ export default function PCMemoContent({
   ];
   return (
     <>
-      <SummaryBar hidden={isMobile && Boolean(selected)}>
+      <SummaryBar hidden={isMobileDetail}>
         {isLoading ? (
           <Skeleton width="80px" height="20px" />
         ) : (
@@ -154,11 +160,8 @@ export default function PCMemoContent({
       )}
 
       {!isLoading && (
-        <Workspace
-          isMobile={isMobile}
-          data-mobile-detail={isMobile && Boolean(selected)}
-        >
-          <List isMobile={isMobile} hidden={isMobile && Boolean(selected)}>
+        <Workspace isMobile={isMobile} data-mobile-detail={isMobileDetail}>
+          <List isMobile={isMobile} hidden={isMobileDetail}>
             <Search
               type="search"
               name="memo-search"
@@ -179,7 +182,10 @@ export default function PCMemoContent({
                     isMobile={isMobile}
                     type="button"
                     aria-pressed={isMobile ? undefined : active?.key === key}
-                    onClick={() => select(key)}
+                    onClick={() => {
+                      select(key);
+                      if (isMobile) scrollToDetail();
+                    }}
                   >
                     <ChoiceHeading>
                       <ChoiceTitle>
@@ -309,11 +315,7 @@ export default function PCMemoContent({
                         onClick={() => {
                           onPageChange(Math.floor(index / MEMO_PAGE_SIZE));
                           select(row.key);
-                          requestAnimationFrame(() =>
-                            detailRef.current?.scrollIntoView({
-                              block: 'start',
-                            }),
-                          );
+                          scrollToDetail();
                         }}
                       >
                         <NeighborLabel>{label}</NeighborLabel>
@@ -331,7 +333,7 @@ export default function PCMemoContent({
         </Workspace>
       )}
 
-      {totalPages > 1 && (
+      {totalPages > 1 && !isMobileDetail && (
         <Pagination
           currentPage={currentPage + 1}
           totalPages={totalPages}
