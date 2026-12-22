@@ -77,6 +77,8 @@ export default function PCMemoContent({
     return <EmptyLetterCard title={t('archive.memo.empty')} />;
 
   const term = keyword.trim().toLocaleLowerCase();
+  const containsTerm = (value?: string) =>
+    Boolean(term && value?.toLocaleLowerCase().includes(term));
   type Note = (typeof highlightContent)[number];
   const groups = new Map<string, [Note, ...Note[]]>();
   const newestFirst = [...highlightContent].sort(
@@ -96,10 +98,7 @@ export default function PCMemoContent({
     latest: notes[0],
     preview: notes.find(
       (note) =>
-        !term ||
-        [note.articleTitle, note.memo, note.text].some((value) =>
-          value?.toLocaleLowerCase().includes(term),
-        ),
+        !term || [note.articleTitle, note.memo, note.text].some(containsTerm),
     ),
   })).filter((group) => group.preview);
   const totalPages = Math.ceil(matches.length / MEMO_PAGE_SIZE);
@@ -197,7 +196,12 @@ export default function PCMemoContent({
                         </CountBadge>
                       )}
                     </ChoiceHeading>
-                    <Preview>{preview?.memo?.trim() || preview?.text}</Preview>
+                    <Preview>
+                      {containsTerm(preview?.text) &&
+                      !containsTerm(preview?.memo)
+                        ? preview?.text
+                        : preview?.memo?.trim() || preview?.text}
+                    </Preview>
                     <SourceIcon aria-hidden="true">
                       {item.newsletterImageUrl ? (
                         <NewsletterImage
