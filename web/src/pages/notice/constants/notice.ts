@@ -15,13 +15,13 @@ export const NOTICE_CATEGORIES = [
 
 export type NoticeCategory = (typeof NOTICE_CATEGORIES)[number];
 
-// 태그는 무채색으로 두고, 서비스 이용에 영향을 주는 점검만 색으로 알린다
+// 태그 테두리는 회색으로 두고 글자색만 톤 다운한 색으로 카테고리를 구분한다
 export const NOTICE_CATEGORY_COLORS: Record<
   NoticeCategory,
   keyof AppTheme['colors']
 > = {
   공지: 'textSecondary',
-  업데이트: 'textSecondary',
-  이벤트: 'textSecondary',
-  점검: 'error',
+  업데이트: 'categoryBlue',
+  이벤트: 'categoryOrange',
+  점검: 'categoryRed',
 };
