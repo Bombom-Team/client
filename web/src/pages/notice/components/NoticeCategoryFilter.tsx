@@ -1,40 +1,48 @@
+import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
 import { NOTICE_CATEGORIES, type NoticeCategory } from '../constants/notice';
-import Chip from '@/components/Chip/Chip';
 
 interface NoticeCategoryFilterProps {
-  totalCount: number;
   categoryCounts: Partial<Record<NoticeCategory, number>>;
   selectedCategory?: NoticeCategory;
   onSelect: (category?: NoticeCategory) => void;
 }
 
 const NoticeCategoryFilter = ({
-  totalCount,
   categoryCounts,
   selectedCategory,
   onSelect,
 }: NoticeCategoryFilterProps) => {
   const { t } = useTranslation();
+  const device = useDevice();
+  const isMobile = device !== 'pc';
   const visibleCategories = NOTICE_CATEGORIES.filter(
     (category) => categoryCounts[category],
   );
 
   return (
     <Container role="group" aria-label={t('notice.categoryGroup')}>
-      <Chip
-        text={t('notice.all', { count: totalCount })}
+      <FilterButton
+        type="button"
+        isMobile={isMobile}
         selected={!selectedCategory}
-        onSelect={() => onSelect()}
-      />
+        aria-pressed={!selectedCategory}
+        onClick={() => onSelect()}
+      >
+        {t('notice.all')}
+      </FilterButton>
       {visibleCategories.map((category) => (
-        <Chip
+        <FilterButton
           key={category}
-          text={`${t(`notice.categories.${category}`)} ${categoryCounts[category]}`}
+          type="button"
+          isMobile={isMobile}
           selected={selectedCategory === category}
-          onSelect={() => onSelect(category)}
-        />
+          aria-pressed={selectedCategory === category}
+          onClick={() => onSelect(category)}
+        >
+          {t(`notice.categories.${category}`)}
+        </FilterButton>
       ))}
     </Container>
   );
@@ -42,8 +50,33 @@ const NoticeCategoryFilter = ({
 
 export default NoticeCategoryFilter;
 
+// 목록 상단선을 함께 쓰고, 유형이 늘어 넘치면 가로로 스크롤한다
 const Container = styled.div`
+  padding-bottom: 4px;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.textPrimary};
+
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 16px;
+
+  overflow-x: auto;
+
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+`;
+
+const FilterButton = styled.button<{ isMobile: boolean; selected: boolean }>`
+  padding: 8px 0;
+
+  flex-shrink: 0;
+
+  color: ${({ theme, selected }) =>
+    selected ? theme.colors.textPrimary : theme.colors.textTertiary};
+  font: ${({ theme, isMobile, selected }) => {
+    if (isMobile) return selected ? theme.fonts.t5Bold : theme.fonts.t5Regular;
+    return selected ? theme.fonts.t6Bold : theme.fonts.t6Regular;
+  }};
+  white-space: nowrap;
 `;
