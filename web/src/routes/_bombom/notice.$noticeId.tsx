@@ -104,9 +104,8 @@ function NoticeDetailPage() {
           olderNotice={olderNotice}
         />
 
-        {!isMobile && (
-          <ListLink to="/notice">{t('notice.backToList')}</ListLink>
-        )}
+        {/* 링크로 바로 들어오면 모바일 뒤로 가기로 목록에 갈 수 없어 모바일에도 둔다 */}
+        <ListLink to="/notice">{t('notice.backToList')}</ListLink>
       </Container>
     </>
   );
