@@ -40,7 +40,7 @@ const BottomNavSafeArea = styled.div`
 /*
  * 하단 탭은 화면 아래에 떠 있는 pill 형태다. 바깥 여백(8px)과 바 높이를 합쳐 theme.heights.bottomNav를 유지해
  * bottomNav 높이로 위치를 잡는 플로팅 버튼·하단 고정 요소의 간격이 바뀌지 않게 한다.
- * 반투명 흰 배경은 theme에 투명도 토큰이 없어 직접 값을 쓴다.
+ * 반투명 흰색은 theme.colors.white 뒤에 16진수 불투명도를 붙인다(B3 ≈ 70%, B8 ≈ 72%).
  */
 const BottomNavWrapper = styled.nav`
   position: fixed;
@@ -50,7 +50,7 @@ const BottomNavWrapper = styled.nav`
   z-index: ${({ theme }) => theme.zIndex.header};
   height: calc(${({ theme }) => theme.heights.bottomNav} - 8px);
   padding: 4px;
-  border: 1px solid rgb(255 255 255 / 70%);
+  border: 1px solid ${({ theme }) => `${theme.colors.white}B3`};
   border-radius: 28px;
   box-shadow:
     0 8px 24px rgb(0 0 0 / 12%),
@@ -60,7 +60,7 @@ const BottomNavWrapper = styled.nav`
   align-items: center;
   justify-content: space-around;
 
-  background: rgb(255 255 255 / 72%);
+  background: ${({ theme }) => `${theme.colors.white}B8`};
 
   backdrop-filter: blur(20px) saturate(180%);
 `;
