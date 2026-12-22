@@ -47,7 +47,11 @@ export default function PCMemoContent({
     refetch,
   } = useQuery(queries.memoArchive(newsletterId));
   const highlightContent = data ?? [];
-  useTrackedView('memo_list_viewed', { count: highlightContent.length }, !!data);
+  useTrackedView(
+    'memo_list_viewed',
+    { count: highlightContent.length },
+    !!data,
+  );
   if (isLoadingError || (isRefetchError && !highlightContent.length))
     return (
       <Button disabled={isFetching} onClick={() => void refetch()}>
@@ -105,7 +109,10 @@ export default function PCMemoContent({
           <ResultsInfo>
             {t('archive.memo.summary', {
               articles: matches.length,
-              notes: matches.reduce((total, group) => total + group.notes.length, 0),
+              notes: matches.reduce(
+                (total, group) => total + group.notes.length,
+                0,
+              ),
             })}
           </ResultsInfo>
         )}
