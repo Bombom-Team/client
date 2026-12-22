@@ -51,10 +51,15 @@ export const Route = createFileRoute('/_bombom/notice/$noticeId')({
 function NoticeDetailPage() {
   const { t } = useTranslation();
   const locale = useLocale();
-  const { notice } = Route.useLoaderData();
+  const { notice: loadedNotice } = Route.useLoaderData();
+  const { noticeId } = Route.useParams();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const language = useLocale();
+  // loader는 언어가 바뀌어도 다시 실행되지 않아, 화면 언어로 다시 조회한 본문을 쓴다
+  const { data: notice = loadedNotice } = useQuery(
+    queries.notice({ noticeId: Number(noticeId), language }),
+  );
   const { data: notices } = useQuery(
     queries.notices({ size: NOTICE_LIST_SIZE, language }),
   );
