@@ -2,6 +2,7 @@ import { Text, useDevice, Accordion } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
 import { FAQ_ITEMS } from '../constants/faq';
+import { track } from '@/libs/posthog';
 
 const LandingFAQSection = () => {
   const device = useDevice();
@@ -9,6 +10,10 @@ const LandingFAQSection = () => {
   const [openQuestionId, setOpenQuestionId] = useState<string | null>(null);
 
   const handleToggle = (questionId: string) => {
+    track('faq_toggled', {
+      enabled: openQuestionId !== questionId,
+      faq_id: FAQ_ITEMS.findIndex((item) => item.id === questionId) + 1,
+    });
     setOpenQuestionId((prev) => (prev === questionId ? null : questionId));
   };
 

@@ -6,6 +6,7 @@ import { captureMessage } from '@sentry/react';
 import { Link } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { finishLogin } from '@/libs/posthog/login';
 
 type OAuthLoginFailureReason =
   | 'server_error'
@@ -33,6 +34,7 @@ const LoginFailureModal = () => {
     const url = new URL(window.location.href);
     const error = url.searchParams.get('error');
     if (error === null) return;
+    finishLogin(error === 'access_denied' ? 'cancelled' : 'failure');
 
     // 처리한 실패 상태만 제거하고, 로그인 후 돌아갈 경로는 보존한다.
     url.searchParams.delete('error');
@@ -59,6 +61,7 @@ const LoginFailureModal = () => {
 
   return (
     <Modal
+      trackingName="login_failure"
       modalRef={modalRef}
       closeModal={closeModal}
       isOpen={isOpen}

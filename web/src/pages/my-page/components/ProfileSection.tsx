@@ -10,6 +10,10 @@ import Divider from '@/components/Divider/Divider';
 import InputField from '@/components/InputField/InputField';
 import { useUserInfoValidation } from '@/hooks/useUserInfoValidation';
 import { accountLocaleStorage } from '@/libs/i18n/accountLocaleStorage';
+import { trackAction } from '@/libs/posthog/actions';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { syncPostHogMember } from '@/libs/posthog/syncPostHogMember';
 import type { Gender } from '@/pages/signup/components/SignupCard.types';
 import type { UserInfo } from '@/types/me';
 import type { ApiError } from '@bombom/shared/apis';
@@ -42,9 +46,11 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
 
   const { mutate: mutateWithdraw } = useMutation({
     mutationKey: ['withdraw'],
+    meta: trackAction('withdrawal_completed', {}),
     mutationFn: postWithdraw,
     onSuccess: () => {
       window.gtag?.('set', { user_id: null });
+      syncPostHogMember(null);
       // 로그아웃한 기기에는 계정 언어를 남기지 않는다
       accountLocaleStorage.remove();
       window.location.reload();
@@ -56,6 +62,11 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
 
   const { mutate: mutateMemberInfo, isPending: isMemberInfoUpdating } =
     useMutation({
+      meta: trackAction('profile_updated', {
+        nickname_changed: nickname !== userInfo.nickname,
+        gender_changed: gender !== (userInfo.gender ?? 'NONE'),
+        birth_date_changed: birthDate !== userInfo.birthDate,
+      }),
       mutationFn: patchMemberInfo,
       onSuccess: () => {
         toast.success(t('my.profile.updated'));
@@ -91,8 +102,14 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
   };
 
   const handleWithdrawClick = () => {
+    trackPostHogEvent('withdrawal_started', {});
     const confirmWithdraw = confirm(t('my.profile.withdrawConfirm'));
 
+    if (!confirmWithdraw)
+      trackPostHogEvent('action_cancelled', {
+        action: 'withdrawal_completed',
+        step: 'confirm',
+      });
     if (confirmWithdraw) {
       mutateWithdraw();
     }
@@ -129,7 +146,9 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
     hasNicknameChanged || hasBirthDateChanged || hasGenderChanged;
 
   return (
-    <Container>
+    <Container
+      ref={observeExposure('my_page_section_viewed', { section: 'profile' })}
+    >
       <InputField
         name="nickname"
         label={t('my.profile.nickname')}

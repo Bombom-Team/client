@@ -4,6 +4,7 @@ import {
   NOTICE_DURATION_MS,
   PRINT_SCREEN_CLIPBOARD_TEXT,
 } from '../constants/exam';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { LeaveReason } from '../types/literacyQuiz';
 import type { RefObject } from 'react';
 
@@ -129,7 +130,10 @@ export const useExamProtection = ({
     };
   }, [isEnabled, leave]);
 
-  const dismissShield = useCallback(() => setShieldReason(null), []);
+  const dismissShield = useCallback(() => {
+    trackPostHogEvent('literacy_quiz_resumed', {});
+    setShieldReason(null);
+  }, []);
 
   return useMemo(
     () => ({ shieldReason, noticeMessage, dismissShield }),

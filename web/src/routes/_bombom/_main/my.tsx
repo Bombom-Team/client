@@ -7,10 +7,12 @@ import {
   useMatchRoute,
   useNavigate,
 } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import Tab from '@/components/Tab/Tab';
 import Tabs from '@/components/Tabs/Tabs';
+import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import ReadingCompanionCard from '@/pages/my-page/components/ReadingCompanionCard';
 import type { Device } from '@bombom/shared/ui-web';
 import type { CSSObject, Theme } from '@emotion/react';
@@ -44,7 +46,7 @@ export const Route = createFileRoute('/_bombom/_main/my')({
   head: () => ({
     meta: [
       {
-        title: '봄봄 | 마이페이지',
+        title: t('meta.title.my'),
       },
       {
         name: 'robots',
@@ -61,10 +63,11 @@ function MyPage() {
   const matchRoute = useMatchRoute();
   const navigate = useNavigate();
   const tabsWrapperRef = useRef<HTMLDivElement>(null);
+  const isChallengeAvailable = useIsChallengeAvailable();
 
-  const tabs = isWebView()
-    ? [...DEFAULT_TABS, ...WEBVIEW_TABS]
-    : [...DEFAULT_TABS];
+  const tabs = (
+    isWebView() ? [...DEFAULT_TABS, ...WEBVIEW_TABS] : [...DEFAULT_TABS]
+  ).filter((tab) => isChallengeAvailable || tab.id !== 'challenges');
 
   const activeTabId =
     tabs.find((tab) => matchRoute({ to: tab.to }))?.id ?? 'profile';

@@ -2,6 +2,7 @@ import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { putChallengeReview } from '@/apis/challenge/challenge.api';
 import { queries } from '@/apis/queries';
+import { trackAction } from '@/libs/posthog/actions';
 import type { PutChallengeReviewParams } from '@/apis/challenge/challenge.api';
 
 interface UseUpdateReviewMutationParams {
@@ -18,6 +19,9 @@ const useUpdateReviewMutation = ({
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: trackAction('challenge_review_updated', {
+      challenge_id: challengeId,
+    }),
     mutationFn: (params: PutChallengeReviewParams) =>
       putChallengeReview(challengeId, reviewId, params),
     onSuccess: () => {

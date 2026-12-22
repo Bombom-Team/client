@@ -1,7 +1,9 @@
 import { Flex, Text, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { trackCardClick } from '@/libs/posthog/exposure';
 import { createSlug } from '@/utils/url';
 import type { PostListItem } from '@/pages/blog/types/post';
 import type { Device } from '@bombom/shared/ui-web';
@@ -11,20 +13,29 @@ interface FeaturedPostProps {
 }
 
 const FeaturedPost = ({ post }: FeaturedPostProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const slug = createSlug(post.title);
 
   return (
     <Container
+      onClick={() =>
+        trackCardClick('blog_post_clicked', {
+          post_id: post.postId,
+          section: 'hero',
+        })
+      }
       to={`/blog/post/${post.postId}/${slug}`}
-      aria-label={`추천 블로그 포스트: ${post.title}`}
+      aria-label={t('blog.featuredLabel', { title: post.title })}
       device={device}
     >
       <Thumbnail device={device}>
         {post.thumbnailImageUrl ? (
           <ThumbnailImage src={post.thumbnailImageUrl} alt={post.title} />
         ) : (
-          <NoThumbnailPlaceholder>이미지 없음</NoThumbnailPlaceholder>
+          <NoThumbnailPlaceholder>
+            {t('blog.noThumbnail')}
+          </NoThumbnailPlaceholder>
         )}
       </Thumbnail>
 
@@ -34,7 +45,7 @@ const FeaturedPost = ({ post }: FeaturedPostProps) => {
           color="textTertiary"
           font={device === 'mobile' ? 't6Regular' : 't7Regular'}
         >
-          이 주의 콘텐츠
+          {t('blog.featured')}
         </Text>
         <DescriptionBox>
           <Title device={device}>{post.title}</Title>

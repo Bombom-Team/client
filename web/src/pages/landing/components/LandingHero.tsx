@@ -1,27 +1,32 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
+import { observeExposure } from '@/libs/posthog/exposure';
 import type { Device } from '@bombom/shared/ui-web';
 import PromptScrollIcon from '#/assets/svg/arrow-down-to-line.svg';
 
 const LandingHero = () => {
+  const { t } = useTranslation();
   const device = useDevice();
 
   return (
-    <Container>
+    <Container
+      ref={observeExposure('landing_section_viewed', { section: 'hero' })}
+    >
       <TitleWrapper device={device}>
-        <HeroBadge>뉴스레터 종합 플랫폼</HeroBadge>
+        <HeroBadge>{t('landing.hero.badge')}</HeroBadge>
         <Title device={device}>
-          모든 뉴스레터를
+          {t('landing.hero.titleLine1')}
           <br />
-          <Highlight>한곳에 모아보세요</Highlight>
+          <Highlight>{t('landing.hero.titleHighlight')}</Highlight>
         </Title>
         <Description device={device}>
-          메일함에 흩어져 있던 뉴스레터들을 한곳에 모아 쉽게 읽고,
+          {t('landing.hero.descriptionLine1')}
           <br />
-          소중한 정보를 더 이상 놓치지 마세요.
+          {t('landing.hero.descriptionLine2')}
         </Description>
         <PromptScroll>
-          스크롤하여 더 알아보기
+          {t('landing.hero.scroll')}
           <PromptScrollIcon />
         </PromptScroll>
       </TitleWrapper>

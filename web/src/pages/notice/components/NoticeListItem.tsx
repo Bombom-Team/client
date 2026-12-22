@@ -1,9 +1,11 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import NoticeCategoryLabel from './NoticeCategoryLabel';
 import { getNoticePreview } from '../utils/getNoticePreview';
 import { formatNoticeDate, isNewNotice } from '../utils/noticeDate';
+import { useLocale } from '@/libs/i18n/useLocale';
 import type { NoticeResponse } from '@/apis/notice/notice.api';
 
 interface NoticeListItemProps {
@@ -12,9 +14,11 @@ interface NoticeListItemProps {
 }
 
 const NoticeListItem = ({ notice, isPinned = false }: NoticeListItemProps) => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const device = useDevice();
   const isMobile = device !== 'pc';
-  const date = formatNoticeDate(notice.createdAt);
+  const date = formatNoticeDate(notice.createdAt, locale);
   const preview = getNoticePreview(notice.content);
 
   return (
@@ -23,24 +27,23 @@ const NoticeListItem = ({ notice, isPinned = false }: NoticeListItemProps) => {
         {isMobile ? (
           <MetaRow>
             <NoticeCategoryLabel categoryName={notice.categoryName} />
-            <MetaText>{isPinned ? `상단 고정 · ${date}` : date}</MetaText>
+            <MetaText isMobile={isMobile}>{date}</MetaText>
           </MetaRow>
         ) : (
           <NoticeCategoryLabel categoryName={notice.categoryName} />
         )}
 
         <TextWrapper>
-          {isPinned && !isMobile && <MetaText>상단 고정</MetaText>}
           <TitleRow>
             <Title isMobile={isMobile}>{notice.title}</Title>
             {isNewNotice(notice.createdAt) && (
-              <NewDot role="img" aria-label="새 공지" />
+              <NewDot role="img" aria-label={t('notice.newNotice')} />
             )}
           </TitleRow>
           {preview && <Preview isMobile={isMobile}>{preview}</Preview>}
         </TextWrapper>
 
-        {!isMobile && <MetaText>{date}</MetaText>}
+        {!isMobile && <MetaText isMobile={isMobile}>{date}</MetaText>}
       </ItemLink>
     </Container>
   );
@@ -65,6 +68,7 @@ const ItemLink = styled(Link, {
 
   display: grid;
   gap: ${({ isMobile }) => (isMobile ? '6px' : '16px')};
+  align-items: baseline;
 
   color: ${({ theme }) => theme.colors.textPrimary};
 
@@ -78,9 +82,11 @@ const MetaRow = styled.div`
   align-items: center;
 `;
 
-const MetaText = styled.span`
+// 모바일은 같은 줄의 카테고리 라벨(t4Bold)과 크기를 맞춘다
+const MetaText = styled.span<{ isMobile: boolean }>`
   color: ${({ theme }) => theme.colors.textTertiary};
-  font: ${({ theme }) => theme.fonts.t5Regular};
+  font: ${({ theme, isMobile }) =>
+    isMobile ? theme.fonts.t4Regular : theme.fonts.t5Regular};
   white-space: nowrap;
 `;
 

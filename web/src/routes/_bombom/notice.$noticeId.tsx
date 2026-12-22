@@ -2,15 +2,18 @@ import { ChevronIcon, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import { getCurrentLocale } from '@/libs/i18n/currentLocale';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import NoticeCategoryLabel from '@/pages/notice/components/NoticeCategoryLabel';
 import NoticeContent from '@/pages/notice/components/NoticeContent';
 import NoticeNeighborNav from '@/pages/notice/components/NoticeNeighborNav';
 import { NOTICE_LIST_SIZE } from '@/pages/notice/constants/notice';
-import { formatDateToKorean } from '@/utils/date';
+import { formatLongDate } from '@/utils/date';
 import { throwNotFoundForApiError } from '@/utils/routeError';
 
 // 기사 상세와 같은 읽기 폭. admin 공지 에디터도 이 폭으로 고정되어 있다
@@ -34,7 +37,7 @@ export const Route = createFileRoute('/_bombom/notice/$noticeId')({
   head: () => ({
     meta: [
       {
-        title: '봄봄 | 공지사항',
+        title: t('meta.title.notice'),
       },
       {
         name: 'robots',
@@ -46,6 +49,8 @@ export const Route = createFileRoute('/_bombom/notice/$noticeId')({
 });
 
 function NoticeDetailPage() {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const { notice } = Route.useLoaderData();
   const device = useDevice();
   const isMobile = device !== 'pc';
@@ -56,6 +61,7 @@ function NoticeDetailPage() {
 
   // 목록은 최신순이므로 앞이 더 최근 공지다
   const noticeList = notices?.content ?? [];
+  useTrackedView('notice_viewed', { notice_id: notice.noticeId }, true);
   const currentIndex = noticeList.findIndex(
     ({ noticeId }) => noticeId === notice.noticeId,
   );
@@ -72,7 +78,7 @@ function NoticeDetailPage() {
         {!isMobile && (
           <BackLink to="/notice">
             <ChevronIcon width={20} height={20} direction="left" />
-            공지사항
+            {t('notice.title')}
           </BackLink>
         )}
 
@@ -81,7 +87,7 @@ function NoticeDetailPage() {
             <NoticeCategoryLabel categoryName={notice.categoryName} />
             <Title isMobile={isMobile}>{notice.title}</Title>
             <DateText isMobile={isMobile} dateTime={notice.createdAt}>
-              {formatDateToKorean(new Date(notice.createdAt))}
+              {formatLongDate(new Date(notice.createdAt), locale)}
             </DateText>
           </Header>
 
@@ -93,7 +99,9 @@ function NoticeDetailPage() {
           olderNotice={olderNotice}
         />
 
-        {!isMobile && <ListLink to="/notice">목록으로</ListLink>}
+        {!isMobile && (
+          <ListLink to="/notice">{t('notice.backToList')}</ListLink>
+        )}
       </Container>
     </>
   );
@@ -102,7 +110,7 @@ function NoticeDetailPage() {
 const Container = styled.div<{ isMobile: boolean }>`
   width: 100%;
   max-width: ${NOTICE_MAX_WIDTH}px;
-  padding-bottom: ${({ isMobile }) => (isMobile ? '24px' : '56px')};
+  padding: ${({ isMobile }) => (isMobile ? '12px 0 24px' : '0 0 56px')};
 
   display: flex;
   flex-direction: column;

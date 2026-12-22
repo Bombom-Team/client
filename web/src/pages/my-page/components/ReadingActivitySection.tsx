@@ -17,6 +17,8 @@ import {
   shiftViewMonth,
   toMonthKey,
 } from '../utils/viewMonth';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { ViewMonth } from '../types/viewMonth';
 
 const ReadingActivitySection = () => {
@@ -34,16 +36,29 @@ const ReadingActivitySection = () => {
     monthKey > toMonthKey(getViewMonthFromDate(joinDays.joinedAt));
 
   const moveMonth = (offset: number) => {
+    trackPostHogEvent('reading_activity_month_changed', {
+      ...shiftViewMonth(viewMonth, offset),
+      direction: offset < 0 ? 'previous' : 'next',
+    });
     setViewMonth((previous) => shiftViewMonth(previous, offset));
   };
 
   return (
-    <Container>
+    <Container
+      ref={observeExposure('my_page_section_viewed', {
+        section: 'reading_activity',
+      })}
+    >
       <Header>
         <TitleWrapper>
           <Title>{t('my.activity.title')}</Title>
           {device === 'mobile' && joinDays && (
-            <Description>
+            <Description
+              ref={observeExposure('reading_stat_viewed', {
+                stat: 'membership_days',
+                data_state: 'ready',
+              })}
+            >
               {t('my.activity.daysTogether', {
                 days: joinDays.daysSinceJoined,
               })}

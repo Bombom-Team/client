@@ -2,6 +2,7 @@ import { ChevronIcon } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { ReactNode } from 'react';
 
 interface MobileDetailHeaderProps {
@@ -14,6 +15,10 @@ const MobileDetailHeader = ({ left, right }: MobileDetailHeaderProps) => {
   const router = useRouter();
 
   const handleBackClick = () => {
+    trackPostHogEvent('navigation_clicked', {
+      location: 'header',
+      trigger: 'back',
+    });
     router.history.back();
   };
 

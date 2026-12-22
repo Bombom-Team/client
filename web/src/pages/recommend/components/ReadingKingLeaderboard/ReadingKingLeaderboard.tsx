@@ -15,13 +15,15 @@ import {
 import ReadingKingLeaderboardSkeleton from './ReadingKingLeaderboardSkeleton';
 import StreakRankingContent from './StreakRankingContent';
 import { useRankingCountdown } from './useRankingCountdown';
-import { useImpressionOnce } from '../../hooks/useImpressionOnce';
+import Tooltip from '@/components/Tooltip/Tooltip';
+import { useImpressionOnce } from '@/hooks/useImpressionOnce';
 import {
   trackRankingImpression,
   trackRankingItemClick,
   trackRankingTabClick,
-} from '../../utils/rankingAnalytics';
-import Tooltip from '@/components/Tooltip/Tooltip';
+} from '@/libs/googleAnalytics/rankingAnalytics';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { padTimeDigit } from '@/utils/time';
 import HelpIcon from '#/assets/svg/help.svg';
 
@@ -56,13 +58,16 @@ const ReadingKingLeaderboard = () => {
   const handleTabClick = (tab: RankingTab) => {
     if (tab === activeTab) return;
 
+    trackPostHogEvent('leaderboard_tab_changed', { metric: tab });
     setActiveTab(tab);
     trackRankingTabClick(tab);
   };
 
   return (
     <Container ref={containerRef}>
-      <TitleWrapper>
+      <TitleWrapper
+        ref={observeExposure('leaderboard_viewed', { metric: activeTab })}
+      >
         <TabToggle
           role="tablist"
           aria-label={t('recommend.leaderboard.tabsLabel')}

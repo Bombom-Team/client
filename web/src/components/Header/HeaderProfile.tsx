@@ -2,6 +2,7 @@ import { Modal, useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import ProfileDetail from './ProfileDetail';
 import ImageWithFallback from '../ImageWithFallback/ImageWithFallback';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { UserProfile } from '@/types/me';
 import type { Device } from '@bombom/shared/ui-web';
 
@@ -22,7 +23,13 @@ const HeaderProfile = ({ userProfile, device }: HeaderProfileProps) => {
 
   return (
     <Container>
-      <HeaderProfileWrapper type="button" onClick={openProfileModal}>
+      <HeaderProfileWrapper
+        type="button"
+        onClick={() => {
+          trackPostHogEvent('profile_menu_opened', {});
+          openProfileModal();
+        }}
+      >
         <ProfileInfo>
           <ProfileImg
             src={userProfile.profileImageUrl ?? ''}
@@ -37,6 +44,7 @@ const HeaderProfile = ({ userProfile, device }: HeaderProfileProps) => {
       </HeaderProfileWrapper>
       {userProfile && (
         <Modal
+          trackingName="profile"
           modalRef={profileModalRef}
           closeModal={closeProfileModal}
           isOpen={isOpen}

@@ -2,11 +2,13 @@ export const KO_HEADER = {
   nav: {
     today: '투데이',
     storage: '보관함',
+    ranking: '랭킹',
     challenge: '챌린지',
     blog: '블로그',
     recommend: '둘러보기',
   },
   footer: {
+    brand: '봄봄',
     description: '읽고 남기고 쌓는 뉴스레터 리딩 플랫폼',
     privacyPolicy: '개인정보 처리방침',
     contact: '팀 문의: {{email}}',

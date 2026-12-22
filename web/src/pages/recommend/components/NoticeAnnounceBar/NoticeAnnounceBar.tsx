@@ -1,11 +1,14 @@
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { useAnnounceBar } from '../../hooks/useAnnounceBar';
 import {
   MOBILE_HORIZONTAL_PADDING,
   PC_HORIZONTAL_PADDING,
 } from '@/components/PageLayout/PageLayout.constants';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { NOTICE_CATEGORY_COLORS } from '@/pages/notice/constants/notice';
 import { isNoticeCategory } from '@/pages/notice/utils/noticeCategory';
 import type { NoticeResponse } from '@/apis/notice/notice.api';
@@ -18,6 +21,7 @@ interface NoticeAnnounceBarProps {
 }
 
 const NoticeAnnounceBar = ({ notice }: NoticeAnnounceBarProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
   const { isVisible, hide, close } = useAnnounceBar(notice.noticeId);
@@ -28,7 +32,13 @@ const NoticeAnnounceBar = ({ notice }: NoticeAnnounceBarProps) => {
   if (!isVisible) return null;
 
   return (
-    <Container isPC={isPC} aria-label="대표 공지">
+    <Container
+      ref={observeExposure('notice_banner_viewed', {
+        notice_id: notice.noticeId,
+      })}
+      isPC={isPC}
+      aria-label={t('recommend.noticeBar.label')}
+    >
       <Content isPC={isPC}>
         <NoticeLink to={`/notice/${notice.noticeId}`} isPC={isPC}>
           {isPC && <MegaphoneIcon width={16} height={16} aria-hidden />}
@@ -37,19 +47,35 @@ const NoticeAnnounceBar = ({ notice }: NoticeAnnounceBarProps) => {
             {notice.categoryName}
           </Category>
           <Title isPC={isPC}>{notice.title}</Title>
-          {isPC && <More>자세히</More>}
+          {isPC && <More>{t('recommend.noticeBar.more')}</More>}
         </NoticeLink>
         <Actions>
           {isPC && (
-            <DismissButton variant="transparent" onClick={hide}>
-              다시 보지 않기
+            <DismissButton
+              variant="transparent"
+              onClick={() => {
+                trackPostHogEvent('notice_banner_dismissed', {
+                  notice_id: notice.noticeId,
+                  enabled: true,
+                });
+                hide();
+              }}
+            >
+              {t('recommend.noticeBar.dontShowAgain')}
             </DismissButton>
           )}
           {/* PC는 이번 방문 동안만 닫고, 좁은 모바일은 X 하나로 다시 보지 않는다 */}
           <CloseButton
             variant="transparent"
-            aria-label="공지 닫기"
-            onClick={isPC ? close : hide}
+            aria-label={t('recommend.noticeBar.close')}
+            onClick={() => {
+              trackPostHogEvent('notice_banner_dismissed', {
+                notice_id: notice.noticeId,
+                enabled: !isPC,
+              });
+              if (isPC) close();
+              else hide();
+            }}
           >
             <CloseIcon width={16} height={16} aria-hidden />
           </CloseButton>

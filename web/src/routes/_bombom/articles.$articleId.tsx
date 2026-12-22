@@ -6,6 +6,7 @@ import {
   useElementScrollRestoration,
   useRouterState,
 } from '@tanstack/react-router';
+import { t } from 'i18next';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
@@ -15,6 +16,7 @@ import ProgressBar from '@/components/ProgressBar/ProgressBar';
 import Spacing from '@/components/Spacing/Spacing';
 import useScrollProgress from '@/hooks/useScrollProgress';
 import { useScrollThreshold } from '@/hooks/useScrollThreshold';
+import { useReadingSession } from '@/libs/posthog/useReadingSession';
 import ArticleActionButtons from '@/pages/detail/components/ArticleActionButtons/ArticleActionButtons';
 import ArticleBody from '@/pages/detail/components/ArticleBody/ArticleBody';
 import ArticleFontSizeControl from '@/pages/detail/components/ArticleFontSizeControl/ArticleFontSizeControl';
@@ -56,7 +58,7 @@ export const Route = createFileRoute('/_bombom/articles/$articleId')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 아티클 상세',
+        title: t('meta.title.articleDetail'),
       },
     ],
   }),
@@ -93,6 +95,12 @@ function ArticleDetailPage() {
   });
 
   const { progressPercentage } = useScrollProgress();
+  useReadingSession(
+    contentRef,
+    articleIdNumber,
+    'article',
+    currentArticle?.isRead,
+  );
 
   useScrollThreshold({
     enabled: !currentArticle?.isRead && !!currentArticle,

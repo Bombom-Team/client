@@ -8,6 +8,9 @@ import ActivityBlock from './ActivityBlock';
 import { getRoundedPercents } from '../../utils/roundedPercents';
 import { trackReadingActivityInteraction } from '../../utils/trackReadingActivity';
 import { queries } from '@/apis/queries';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { ViewMonth } from '../../types/viewMonth';
 
 interface ReadCategoryStatsProps {
@@ -28,6 +31,7 @@ const FADED_ALPHA = '40';
 
 const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
   const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -61,6 +65,7 @@ const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
 
     return {
       ...category,
+      name: getCategoryName(category.name),
       color,
       percent: percents[index] ?? 0,
       segment: `${isDimmed ? `${color}${FADED_ALPHA}` : color} ${start}% ${end}%`,
@@ -70,7 +75,24 @@ const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
 
   return (
     <ActivityBlock title={t('my.activity.category.title')}>
-      <Container isMobile={isMobile}>
+      <Container
+        ref={
+          stats
+            ? observeExposure('reading_stat_viewed', {
+                stat: 'category',
+                ...viewMonth,
+                data_state: !categories.length ? 'empty' : 'ready',
+              })
+            : isFailed
+              ? observeExposure('screen_state_viewed', {
+                  ...viewMonth,
+                  state: 'error',
+                  stat: 'category',
+                })
+              : undefined
+        }
+        isMobile={isMobile}
+      >
         {isLoading && <Message>{t('my.activity.category.loading')}</Message>}
         {isFailed && <Message>{t('my.activity.category.failed')}</Message>}
         {!isLoading && !isFailed && categories.length === 0 && (
@@ -121,6 +143,10 @@ const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
                     })}
                     onClick={() => {
                       if (id !== selectedId) {
+                        trackPostHogEvent('reading_category_selected', {
+                          ...viewMonth,
+                          category_index: id,
+                        });
                         trackReadingActivityInteraction('카테고리 선택');
                       }
                       setSelectedId(id === selectedId ? null : id);

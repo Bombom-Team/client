@@ -5,18 +5,28 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { startMemoEdit } from '@/libs/posthog/memoEdit';
+import type { MemoSaveCallback } from '@/libs/posthog/memoEdit';
 import DeleteIcon from '#/assets/svg/delete.svg';
 
 interface EditableMemoCardProps {
   id: number;
+  articleId?: number;
+  isLocal?: boolean;
   content: string;
   memo?: string;
   onRemoveButtonClick: ({ id }: { id: number }) => void;
-  onMemoChange: (id: number, memo: string) => void;
+  onMemoChange: (
+    id: number,
+    memo: string,
+    onSettled?: MemoSaveCallback,
+  ) => void;
 }
 
 const EditableMemoCard = ({
   id,
+  articleId,
+  isLocal = false,
   content,
   memo,
   onRemoveButtonClick,
@@ -28,6 +38,13 @@ const EditableMemoCard = ({
   const textAreaRef = useRef<HTMLTextAreaElement | null>(null);
   const [localMemo, setLocalMemo] = useState(memo);
   const debouncedMemo = useDebouncedValue(localMemo, 500);
+  const editRef = useRef<ReturnType<typeof startMemoEdit> | null>(null);
+  const isBlurredRef = useRef(false);
+  const finishEdit = () => {
+    editRef.current?.end();
+    editRef.current = null;
+  };
+  useEffect(() => () => finishEdit(), []);
 
   const handleRemoveButtonClick = () => {
     onRemoveButtonClick({ id });
@@ -40,7 +57,9 @@ const EditableMemoCard = ({
 
   useEffect(() => {
     if (debouncedMemo !== memo) {
-      onMemoChange(id, debouncedMemo ?? '');
+      const nextMemo = debouncedMemo ?? '';
+      onMemoChange(id, nextMemo, editRef.current?.save(nextMemo));
+      if (isBlurredRef.current) finishEdit();
       trackEvent({
         category: 'Memo',
         action: '메모 패널 - 메모 수정',
@@ -89,7 +108,20 @@ const EditableMemoCard = ({
         name="memo"
         rows={1}
         value={localMemo}
-        onChange={(e) => setLocalMemo(e.target.value)}
+        onBlur={() => {
+          isBlurredRef.current = true;
+          if (localMemo === debouncedMemo || localMemo === memo) finishEdit();
+        }}
+        onChange={(e) => {
+          isBlurredRef.current = false;
+          editRef.current ??= startMemoEdit({
+            highlightId: id,
+            articleId,
+            original: memo ?? '',
+            isLocal,
+          });
+          setLocalMemo(e.target.value);
+        }}
         placeholder={t('detail.memo.placeholder')}
       />
 

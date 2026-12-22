@@ -16,6 +16,7 @@ import { AppleIcon } from '@/components/icons/AppleIcon';
 import { GoogleIcon } from '@/components/icons/GoogleIcon';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWebView } from '@/contexts/WebViewContext';
+import { useMessages } from '@/libs/i18n/messages';
 import {
   captureNativeLoginFailure,
   type NativeLoginFailureReport,
@@ -27,6 +28,7 @@ import {
   type NativeLoginCredential,
   type NativeLoginProvider,
 } from '@/utils/auth';
+import { trackNative } from '@/libs/posthog';
 
 const logo = require('@/app/assets/images/logo.png');
 
@@ -44,14 +46,17 @@ export const LoginScreen = ({
   const loginInProgressRef = useRef(false);
   const handledWebLoginFailureRef = useRef<WebViewLoginFailure | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const { login } = useMessages();
 
   const handleLogin = useCallback(
     async (provider: NativeLoginProvider): Promise<void> => {
       if (loginInProgressRef.current) return;
       loginInProgressRef.current = true;
+      trackNative('login_started', { provider });
       setIsLoggingIn(true);
 
       const handleNativeLoginFailure = (failure: NativeLoginFailureReport) => {
+        trackNative('login_failed', { provider });
         captureNativeLoginFailure(failure);
         if (__DEV__) {
           console.error(`${failure.provider} 로그인 실패:`, failure.reason);
@@ -135,28 +140,27 @@ export const LoginScreen = ({
         >
           <MainCard>
             <GreetingWrapper>
-              <LogoImage source={logo} accessibilityLabel="봄봄 로고" />
-              <Title>봄봄에 오신 걸 환영해요</Title>
-              <Subtitle>
-                당신의 하루에 찾아오는 작은 설렘{'\n'}
-                뉴스레터를 한 곳에서 쉽게 관리하세요
-              </Subtitle>
+              <LogoImage source={logo} accessibilityLabel={login.logoLabel} />
+              <Title>{login.title}</Title>
+              <Subtitle>{login.subtitle}</Subtitle>
             </GreetingWrapper>
 
             <Divider />
 
             <LoginButton
+              ph-label="google-login"
               onPress={handleGoogleLogin}
               disabled={isLoggingIn}
               accessibilityRole="button"
               accessibilityState={{ disabled: isLoggingIn, busy: isLoggingIn }}
             >
               <GoogleIcon width={24} height={24} />
-              <LoginButtonText>Google로 시작하기</LoginButtonText>
+              <LoginButtonText>{login.google}</LoginButtonText>
             </LoginButton>
 
             {Platform.OS === 'ios' && (
               <LoginButton
+                ph-label="apple-login"
                 onPress={handleAppleLogin}
                 disabled={isLoggingIn}
                 accessibilityRole="button"
@@ -166,14 +170,16 @@ export const LoginScreen = ({
                 }}
               >
                 <AppleIcon width={24} height={24} />
-                <LoginButtonText>Apple로 시작하기</LoginButtonText>
+                <LoginButtonText>{login.apple}</LoginButtonText>
               </LoginButton>
             )}
 
             <TermsText>
-              로그인하시면 봄봄의 <TermsLink>서비스 약관</TermsLink>과{' '}
-              <TermsLink>개인정보 처리방침</TermsLink>에{'\n'}
-              동의하는 것으로 간주됩니다.
+              {login.termsPrefix}
+              <TermsLink>{login.termsOfService}</TermsLink>
+              {login.termsConjunction}
+              <TermsLink>{login.privacyPolicy}</TermsLink>
+              {login.termsSuffix}
             </TermsText>
           </MainCard>
         </StyledScrollView>

@@ -1,9 +1,11 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import maintenanceBom from '#/assets/avif/maintenance-bom.avif';
 
 const MaintenanceCard = () => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device === 'mobile';
 
@@ -11,29 +13,25 @@ const MaintenanceCard = () => {
     <Container isMobile={isMobile}>
       <MaintenanceImage
         src={maintenanceBom}
-        alt="점검 중 이미지"
+        alt={t('system.maintenance.imageAlt')}
         isMobile={isMobile}
       />
 
-      <Title isMobile={isMobile}>서비스 점검 중입니다</Title>
+      <Title isMobile={isMobile}>{t('system.maintenance.title')}</Title>
 
       <DescriptionWrapper>
-        <Description>
-          더 나은 서비스 제공을 위해 시스템을 점검하고 있습니다.
-        </Description>
-        <Description>
-          잠시만 기다려 주시면 곧 정상 서비스로 돌아오겠습니다.
-        </Description>
+        <Description>{t('system.maintenance.description')}</Description>
+        <Description>{t('system.maintenance.descriptionDetail')}</Description>
       </DescriptionWrapper>
 
       <ContactWrapper>
         <Contact isMobile={isMobile} href="mailto:attractionmanager@gmail.com">
-          ✉️ 이메일로 문의하기
+          {t('system.maintenance.contact')}
         </Contact>
         <ContactDescription>
-          긴급한 문의사항이 있으시면
+          {t('system.maintenance.contactHint')}
           <br />
-          이메일로 연락해 주세요.
+          {t('system.maintenance.contactHintDetail')}
         </ContactDescription>
       </ContactWrapper>
     </Container>

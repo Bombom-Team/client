@@ -1,25 +1,18 @@
-import {
-  DEVICE_LANGUAGES_KEY,
-  type WindowWithDeviceLanguages,
-} from '@bombom/shared/webview';
+import { sendMessageToRN } from '@bombom/shared/ui-web';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { accountLocaleStorage } from './accountLocaleStorage';
+import { getDeviceLanguages } from './deviceLocale';
 import {
   DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
-  getPreferredLanguages,
+  normalizeLocale,
   resolveLocale,
 } from './locale';
 import { DEFAULT_NAMESPACE, RESOURCES } from './resources';
 import { ENV } from '@/apis/env';
-import { createStorage } from '@/utils/localStorage';
 
-const LOCALE_STORAGE_KEY = 'bombom_locale';
-
-const localeStorage = createStorage<string>(LOCALE_STORAGE_KEY);
-
-// 플래그가 꺼져 있으면 저장값과 기기·브라우저 언어를 무시하고 한국어로 표시한다
+// 플래그가 꺼져 있으면 계정 언어와 기기·브라우저 언어를 무시하고 한국어로 표시한다
 const getInitialLocale = () => {
   if (ENV.enableI18n !== 'true') return DEFAULT_LOCALE;
 
@@ -27,13 +20,7 @@ const getInitialLocale = () => {
   try {
     return resolveLocale({
       accountLocale: accountLocaleStorage.get(),
-      storedLocale: localeStorage.get(),
-      preferredLanguages: getPreferredLanguages({
-        deviceLanguages: (window as WindowWithDeviceLanguages)[
-          DEVICE_LANGUAGES_KEY
-        ],
-        browserLanguages: navigator.languages,
-      }),
+      preferredLanguages: getDeviceLanguages(),
     });
   } catch {
     return DEFAULT_LOCALE;
@@ -41,8 +28,12 @@ const getInitialLocale = () => {
 };
 
 export const initI18n = () => {
-  i18n.on('languageChanged', (locale) => {
-    document.documentElement.lang = locale;
+  i18n.on('languageChanged', (language) => {
+    document.documentElement.lang = language;
+
+    const locale = normalizeLocale(language);
+    if (locale)
+      sendMessageToRN({ type: 'LOCALE_CHANGED', payload: { locale } });
   });
 
   // 번역을 번들에 포함하므로 동기로 초기화해 첫 렌더링부터 선택한 언어로 표시한다

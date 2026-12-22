@@ -19,4 +19,6 @@ export const KO_SHARED = {
     sun: '일',
   },
   readTime: '{{minutes}}분 소요',
+  justNow: '방금 전',
+  saveImageFailed: '이미지를 저장하지 못했어요.',
 } as const;

@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, redirect, useParams } from '@tanstack/react-router';
 import { queries } from '@/apis/queries';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import MobileReviewsContent from '@/pages/challenge/review/components/MobileReviewsContent';
 import MyReviewSection from '@/pages/challenge/review/components/MyReviewSection';
 import PCReviewsContent from '@/pages/challenge/review/components/PCReviewsContent';
@@ -50,6 +51,11 @@ function ChallengeReview() {
     queries.reviews.me(challengeIdNumber),
   );
 
+  useTrackedView(
+    'challenge_reviews_viewed',
+    { challenge_id: Number(challengeId) },
+    !isMyReviewLoading,
+  );
   return (
     <Container>
       <ContentWrapper isMobile={isMobile}>

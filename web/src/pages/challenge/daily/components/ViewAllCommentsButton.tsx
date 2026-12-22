@@ -3,6 +3,7 @@ import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useRef, useState } from 'react';
 import Tooltip from '@/components/Tooltip/Tooltip';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import LockIcon from '#/assets/svg/lock.svg';
 
 interface ViewAllCommentsButtonProps {
@@ -19,6 +20,7 @@ const ViewAllCommentsButton = ({
 
   const handleViewAllCommentsClick = () => {
     if (submittedMyComment) {
+      trackPostHogEvent('daily_comments_opened', {});
       onViewAllComments();
       return;
     }

@@ -1,6 +1,7 @@
 import { useModal } from '@bombom/shared/ui-web';
 import { useEffect, useState } from 'react';
 import { useLocalStorageState } from '@/hooks/useLocalStorageState';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { openExternalLink } from '@/utils/externalLink';
 
 const CHALLENGE_GUIDE_DISMISSED_KEY = 'challenge-guide-modal-dismissed';
@@ -33,6 +34,10 @@ export function useChallengeGuideModal({
   };
 
   const handleToggleAgreement = () => {
+    trackPostHogEvent('challenge_agreement_changed', {
+      challenge_id: challengeId,
+      enabled: !isAgreed,
+    });
     setIsAgreed((prev) => !prev);
   };
 

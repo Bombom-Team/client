@@ -11,6 +11,7 @@ import {
 } from './MyRank.styles';
 import StreakShieldInfo from './StreakShieldInfo';
 import UserBadgeInfo from './UserBadgeInfo';
+import { observeExposure } from '@/libs/posthog/exposure';
 import type { GetMyStreakReadingRankResponse } from '@/apis/members/members.api';
 
 interface StreakMyRankProps {
@@ -29,7 +30,14 @@ const StreakMyRank = ({ userRank }: StreakMyRankProps) => {
   });
 
   return (
-    <Container aria-label={rankSummary} tabIndex={0}>
+    <Container
+      ref={observeExposure('my_rank_viewed', {
+        metric: 'streak',
+        data_state: userRank.rank ? 'ready' : 'no_rank',
+      })}
+      aria-label={rankSummary}
+      tabIndex={0}
+    >
       <MyRankInfo>
         <InfoWrapper>
           <NameWrapper>

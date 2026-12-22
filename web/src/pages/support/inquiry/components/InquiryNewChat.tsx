@@ -2,6 +2,7 @@ import { toast, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import InquiryMessageInput from './InquiryMessageInput';
 import { useInquiryRoomCreateMutation } from '../hooks/useInquiryRoomCreateMutation';
 import { queries } from '@/apis/queries';
@@ -20,6 +21,7 @@ interface InquiryNewChatProps {
  * 빈 채팅방이 생기지 않도록 첫 메시지를 보낼 때 방을 만들고, 만들어진 채팅방을 onCreated로 알린다.
  */
 const InquiryNewChat = ({ layout: Layout, onCreated }: InquiryNewChatProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const isMountedRef = useRef(false);
@@ -47,7 +49,7 @@ const InquiryNewChat = ({ layout: Layout, onCreated }: InquiryNewChatProps) => {
       categories?.[0];
 
     if (defaultCategory?.id === undefined) {
-      toast.error('문의를 시작할 수 없습니다. 잠시 후 다시 시도해주세요.');
+      toast.error(t('support.inquiry.cannotStart'));
       throw new Error('기본 문의 카테고리가 없습니다.');
     }
 
@@ -74,9 +76,9 @@ const InquiryNewChat = ({ layout: Layout, onCreated }: InquiryNewChatProps) => {
     >
       <EmptyMessageArea isMobile={isMobile}>
         <EmptyMessageText>
-          궁금한 점이나 불편한 점을 남겨주세요.
+          {t('support.inquiry.newChatGuide')}
           <br />
-          메시지를 보내면 문의가 시작돼요.
+          {t('support.inquiry.newChatStart')}
         </EmptyMessageText>
       </EmptyMessageArea>
     </Layout>

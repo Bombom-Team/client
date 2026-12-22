@@ -3,9 +3,12 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import Pagination from '@/components/Pagination/Pagination';
 import Skeleton from '@/components/Skeleton/Skeleton';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import EmptyLetterCard from '@/pages/today/components/EmptyLetterCard/EmptyLetterCard';
 
 import { formatDateInSeoul } from '@/utils/date';
@@ -23,6 +26,7 @@ export default function PCMemoContent({
   onPageChange,
   page,
 }: PCMemoContentProps) {
+  const { t } = useTranslation();
   const detailRef = useRef<HTMLElement>(null);
   const isMobile = useDevice() === 'mobile';
   const [selectedId, select] = useState<string | null>(null);
@@ -35,13 +39,15 @@ export default function PCMemoContent({
   }
 
   const {
-    data: highlightContent = [],
+    data,
     isLoading,
     isLoadingError,
     isRefetchError,
     isFetching,
     refetch,
   } = useQuery(queries.memoArchive(newsletterId));
+  const highlightContent = data ?? [];
+  useTrackedView('memo_list_viewed', { count: highlightContent.length }, !!data);
   if (isLoadingError || (isRefetchError && !highlightContent.length))
     return (
       <Button disabled={isFetching} onClick={() => void refetch()}>
@@ -49,7 +55,7 @@ export default function PCMemoContent({
       </Button>
     );
   if (!isLoading && !highlightContent.length)
-    return <EmptyLetterCard title="메모한 뉴스레터가 없어요" />;
+    return <EmptyLetterCard title={t('archive.memo.empty')} />;
 
   const term = keyword.trim().toLocaleLowerCase();
   type Note = (typeof highlightContent)[number];
@@ -97,8 +103,10 @@ export default function PCMemoContent({
           <Skeleton width="80px" height="20px" />
         ) : (
           <ResultsInfo>
-            아티클 {matches.length}개 · 메모{' '}
-            {matches.reduce((total, group) => total + group.notes.length, 0)}개
+            {t('archive.memo.summary', {
+              articles: matches.length,
+              notes: matches.reduce((total, group) => total + group.notes.length, 0),
+            })}
           </ResultsInfo>
         )}
       </SummaryBar>
@@ -198,6 +206,14 @@ export default function PCMemoContent({
                     to="/articles/$articleId"
                     params={{ articleId: String(article.articleId) }}
                     search={{ highlightId: active.preview?.id }}
+                    onClick={() => {
+                      const note = active.preview ?? article;
+                      trackPostHogEvent('memo_article_clicked', {
+                        article_id: note.articleId,
+                        highlight_id: note.id,
+                        has_memo: !!note.memo,
+                      });
+                    }}
                   >
                     {article.articleTitle || '제목 없음'}
                   </ArticleLink>

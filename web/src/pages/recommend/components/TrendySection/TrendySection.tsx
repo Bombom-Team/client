@@ -9,8 +9,14 @@ import Chip from '@/components/Chip/Chip';
 import ImageInfoCardSkeleton from '@/components/ImageInfoCard/ImageInfoCardSkeleton';
 import SearchInput from '@/components/SearchInput/SearchInput';
 import { NEWSLETTER_COUNT } from '@/constants/newsletter';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { useListId } from '@/libs/posthog/useListId';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import type { Newsletter } from '@/types/newsletter';
 import type { Device } from '@bombom/shared/ui-web';
 import type { ChangeEvent } from 'react';
@@ -22,6 +28,7 @@ const ALL_NEWSLETTERS = '전체';
 
 const TrendySection = () => {
   const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const device = useDevice();
   const [selectedCategory, setSelectedCategory] =
     useState<string>(ALL_NEWSLETTERS);
@@ -50,6 +57,17 @@ const TrendySection = () => {
         newsletter.name.toLowerCase().includes(searchQuery.toLowerCase()),
     );
 
+  const settled = useDebouncedValue(searchQuery, 500);
+  const listId = useListId([selectedCategory, searchQuery]);
+  useTrackedView(
+    'newsletter_search_performed',
+    {
+      list_id: listId,
+      result_count: filteredNewsletters.length,
+      query_length: Math.ceil(settled.length / 5) * 5,
+    },
+    !!data && !!settled && settled === searchQuery,
+  );
   const handleSearchInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (selectedCategory !== ALL_NEWSLETTERS)
       setSelectedCategory(ALL_NEWSLETTERS);
@@ -74,7 +92,9 @@ const TrendySection = () => {
   }, [isSearchExpanded]);
 
   return (
-    <Container>
+    <Container
+      ref={observeExposure('recommend_section_viewed', { section: 'trending' })}
+    >
       <SectionHeader>
         <HeaderLeft>
           <SectionIconBox>
@@ -83,7 +103,10 @@ const TrendySection = () => {
           <SectionTitle>{t('recommend.trendy.title')}</SectionTitle>
         </HeaderLeft>
         <SearchIconButton
-          onClick={() => setIsSearchExpanded(true)}
+          onClick={() => {
+            trackPostHogEvent('newsletter_search_opened', {});
+            setIsSearchExpanded(true);
+          }}
           aria-label={t('recommend.trendy.openSearch')}
         >
           <ReadingGlassesIcon width={20} height={20} />
@@ -117,16 +140,30 @@ const TrendySection = () => {
           key="all"
           text={t('recommend.trendy.all')}
           selected={selectedCategory === ALL_NEWSLETTERS}
-          onSelect={() => setSelectedCategory(ALL_NEWSLETTERS)}
+          onSelect={() => {
+            if (selectedCategory !== ALL_NEWSLETTERS)
+              trackPostHogEvent('newsletter_category_selected', {
+                is_all: true,
+              });
+            setSelectedCategory(ALL_NEWSLETTERS);
+          }}
           aria-label={t('recommend.trendy.allCategoryLabel')}
         />
         {categories.map(({ id, name }) => (
           <Chip
             key={id}
-            text={name}
+            text={getCategoryName(name)}
             selected={selectedCategory === name}
-            onSelect={() => setSelectedCategory(name)}
-            aria-label={t('recommend.trendy.categoryFilterLabel', { name })}
+            onSelect={() => {
+              if (selectedCategory !== name)
+                trackPostHogEvent('newsletter_category_selected', {
+                  category_index: Number(id),
+                });
+              setSelectedCategory(name);
+            }}
+            aria-label={t('recommend.trendy.categoryFilterLabel', {
+              name: getCategoryName(name),
+            })}
           />
         ))}
       </TagContainer>
@@ -137,7 +174,7 @@ const TrendySection = () => {
           category:
             selectedCategory === ALL_NEWSLETTERS
               ? t('recommend.trendy.all')
-              : selectedCategory,
+              : getCategoryName(selectedCategory),
         })}
         hasContent={!!(filteredNewsletters && filteredNewsletters.length > 0)}
       >
@@ -152,6 +189,7 @@ const TrendySection = () => {
           ))
         ) : (
           <NewsletterList
+            listId={listId}
             key={selectedCategory}
             newsletters={filteredNewsletters ?? []}
             handleCardClick={handleCardClick}

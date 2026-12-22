@@ -2,6 +2,7 @@ import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { patchChallengeComment } from '@/apis/challenge/challenge.api';
 import { queries } from '@/apis/queries';
+import { trackAction } from '@/libs/posthog/actions';
 
 interface UseUpdateChallengeCommentMutationParams {
   challengeId: number;
@@ -13,6 +14,9 @@ export const useUpdateChallengeCommentMutation = ({
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: trackAction('challenge_comment_updated', {
+      challenge_id: challengeId,
+    }),
     mutationFn: patchChallengeComment,
     onSuccess: () => {
       queryClient.invalidateQueries({

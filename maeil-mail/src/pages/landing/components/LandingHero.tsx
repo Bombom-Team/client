@@ -10,6 +10,7 @@ import MaeilMailLogo from '@/assets/svg/maeilmail-logo.svg';
 
 import { MAEIL_MAIL_URL } from '@/constants/urls';
 import { useAuth } from '@/contexts/AuthContext';
+import { track } from '@/libs/posthog';
 
 const LandingHero = () => {
   const { isLoggedIn } = useAuth();
@@ -30,6 +31,7 @@ const LandingHero = () => {
   }, []);
 
   const redirectLandingPage = () => {
+    track('newsletter_subscribe_clicked');
     window.location.href = `https://www.bombom.news/login?redirect=${encodeURIComponent(MAEIL_MAIL_URL)}`;
   };
 
@@ -87,7 +89,14 @@ const LandingHero = () => {
               구독 완료
             </SubscribeButton>
           ) : isLoggedIn ? (
-            <SubscribeButton onClick={openModal}>구독하기</SubscribeButton>
+            <SubscribeButton
+              onClick={() => {
+                track('newsletter_subscribe_clicked');
+                openModal();
+              }}
+            >
+              구독하기
+            </SubscribeButton>
           ) : (
             <SubscribeButton onClick={redirectLandingPage}>
               로그인하고 구독하기

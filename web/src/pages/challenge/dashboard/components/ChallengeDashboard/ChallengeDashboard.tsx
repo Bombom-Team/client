@@ -1,5 +1,6 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { observeExposure } from '@/libs/posthog/exposure';
 import {
   APP_FONT_SCALE_VARIABLE,
   scaleByAppFontScale,
@@ -42,7 +43,11 @@ const ChallengeDashboard = ({ nickName, data }: ChallengeDashboardProps) => {
   const { dateRange, memberRows } = useChallengeDashboardData(data);
 
   return (
-    <Container>
+    <Container
+      ref={observeExposure('challenge_progress_viewed', {
+        section: 'progress',
+      })}
+    >
       <TableWrapper isMobile={isMobile}>
         <Table isMobile={isMobile}>
           <thead>

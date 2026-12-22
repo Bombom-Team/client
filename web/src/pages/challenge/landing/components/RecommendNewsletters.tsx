@@ -6,6 +6,8 @@ import { useState } from 'react';
 import NewsletterCard from './NewsletterCard';
 import { newslettersQueries } from '@/apis/newsletters/newsletters.query';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { Device } from '@bombom/shared/ui-web';
 
 const NEWSLETTER_RECOMMENDATIONS = [
@@ -35,10 +37,18 @@ const RecommendNewsletters = () => {
   );
 
   const selectNewsletter = (newsletterId: number) => {
+    trackPostHogEvent('challenge_card_flipped', {
+      newsletter_id: newsletterId,
+      enabled: true,
+    });
     setSelectedNewsletterId(newsletterId);
   };
 
   const closeCard = () => {
+    trackPostHogEvent('challenge_card_flipped', {
+      newsletter_id: selectedNewsletterId ?? undefined,
+      enabled: false,
+    });
     setSelectedNewsletterId(null);
   };
 
@@ -53,6 +63,11 @@ const RecommendNewsletters = () => {
         <NewslettersGrid device={device}>
           {recommendNewsletters?.map((newsletter, index) => (
             <NewsletterCardBox
+              ref={observeExposure('newsletter_impression', {
+                section: 'challenge',
+                position: index + 1,
+                newsletter_id: newsletter.newsletterId,
+              })}
               key={newsletter?.newsletterId}
               device={device}
               isVisible={isVisible}

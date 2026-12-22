@@ -5,11 +5,13 @@ export const EN_HEADER: Translation<typeof KO_HEADER> = {
   nav: {
     today: 'Today',
     storage: 'Library',
+    ranking: 'Ranking',
     challenge: 'Challenge',
     blog: 'Blog',
     recommend: 'Explore',
   },
   footer: {
+    brand: 'BomBom',
     description: 'A newsletter reading platform to read, note, and keep',
     privacyPolicy: 'Privacy Policy',
     contact: 'Contact the team: {{email}}',

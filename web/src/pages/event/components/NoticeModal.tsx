@@ -1,5 +1,6 @@
 import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { Trans, useTranslation } from 'react-i18next';
 import { EVENT_STATUS_TYPE } from '../constants/constants';
 import type { EventErrorStatus } from '../types/event';
 
@@ -9,14 +10,15 @@ interface NoticeModalProps {
 }
 
 const NoticeModal = ({ noticeType, closeModal }: NoticeModalProps) => {
+  const { t } = useTranslation();
   const getNoticeTitle = () => {
     if (noticeType === EVENT_STATUS_TYPE.notStarted) {
-      return '이벤트 기간이 아니에요.';
+      return t('event.notice.notStarted');
     }
 
     return noticeType === EVENT_STATUS_TYPE.ended
-      ? '이벤트가 종료되었어요.'
-      : '이벤트를 신청할 수 없습니다.';
+      ? t('event.notice.ended')
+      : t('event.notice.unavailable');
   };
 
   return (
@@ -25,16 +27,17 @@ const NoticeModal = ({ noticeType, closeModal }: NoticeModalProps) => {
         <Title>{getNoticeTitle()}</Title>
 
         {noticeType === EVENT_STATUS_TYPE.unknownError ? (
-          <Description>
-            자세한 내용은 이벤트 페이지를 참고해주세요.{' '}
-          </Description>
+          <Description>{t('event.notice.seeEventPage')}</Description>
         ) : (
           <Description>
-            <HighLight>2월 23일 오후 2시</HighLight>에 이벤트가 시작돼요!{' '}
+            <Trans
+              i18nKey="event.notice.startsAt"
+              components={{ highlight: <HighLight /> }}
+            />
           </Description>
         )}
 
-        <ConfirmButton onClick={closeModal}>닫기</ConfirmButton>
+        <ConfirmButton onClick={closeModal}>{t('event.close')}</ConfirmButton>
       </ContentWrapper>
     </Container>
   );

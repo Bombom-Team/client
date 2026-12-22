@@ -1,6 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
 import SignupCard from '@/pages/signup/components/SignupCard';
 import { getResponsiveValue } from '@/utils/responsive';
 import type { Device } from '@bombom/shared/ui-web';
@@ -13,7 +14,7 @@ export const Route = createFileRoute('/signup')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 회원가입',
+        title: t('meta.title.signup'),
       },
     ],
   }),

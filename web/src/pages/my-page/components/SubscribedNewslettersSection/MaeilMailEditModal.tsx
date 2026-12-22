@@ -1,12 +1,11 @@
 import { Text, Button, Checkbox } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { Track } from '../../types/subscribeNewsletters';
 
-const TRACKS: { value: Track; label: string }[] = [
-  { value: 'FE', label: '프론트엔드' },
-  { value: 'BE', label: '백엔드' },
-];
+const TRACKS: Track[] = ['FE', 'BE'];
 
 interface MaeilMailEditModalProps {
   initialTracks: Track[];
@@ -21,9 +20,14 @@ const MaeilMailEditModal = ({
   onSave,
   onClose,
 }: MaeilMailEditModalProps) => {
+  const { t } = useTranslation();
   const [selectedTracks, setSelectedTracks] = useState(initialTracks);
 
   const handleToggleTrack = (track: Track) => {
+    trackPostHogEvent('maeil_mail_track_changed', {
+      step: track,
+      enabled: !selectedTracks.includes(track),
+    });
     setSelectedTracks((prev) =>
       prev.includes(track) ? prev.filter((t) => t !== track) : [...prev, track],
     );
@@ -31,23 +35,23 @@ const MaeilMailEditModal = ({
 
   return (
     <Container>
-      <Title>구독 분야 수정</Title>
+      <Title>{t('my.maeilMail.editTitle')}</Title>
       <TrackGrid>
-        {TRACKS.map(({ value, label }) => (
+        {TRACKS.map((value) => (
           <Checkbox
             key={value}
             id={`edit-track-${value}`}
             checked={selectedTracks.includes(value)}
             onChange={() => handleToggleTrack(value)}
           >
-            {label}
+            {t(`my.maeilMail.tracks.${value}`)}
           </Checkbox>
         ))}
       </TrackGrid>
       <Text color="primaryBomBom" font="t4Regular">
-        * 최소 하나 이상의 분야를 선택해주세요.
+        {t('my.maeilMail.selectAtLeastOne')}
         <br />
-        수정 시, 다음 발행일부터 반영됩니다.
+        {t('my.maeilMail.appliesNextIssue')}
       </Text>
       <ButtonWrapper>
         <ModalButton
@@ -55,10 +59,10 @@ const MaeilMailEditModal = ({
           onClick={() => onSave(selectedTracks)}
           disabled={selectedTracks.length === 0 || isPending}
         >
-          수정
+          {t('my.maeilMail.edit')}
         </ModalButton>
         <ModalButton variant="outlined" onClick={onClose}>
-          취소
+          {t('my.maeilMail.cancel')}
         </ModalButton>
       </ButtonWrapper>
     </Container>

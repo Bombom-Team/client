@@ -3,5 +3,6 @@ export type Nav =
   | 'recommend'
   | 'challenge'
   | 'storage'
+  | 'ranking'
   | 'blog'
   | null;

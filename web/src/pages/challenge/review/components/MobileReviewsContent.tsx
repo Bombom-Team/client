@@ -3,6 +3,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import AllReviewsSection from './AllReviewsSection';
 import { queries } from '@/apis/queries';
+import { useLoadMoreTracking } from '@/libs/posthog/useLoadMoreTracking';
 import type { GetChallengeReviewsParams } from '@/apis/challenge/challenge.api';
 
 interface MobileReviewsContentProps {
@@ -21,6 +22,12 @@ const MobileReviewsContent = ({
     isFetchingNextPage,
     isLoading,
   } = useInfiniteQuery(queries.reviews.infiniteList(baseQueryParams));
+
+  useLoadMoreTracking({
+    listKey: JSON.stringify(baseQueryParams),
+    pageCount: infiniteReviews?.pages.length ?? 0,
+    properties: { section: 'challenge' },
+  });
 
   const reviewList =
     infiniteReviews?.pages.flatMap((page) => page?.content || []) || [];

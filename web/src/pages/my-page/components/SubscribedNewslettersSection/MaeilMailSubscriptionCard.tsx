@@ -1,12 +1,14 @@
 import { Button, Modal, useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import MaeilMailEditModal from './MaeilMailEditModal';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
 import { useUnsubscribeMaeilMailSubscriptionMutations } from '../../hooks/useUnsubscribeMaeilMailSubscriptionMutations';
 import { useUpdateMaeilMailSubscriptionMutations } from '../../hooks/useUpdateMaeilMailSubscriptionMutations';
 import { queries } from '@/apis/queries';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { Track } from '../../types/subscribeNewsletters';
 import type { SubscribedNewsletterResponse } from '@/apis/members/members.api';
 
@@ -17,6 +19,7 @@ interface MaeilMailSubscriptionCardProps {
 const MaeilMailSubscriptionCard = ({
   newsletter,
 }: MaeilMailSubscriptionCardProps) => {
+  const { t } = useTranslation();
   const { data: subscription } = useQuery(
     queries.nativeMaeilMailSubscription(),
   );
@@ -62,20 +65,27 @@ const MaeilMailSubscriptionCard = ({
           </NewsletterInfo>
         </NewsletterContent>
         <ActionWrapper>
-          <ActionButton variant="outlined" onClick={openEditModal}>
-            수정
+          <ActionButton
+            variant="outlined"
+            onClick={() => {
+              trackPostHogEvent('maeil_mail_setting_opened', {});
+              openEditModal();
+            }}
+          >
+            {t('my.maeilMail.edit')}
           </ActionButton>
           <ActionButton
             variant="filled"
             onClick={openCancelModal}
             disabled={isRemovePending}
           >
-            구독 취소
+            {t('my.subscriptions.unsubscribe')}
           </ActionButton>
         </ActionWrapper>
       </Container>
 
       <Modal
+        trackingName="maeil_mail_setting"
         modalRef={editModalRef}
         closeModal={closeEditModal}
         isOpen={isEditOpen}
@@ -90,6 +100,7 @@ const MaeilMailSubscriptionCard = ({
       </Modal>
 
       <Modal
+        trackingName="unsubscribe"
         modalRef={cancelModalRef}
         closeModal={closeCancelModal}
         isOpen={isCancelOpen}

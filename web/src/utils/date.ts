@@ -1,3 +1,6 @@
+import { t } from 'i18next';
+import type { Locale } from '@/libs/i18n/locale';
+
 export const formatDate = (date: Date, separator: string = '.'): string => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -78,19 +81,28 @@ export const getDatesDiff = (date1: Date, date2: Date) => {
   return daysDiff;
 };
 
-export const formatTimeToKorean = (date: Date) => {
-  const hours = date.getHours();
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  const period = hours < 12 ? '오전' : '오후';
-  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+// 화면 언어에 맞춘 연월일. ko: '2026년 9월 7일', en: 'September 7, 2026'
+export const formatLongDate = (date: Date, locale: Locale) =>
+  new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(date);
 
-  return `${period} ${hour12}:${minutes}`;
-};
+// 화면 언어에 맞춘 시각. ko: '오후 3:05', en: '3:05 PM'
+export const formatTime = (date: Date, locale: Locale) =>
+  new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(date);
 
 // 이 범위를 넘는 미래 시각은 기기 시계 오차가 아니라 잘못된 값으로 보고 날짜를 그대로 보여준다
 const FUTURE_TOLERANCE_MS = 60 * 1000;
 
-export const convertRelativeTime = (dateString: string) => {
+export const convertRelativeTime = (
+  dateString: string,
+  locale: Locale = 'ko',
+) => {
   const now = new Date();
   const targetDate = new Date(dateString);
   const diffMs = now.getTime() - targetDate.getTime();
@@ -100,7 +112,9 @@ export const convertRelativeTime = (dateString: string) => {
 
   // 기기 시계가 서버보다 몇 초 늦는 일은 흔해, 그 정도 미래는 방금 보낸 것으로 다룬다
   if (diffMs < 0) {
-    return diffMs < -FUTURE_TOLERANCE_MS ? formatDate(targetDate) : '방금 전';
+    return diffMs < -FUTURE_TOLERANCE_MS
+      ? formatDate(targetDate)
+      : t('shared.justNow', { lng: locale });
   }
 
   const diffSeconds = Math.floor(diffMs / 1000);
@@ -108,10 +122,15 @@ export const convertRelativeTime = (dateString: string) => {
   const diffHours = Math.floor(diffMinutes / 60);
   const diffDays = Math.floor(diffHours / 24);
 
-  if (diffSeconds < 60) return '방금 전';
-  if (diffMinutes < 60) return `${diffMinutes}분 전`;
-  if (diffHours < 24) return `${diffHours}시간 전`;
-  if (diffDays < 7) return `${diffDays}일 전`;
+  const relativeTimeFormat = new Intl.RelativeTimeFormat(locale, {
+    numeric: 'always',
+  });
+
+  if (diffSeconds < 60) return t('shared.justNow', { lng: locale });
+  if (diffMinutes < 60)
+    return relativeTimeFormat.format(-diffMinutes, 'minute');
+  if (diffHours < 24) return relativeTimeFormat.format(-diffHours, 'hour');
+  if (diffDays < 7) return relativeTimeFormat.format(-diffDays, 'day');
   return formatDate(targetDate);
 };
 

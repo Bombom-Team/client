@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import { NOTICE_CATEGORIES, type NoticeCategory } from '../constants/notice';
 import Chip from '@/components/Chip/Chip';
 
@@ -15,21 +16,22 @@ const NoticeCategoryFilter = ({
   selectedCategory,
   onSelect,
 }: NoticeCategoryFilterProps) => {
+  const { t } = useTranslation();
   const visibleCategories = NOTICE_CATEGORIES.filter(
     (category) => categoryCounts[category],
   );
 
   return (
-    <Container role="group" aria-label="공지 카테고리">
+    <Container role="group" aria-label={t('notice.categoryGroup')}>
       <Chip
-        text={`전체 ${totalCount}`}
+        text={t('notice.all', { count: totalCount })}
         selected={!selectedCategory}
         onSelect={() => onSelect()}
       />
       {visibleCategories.map((category) => (
         <Chip
           key={category}
-          text={`${category} ${categoryCounts[category]}`}
+          text={`${t(`notice.categories.${category}`)} ${categoryCounts[category]}`}
           selected={selectedCategory === category}
           onSelect={() => onSelect(category)}
         />

@@ -21,6 +21,11 @@ import {
 } from './libs/googleAnalytics/constants';
 import { initGA } from './libs/googleAnalytics/initGA';
 import { initI18n } from './libs/i18n/initI18n';
+import { recordMutation } from './libs/posthog/actions';
+import { exitFlow } from './libs/posthog/flow';
+import { observeInteractions } from './libs/posthog/interactions';
+import { initPostHog } from './libs/posthog/posthog';
+import { trackVisit } from './libs/posthog/visit';
 import { initSentry } from './libs/sentry/initSentry';
 import {
   captureMutationError,
@@ -81,7 +86,10 @@ export const queryClient = new QueryClient({
     },
   }),
   mutationCache: new MutationCache({
-    onError: (error) => {
+    onMutate: (_, mutation) => recordMutation(mutation, 'start'),
+    onSuccess: (_, __, ___, mutation) => recordMutation(mutation, 'success'),
+    onError: (error, _, __, mutation) => {
+      recordMutation(mutation, 'failure');
       captureMutationError({ error });
     },
   }),
@@ -114,6 +122,21 @@ const router = createRouter({
   scrollRestoration: true,
   defaultNotFoundComponent: NotFound,
   defaultErrorComponent: PageErrorFallback,
+});
+
+const resolveScreen = (pathname: string) =>
+  router.getMatchedRoutes(pathname, undefined).foundRoute?.fullPath;
+
+initPostHog(resolveScreen);
+
+if (isProduction && ENV.posthogProjectToken) {
+  observeInteractions();
+  window.addEventListener('pagehide', exitFlow);
+}
+// 새 화면의 effect보다 먼저 실행되어야 노출과 조회가 이전 방문에 섞이지 않는다.
+router.subscribe('onLoad', () => {
+  const { pathname } = window.location;
+  trackVisit(resolveScreen(pathname) ?? '/unknown', pathname);
 });
 
 if (isProduction) {

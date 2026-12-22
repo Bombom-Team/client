@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useClickOutsideRef } from '@/hooks/useClickOutsideRef';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { ArticleFontSizePercentage } from '../../constants/articleFontSize';
 import CloseIcon from '#/assets/svg/close.svg';
 
@@ -37,6 +38,11 @@ const ArticleFontSizeControl = ({
   });
 
   const handleSelect = (nextPercentage: ArticleFontSizePercentage) => {
+    if (percentage !== nextPercentage)
+      trackPostHogEvent('article_font_size_changed', {
+        previous: percentage,
+        value: nextPercentage,
+      });
     onSelect(nextPercentage);
     trackEvent({
       category: 'Article',
@@ -48,6 +54,7 @@ const ArticleFontSizeControl = ({
 
   const handleTriggerClick = () => {
     if (!isOpen) {
+      trackPostHogEvent('article_font_size_opened', {});
       trackEvent({
         category: 'Article',
         action: '글자 크기 패널 열기',

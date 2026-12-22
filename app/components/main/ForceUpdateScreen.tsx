@@ -2,11 +2,15 @@ import styled from '@emotion/native';
 import { TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useMessages } from '@/libs/i18n/messages';
+
 type ForceUpdateScreenProps = {
   onPressUpdate: () => void;
 };
 
 const ForceUpdateScreen = ({ onPressUpdate }: ForceUpdateScreenProps) => {
+  const { forceUpdate } = useMessages();
+
   return (
     <Container>
       <ForceUpdateWrapper>
@@ -15,12 +19,10 @@ const ForceUpdateScreen = ({ onPressUpdate }: ForceUpdateScreenProps) => {
           <ForceUpdateBadge>
             <ForceUpdateBadgeText>NEW VERSION</ForceUpdateBadgeText>
           </ForceUpdateBadge>
-          <ForceUpdateTitle>더 나은 봄봄을 위해 업데이트가 필요해요</ForceUpdateTitle>
-          <ForceUpdateDescription>
-            새로운 기능과 안정성 개선이 포함된 최신 버전으로 업데이트해주세요.
-          </ForceUpdateDescription>
-          <ForceUpdateButton onPress={onPressUpdate}>
-            <ForceUpdateButtonText>지금 업데이트</ForceUpdateButtonText>
+          <ForceUpdateTitle>{forceUpdate.title}</ForceUpdateTitle>
+          <ForceUpdateDescription>{forceUpdate.description}</ForceUpdateDescription>
+          <ForceUpdateButton ph-label="force-update" onPress={onPressUpdate}>
+            <ForceUpdateButtonText>{forceUpdate.button}</ForceUpdateButtonText>
           </ForceUpdateButton>
         </ForceUpdateCard>
       </ForceUpdateWrapper>

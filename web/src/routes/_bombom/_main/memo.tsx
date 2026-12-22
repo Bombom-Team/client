@@ -2,6 +2,8 @@ import { theme } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import PCMemoContent from '@/pages/memo/components/PCMemoContent/PCMemoContent';
 import { useMemoFilters } from '@/pages/memo/hooks/useMemoFilters';
 import NewsLetterFilter from '@/pages/storage/components/NewsletterFilter/NewsletterFilter';
@@ -17,7 +19,7 @@ export const Route = createFileRoute('/_bombom/_main/memo')({
         content: 'noindex, nofollow',
       },
       {
-        title: '봄봄 | 메모 보관함',
+        title: t('meta.title.memo'),
       },
     ],
   }),
@@ -30,6 +32,7 @@ export const Route = createFileRoute('/_bombom/_main/memo')({
 });
 
 function MemoPage() {
+  const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
 
@@ -41,7 +44,7 @@ function MemoPage() {
       <MainSection>
         <TitleWrapper>
           <BookmarkStorageIcon fill={theme.colors.white} />
-          <Title>메모 보관함</Title>
+          <Title>{t('archive.memo.title')}</Title>
         </TitleWrapper>
 
         <ContentWrapper isPC={isPC}>

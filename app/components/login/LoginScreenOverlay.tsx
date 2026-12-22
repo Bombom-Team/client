@@ -34,6 +34,7 @@ export const LoginScreenOverlay = ({
     >
       <Container>
         <CloseButton
+          ph-label="login-close"
           onPress={onClose}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >

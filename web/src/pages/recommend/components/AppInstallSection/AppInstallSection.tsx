@@ -3,6 +3,8 @@ import { Flex, useModal, Text, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import QRCodeModal from '@/pages/recommend/components/QRCodeModal/QRCodeModal';
 import { downloadApp } from '@/utils/downloadApp';
 import type { StoreType } from '@/pages/recommend/components/PromotionBanner/PromotionBanner.types';
@@ -16,6 +18,7 @@ const AppInstallSection = () => {
   const [storeType, setStoreType] = useState<StoreType | null>(null);
 
   const handleStoreButtonClick = (type: StoreType) => {
+    trackPostHogEvent('app_install_clicked', { provider: type });
     if (device === 'pc') {
       setStoreType(type);
       openModal();
@@ -31,7 +34,11 @@ const AppInstallSection = () => {
 
   return (
     <>
-      <Container>
+      <Container
+        ref={observeExposure('recommend_section_viewed', {
+          section: 'install',
+        })}
+      >
         <ContentWrapper gap={20} direction="column" align="center">
           <Flex direction="column" gap={8} align="center">
             <Text

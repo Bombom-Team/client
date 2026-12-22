@@ -1,9 +1,7 @@
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import HighlightedText from './HighlightedText';
-import {
-  getRequestCount,
-  NEWSLETTER_REQUEST_STATUS_LABELS,
-} from '../utils/newsletterRequestDisplay';
+import { getRequestCount } from '../utils/newsletterRequestDisplay';
 import type { NewsletterRequest } from '@/apis/newsletterRequests/newsletterRequests.api';
 
 interface RequestedNewsletterRowProps {
@@ -20,6 +18,7 @@ const RequestedNewsletterRow = ({
   isLikePending,
   onLike,
 }: RequestedNewsletterRowProps) => {
+  const { t } = useTranslation();
   return (
     <Container>
       <Thumbnail>
@@ -34,19 +33,25 @@ const RequestedNewsletterRow = ({
           <HighlightedText text={request.name} keyword={keyword} />
         </Name>
         <Meta>
-          신청 {getRequestCount(request)}명 ·{' '}
-          {NEWSLETTER_REQUEST_STATUS_LABELS[request.status]}
+          {t('newsletterRequest.item.requestCount', {
+            count: getRequestCount(request),
+          })}{' '}
+          · {t(`newsletterRequest.status.${request.status}`)}
         </Meta>
       </InfoText>
-      {request.mine && <StatusLabel>내 신청</StatusLabel>}
-      {!request.mine && request.liked && <StatusLabel>공감함</StatusLabel>}
+      {request.mine && (
+        <StatusLabel>{t('newsletterRequest.item.mine')}</StatusLabel>
+      )}
+      {!request.mine && request.liked && (
+        <StatusLabel>{t('newsletterRequest.item.liked')}</StatusLabel>
+      )}
       {!request.mine && !request.liked && (
         <LikeButton
           type="button"
           disabled={isLikePending}
           onClick={() => onLike(request)}
         >
-          나도 원해요
+          {t('newsletterRequest.item.metooLong')}
         </LikeButton>
       )}
     </Container>

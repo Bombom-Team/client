@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react';
 import { VISIBLE_COMMENTS_UNIT } from '../constants/comment';
 import { queries } from '@/apis/queries';
 import { useIntersectionTrigger } from '@/hooks/useIntersectionTrigger';
+import { useLoadMoreTracking } from '@/libs/posthog/useLoadMoreTracking';
 
 interface UseInfiniteCommentsParams {
   challengeId: number;
@@ -23,6 +24,16 @@ export const useInfiniteComments = ({
         size: VISIBLE_COMMENTS_UNIT,
       }),
     );
+
+  useLoadMoreTracking({
+    listKey: `${challengeId}/${date}`,
+    pageCount: data.pages.length,
+    properties: {
+      challenge_id: challengeId,
+      day: Number(date.slice(-2)),
+      section: 'challenge',
+    },
+  });
 
   useIntersectionTrigger({
     targetRef: loadMoreRef,

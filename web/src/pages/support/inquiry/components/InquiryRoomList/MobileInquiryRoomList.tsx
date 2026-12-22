@@ -1,11 +1,14 @@
 import styled from '@emotion/styled';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import InquiryRoomListContent from './InquiryRoomListContent';
 import { queries } from '@/apis/queries';
 import { useIntersectionTrigger } from '@/hooks/useIntersectionTrigger';
+import { useLoadMoreTracking } from '@/libs/posthog/useLoadMoreTracking';
 
 const MobileInquiryRoomList = () => {
+  const { t } = useTranslation();
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const {
     data: roomPages,
@@ -13,6 +16,12 @@ const MobileInquiryRoomList = () => {
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery(queries.infiniteInquiryRooms());
+
+  useLoadMoreTracking({
+    listKey: 'rooms',
+    pageCount: roomPages?.pages.length ?? 0,
+    properties: { section: 'list' },
+  });
   const rooms = useMemo(
     () => roomPages?.pages.flatMap((page) => page.content ?? []) ?? [],
     [roomPages],
@@ -28,7 +37,9 @@ const MobileInquiryRoomList = () => {
     <>
       <InquiryRoomListContent rooms={rooms} />
       <LoadMoreTrigger ref={loadMoreRef} />
-      {isFetchingNextPage && <LoadingMessage>로딩 중...</LoadingMessage>}
+      {isFetchingNextPage && (
+        <LoadingMessage>{t('support.inquiry.loading')}</LoadingMessage>
+      )}
     </>
   );
 };

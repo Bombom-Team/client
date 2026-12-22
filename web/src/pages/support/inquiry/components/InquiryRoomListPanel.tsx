@@ -1,10 +1,12 @@
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import InquiryRoomList from './InquiryRoomList/InquiryRoomList';
 import PlusIcon from '#/assets/svg/plus.svg';
 
 const InquiryRoomListPanel = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const device = useDevice();
   const isMobile = device !== 'pc';
@@ -17,9 +19,10 @@ const InquiryRoomListPanel = () => {
   return (
     <Container>
       <Header isMobile={isMobile}>
-        <PanelTitle>내 문의</PanelTitle>
+        <PanelTitle>{t('support.inquiry.myInquiries')}</PanelTitle>
         <NewInquiryButton onClick={handleNewInquiryClick}>
-          <PlusIcon width={20} height={20} />새 문의
+          <PlusIcon width={20} height={20} />
+          {t('support.inquiry.newInquiry')}
         </NewInquiryButton>
       </Header>
 

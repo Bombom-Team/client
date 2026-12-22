@@ -1,22 +1,14 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link, useMatchRoute } from '@tanstack/react-router';
-import { ADMIN_FALLBACK_NAME } from '../constants/inquiry';
-import { formatAssigneeLabel } from '../utils/assignee';
+import { useTranslation } from 'react-i18next';
 import Badge from '@/components/Badge/Badge';
-import {
-  INQUIRY_ROOM_STATUS_BADGE_VARIANTS,
-  INQUIRY_ROOM_STATUS_LABELS,
-} from '@/types/inquiry';
+import { useLocale } from '@/libs/i18n/useLocale';
+import { INQUIRY_ROOM_STATUS_BADGE_VARIANTS } from '@/types/inquiry';
 import { convertRelativeTime } from '@/utils/date';
 import { isModifiedClick } from '@/utils/mouseEvent';
 import type { InquiryRoom } from '@/types/inquiry';
 import type { MouseEvent } from 'react';
-
-const IMAGE_ONLY_MESSAGE = '사진을 보냈습니다.';
-const MY_MESSAGE_SENDER_NAME = '나';
-const EMPTY_MESSAGE_PLACEHOLDER = '문의 내용을 입력해 주세요';
-const UNREAD_LABEL = '읽지 않은 메시지 있음';
 
 interface InquiryRoomListItemProps {
   room: InquiryRoom;
@@ -27,6 +19,8 @@ interface InquiryRoomListItemProps {
  * onSelect를 넘기면 문의 화면으로 이동하지 않고 콜백으로 채팅방을 알린다(PC 플로팅 패널).
  */
 const InquiryRoomListItem = ({ room, onSelect }: InquiryRoomListItemProps) => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const matchRoute = useMatchRoute();
@@ -39,13 +33,13 @@ const InquiryRoomListItem = ({ room, onSelect }: InquiryRoomListItemProps) => {
   const hasUnread = Boolean(room.hasUnreadMessage);
   const lastMessage = room.lastMessage;
   const lastMessageText = lastMessage
-    ? lastMessage.content?.trim() || IMAGE_ONLY_MESSAGE
+    ? lastMessage.content?.trim() || t('support.inquiry.imageOnly')
     : null;
   // senderType이 비어 있으면 어드민 메시지를 내 메시지로 오인하지 않도록 USER를 양성 조건으로 둔다
   const senderName =
     lastMessage?.senderType === 'USER'
-      ? MY_MESSAGE_SENDER_NAME
-      : (lastMessage?.adminNickname ?? ADMIN_FALLBACK_NAME);
+      ? t('support.inquiry.me')
+      : (lastMessage?.adminNickname ?? t('support.inquiry.adminFallbackName'));
   const listDate = lastMessage?.createdAt ?? room.createdAt;
 
   // 새 탭으로 열기 같은 수정 키 클릭은 링크 기본 동작에 맡기고, 일반 클릭만 콜백으로 처리한다.
@@ -69,19 +63,23 @@ const InquiryRoomListItem = ({ room, onSelect }: InquiryRoomListItemProps) => {
           <BadgeGroup>
             {room.status && (
               <Badge
-                text={INQUIRY_ROOM_STATUS_LABELS[room.status]}
+                text={t(`support.inquiry.status.${room.status}`)}
                 variant={INQUIRY_ROOM_STATUS_BADGE_VARIANTS[room.status]}
               />
             )}
             <AssigneeName hasUnread={hasUnread}>
-              {formatAssigneeLabel(room.assigneeNickname)}
+              {t('support.inquiry.assignee', {
+                name: room.assigneeNickname ?? t('support.inquiry.unassigned'),
+              })}
             </AssigneeName>
           </BadgeGroup>
           <DateGroup>
             <CreatedAt hasUnread={hasUnread}>
-              {convertRelativeTime(listDate ?? '')}
+              {convertRelativeTime(listDate ?? '', locale)}
             </CreatedAt>
-            {hasUnread && <UnreadDot role="img" aria-label={UNREAD_LABEL} />}
+            {hasUnread && (
+              <UnreadDot role="img" aria-label={t('support.inquiry.unread')} />
+            )}
           </DateGroup>
         </TopRow>
         <LastMessageText hasUnread={hasUnread}>
@@ -90,7 +88,7 @@ const InquiryRoomListItem = ({ room, onSelect }: InquiryRoomListItemProps) => {
               <SenderName>{senderName}:</SenderName> {lastMessageText}
             </>
           ) : (
-            EMPTY_MESSAGE_PLACEHOLDER
+            t('support.inquiry.message.placeholder')
           )}
         </LastMessageText>
       </ContentColumn>

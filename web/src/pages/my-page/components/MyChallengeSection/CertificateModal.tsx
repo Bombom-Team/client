@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import { queries } from '@/apis/queries';
+import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import Certificate from '@/pages/challenge/certification/components/Certificate';
 import { useCertificateDownload } from '@/pages/challenge/certification/hooks/useCertificateDownload';
 import type { Ref } from 'react';
@@ -31,8 +32,14 @@ const CertificateModal = ({
 
   const device = useDevice();
 
+  useTrackedView(
+    'challenge_certificate_viewed',
+    { section: 'challenges', challenge_id: challengeId },
+    !!certificationInfo && isOpen,
+  );
   return createPortal(
     <Modal
+      trackingName="certificate"
       position={device === 'pc' ? 'center' : 'fullscreen'}
       modalRef={modalRef}
       closeModal={closeModal}
