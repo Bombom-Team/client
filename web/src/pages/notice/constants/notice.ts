@@ -3,7 +3,7 @@ import type { AppTheme } from '@bombom/shared/theme';
 // 공지는 수십 개 규모라 한 번에 받아 카테고리 필터·개수·이전/다음 글을 클라이언트에서 계산한다
 export const NOTICE_LIST_SIZE = 100;
 
-export const NEW_NOTICE_DAYS = 7;
+export const NEW_NOTICE_DAYS = 15;
 
 // 서버 categoryName(한글 라벨) 순서대로 필터를 보여준다
 export const NOTICE_CATEGORIES = [
