@@ -103,8 +103,9 @@ const Title = styled.h2<{ isMobile: boolean }>`
 
   font: ${({ theme, isMobile }) =>
     isMobile ? theme.fonts.t6Bold : theme.fonts.t6Regular};
-  text-overflow: ellipsis;
   white-space: ${({ isMobile }) => (isMobile ? 'normal' : 'nowrap')};
+
+  text-overflow: ellipsis;
   word-break: keep-all;
 `;
 
