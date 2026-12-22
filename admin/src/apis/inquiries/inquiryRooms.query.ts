@@ -10,6 +10,7 @@ import {
   deleteInquiryRoom,
   deleteInquiryRoomAssignee,
   getInquiryRoomDetail,
+  getInquiryRoomMemberHistory,
   getInquiryRooms,
   patchInquiryRoomAssignee,
   updateInquiryRoomCategory,
@@ -61,6 +62,15 @@ export const inquiryRoomsQueries = {
     queryOptions({
       queryKey: ['inquiryRooms', 'detail', roomId] as const,
       queryFn: () => getInquiryRoomDetail(roomId),
+      staleTime: INQUIRY_ROOMS_STALE_TIME,
+      gcTime: INQUIRY_ROOMS_GC_TIME,
+    }),
+
+  // detail 아래에 두어, 방을 지울 때 그 방의 상세와 함께 다시 조회하지 않게 한다.
+  memberHistory: (roomId: number) =>
+    queryOptions({
+      queryKey: ['inquiryRooms', 'detail', roomId, 'memberHistory'] as const,
+      queryFn: () => getInquiryRoomMemberHistory(roomId),
       staleTime: INQUIRY_ROOMS_STALE_TIME,
       gcTime: INQUIRY_ROOMS_GC_TIME,
     }),

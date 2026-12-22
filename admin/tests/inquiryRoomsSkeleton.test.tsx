@@ -19,6 +19,7 @@ vi.mock('../src/apis/inquiries/inquiryRooms.api', () => ({
   patchInquiryRoomAssignee: vi.fn(),
   deleteInquiryRoomAssignee: vi.fn(),
   deleteInquiryRoom: vi.fn(),
+  getInquiryRoomMemberHistory: vi.fn(),
   updateInquiryRoomStatus: vi.fn(),
   updateInquiryRoomCategory: vi.fn(),
 }));

@@ -4,8 +4,8 @@ import {
   useSuspenseInfiniteQuery,
   useSuspenseQuery,
 } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
-import { FiCheck, FiTrash2 } from 'react-icons/fi';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { FiCheck, FiChevronRight, FiTrash2 } from 'react-icons/fi';
 import { inquiryCategoriesQueries } from '@/apis/inquiries/inquiryCategories.query';
 import {
   inquiryMessagesQueries,
@@ -46,6 +46,10 @@ interface InquiryRoomDetailPanelProps {
   listRoom?: InquiryRoom;
   // 방을 지운 뒤 호출한다. 지운 방은 다시 조회할 수 없으므로 부모가 선택을 풀어 패널을 닫는다.
   onDeleted: () => void;
+  // 옆에 회원 이력 패널이 열려 있는지. 열고 닫을 때 채팅 폭이 바뀐다.
+  isMemberHistoryOpen: boolean;
+  // 헤더의 프로필을 누르면 호출한다.
+  onToggleMemberHistory: () => void;
 }
 
 const STATUS_OPTIONS: InquiryStatus[] = [
@@ -61,6 +65,8 @@ export function InquiryRoomDetailPanel({
   roomId,
   listRoom,
   onDeleted,
+  isMemberHistoryOpen,
+  onToggleMemberHistory,
 }: InquiryRoomDetailPanelProps) {
   const { data: room } = useSuspenseQuery(inquiryRoomsQueries.detail(roomId));
   const { data: categories } = useSuspenseQuery(
@@ -135,6 +141,10 @@ export function InquiryRoomDetailPanel({
         contact: room.guestId,
       };
 
+  // 회원 방이면 프로필을 눌러 회원 이력을 볼 수 있다. 탈퇴한 회원은 이력이 없다.
+  const canOpenMemberHistory =
+    room.memberId !== null && listRoom?.inquirerNickname !== null;
+
   // 셀렉트 폭이 좁아 긴 이름은 잘린다. 잘린 값을 title로 볼 수 있게 미리 만든다.
   const assigneeName =
     admins.content.find((admin) => admin.id === room.assigneeId)?.nickname ??
@@ -194,6 +204,28 @@ export function InquiryRoomDetailPanel({
       timeline.scrollTop = timeline.scrollHeight;
     }
   }, [isAssignButtonVisible]);
+
+  // 스크롤 위치를 기억해 두었다가, 회원 이력 패널을 열고 닫아 채팅 폭이 바뀌면 다시 맞춘다.
+  // 폭이 좁아지면 말풍선 줄이 늘어 맨 아래를 보던 화면이 위로 밀리기 때문이다.
+  const isAtBottomRef = useRef(true);
+
+  useEffect(() => {
+    const timeline = timelineRef.current;
+    if (!timeline) return;
+    const handleScroll = () => {
+      isAtBottomRef.current =
+        timeline.scrollHeight - timeline.scrollTop - timeline.clientHeight <=
+        FLOATING_BUTTON_SPACE;
+    };
+    timeline.addEventListener('scroll', handleScroll, { passive: true });
+    return () => timeline.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useLayoutEffect(() => {
+    const timeline = timelineRef.current;
+    if (!timeline || !isAtBottomRef.current) return;
+    timeline.scrollTop = timeline.scrollHeight;
+  }, [isMemberHistoryOpen]);
 
   // 화면에서 본 담당자를 함께 보내, 그 사이 다른 운영자가 바꿨으면 서버가 거절하게 한다.
   // 실패 안내와 다시 조회는 mutation 훅이 맡는다. 셀렉트의 빈 값(null)은 "담당자 미지정"이다.
@@ -273,9 +305,37 @@ export function InquiryRoomDetailPanel({
     <DetailContainer>
       <DetailHeader>
         <HeaderInfo>
-          <InquiryAvatar name={requester.name} />
+          {canOpenMemberHistory ? (
+            // 이름 버튼과 같은 동작이라 키보드·스크린리더는 이름 버튼 하나만 거치게 한다.
+            <AvatarButton
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              onClick={onToggleMemberHistory}
+            >
+              <InquiryAvatar name={requester.name} />
+            </AvatarButton>
+          ) : (
+            <InquiryAvatar name={requester.name} />
+          )}
           <RequesterText>
-            <RoomIdentity title={requester.name}>{requester.name}</RoomIdentity>
+            {canOpenMemberHistory ? (
+              <ProfileButton
+                type="button"
+                title="회원 이력 보기"
+                aria-expanded={isMemberHistoryOpen}
+                onClick={onToggleMemberHistory}
+              >
+                <RoomIdentity title={requester.name}>
+                  {requester.name}
+                </RoomIdentity>
+                <FiChevronRight aria-hidden="true" />
+              </ProfileButton>
+            ) : (
+              <RoomIdentity title={requester.name}>
+                {requester.name}
+              </RoomIdentity>
+            )}
             {/* 이메일은 복사해서 쓰는 일이 잦아 눌러서 바로 복사할 수 있게 한다. */}
             {requester.contact && <RequesterEmail value={requester.contact} />}
           </RequesterText>
@@ -440,6 +500,43 @@ const RoomIdentity = styled.span`
   white-space: nowrap;
 
   text-overflow: ellipsis;
+`;
+
+const AvatarButton = styled.button`
+  padding: 0;
+  border: none;
+  border-radius: ${({ theme }) => theme.borderRadius.full};
+
+  display: flex;
+
+  background: none;
+
+  cursor: pointer;
+`;
+
+const ProfileButton = styled.button`
+  min-width: 0;
+  padding: 0;
+  border: none;
+
+  display: flex;
+  gap: ${({ theme }) => theme.spacing.xs};
+  align-items: center;
+
+  background: none;
+  color: ${({ theme }) => theme.colors.gray400};
+  text-align: left;
+
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    color: ${({ theme }) => theme.colors.primary};
+  }
+
+  &:hover > span {
+    text-decoration: underline;
+  }
 `;
 
 const RequesterEmail = styled(CopyableText)`

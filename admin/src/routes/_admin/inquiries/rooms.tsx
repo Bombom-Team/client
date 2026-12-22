@@ -5,6 +5,7 @@ import { Suspense, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { FiMessageSquare } from 'react-icons/fi';
 import { Layout } from '@/components/Layout';
+import { InquiryMemberHistoryPanel } from '@/pages/inquiries/InquiryMemberHistoryPanel';
 import { InquiryNavLinks } from '@/pages/inquiries/InquiryNavLinks';
 import { InquiryRoomDetailPanel } from '@/pages/inquiries/InquiryRoomDetailPanel';
 import { InquiryRoomListPanel } from '@/pages/inquiries/InquiryRoomListPanel';
@@ -27,11 +28,24 @@ function InquiryRoomsPage() {
     setSelectedRoom(room);
   };
 
+  // 회원 이력의 이전 문의에서 옮겨 갈 때는 목록 정보가 없을 수 있다. 목록에 있는 방이면
+  // 목록 패널이 onSelectedRoomChange로 채워 주고, 없으면 상세 응답만으로 보여준다.
+  const handleSelectRoomById = (roomId: number) => {
+    setSelectedRoomId(roomId);
+    setSelectedRoom(undefined);
+  };
+
   // 지운 방은 다시 조회할 수 없으므로 선택을 풀어 상세 패널을 닫는다.
   const handleRoomDeleted = () => {
     setSelectedRoomId(null);
     setSelectedRoom(undefined);
   };
+
+  // 회원 이력은 채팅방 헤더의 프로필을 눌러 연다. 방을 옮겨도 열린 상태를 유지해
+  // 같은 회원의 이전 문의를 이어서 볼 수 있게 한다.
+  const [isMemberHistoryOpen, setIsMemberHistoryOpen] = useState(false);
+  const isMemberHistoryVisible =
+    isMemberHistoryOpen && canHaveMemberHistory(selectedRoom);
 
   return (
     <Layout
@@ -47,12 +61,26 @@ function InquiryRoomsPage() {
               onSelectedRoomChange={setSelectedRoom}
             />
             {selectedRoomId !== null ? (
-              <InquiryRoomDetailPanel
-                key={selectedRoomId}
-                roomId={selectedRoomId}
-                listRoom={selectedRoom}
-                onDeleted={handleRoomDeleted}
-              />
+              <>
+                <InquiryRoomDetailPanel
+                  key={selectedRoomId}
+                  roomId={selectedRoomId}
+                  listRoom={selectedRoom}
+                  onDeleted={handleRoomDeleted}
+                  isMemberHistoryOpen={isMemberHistoryVisible}
+                  onToggleMemberHistory={() =>
+                    setIsMemberHistoryOpen((prev) => !prev)
+                  }
+                />
+                {isMemberHistoryVisible && (
+                  <InquiryMemberHistoryPanel
+                    key={`history-${selectedRoomId}`}
+                    roomId={selectedRoomId}
+                    onClose={() => setIsMemberHistoryOpen(false)}
+                    onSelectRoom={handleSelectRoomById}
+                  />
+                )}
+              </>
             ) : (
               <DetailPlaceholder>
                 <FiMessageSquare size={40} aria-hidden="true" />
@@ -65,6 +93,12 @@ function InquiryRoomsPage() {
     </Layout>
   );
 }
+
+// 비회원이나 탈퇴한 회원의 방은 보여줄 이력이 없으므로 패널 자리도 잡지 않는다.
+// 목록 정보가 없으면 알 수 없으니 일단 띄우고, 응답의 member로 판단한다.
+const canHaveMemberHistory = (room: InquiryRoom | undefined) =>
+  room === undefined ||
+  (room.inquirerType === 'MEMBER' && room.inquirerNickname !== null);
 
 // 실제 화면과 같은 2단 골격을 유지해, 로딩이 끝나도 레이아웃이 튀지 않는다.
 const RoomsSkeleton = () => {
