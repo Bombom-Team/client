@@ -1,7 +1,7 @@
 import { ThemeProvider } from '@emotion/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { screen, waitFor } from '@testing-library/dom';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/dom';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { Suspense } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMe, getMembers } from '../src/apis/members/members.api';
@@ -109,30 +109,29 @@ describe('문의 최고 관리자 권한 관리', () => {
 
     // 내 정보가 화면에 반영된 뒤에 확인한다. 불러오는 중에도 버튼은 숨겨져 있기 때문이다.
     await screen.findByText(/권한을 가진 운영자만 부여·회수할 수 있습니다/);
-    expect(screen.queryByRole('button', { name: '권한 부여' })).toBeNull();
-    expect(screen.queryByRole('button', { name: '회수' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /권한 부여$/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /권한 회수$/ })).toBeNull();
   });
 
   it('부여할 운영자 목록에는 이미 권한을 가진 운영자를 빼고 보여준다', async () => {
     renderManager();
 
-    const select = await screen.findByRole<HTMLSelectElement>('combobox', {
-      name: '권한을 부여할 운영자',
+    const candidateList = await screen.findByRole('list', {
+      name: '부여할 수 있는 운영자',
     });
-    const optionValues = Array.from(select.options).map(
-      (option) => option.value,
-    );
-    expect(optionValues).toEqual(['', String(CANDIDATE_ID)]);
+    expect(within(candidateList).getByText('후보')).toBeTruthy();
+    expect(within(candidateList).queryByText('보유자')).toBeNull();
+    expect(within(candidateList).queryByText('나')).toBeNull();
   });
 
-  it('운영자를 골라 부여하면 그 운영자에게 권한 부여 요청을 보내고 목록을 다시 조회한다', async () => {
+  it('확인 후 부여하면 그 운영자에게 권한 부여 요청을 보내고 목록을 다시 조회한다', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
     renderManager();
 
-    fireEvent.change(
-      await screen.findByRole('combobox', { name: '권한을 부여할 운영자' }),
-      { target: { value: String(CANDIDATE_ID) } },
+    fireEvent.click(
+      await screen.findByRole('button', { name: '후보에게 권한 부여' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: '권한 부여' }));
 
     await waitFor(() =>
       expect(vi.mocked(putPermissionMember).mock.calls[0]?.[0]).toEqual({
@@ -145,14 +144,29 @@ describe('문의 최고 관리자 권한 관리', () => {
     );
   });
 
+  it('부여 확인을 취소하면 요청을 보내지 않는다', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    renderManager();
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: '후보에게 권한 부여' }),
+    );
+
+    expect(confirmSpy).toHaveBeenCalled();
+    // mutation은 onMutate를 기다린 뒤에 요청을 보내므로, 남은 microtask를 비우고 확인한다.
+    await act(async () => {});
+    expect(vi.mocked(putPermissionMember)).not.toHaveBeenCalled();
+  });
+
   it('확인 후 회수하면 그 운영자의 권한 회수 요청을 보낸다', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
 
     renderManager();
 
-    // 회수 버튼은 내 권한을 확인한 뒤에 뜬다. 보유자 순서대로 있고 두 번째가 다른 보유자다.
+    // 회수 버튼은 내 권한을 확인한 뒤에 뜬다.
     fireEvent.click(
-      (await screen.findAllByRole('button', { name: '회수' }))[1],
+      await screen.findByRole('button', { name: '보유자의 권한 회수' }),
     );
 
     await waitFor(() =>
@@ -163,32 +177,12 @@ describe('문의 최고 관리자 권한 관리', () => {
     );
   });
 
-  it('내 권한을 회수하면 내 정보를 다시 조회해 부여·회수 버튼을 숨긴다', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-
+  it('내 권한은 스스로 회수할 수 없다', async () => {
     renderManager();
 
-    // 첫 번째 회수 버튼이 내 행이다. 회수 뒤에는 내 정보와 보유자 목록이 바뀐다.
-    const [myRevokeButton] = await screen.findAllByRole('button', {
-      name: '회수',
-    });
-    mockMe([]);
-    vi.mocked(getPermissionMembers).mockResolvedValue([
-      {
-        memberId: OTHER_HOLDER_ID,
-        nickname: '보유자',
-        email: 'holder@bombom.news',
-      },
-    ]);
-    fireEvent.click(myRevokeButton);
-
-    await screen.findByText(/권한을 가진 운영자만 부여·회수할 수 있습니다/);
-    expect(vi.mocked(deletePermissionMember).mock.calls[0]?.[0]).toEqual({
-      permission: 'INQUIRY_SUPER_PERMISSION',
-      memberId: ME_ID,
-    });
-    expect(screen.queryByRole('button', { name: '회수' })).toBeNull();
-    expect(screen.queryByRole('button', { name: '권한 부여' })).toBeNull();
+    // 다른 보유자의 회수 버튼이 뜬 뒤에 확인한다. 버튼은 내 권한을 확인한 뒤에 뜨기 때문이다.
+    await screen.findByRole('button', { name: '보유자의 권한 회수' });
+    expect(screen.queryByRole('button', { name: '나의 권한 회수' })).toBeNull();
   });
 
   it('내 정보를 받기 전에는 권한이 없다는 안내를 띄우지 않는다', async () => {
@@ -215,7 +209,7 @@ describe('문의 최고 관리자 권한 관리', () => {
     renderManager();
 
     fireEvent.click(
-      (await screen.findAllByRole('button', { name: '회수' }))[1],
+      await screen.findByRole('button', { name: '보유자의 권한 회수' }),
     );
     await waitFor(() =>
       expect(vi.mocked(deletePermissionMember)).toHaveBeenCalled(),
@@ -229,36 +223,33 @@ describe('문의 최고 관리자 권한 관리', () => {
     );
   });
 
-  it('마지막 보유자면 회수할 수 없다', async () => {
+  it('보유자가 나 혼자면 회수 버튼이 없다', async () => {
     vi.mocked(getPermissionMembers).mockResolvedValue([
       { memberId: ME_ID, nickname: '나', email: 'me@bombom.news' },
     ]);
 
     renderManager();
 
-    const revokeButton = await screen.findByRole<HTMLButtonElement>('button', {
-      name: '회수',
-    });
-    expect(revokeButton.disabled).toBe(true);
+    // 부여 버튼이 뜨면 내 권한 확인이 끝난 것이다.
+    await screen.findByRole('button', { name: '후보에게 권한 부여' });
+    expect(screen.queryByRole('button', { name: /권한 회수$/ })).toBeNull();
   });
 
   it('회수에 실패하면 서버 문구를 알린다', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
     vi.mocked(deletePermissionMember).mockRejectedValue(
-      new Error('마지막 권한 보유자의 권한은 회수할 수 없습니다.'),
+      new Error('권한이 없습니다.'),
     );
 
     renderManager();
 
     fireEvent.click(
-      (await screen.findAllByRole('button', { name: '회수' }))[1],
+      await screen.findByRole('button', { name: '보유자의 권한 회수' }),
     );
 
     await waitFor(() =>
-      expect(alertSpy).toHaveBeenCalledWith(
-        '권한 회수 실패: 마지막 권한 보유자의 권한은 회수할 수 없습니다.',
-      ),
+      expect(alertSpy).toHaveBeenCalledWith('권한 회수 실패: 권한이 없습니다.'),
     );
   });
 });

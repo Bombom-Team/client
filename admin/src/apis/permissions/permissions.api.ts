@@ -35,7 +35,7 @@ export const putPermissionMember = async ({
   });
 };
 
-// 보유자가 한 명만 남았으면 서버가 409로 거절하고, 그대로 보여줄 수 있는 문구를 내려준다.
+// 자기 자신의 권한을 회수하려 하면 서버가 400으로 거절하고, 그대로 보여줄 수 있는 문구를 내려준다.
 export const deletePermissionMember = async ({
   permission,
   memberId,
