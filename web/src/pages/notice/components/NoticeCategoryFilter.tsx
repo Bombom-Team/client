@@ -22,7 +22,11 @@ const NoticeCategoryFilter = ({
   );
 
   return (
-    <Container role="group" aria-label={t('notice.categoryGroup')}>
+    <Container
+      role="group"
+      aria-label={t('notice.categoryGroup')}
+      isMobile={isMobile}
+    >
       <FilterButton
         type="button"
         isMobile={isMobile}
@@ -50,9 +54,10 @@ const NoticeCategoryFilter = ({
 
 export default NoticeCategoryFilter;
 
-// 목록 상단선을 함께 쓰고, 유형이 늘어 넘치면 가로로 스크롤한다
-const Container = styled.div`
-  padding-bottom: 4px;
+// 목록 상단선을 함께 쓰고, 유형이 늘어 넘치면 가로로 스크롤한다.
+// 좌우 여백은 목록 행(NoticeListItem)과 같게 해 첫 글자 위치를 맞춘다
+const Container = styled.div<{ isMobile: boolean }>`
+  padding: ${({ isMobile }) => (isMobile ? '0 16px 4px' : '0 24px 4px')};
   border-bottom: 1px solid ${({ theme }) => theme.colors.textPrimary};
 
   display: flex;

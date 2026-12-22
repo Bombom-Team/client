@@ -28,12 +28,13 @@ const NoticeCategoryLabel = ({ categoryName }: NoticeCategoryLabelProps) => {
 
 export default NoticeCategoryLabel;
 
-// 목록 grid에서는 칸 너비만큼 늘어나 모든 행의 태그 폭이 같아진다
+// 가장 긴 '업데이트'(한글 4자 + 좌우 padding·border) 폭으로 모든 태그 폭을 맞춘다.
+// 앱의 글자 크기 설정을 따라 커지도록 em으로 잡는다
 const Container = styled.span<{
   isMobile: boolean;
   colorKey: keyof AppTheme['colors'];
 }>`
-  min-width: 56px;
+  min-width: calc(4em + 26px);
   padding: 4px 12px;
   border: 1px solid ${({ theme }) => theme.colors.stroke};
   border-radius: 16px;
