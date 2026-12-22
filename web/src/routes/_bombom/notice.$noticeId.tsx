@@ -141,6 +141,7 @@ const Header = styled.header<{ isMobile: boolean }>`
   display: flex;
   gap: ${({ isMobile }) => (isMobile ? '8px' : '12px')};
   flex-direction: column;
+  align-items: flex-start;
 `;
 
 const Title = styled.h1<{ isMobile: boolean }>`

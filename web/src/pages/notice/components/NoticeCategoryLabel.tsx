@@ -28,12 +28,24 @@ const NoticeCategoryLabel = ({ categoryName }: NoticeCategoryLabelProps) => {
 
 export default NoticeCategoryLabel;
 
+// 목록 grid에서는 칸 너비만큼 늘어나 모든 행의 태그 폭이 같아진다
 const Container = styled.span<{
   isMobile: boolean;
   colorKey: keyof AppTheme['colors'];
 }>`
+  min-width: 56px;
+  padding: 4px 12px;
+  border: 1px solid ${({ theme, colorKey }) => theme.colors[colorKey]};
+  border-radius: 16px;
+  box-sizing: border-box;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: ${({ theme }) => theme.colors.white};
   color: ${({ theme, colorKey }) => theme.colors[colorKey]};
   font: ${({ theme, isMobile }) =>
-    isMobile ? theme.fonts.t4Bold : theme.fonts.t5Bold};
+    isMobile ? theme.fonts.t3Bold : theme.fonts.t4Bold};
   white-space: nowrap;
 `;

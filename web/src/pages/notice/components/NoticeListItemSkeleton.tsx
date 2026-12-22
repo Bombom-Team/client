@@ -4,9 +4,8 @@ import Skeleton from '@/components/Skeleton/Skeleton';
 const NoticeListItemSkeleton = () => {
   return (
     <Container>
-      <Skeleton width="48px" height="16px" />
-      <Skeleton width="70%" height="22px" />
-      <Skeleton width="100%" height="20px" />
+      <Skeleton width="56px" height="24px" />
+      <Skeleton width="60%" height="20px" />
     </Container>
   );
 };
@@ -14,10 +13,12 @@ const NoticeListItemSkeleton = () => {
 export default NoticeListItemSkeleton;
 
 const Container = styled.li`
-  padding: 24px 16px;
+  padding: 20px 24px;
   border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
 
   display: flex;
-  gap: 8px;
-  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+
+  grid-column: 1 / -1;
 `;

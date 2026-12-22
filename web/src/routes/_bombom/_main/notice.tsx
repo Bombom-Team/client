@@ -182,9 +182,13 @@ const Title = styled.h1`
   font: ${({ theme }) => theme.fonts.t11Bold};
 `;
 
+// 태그·날짜 칸은 가장 긴 행에 맞추고, 각 행이 subgrid로 이 칸을 이어받는다
 const NoticeList = styled.ul`
-  display: flex;
-  flex-direction: column;
+  border-top: 1px solid ${({ theme }) => theme.colors.textPrimary};
+
+  display: grid;
+
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
 `;
 
 const FetchErrorWrapper = styled.div`
