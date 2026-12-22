@@ -28,7 +28,8 @@ export default function PCMemoContent({
 }: PCMemoContentProps) {
   const { t } = useTranslation();
   const detailRef = useRef<HTMLElement>(null);
-  const isMobile = useDevice() === 'mobile';
+  const device = useDevice();
+  const isMobile = device === 'mobile';
   const [selectedId, select] = useState<string | null>(null);
   const [keyword, search] = useState('');
   const [previousNewsletterId, setPreviousNewsletterId] =
@@ -55,7 +56,7 @@ export default function PCMemoContent({
   if (isLoadingError || (isRefetchError && !highlightContent.length))
     return (
       <Button disabled={isFetching} onClick={() => void refetch()}>
-        메모를 다시 불러오기
+        {t('archive.memo.reload')}
       </Button>
     );
   if (!isLoading && !highlightContent.length)
@@ -68,8 +69,9 @@ export default function PCMemoContent({
     (a, b) => timestamp(b.createdAt) - timestamp(a.createdAt),
   );
   for (const note of newestFirst) {
-    const key =
-      note.articleId == null ? `note-${note.id}` : `article-${note.articleId}`;
+    const key = note.articleId
+      ? `article-${note.articleId}`
+      : `note-${note.id}`;
     const group = groups.get(key);
     if (group) group.push(note);
     else groups.set(key, [note]);
@@ -97,8 +99,8 @@ export default function PCMemoContent({
   const article = active?.latest;
   const activeIndex = active ? matches.indexOf(active) : -1;
   const neighbors = [
-    { label: '이전 아티클', index: activeIndex - 1 },
-    { label: '다음 아티클', index: activeIndex + 1 },
+    { label: t('archive.memo.previousArticle'), index: activeIndex - 1 },
+    { label: t('archive.memo.nextArticle'), index: activeIndex + 1 },
   ];
   return (
     <>
@@ -120,10 +122,10 @@ export default function PCMemoContent({
       {isRefetchError && (
         <RefreshNotice>
           <StatusText role="status">
-            최신 메모를 불러오지 못했어요. 이전 내용을 표시하고 있어요.
+            {t('archive.memo.refreshFailed')}
           </StatusText>
           <Button disabled={isFetching} onClick={() => void refetch()}>
-            다시 시도
+            {t('archive.memo.retry')}
           </Button>
         </RefreshNotice>
       )}
@@ -138,8 +140,8 @@ export default function PCMemoContent({
               type="search"
               name="memo-search"
               autoComplete="off"
-              aria-label="아티클 제목, 메모, 하이라이트 검색"
-              placeholder="제목·메모·하이라이트 검색"
+              aria-label={t('archive.memo.searchLabel')}
+              placeholder={t('archive.memo.searchPlaceholder')}
               value={keyword}
               onChange={(event) => {
                 search(event.target.value);
@@ -147,7 +149,7 @@ export default function PCMemoContent({
                 onPageChange(0);
               }}
             />
-            <MemoList aria-label="메모 목록">
+            <MemoList aria-label={t('archive.memo.list')}>
               {visible.map(({ key, latest: item, notes, preview }) => (
                 <ListItem isMobile={isMobile} key={key}>
                   <Choice
@@ -158,11 +160,13 @@ export default function PCMemoContent({
                   >
                     <ChoiceHeading>
                       <ChoiceTitle>
-                        {item.articleTitle || '제목 없음'}
+                        {item.articleTitle || t('archive.memo.untitled')}
                       </ChoiceTitle>
                       {notes.length > 1 && (
                         <CountBadge
-                          aria-label={`메모 ${notes.length}개`}
+                          aria-label={t('archive.memo.noteCount', {
+                            count: notes.length,
+                          })}
                           role="img"
                         >
                           {notes.length}
@@ -184,7 +188,7 @@ export default function PCMemoContent({
                     </SourceIcon>
                     <SourceMeta>
                       <NewsletterName>
-                        {item.newsletterName || '뉴스레터'}
+                        {item.newsletterName || t('archive.memo.newsletter')}
                       </NewsletterName>
                     </SourceMeta>
                     {item.createdAt && (
@@ -197,14 +201,14 @@ export default function PCMemoContent({
               ))}
             </MemoList>
             {!visible.length && (
-              <EmptyMessage>검색 결과가 없어요.</EmptyMessage>
+              <EmptyMessage>{t('archive.memo.noResults')}</EmptyMessage>
             )}
           </List>
           {article && (!isMobile || selected) && (
-            <Paper ref={detailRef}>
+            <Paper ref={detailRef} hasFixedHeader={device !== 'pc'}>
               {isMobile && (
                 <Back type="button" onClick={() => select(null)}>
-                  ‹ 메모 목록
+                  ‹ {t('archive.memo.list')}
                 </Back>
               )}
               <ArticleTitle>
@@ -222,10 +226,10 @@ export default function PCMemoContent({
                       });
                     }}
                   >
-                    {article.articleTitle || '제목 없음'}
+                    {article.articleTitle || t('archive.memo.untitled')}
                   </ArticleLink>
                 ) : (
-                  '삭제된 아티클'
+                  t('archive.memo.deletedArticle')
                 )}
               </ArticleTitle>
               <ArticleMeta>
@@ -241,7 +245,11 @@ export default function PCMemoContent({
                   <NewsletterName>{article.newsletterName}</NewsletterName>
                 )}
                 {active.notes.length > 1 && (
-                  <NoteCount>메모 {active.notes.length}개</NoteCount>
+                  <NoteCount>
+                    {t('archive.memo.noteCount', {
+                      count: active.notes.length,
+                    })}
+                  </NoteCount>
                 )}
                 {article.createdAt && (
                   <MemoDate dateTime={article.createdAt}>
@@ -258,7 +266,7 @@ export default function PCMemoContent({
                 </Entry>
               ))}
               {matches.length > 1 && (
-                <RecordNav aria-label="아티클 이동">
+                <RecordNav aria-label={t('archive.memo.navigation')}>
                   {neighbors.map(({ label, index }) => {
                     const row = matches[index];
                     if (!row) return null;
@@ -278,7 +286,8 @@ export default function PCMemoContent({
                       >
                         <NeighborLabel>{label}</NeighborLabel>
                         <NeighborTitle>
-                          {row.latest.articleTitle || '제목 없음'}
+                          {row.latest.articleTitle ||
+                            t('archive.memo.untitled')}
                         </NeighborTitle>
                       </NeighborButton>
                     );
@@ -416,7 +425,11 @@ const Choice = styled.button<{ isMobile: boolean }>`
   &:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 
 `;
-const Paper = styled.article`
+const Paper = styled.article<{ hasFixedHeader: boolean }>`
+  scroll-margin-top: ${({ hasFixedHeader, theme }) =>
+    hasFixedHeader
+      ? `calc(${theme.heights.headerMobile} + ${theme.safeArea.top})`
+      : '0'};
   padding: clamp(16px, 3vw, 36px);
   align-self: start;
   width: 100%;
