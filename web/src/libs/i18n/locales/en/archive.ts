@@ -8,6 +8,9 @@ export const EN_ARCHIVE: Translation<typeof KO_ARCHIVE> = {
     empty: 'No bookmarked newsletters yet',
   },
   memo: {
+    loadingMore: 'Loading remaining notes…',
+    partialFailure: 'Could not load the remaining notes.',
+    noLoadedResults: 'No matches in the notes loaded so far.',
     reload: 'Reload notes',
     previousArticle: 'Previous article',
     nextArticle: 'Next article',

@@ -6,10 +6,14 @@ export const KO_ARCHIVE = {
     empty: '북마크한 뉴스레터가 없어요',
   },
   memo: {
+    loadingMore: '남은 메모를 불러오는 중이에요.',
+    partialFailure: '남은 메모를 불러오지 못했어요.',
+    noLoadedResults: '지금까지 불러온 메모에는 검색 결과가 없어요.',
     reload: '메모를 다시 불러오기',
     previousArticle: '이전 아티클',
     nextArticle: '다음 아티클',
-    refreshFailed: '최신 메모를 불러오지 못했어요. 이전 내용을 표시하고 있어요.',
+    refreshFailed:
+      '최신 메모를 불러오지 못했어요. 이전 내용을 표시하고 있어요.',
     retry: '다시 시도',
     searchLabel: '아티클 제목, 메모, 하이라이트 검색',
     searchPlaceholder: '제목·메모·하이라이트 검색',

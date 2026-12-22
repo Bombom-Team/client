@@ -1,8 +1,8 @@
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import Pagination from '@/components/Pagination/Pagination';
@@ -43,14 +43,28 @@ export default function PCMemoContent({
     data,
     isLoading,
     isLoadingError,
+    hasNextPage,
+    fetchNextPage,
+    isFetchNextPageError,
+    isError,
     isRefetchError,
     isFetching,
     refetch,
-  } = useQuery(queries.memoArchive(newsletterId));
-  const highlightContent = data ?? [];
+  } = useInfiniteQuery(queries.memoArchive(newsletterId));
+  const loadedPages = data?.pages.length ?? 0;
+  useEffect(() => {
+    if (hasNextPage && !isFetching && !isError) {
+      void fetchNextPage({ cancelRefetch: false });
+    }
+  }, [loadedPages, hasNextPage, isFetching, isError, fetchNextPage]);
+
+  const highlightContent = useMemo(() => {
+    const notes = data?.pages.flatMap((page) => page.content ?? []) ?? [];
+    return Array.from(new Map(notes.map((note) => [note.id, note])).values());
+  }, [data]);
   useTrackedView(
     'memo_list_viewed',
-    { count: highlightContent.length },
+    { count: data?.pages[0]?.totalElements ?? highlightContent.length },
     !!data,
   );
   if (isLoadingError || (isRefetchError && !highlightContent.length))
@@ -59,7 +73,7 @@ export default function PCMemoContent({
         {t('archive.memo.reload')}
       </Button>
     );
-  if (!isLoading && !highlightContent.length)
+  if (!isLoading && !hasNextPage && !highlightContent.length)
     return <EmptyLetterCard title={t('archive.memo.empty')} />;
 
   const term = keyword.trim().toLocaleLowerCase();
@@ -119,12 +133,22 @@ export default function PCMemoContent({
           </ResultsInfo>
         )}
       </SummaryBar>
-      {isRefetchError && (
+      {hasNextPage && !isError && (
+        <StatusText role="status">{t('archive.memo.loadingMore')}</StatusText>
+      )}
+      {(isRefetchError || isFetchNextPageError) && (
         <RefreshNotice>
           <StatusText role="status">
-            {t('archive.memo.refreshFailed')}
+            {isFetchNextPageError
+              ? t('archive.memo.partialFailure')
+              : t('archive.memo.refreshFailed')}
           </StatusText>
-          <Button disabled={isFetching} onClick={() => void refetch()}>
+          <Button
+            disabled={isFetching}
+            onClick={() =>
+              isFetchNextPageError ? void fetchNextPage() : void refetch()
+            }
+          >
             {t('archive.memo.retry')}
           </Button>
         </RefreshNotice>
@@ -201,7 +225,11 @@ export default function PCMemoContent({
               ))}
             </MemoList>
             {!visible.length && (
-              <EmptyMessage>{t('archive.memo.noResults')}</EmptyMessage>
+              <EmptyMessage>
+                {hasNextPage
+                  ? t('archive.memo.noLoadedResults')
+                  : t('archive.memo.noResults')}
+              </EmptyMessage>
             )}
           </List>
           {article && (!isMobile || selected) && (

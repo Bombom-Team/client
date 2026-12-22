@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import {
   getHighlights,
   getHighlightStatisticsNewsletter,
@@ -13,24 +13,13 @@ export const highlightQueries = {
     }),
 
   memoArchive: (newsletterId: GetHighlightsParams['newsletterId']) =>
-    queryOptions({
+    infiniteQueryOptions({
       queryKey: ['highlights', 'memo-archive', newsletterId],
-      queryFn: async ({ signal }) => {
-        const fetchPage = (page: number) => {
-          signal.throwIfAborted();
-          const params = { newsletterId, page, size: 100 };
-          return getHighlights(params);
-        };
-        const first = await fetchPage(0);
-        const result = [...(first.content ?? [])];
-        for (let index = 1; index < (first.totalPages ?? 1); index++) {
-          const next = await fetchPage(index);
-          result.push(...(next.content ?? []));
-        }
-        return Array.from(
-          new Map(result.map((item) => [item.id, item])).values(),
-        );
-      },
+      initialPageParam: 0,
+      queryFn: ({ pageParam }) =>
+        getHighlights({ newsletterId, page: pageParam, size: 100 }),
+      getNextPageParam: (lastPage, _pages, page) =>
+        page + 1 < (lastPage.totalPages ?? 1) ? page + 1 : undefined,
     }),
 
   highlightStatisticsNewsletter: () =>
