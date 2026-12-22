@@ -133,3 +133,19 @@ export const convertRelativeTime = (
   if (diffDays < 7) return relativeTimeFormat.format(-diffDays, 'day');
   return formatDate(targetDate);
 };
+
+const seoulDateFormatter = new Intl.DateTimeFormat('ko-KR', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  timeZone: 'Asia/Seoul',
+});
+export const formatDateInSeoul = (value: string) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return seoulDateFormatter
+    .formatToParts(date)
+    .filter(({ type }) => type !== 'literal')
+    .map(({ value }) => value)
+    .join('.');
+};
