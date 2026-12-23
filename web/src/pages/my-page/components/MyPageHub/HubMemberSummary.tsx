@@ -7,7 +7,6 @@ import HubProfile from './HubProfile';
 import ReadingStatsCard from './ReadingStatsCard';
 import SubscriptionEmailCard from './SubscriptionEmailCard';
 import { queries } from '@/apis/queries';
-import { MAX_STORAGE_ARTICLE_COUNT } from '@/constants/storage';
 import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import { useLocale } from '@/libs/i18n/useLocale';
 import type { UserProfile } from '@/types/me';
@@ -15,7 +14,6 @@ import MailIcon from '#/assets/svg/mail-line.svg';
 import MemoIcon from '#/assets/svg/memo-line.svg';
 import NewsletterIcon from '#/assets/svg/newsletter-line.svg';
 import StarIcon from '#/assets/svg/star-line.svg';
-import StorageIcon from '#/assets/svg/storage-line.svg';
 import TrophyIcon from '#/assets/svg/trophy-line.svg';
 
 const ICON_SIZE = 24;
@@ -34,9 +32,6 @@ const HubMemberSummary = ({ userProfile }: HubMemberSummaryProps) => {
   );
   const { data: subscriptions } = useQuery(
     queries.mySubscriptions.list({ language }),
-  );
-  const { data: storageStatistics } = useQuery(
-    queries.articlesStatisticsNewsletters({}),
   );
 
   return (
@@ -59,15 +54,6 @@ const HubMemberSummary = ({ userProfile }: HubMemberSummaryProps) => {
           icon={<NewsletterIcon width={ICON_SIZE} height={ICON_SIZE} />}
           label={t('my.tabs.newsletters')}
           value={subscriptions?.length.toLocaleString(language)}
-        />
-        <HubMenuItem
-          to="/storage"
-          icon={<StorageIcon width={ICON_SIZE} height={ICON_SIZE} />}
-          label={t('my.hub.menu.storageUsage')}
-          value={
-            storageStatistics &&
-            `${storageStatistics.totalCount.toLocaleString(language)}/${MAX_STORAGE_ARTICLE_COUNT.toLocaleString(language)}`
-          }
         />
         <HubMenuItem
           to="/guide"

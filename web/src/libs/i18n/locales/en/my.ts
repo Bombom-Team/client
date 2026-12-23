@@ -29,7 +29,6 @@ export const EN_MY: Translation<typeof KO_MY> = {
     },
     menu: {
       memo: 'My highlights & memos',
-      storageUsage: 'Library usage',
       guide: 'BomBom guide',
       notice: 'Notices',
       support: 'Help center',
