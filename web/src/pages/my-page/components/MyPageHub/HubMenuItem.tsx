@@ -40,9 +40,9 @@ const ItemLink = styled(Link)`
 
   color: ${({ theme }) => theme.colors.icons};
 
-  text-decoration: none;
-
   -webkit-tap-highlight-color: transparent;
+
+  text-decoration: none;
   transition: background-color 0.2s ease;
 
   &:active {
@@ -55,7 +55,6 @@ const IconBox = styled.span`
   flex-shrink: 0;
 
   color: ${({ theme }) => theme.colors.textPrimary};
-
   line-height: 0;
 `;
 

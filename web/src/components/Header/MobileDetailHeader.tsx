@@ -68,12 +68,12 @@ const Container = styled.header`
 
 // 양옆 버튼 폭과 관계없이 화면 가운데에 둔다. 위쪽 safe area를 뺀 헤더 줄 안에서 세로 가운데를 맞춘다.
 const Title = styled.h1`
+  overflow: hidden;
   position: absolute;
   bottom: 0;
   left: 50%;
-  overflow: hidden;
-  max-width: 60%;
   height: ${({ theme }) => theme.heights.headerMobile};
+  max-width: 60%;
 
   display: flex;
   align-items: center;
@@ -82,8 +82,9 @@ const Title = styled.h1`
   font: ${({ theme }) => theme.fonts.t6SemiBold};
   white-space: nowrap;
 
-  transform: translateX(-50%);
   text-overflow: ellipsis;
+
+  transform: translateX(-50%);
 `;
 
 const BackButton = styled.button`

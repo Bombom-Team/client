@@ -82,9 +82,9 @@ const Container = styled(Link)`
 
   color: ${({ theme }) => theme.colors.icons};
 
-  text-decoration: none;
-
   -webkit-tap-highlight-color: transparent;
+
+  text-decoration: none;
   transition: background-color 0.2s ease;
 
   &:active {
@@ -95,6 +95,7 @@ const Container = styled(Link)`
 const StatList = styled.dl`
   display: grid;
   flex: 1;
+
   grid-template-columns: repeat(3, 1fr);
 `;
 
