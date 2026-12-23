@@ -39,18 +39,21 @@ const HubMemberSummary = ({ userProfile }: HubMemberSummaryProps) => {
       <HubMenuSection title={t('my.hub.sections.reading')}>
         <HubMenuItem
           to="/memo"
+          section="memo"
           icon={Highlighter}
           label={t('my.hub.menu.memo')}
           value={highlightStatistics?.totalCount.toLocaleString(language)}
         />
         <HubMenuItem
           to="/my/newsletters"
+          section="subscriptions"
           icon={Newspaper}
           label={t('my.tabs.newsletters')}
           value={subscriptions?.length.toLocaleString(language)}
         />
         <HubMenuItem
           to="/guide"
+          section="guide"
           icon={BookOpen}
           label={t('my.hub.menu.guide')}
         />
@@ -60,12 +63,14 @@ const HubMemberSummary = ({ userProfile }: HubMemberSummaryProps) => {
         {isChallengeAvailable && (
           <HubMenuItem
             to="/my/challenges"
+            section="challenges"
             icon={Flag}
             label={t('my.tabs.challenges')}
           />
         )}
         <HubMenuItem
           to="/my/rewards"
+          section="rewards"
           icon={Gift}
           label={t('my.tabs.rewards')}
         />

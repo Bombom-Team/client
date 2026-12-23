@@ -6,6 +6,7 @@ import { ChevronRight, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { MY_PAGE_ICON_STROKE_WIDTH } from '../../constants/icon';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { UserProfile } from '@/types/me';
 
 const AVATAR_SIZE = 56;
@@ -17,6 +18,14 @@ interface HubProfileProps {
 const HubProfile = ({ userProfile }: HubProfileProps) => {
   const { t } = useTranslation();
   const { data: joinDays } = useQuery(myPageQueries.getMemberJoinDays());
+
+  const handleMyInfoClick = () => {
+    trackPostHogEvent('navigation_clicked', {
+      section: 'profile',
+      location: 'menu',
+      trigger: 'link',
+    });
+  };
 
   return (
     <Container>
@@ -44,7 +53,7 @@ const HubProfile = ({ userProfile }: HubProfileProps) => {
         )}
       </NameWrapper>
 
-      <MyInfoLink to="/my/profile">
+      <MyInfoLink to="/my/profile" onClick={handleMyInfoClick}>
         {t('my.tabs.profile')}
         <ChevronRight
           size={16}

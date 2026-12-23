@@ -35,17 +35,20 @@ const MyPageHub = () => {
         {userProfile && isWebView() && (
           <HubMenuItem
             to="/my/notification"
+            section="notifications"
             icon={Bell}
             label={t('my.tabs.notification')}
           />
         )}
         <HubMenuItem
           to="/notice"
+          section="notice"
           icon={Megaphone}
           label={t('my.hub.menu.notice')}
         />
         <HubMenuItem
           to="/support"
+          section="support"
           icon={Headset}
           label={t('my.hub.menu.support')}
         />

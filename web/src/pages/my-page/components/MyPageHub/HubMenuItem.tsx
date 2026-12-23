@@ -2,6 +2,8 @@ import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
 import { MY_PAGE_ICON_STROKE_WIDTH } from '../../constants/icon';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import type { ProductProperties } from '@/libs/posthog/events';
 import type { LinkProps } from '@tanstack/react-router';
 import type { LucideIcon } from 'lucide-react';
 
@@ -10,7 +12,8 @@ interface HubMenuItemProps {
   icon: LucideIcon;
   label: string;
   value?: string;
-  onClick?: () => void;
+  // PostHog에 남길 이동 목적지
+  section: ProductProperties['section'];
 }
 
 const HubMenuItem = ({
@@ -18,11 +21,19 @@ const HubMenuItem = ({
   icon: Icon,
   label,
   value,
-  onClick,
+  section,
 }: HubMenuItemProps) => {
+  const handleClick = () => {
+    trackPostHogEvent('navigation_clicked', {
+      section,
+      location: 'menu',
+      trigger: 'link',
+    });
+  };
+
   return (
     <Container>
-      <ItemLink to={to} onClick={onClick}>
+      <ItemLink to={to} onClick={handleClick}>
         <IconBox aria-hidden>
           <Icon size={24} strokeWidth={MY_PAGE_ICON_STROKE_WIDTH} />
         </IconBox>

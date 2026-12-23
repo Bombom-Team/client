@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { MY_PAGE_ICON_STROKE_WIDTH } from '../../constants/icon';
 import { queries } from '@/apis/queries';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
+import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 
 // 연속 읽기 일수와 보호막 수만 쓰므로 최근 하루치만 받는다
 const RECENT_STREAK_DAYS = 1;
@@ -23,6 +25,11 @@ const ReadingStatsCard = () => {
       category: 'ReadingActivity',
       action: '읽기 활동 진입',
       label: '마이페이지',
+    });
+    trackPostHogEvent('navigation_clicked', {
+      section: 'reading_activity',
+      location: 'menu',
+      trigger: 'link',
     });
   };
 
@@ -56,7 +63,13 @@ const ReadingStatsCard = () => {
   ];
 
   return (
-    <Container to="/my/reading-activity" onClick={handleClick}>
+    <Container
+      ref={observeExposure('my_page_section_viewed', {
+        section: 'reading_activity',
+      })}
+      to="/my/reading-activity"
+      onClick={handleClick}
+    >
       <StatList>
         {stats.map(({ key, label, value, isHighlighted }) => (
           <StatItem key={key}>

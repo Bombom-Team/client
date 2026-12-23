@@ -119,4 +119,23 @@ describe('PostHog 전송 필터', () => {
         .article_id,
     ).toBe(7);
   });
+
+  it('마이페이지 메뉴에서 이동하면 메뉴 위치와 목적지를 유지한다', () => {
+    const result = capture('navigation_clicked', '/my/', {
+      section: 'support',
+      location: 'menu',
+      trigger: 'link',
+    });
+    expect(result?.properties).toMatchObject({
+      section: 'support',
+      location: 'menu',
+      trigger: 'link',
+    });
+    expect(
+      capture('navigation_clicked', '/today', {
+        section: 'my_page',
+        location: 'navigation',
+      })?.properties.section,
+    ).toBe('my_page');
+  });
 });
