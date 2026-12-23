@@ -109,7 +109,9 @@ const HeaderInner = styled.div`
   justify-content: space-between;
 `;
 
+// 선택 배경(HeaderNavButtons의 ActiveIndicator)이 메뉴 위치를 기준으로 이동하도록 positioned 부모로 둔다.
 const NavWrapper = styled.nav`
+  position: relative;
   padding: 4px;
   border-radius: 14px;
 
