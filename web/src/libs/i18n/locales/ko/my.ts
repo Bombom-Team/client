@@ -25,9 +25,9 @@ export const KO_MY = {
       settings: '설정과 도움말',
     },
     menu: {
-      memo: '하이라이트·메모',
+      memo: '내 하이라이트·메모',
       storageUsage: '보관함 사용량',
-      guide: '가이드 메일',
+      guide: '봄봄 가이드',
       notice: '공지사항',
       support: '고객센터',
     },

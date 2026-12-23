@@ -28,9 +28,9 @@ export const EN_MY: Translation<typeof KO_MY> = {
       settings: 'Settings & help',
     },
     menu: {
-      memo: 'Highlights & memos',
+      memo: 'My highlights & memos',
       storageUsage: 'Library usage',
-      guide: 'Guide mails',
+      guide: 'BomBom guide',
       notice: 'Notices',
       support: 'Help center',
     },
