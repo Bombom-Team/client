@@ -94,6 +94,10 @@ const colors = {
   chartPink: '#E94F8A',
   chartTeal: '#00A6A6',
   chartBrown: '#8A6D3B',
+  // 공지 카테고리처럼 분류를 글자색으로만 구분할 때 쓰는 톤 다운 색
+  categoryBlue: '#4F6D9A',
+  categoryOrange: '#C0612B',
+  categoryRed: '#B9473F',
 };
 
 const heights = {
