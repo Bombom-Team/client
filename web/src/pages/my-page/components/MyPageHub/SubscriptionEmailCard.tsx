@@ -1,8 +1,9 @@
 import { toast } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { Copy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { MY_PAGE_ICON_STROKE_WIDTH } from '../../constants/icon';
 import { copySubscriptionEmail } from '@/utils/copySubscriptionEmail';
-import CopyIcon from '#/assets/svg/copy.svg';
 
 interface SubscriptionEmailCardProps {
   email: string;
@@ -23,7 +24,7 @@ const SubscriptionEmailCard = ({ email }: SubscriptionEmailCardProps) => {
         <Email>{email}</Email>
       </EmailWrapper>
       <CopyButton type="button" onClick={handleCopyClick}>
-        <CopyIcon width={16} height={16} aria-hidden />
+        <Copy size={16} strokeWidth={MY_PAGE_ICON_STROKE_WIDTH} aria-hidden />
         {t('my.hub.emailCopy')}
       </CopyButton>
     </Container>

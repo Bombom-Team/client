@@ -1,12 +1,12 @@
 import { myPageQueries } from '@bombom/shared/apis/mypage';
-import { ChevronIcon } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { ChevronRight, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { MY_PAGE_ICON_STROKE_WIDTH } from '../../constants/icon';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import type { UserProfile } from '@/types/me';
-import PersonIcon from '#/assets/svg/person-line.svg';
 
 const AVATAR_SIZE = 56;
 
@@ -29,7 +29,7 @@ const HubProfile = ({ userProfile }: HubProfileProps) => {
         />
       ) : (
         <AvatarPlaceholder aria-hidden>
-          <PersonIcon width={28} height={28} />
+          <User size={28} strokeWidth={MY_PAGE_ICON_STROKE_WIDTH} />
         </AvatarPlaceholder>
       )}
 
@@ -46,7 +46,11 @@ const HubProfile = ({ userProfile }: HubProfileProps) => {
 
       <MyInfoLink to="/my/profile">
         {t('my.tabs.profile')}
-        <ChevronIcon width={16} height={16} direction="right" aria-hidden />
+        <ChevronRight
+          size={16}
+          strokeWidth={MY_PAGE_ICON_STROKE_WIDTH}
+          aria-hidden
+        />
       </MyInfoLink>
     </Container>
   );

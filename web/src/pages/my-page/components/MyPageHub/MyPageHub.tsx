@@ -1,6 +1,7 @@
 import { isWebView } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { Bell, Headset, Megaphone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import HubMemberSummary from './HubMemberSummary';
 import HubMenuItem from './HubMenuItem';
@@ -9,11 +10,6 @@ import LoginButton from '@/components/Header/LoginButton';
 import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLogoutMutation } from '@/hooks/useLogoutMutation';
-import BellIcon from '#/assets/svg/bell-line.svg';
-import HeadsetIcon from '#/assets/svg/headset.svg';
-import MegaphoneIcon from '#/assets/svg/megaphone.svg';
-
-const ICON_SIZE = 24;
 
 const MyPageHub = () => {
   const { t } = useTranslation();
@@ -39,18 +35,18 @@ const MyPageHub = () => {
         {userProfile && isWebView() && (
           <HubMenuItem
             to="/my/notification"
-            icon={<BellIcon width={ICON_SIZE} height={ICON_SIZE} />}
+            icon={Bell}
             label={t('my.tabs.notification')}
           />
         )}
         <HubMenuItem
           to="/notice"
-          icon={<MegaphoneIcon width={ICON_SIZE} height={ICON_SIZE} />}
+          icon={Megaphone}
           label={t('my.hub.menu.notice')}
         />
         <HubMenuItem
           to="/support"
-          icon={<HeadsetIcon width={ICON_SIZE} height={ICON_SIZE} />}
+          icon={Headset}
           label={t('my.hub.menu.support')}
         />
       </HubMenuSection>

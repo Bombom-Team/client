@@ -1,8 +1,9 @@
-import { ChevronIcon } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { MY_PAGE_ICON_STROKE_WIDTH } from '../../constants/icon';
 import { queries } from '@/apis/queries';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 
@@ -65,7 +66,11 @@ const ReadingStatsCard = () => {
           </StatItem>
         ))}
       </StatList>
-      <ChevronIcon width={20} height={20} direction="right" aria-hidden />
+      <ChevronRight
+        size={20}
+        strokeWidth={MY_PAGE_ICON_STROKE_WIDTH}
+        aria-hidden
+      />
     </Container>
   );
 };

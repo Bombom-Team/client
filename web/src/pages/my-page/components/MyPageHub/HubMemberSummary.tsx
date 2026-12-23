@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
+import { BookOpen, Gift, Highlighter, Newspaper, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import HubMenuItem from './HubMenuItem';
 import HubMenuSection from './HubMenuSection';
@@ -10,13 +11,6 @@ import { queries } from '@/apis/queries';
 import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import { useLocale } from '@/libs/i18n/useLocale';
 import type { UserProfile } from '@/types/me';
-import MailIcon from '#/assets/svg/mail-line.svg';
-import MemoIcon from '#/assets/svg/memo-line.svg';
-import NewsletterIcon from '#/assets/svg/newsletter-line.svg';
-import StarIcon from '#/assets/svg/star-line.svg';
-import TrophyIcon from '#/assets/svg/trophy-line.svg';
-
-const ICON_SIZE = 24;
 
 interface HubMemberSummaryProps {
   userProfile: UserProfile;
@@ -45,19 +39,19 @@ const HubMemberSummary = ({ userProfile }: HubMemberSummaryProps) => {
       <HubMenuSection title={t('my.hub.sections.reading')}>
         <HubMenuItem
           to="/memo"
-          icon={<MemoIcon width={ICON_SIZE} height={ICON_SIZE} />}
+          icon={Highlighter}
           label={t('my.hub.menu.memo')}
           value={highlightStatistics?.totalCount.toLocaleString(language)}
         />
         <HubMenuItem
           to="/my/newsletters"
-          icon={<NewsletterIcon width={ICON_SIZE} height={ICON_SIZE} />}
+          icon={Newspaper}
           label={t('my.tabs.newsletters')}
           value={subscriptions?.length.toLocaleString(language)}
         />
         <HubMenuItem
           to="/guide"
-          icon={<MailIcon width={ICON_SIZE} height={ICON_SIZE} />}
+          icon={BookOpen}
           label={t('my.hub.menu.guide')}
         />
       </HubMenuSection>
@@ -66,13 +60,13 @@ const HubMemberSummary = ({ userProfile }: HubMemberSummaryProps) => {
         {isChallengeAvailable && (
           <HubMenuItem
             to="/my/challenges"
-            icon={<TrophyIcon width={ICON_SIZE} height={ICON_SIZE} />}
+            icon={Trophy}
             label={t('my.tabs.challenges')}
           />
         )}
         <HubMenuItem
           to="/my/rewards"
-          icon={<StarIcon width={ICON_SIZE} height={ICON_SIZE} />}
+          icon={Gift}
           label={t('my.tabs.rewards')}
         />
       </HubMenuSection>

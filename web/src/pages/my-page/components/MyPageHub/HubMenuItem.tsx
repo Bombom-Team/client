@@ -1,25 +1,38 @@
-import { ChevronIcon } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { ChevronRight } from 'lucide-react';
+import { MY_PAGE_ICON_STROKE_WIDTH } from '../../constants/icon';
 import type { LinkProps } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
 
 interface HubMenuItemProps {
   to: LinkProps['to'];
-  icon: ReactNode;
+  icon: LucideIcon;
   label: string;
   value?: string;
   onClick?: () => void;
 }
 
-const HubMenuItem = ({ to, icon, label, value, onClick }: HubMenuItemProps) => {
+const HubMenuItem = ({
+  to,
+  icon: Icon,
+  label,
+  value,
+  onClick,
+}: HubMenuItemProps) => {
   return (
     <Container>
       <ItemLink to={to} onClick={onClick}>
-        <IconBox aria-hidden>{icon}</IconBox>
+        <IconBox aria-hidden>
+          <Icon size={24} strokeWidth={MY_PAGE_ICON_STROKE_WIDTH} />
+        </IconBox>
         <Label>{label}</Label>
         {value && <Value>{value}</Value>}
-        <ChevronIcon width={20} height={20} direction="right" aria-hidden />
+        <ChevronRight
+          size={20}
+          strokeWidth={MY_PAGE_ICON_STROKE_WIDTH}
+          aria-hidden
+        />
       </ItemLink>
     </Container>
   );
