@@ -200,6 +200,7 @@ export const Title = styled.h2<{ isMobile: boolean }>`
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow-wrap: anywhere;
+  text-wrap: wrap;
 `;
 
 export const Description = styled.p`

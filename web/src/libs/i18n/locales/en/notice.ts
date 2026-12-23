@@ -10,7 +10,7 @@ export const EN_NOTICE: Translation<typeof KO_NOTICE> = {
   emptyTitle: 'No notices yet',
   emptyLead: 'New notices will appear on this page.',
   categoryGroup: 'Notice categories',
-  all: 'All {{count}}',
+  all: 'All',
   categories: {
     공지: 'Notice',
     업데이트: 'Update',
