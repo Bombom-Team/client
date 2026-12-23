@@ -115,9 +115,8 @@ function NoticePage() {
       {isEmpty && <EmptyNoticeCard />}
 
       {!isFetchFailed && !isEmpty && (
-        <>
+        <ListSection>
           <NoticeCategoryFilter
-            totalCount={noticeList.length}
             categoryCounts={categoryCounts}
             selectedCategory={category}
             onSelect={handleCategorySelect}
@@ -137,7 +136,7 @@ function NoticePage() {
           {isFilteredEmpty && (
             <FilteredEmptyText>{t('notice.emptyCategory')}</FilteredEmptyText>
           )}
-        </>
+        </ListSection>
       )}
     </Container>
   );
@@ -182,9 +181,16 @@ const Title = styled.h1`
   font: ${({ theme }) => theme.fonts.t11Bold};
 `;
 
-const NoticeList = styled.ul`
+// 필터 아래 상단선에 목록이 바로 붙도록 간격 없이 쌓는다
+const ListSection = styled.div`
   display: flex;
   flex-direction: column;
+`;
+
+// 태그·날짜 칸은 가장 긴 행에 맞추고, 각 행이 subgrid로 이 칸을 이어받는다
+const NoticeList = styled.ul`
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
 `;
 
 const FetchErrorWrapper = styled.div`

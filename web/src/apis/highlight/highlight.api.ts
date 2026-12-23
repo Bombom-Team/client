@@ -4,7 +4,8 @@ import type { components, operations } from '@/types/openapi';
 export type GetHighlightsParams = Omit<
   operations['getHighlights']['parameters']['query'],
   'pageable'
->;
+> &
+  Partial<Pick<components['schemas']['Pageable'], 'page' | 'size'>>;
 export type GetHighlightsResponse =
   components['schemas']['PageHighlightResponse'];
 

@@ -8,7 +8,7 @@ export const KO_NOTICE = {
   emptyTitle: '아직 등록된 공지사항이 없어요',
   emptyLead: '공지사항이 등록되면 이 페이지에서 확인하실 수 있습니다.',
   categoryGroup: '공지 카테고리',
-  all: '전체 {{count}}',
+  all: '전체',
   // 서버 categoryName은 한국어 라벨이라 화면에 보일 이름만 바꾼다
   categories: {
     공지: '공지',
