@@ -92,7 +92,10 @@ const Container = styled(Link)`
   }
 `;
 
+// dl·dd의 브라우저 기본 여백을 없애 값과 라벨을 같은 가운데에 맞춘다
 const StatList = styled.dl`
+  margin: 0;
+
   display: grid;
   flex: 1;
 
@@ -107,6 +110,8 @@ const StatItem = styled.div`
 `;
 
 const StatValue = styled.dd<{ isHighlighted: boolean }>`
+  margin: 0;
+
   color: ${({ isHighlighted, theme }) =>
     isHighlighted ? theme.colors.primaryBomBom : theme.colors.textPrimary};
   font: ${({ theme }) => theme.fonts.t8Bold};
