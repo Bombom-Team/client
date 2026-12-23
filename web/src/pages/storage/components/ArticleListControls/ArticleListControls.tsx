@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import SelectionControl from './SelectionControl';
 import ArticleDeleteModal from '../ArticleDeleteModal/ArticleDeleteModal';
 import SearchInput from '@/components/SearchInput/SearchInput';
+import { MAX_STORAGE_ARTICLE_COUNT } from '@/constants/storage';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
@@ -130,7 +131,10 @@ const ArticleListControls = ({
             />
           )}
           <StorageUsageBarWrapper>
-            <StorageUsageBar cur={totalStorageCount ?? 0} max={500} />
+            <StorageUsageBar
+              cur={totalStorageCount ?? 0}
+              max={MAX_STORAGE_ARTICLE_COUNT}
+            />
           </StorageUsageBarWrapper>
           {isMobile && !isSearchExpanded && (
             <SearchIconButton
