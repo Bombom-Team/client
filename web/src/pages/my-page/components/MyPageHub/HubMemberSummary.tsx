@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, Gift, Highlighter, Newspaper, Trophy } from 'lucide-react';
+import { BookOpen, Flag, Gift, Highlighter, Newspaper } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import HubMenuItem from './HubMenuItem';
 import HubMenuSection from './HubMenuSection';
@@ -60,7 +60,7 @@ const HubMemberSummary = ({ userProfile }: HubMemberSummaryProps) => {
         {isChallengeAvailable && (
           <HubMenuItem
             to="/my/challenges"
-            icon={Trophy}
+            icon={Flag}
             label={t('my.tabs.challenges')}
           />
         )}
