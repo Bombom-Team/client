@@ -243,7 +243,7 @@ export default function PCMemoContent({
             )}
           </List>
           {article && (!isMobile || selected) && (
-            <Paper ref={detailRef} hasFixedHeader={device !== 'pc'}>
+            <Paper ref={detailRef} isPC={device === 'pc'}>
               {isMobile && (
                 <Back type="button" onClick={() => select(null)}>
                   ‹ {t('archive.memo.list')}
@@ -459,11 +459,12 @@ const Choice = styled.button<{ isMobile: boolean }>`
   &:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 
 `;
-const Paper = styled.article<{ hasFixedHeader: boolean }>`
-  scroll-margin-top: ${({ hasFixedHeader, theme }) =>
-    hasFixedHeader
-      ? `calc(${theme.heights.headerMobile} + ${theme.safeArea.top})`
-      : '0'};
+const Paper = styled.article<{ isPC: boolean }>`
+  /* 이전·다음 아티클로 옮겨 상단으로 스크롤할 때 고정 헤더에 가려지지 않게 한다 */
+  scroll-margin-top: ${({ isPC, theme }) =>
+    isPC
+      ? `calc(${theme.heights.headerPC} + 40px)`
+      : `calc(${theme.heights.headerMobile} + ${theme.safeArea.top})`};
   padding: clamp(16px, 3vw, 36px);
   align-self: start;
   width: 100%;
