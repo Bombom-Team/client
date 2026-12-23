@@ -4,6 +4,7 @@ import { createFileRoute, Outlet } from '@tanstack/react-router';
 import HeaderNavButtons from '@/components/Header/HeaderNavButtons';
 import MobileMainHeader from '@/components/Header/MobileMainHeader';
 import { useActiveNav } from '@/hooks/useActiveNav';
+import { useMyPageSubTab } from '@/pages/my-page/hooks/useMyPageSubTab';
 
 export const Route = createFileRoute('/_bombom/_main')({
   component: RouteComponent,
@@ -13,10 +14,12 @@ function RouteComponent() {
   const activeNav = useActiveNav();
   const device = useDevice();
   const isPC = device === 'pc';
+  // 마이페이지 하위 화면은 my 레이아웃이 뒤로가기 헤더를 그린다
+  const isMyPageSubRoute = !!useMyPageSubTab();
 
   return (
     <>
-      {!isPC && <MobileMainHeader />}
+      {!isPC && !isMyPageSubRoute && <MobileMainHeader />}
       <Outlet />
       {!isPC && (
         <>
