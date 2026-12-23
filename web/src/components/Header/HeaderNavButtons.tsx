@@ -10,6 +10,7 @@ import CompassIcon from '#/assets/svg/compass-line.svg';
 import RankingIcon from '#/assets/svg/leaderboard-line.svg';
 import MailIcon from '#/assets/svg/mail-line.svg';
 import PenIcon from '#/assets/svg/pen-line.svg';
+import PersonIcon from '#/assets/svg/person-line.svg';
 import StorageIcon from '#/assets/svg/storage-line.svg';
 import ChallengeIcon from '#/assets/svg/trophy-line.svg';
 
@@ -119,6 +120,19 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
         <CompassIcon width={iconSize} height={iconSize} />
         <NavLabel isPC={isPC}>{t('header.nav.recommend')}</NavLabel>
       </NavButton>
+      {/* PC는 헤더 프로필 메뉴로 마이페이지에 들어간다 */}
+      {!isPC && (
+        <NavButton
+          ref={registerItem('my')}
+          active={activeNav === 'my'}
+          isPC={isPC}
+          to="/my"
+          className="nav-link"
+        >
+          <PersonIcon width={iconSize} height={iconSize} />
+          <NavLabel isPC={isPC}>{t('header.nav.my')}</NavLabel>
+        </NavButton>
+      )}
     </>
   );
 };

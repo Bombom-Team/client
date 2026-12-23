@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import HeaderLogo from './HeaderLogo';
-import HeaderProfile from './HeaderProfile';
 import LoginButton from './LoginButton';
 import UnreadDot from '../UnreadDot/UnreadDot';
 import { queries } from '@/apis/queries';
@@ -45,9 +44,7 @@ const MobileMainHeader = () => {
               <MegaphoneIcon width={20} height={20} />
             </NavButton>
           </IconButtonGroup>
-          {userProfile ? (
-            <HeaderProfile userProfile={userProfile} device="mobile" />
-          ) : (
+          {!userProfile && (
             <LoginButtonWrapper>
               <LoginButton />
             </LoginButtonWrapper>
