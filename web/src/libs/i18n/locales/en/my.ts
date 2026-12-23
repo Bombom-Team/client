@@ -11,6 +11,31 @@ export const EN_MY: Translation<typeof KO_MY> = {
     rewards: 'Gifts',
     notification: 'Notification settings',
   },
+  hub: {
+    emailCopy: 'Copy',
+    stats: {
+      streak: 'Streak',
+      monthlyRead: 'Read this month',
+      shield: 'Shields',
+      days_one: '{{count}} day',
+      days_other: '{{count}} days',
+      count_one: '{{count}}',
+      count_other: '{{count}}',
+    },
+    sections: {
+      reading: 'Reading',
+      activity: 'Activity',
+      settings: 'Settings & help',
+    },
+    menu: {
+      memo: 'Highlights & memos',
+      storageUsage: 'Library usage',
+      guide: 'Guide mails',
+      notice: 'Notices',
+      support: 'Help center',
+    },
+    loginPrompt: 'Log in to keep your reading record',
+  },
   profile: {
     nickname: 'Nickname',
     nicknamePlaceholder: 'Enter 2 to 10 characters',

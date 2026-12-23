@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import Tab from '@/components/Tab/Tab';
 import Tabs from '@/components/Tabs/Tabs';
 import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
+import MyPageMobileLayout from '@/pages/my-page/components/MyPageMobileLayout';
 import ReadingCompanionCard from '@/pages/my-page/components/ReadingCompanionCard';
 import type { Device } from '@bombom/shared/ui-web';
 import type { CSSObject, Theme } from '@emotion/react';
@@ -104,6 +105,9 @@ function MyPage() {
     return () => resizeObserver.disconnect();
   }, [activeTabId, device]);
 
+  // 모바일·태블릿은 하단 탭의 마이페이지가 메뉴 목록을 열고, 하위 화면은 탭 없이 단독으로 보여준다
+  if (device !== 'pc') return <MyPageMobileLayout />;
+
   return (
     <Container>
       <TitleWrapper>
@@ -116,7 +120,7 @@ function MyPage() {
       <ContentWrapper device={device}>
         <SideColumn device={device}>
           <TabsWrapper ref={tabsWrapperRef} device={device}>
-            <Tabs direction={device === 'mobile' ? 'horizontal' : 'vertical'}>
+            <Tabs direction="vertical">
               {tabs.map((tab) => (
                 <Tab
                   key={tab.id}
@@ -131,7 +135,7 @@ function MyPage() {
               ))}
             </Tabs>
           </TabsWrapper>
-          {device !== 'mobile' && <ReadingCompanionCard />}
+          <ReadingCompanionCard />
         </SideColumn>
 
         <TabPanel

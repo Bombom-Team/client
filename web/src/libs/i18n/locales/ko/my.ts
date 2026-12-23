@@ -8,6 +8,31 @@ export const KO_MY = {
     rewards: '선물함',
     notification: '알림 설정',
   },
+  hub: {
+    emailCopy: '복사',
+    stats: {
+      streak: '연속 읽기',
+      monthlyRead: '이번 달 읽음',
+      shield: '보호막',
+      days_one: '{{count}}일',
+      days_other: '{{count}}일',
+      count_one: '{{count}}개',
+      count_other: '{{count}}개',
+    },
+    sections: {
+      reading: '읽기',
+      activity: '활동',
+      settings: '설정과 도움말',
+    },
+    menu: {
+      memo: '하이라이트·메모',
+      storageUsage: '보관함 사용량',
+      guide: '가이드 메일',
+      notice: '공지사항',
+      support: '고객센터',
+    },
+    loginPrompt: '로그인하고 읽기 기록을 이어가세요',
+  },
   profile: {
     nickname: '닉네임',
     nicknamePlaceholder: '2자 이상 10자 이하로 입력해주세요',
