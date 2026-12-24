@@ -1,6 +1,19 @@
 User-agent: *
 Allow: /
 
+# AI 검색·답변 서비스의 크롤러를 명시적으로 허용합니다.
+# 크롤러는 자신에게 맞는 그룹 하나만 따르므로, 막을 경로가 생기면 이 그룹에도 함께 적어야 합니다.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+Allow: /
+
 # Block SEO crawlers
 User-agent: AhrefsBot
 Disallow: /
