@@ -75,6 +75,8 @@
             "url": "https://www.bombom.news",
             "name": "봄봄",
             "alternateName": ["BomBom", "봄봄 뉴스레터"],
+            "inLanguage": "ko",
+            "publisher": { "@id": "https://www.bombom.news/#organization" },
             "potentialAction": {
               "@type": "SearchAction",
               "target": "https://www.bombom.news/search?q={search_term_string}",
@@ -82,11 +84,17 @@
             }
           },
           {
-            "@type": "SiteNavigationElement",
-            "name": ["봄봄 소개", "로그인"],
-            "url": [
-              "https://www.bombom.news/landing",
-              "https://www.bombom.news/login"
+            "@type": "Organization",
+            "@id": "https://www.bombom.news/#organization",
+            "name": "봄봄",
+            "alternateName": "BomBom",
+            "url": "https://www.bombom.news",
+            "logo": "https://www.bombom.news/favicon-192.png",
+            "description": "읽고 남기고 쌓는 뉴스레터 리딩 플랫폼",
+            "sameAs": [
+              "https://www.instagram.com/bombom___official",
+              "https://apps.apple.com/kr/app/%EB%B4%84%EB%B4%84/id6752014462",
+              "https://play.google.com/store/apps/details?id=com.antarctica.bombom"
             ]
           }
         ]
