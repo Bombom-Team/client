@@ -31,12 +31,9 @@ const Container = styled.div`
 const EmptyTitle = styled.h2`
   margin: 0;
 
-  background: linear-gradient(90deg, #181818 0%, #f96 100%);
-  background-clip: text;
+  color: ${({ theme }) => theme.colors.primaryBomBom};
   font: ${({ theme }) => theme.fonts.t10Bold};
   text-align: center;
-
-  -webkit-text-fill-color: transparent;
 `;
 
 const DescriptionWrapper = styled.div`
