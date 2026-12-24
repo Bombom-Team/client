@@ -1,4 +1,5 @@
 // web/scripts/prerender.ts(webpack 빌드)에서도 import합니다. 빌드 때 지워지는 type import만 사용합니다.
+import type { PageHead } from '@/types/head';
 import type { Newsletter } from '@/types/newsletter';
 
 const DESCRIPTION_MAX_LENGTH = 160;
@@ -8,17 +9,6 @@ type NewsletterSeoSource = Pick<
   Newsletter,
   'name' | 'description' | 'category' | 'imageUrl'
 >;
-
-export type NewsletterHeadMeta =
-  | { title: string }
-  | { name: string; content: string }
-  | { property: string; content: string };
-
-export interface NewsletterHead {
-  meta: NewsletterHeadMeta[];
-  links: { rel: string; href: string }[];
-  scripts: { type: string; children: string }[];
-}
 
 const createNewsletterSchema = (
   newsletter: NewsletterSeoSource,
@@ -48,7 +38,7 @@ const createNewsletterSchema = (
 export const createNewsletterHead = (
   newsletter: NewsletterSeoSource,
   url: string,
-): NewsletterHead => {
+): PageHead => {
   const description = newsletter.description.slice(0, DESCRIPTION_MAX_LENGTH);
   const title = `${newsletter.name} | 봄봄`;
   const image = newsletter.imageUrl ?? '';

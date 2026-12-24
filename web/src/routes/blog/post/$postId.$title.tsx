@@ -11,9 +11,9 @@ import FloatingPostPanel from '@/pages/blog/components/PostDetail/FloatingPostPa
 import PostDetail from '@/pages/blog/components/PostDetail/PostDetail';
 import PostDetailSkeleton from '@/pages/blog/components/PostDetail/PostDetailSkeleton';
 import ShareButton from '@/pages/blog/components/PostDetail/ShareButton';
-import { createBlogPostingSchema } from '@/pages/blog/utils/seo';
-import { getPlainText } from '@/pages/blog/utils/tiptap';
-import { createSlug } from '@/utils/url';
+import { createBlogPostHead } from '@/pages/blog/utils/seo';
+import { getPlainText } from '@/utils/tiptap/getPlainText';
+import { getBlogPostUrl } from '@/utils/url';
 import type { Device } from '@bombom/shared/ui-web';
 
 export const Route = createFileRoute('/blog/post/$postId/$title')({
@@ -32,55 +32,8 @@ export const Route = createFileRoute('/blog/post/$postId/$title')({
 
     if (!post) return { meta: [] };
 
-    const description = getPlainText(post.content).slice(0, 160);
-    const url = `https://www.bombom.news/blog/post/${params.postId}/${createSlug(post.title)}`;
-    const schemaJson = createBlogPostingSchema(
-      post,
-      params.postId,
-      params.title,
-    );
-
-    return {
-      meta: [
-        { title: post.title },
-        { name: 'description', content: description },
-        { name: 'robots', content: 'index, follow' },
-        { property: 'og:title', content: post.title },
-        { property: 'og:description', content: description },
-        { property: 'og:image', content: post.thumbnailImageUrl ?? '' },
-        { property: 'og:type', content: 'article' },
-        { property: 'og:url', content: url },
-        { property: 'article:published_time', content: post.publishedAt },
-        ...post.hashTags.map((tag) => ({
-          property: 'article:tag',
-          content: tag,
-        })),
-        {
-          name: 'twitter:card',
-          content: post.thumbnailImageUrl ? 'summary_large_image' : 'summary',
-        },
-        { name: 'twitter:title', content: post.title },
-        { name: 'twitter:description', content: description },
-        ...(post.thumbnailImageUrl
-          ? [
-              { name: 'twitter:image', content: post.thumbnailImageUrl },
-              { name: 'twitter:image:alt', content: post.title },
-            ]
-          : []),
-      ],
-      links: [
-        {
-          rel: 'canonical',
-          href: url,
-        },
-      ],
-      scripts: [
-        {
-          type: 'application/ld+json',
-          children: schemaJson,
-        },
-      ],
-    };
+    const url = getBlogPostUrl(params.postId, post.title);
+    return createBlogPostHead(post, url, getPlainText(post.content));
   },
   pendingComponent: PostDetailSkeleton,
   component: PostDetailPage,

@@ -1,4 +1,5 @@
-import { fetchDetailPageNewsletters, warn } from './newsletters';
+import { fetchDetailPageNewsletters } from './newsletters';
+import { warn } from './request';
 import { getNewsletterDetailUrl } from '../src/utils/url';
 import type { BuildNewsletter } from './newsletters';
 

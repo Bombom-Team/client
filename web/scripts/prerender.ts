@@ -1,19 +1,27 @@
 import HtmlWebpackPlugin from 'html-webpack-plugin';
+import { renderToStaticMarkup } from 'react-dom/server';
 import webpack from 'webpack';
-import { fetchDetailPageNewsletters, warn } from './newsletters';
+import { fetchBlogPosts } from './blog';
+import { fetchDetailPageNewsletters } from './newsletters';
+import { warn } from './request';
 import { STATIC_HEAD_ATTRIBUTE } from '../src/constants/seo';
+import { createBlogPostHead } from '../src/pages/blog/utils/seo';
 import { createNewsletterHead } from '../src/pages/newsletter-detail/utils/seo';
+import { getPlainText } from '../src/utils/tiptap/getPlainText';
+import { renderTiptapJson } from '../src/utils/tiptap/renderTiptapJson';
+import { validateTiptapDoc } from '../src/utils/tiptap/validateTiptapDoc';
 import {
+  createSlug,
+  getBlogPostPath,
+  getBlogPostUrl,
   getNewsletterDetailPath,
   getNewsletterDetailUrl,
 } from '../src/utils/url';
+import type { BuildBlogPost } from './blog';
 import type { BuildNewsletter } from './newsletters';
-import type {
-  NewsletterHead,
-  NewsletterHeadMeta,
-} from '../src/pages/newsletter-detail/utils/seo';
+import type { PageHead, PageHeadMeta } from '../src/types/head';
 
-const PLUGIN_NAME = 'NewsletterPrerenderPlugin';
+const PLUGIN_NAME = 'PrerenderPlugin';
 const WARNING_TITLE = 'prerender';
 
 interface PrerenderedPage {
@@ -22,7 +30,7 @@ interface PrerenderedPage {
 }
 
 type MetaKey = ['name' | 'property', string];
-type NamedMeta = Exclude<NewsletterHeadMeta, { title: string }>;
+type NamedMeta = Exclude<PageHeadMeta, { title: string }>;
 
 const STATIC_HEAD_TAG_PATTERN = new RegExp(
   `<title\\b[^>]*\\b${STATIC_HEAD_ATTRIBUTE}\\b[^>]*>[\\s\\S]*?</title>|<meta\\b[^>]*\\b${STATIC_HEAD_ATTRIBUTE}\\b[^>]*>`,
@@ -47,7 +55,7 @@ const escapeHtml = (value: string) =>
 const getMetaKey = (meta: NamedMeta): MetaKey =>
   'name' in meta ? ['name', meta.name] : ['property', meta.property];
 
-const renderMeta = (meta: NewsletterHeadMeta) => {
+const renderMeta = (meta: PageHeadMeta) => {
   if ('title' in meta) {
     return `<title ${STATIC_HEAD_ATTRIBUTE}>${escapeHtml(meta.title)}</title>`;
   }
@@ -56,7 +64,7 @@ const renderMeta = (meta: NewsletterHeadMeta) => {
   return `<meta ${STATIC_HEAD_ATTRIBUTE} ${key}="${escapeHtml(value)}" content="${escapeHtml(meta.content)}">`;
 };
 
-const renderHead = ({ meta, links, scripts }: NewsletterHead) =>
+const renderHead = ({ meta, links, scripts }: PageHead) =>
   [
     ...meta.map(renderMeta),
     ...links.map(
@@ -91,45 +99,145 @@ const renderNewsletterBody = ({
     '</main>',
   ].join('');
 
-const createNewsletterPage = (
+// React는 img마다 preload link를 앞에 붙입니다. 첫 로딩에 본문 이미지를 모두 받지 않도록 지웁니다.
+const IMAGE_PRELOAD_LINK_PATTERN = /<link rel="preload" as="image"[^>]*>/g;
+
+// 앱의 블로그 상세와 같은 렌더러로 본문을 그립니다. React가 텍스트와 속성을 escape합니다.
+const renderBlogPostContent = (content: string) =>
+  renderToStaticMarkup(renderTiptapJson(validateTiptapDoc(content))).replace(
+    IMAGE_PRELOAD_LINK_PATTERN,
+    '',
+  );
+
+const renderBlogPostBody = ({
+  title,
+  categoryName,
+  publishedAt,
+  thumbnailImageUrl,
+  hashTags,
+  content,
+}: BuildBlogPost) =>
+  [
+    `<main ${PRERENDERED_BODY_ATTRIBUTE}>`,
+    '<article>',
+    `<h1>${escapeHtml(title)}</h1>`,
+    `<p>${escapeHtml(categoryName)} · <time datetime="${escapeHtml(publishedAt)}">${escapeHtml(publishedAt.slice(0, 10))}</time></p>`,
+    thumbnailImageUrl
+      ? `<img src="${escapeHtml(thumbnailImageUrl)}" alt="${escapeHtml(title)}">`
+      : '',
+    renderBlogPostContent(content),
+    hashTags.length > 0
+      ? `<p>${hashTags.map((tag) => `#${escapeHtml(tag)}`).join(' ')}</p>`
+      : '',
+    '</article>',
+    '<nav><a href="/blog">봄봄 블로그 목록</a> · <a href="/">봄봄 홈</a></nav>',
+    '</main>',
+  ].join('');
+
+interface PageSource {
+  path: string;
+  head: PageHead;
+  body: string;
+}
+
+const createPage = (
   template: string,
-  newsletter: BuildNewsletter,
-): PrerenderedPage => {
+  { path, head, body }: PageSource,
+): PrerenderedPage => ({
+  fileName: `${path.slice(1)}/index.html`,
+  // 문자열을 넘기면 설명이나 본문의 `$&`, `$'` 등이 치환 패턴으로 해석되므로 함수로 넘깁니다.
+  html: template
+    .replace(STATIC_HEAD_TAG_PATTERN, '')
+    .replace(
+      '</head>',
+      () => `${renderHead(head)}${PRERENDERED_BODY_STYLE}</head>`,
+    )
+    .replace(ROOT_ELEMENT_PATTERN, () => `<div id="root">${body}</div>`),
+});
+
+const toNewsletterPageSource = (newsletter: BuildNewsletter): PageSource => {
   const { newsletterId, name } = newsletter;
-  const url = getNewsletterDetailUrl(newsletterId, name);
-  const head = renderHead(createNewsletterHead(newsletter, url));
-  const body = renderNewsletterBody(newsletter);
 
   return {
-    fileName: `${getNewsletterDetailPath(newsletterId, name).slice(1)}/index.html`,
-    // 문자열을 넘기면 뉴스레터 설명의 `$&`, `$'` 등이 치환 패턴으로 해석되므로 함수로 넘깁니다.
-    html: template
-      .replace(STATIC_HEAD_TAG_PATTERN, '')
-      .replace('</head>', () => `${head}${PRERENDERED_BODY_STYLE}</head>`)
-      .replace(ROOT_ELEMENT_PATTERN, () => `<div id="root">${body}</div>`),
+    path: getNewsletterDetailPath(newsletterId, name),
+    head: createNewsletterHead(
+      newsletter,
+      getNewsletterDetailUrl(newsletterId, name),
+    ),
+    body: renderNewsletterBody(newsletter),
   };
 };
 
+const toBlogPostPageSource = (post: BuildBlogPost): PageSource => ({
+  path: getBlogPostPath(post.postId, post.title),
+  head: createBlogPostHead(
+    post,
+    getBlogPostUrl(post.postId, post.title),
+    getPlainText(post.content),
+  ),
+  body: renderBlogPostBody(post),
+});
+
+interface PageGroup<T> {
+  label: string;
+  fetchItems: (apiBaseUrl: string) => Promise<T[]>;
+  toPageSource: (item: T) => PageSource;
+}
+
+const NEWSLETTER_PAGE_GROUP: PageGroup<BuildNewsletter> = {
+  label: '뉴스레터 상세',
+  fetchItems: fetchDetailPageNewsletters,
+  toPageSource: toNewsletterPageSource,
+};
+
+const BLOG_POST_PAGE_GROUP: PageGroup<BuildBlogPost> = {
+  label: '블로그 글',
+  // 제목에서 slug를 만들 수 없는 글은 상세 주소가 비므로 HTML을 만들지 않습니다.
+  fetchItems: async (apiBaseUrl) =>
+    (await fetchBlogPosts(apiBaseUrl)).filter(({ title }) => createSlug(title)),
+  toPageSource: toBlogPostPageSource,
+};
+
 /**
- * 뉴스레터마다 SPA index.html의 head에 상세 메타 태그를, #root에 상세 본문을 넣은 HTML을 만듭니다.
- * 조회에 실패해도 빌드를 막지 않고 HTML 없이 진행합니다. 이 경우 지금처럼 SPA index.html이 응답됩니다.
+ * 한 종류의 상세 페이지마다 SPA index.html의 head에 메타 태그를, #root에 본문을 넣은 HTML을 만듭니다.
+ * 조회에 실패해도 빌드를 막지 않고 그 종류의 HTML 없이 진행합니다. 이 경우 지금처럼 SPA index.html이 응답됩니다.
  */
-const createNewsletterPages = async (
+const createPages = async <T>(
+  template: string,
+  apiBaseUrl: string,
+  { label, fetchItems, toPageSource }: PageGroup<T>,
+): Promise<PrerenderedPage[]> => {
+  try {
+    const items = await fetchItems(apiBaseUrl);
+
+    if (items.length === 0) {
+      warn(WARNING_TITLE, `조회된 ${label}이 없어 HTML을 생성하지 않습니다.`);
+    }
+
+    return items.map((item) => createPage(template, toPageSource(item)));
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    warn(
+      WARNING_TITLE,
+      `${label} 조회나 HTML 생성에 실패해 ${label} HTML을 생성하지 않습니다: ${reason}`,
+    );
+    return [];
+  }
+};
+
+const createPrerenderedPages = async (
   template: string,
   apiBaseUrl: string | undefined,
 ): Promise<PrerenderedPage[]> => {
   if (!apiBaseUrl) {
-    warn(
-      WARNING_TITLE,
-      'API_BASE_URL이 없어 뉴스레터 상세 HTML을 생성하지 않습니다.',
-    );
+    warn(WARNING_TITLE, 'API_BASE_URL이 없어 상세 HTML을 생성하지 않습니다.');
     return [];
   }
 
   if (!template.includes('</head>')) {
     warn(
       WARNING_TITLE,
-      'index.html에 </head>가 없어 뉴스레터 상세 HTML을 생성하지 않습니다.',
+      'index.html에 </head>가 없어 상세 HTML을 생성하지 않습니다.',
     );
     return [];
   }
@@ -137,38 +245,22 @@ const createNewsletterPages = async (
   if (!ROOT_ELEMENT_PATTERN.test(template)) {
     warn(
       WARNING_TITLE,
-      'index.html에서 빈 #root를 찾지 못해 뉴스레터 상세 HTML에 본문 없이 head만 넣습니다.',
+      'index.html에서 빈 #root를 찾지 못해 상세 HTML에 본문 없이 head만 넣습니다.',
     );
   }
 
-  try {
-    const newsletters = await fetchDetailPageNewsletters(apiBaseUrl);
-
-    if (newsletters.length === 0) {
-      warn(
-        WARNING_TITLE,
-        '조회된 뉴스레터가 없어 뉴스레터 상세 HTML을 생성하지 않습니다.',
-      );
-    }
-
-    return newsletters.map((newsletter) =>
-      createNewsletterPage(template, newsletter),
-    );
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    warn(
-      WARNING_TITLE,
-      `뉴스레터 목록 조회에 실패해 뉴스레터 상세 HTML을 생성하지 않습니다: ${reason}`,
-    );
-    return [];
-  }
+  const pageGroups = await Promise.all([
+    createPages(template, apiBaseUrl, NEWSLETTER_PAGE_GROUP),
+    createPages(template, apiBaseUrl, BLOG_POST_PAGE_GROUP),
+  ]);
+  return pageGroups.flat();
 };
 
 /**
- * HtmlWebpackPlugin이 만든 최종 index.html을 템플릿으로 뉴스레터 상세 HTML을 추가로 출력합니다.
- * 출력 경로: newsletters/{id}/{slug}/index.html
+ * HtmlWebpackPlugin이 만든 최종 index.html을 템플릿으로 상세 HTML을 추가로 출력합니다.
+ * 출력 경로: newsletters/{id}/{slug}/index.html, blog/post/{id}/{slug}/index.html
  */
-export const createNewsletterPrerenderPlugin = (
+export const createPrerenderPlugin = (
   apiBaseUrl: string | undefined,
 ): webpack.WebpackPluginInstance => ({
   apply: (compiler) => {
@@ -178,7 +270,7 @@ export const createNewsletterPrerenderPlugin = (
         async (data) => {
           if (data.outputName !== 'index.html') return data;
 
-          const pages = await createNewsletterPages(data.html, apiBaseUrl);
+          const pages = await createPrerenderedPages(data.html, apiBaseUrl);
           pages.forEach(({ fileName, html }) => {
             compilation.emitAsset(
               fileName,

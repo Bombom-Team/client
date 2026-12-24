@@ -1,3 +1,4 @@
+// web/scripts/prerender.ts(webpack 빌드)에서도 import합니다. `@/` alias import와 브라우저 전용 API를 쓰지 않습니다.
 import { createElement } from 'react';
 import { validateUrl } from '../url';
 import type { TiptapDoc, TiptapMark, TiptapNode } from './types';

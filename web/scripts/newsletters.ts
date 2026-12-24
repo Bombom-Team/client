@@ -1,8 +1,5 @@
+import { fetchJsonWithRetry } from './request';
 import type { Newsletter } from '../src/types/newsletter';
-
-const MAX_ATTEMPTS = 3;
-const REQUEST_TIMEOUT_MS = 10_000;
-const RETRY_DELAY_MS = 1_000;
 
 export type BuildNewsletter = Pick<
   Newsletter,
@@ -25,15 +22,9 @@ const isBuildNewsletter = (value: unknown): value is BuildNewsletter => {
 };
 
 const fetchNewsletters = async (apiBaseUrl: string) => {
-  const response = await fetch(
+  const body = await fetchJsonWithRetry(
     `${apiBaseUrl}/newsletters?includeSuspended=true`,
-    { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
   );
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
-
-  const body: unknown = await response.json();
   const newsletters =
     typeof body === 'object' && body !== null
       ? (body as Record<string, unknown>).newsletters
@@ -45,28 +36,9 @@ const fetchNewsletters = async (apiBaseUrl: string) => {
   return newsletters.filter(isBuildNewsletter);
 };
 
-const fetchNewslettersWithRetry = async (apiBaseUrl: string) => {
-  let lastError: unknown;
-
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
-    try {
-      return await fetchNewsletters(apiBaseUrl);
-    } catch (error) {
-      lastError = error;
-      if (attempt < MAX_ATTEMPTS) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, RETRY_DELAY_MS * attempt),
-        );
-      }
-    }
-  }
-
-  throw lastError;
-};
-
 // 매일메일은 상세 페이지 대신 외부 사이트로 이동하므로 제외합니다.
 const fetchDetailPageNewslettersWithRetry = async (apiBaseUrl: string) => {
-  const newsletters = await fetchNewslettersWithRetry(apiBaseUrl);
+  const newsletters = await fetchNewsletters(apiBaseUrl);
   return newsletters.filter(({ source }) => source !== 'MAEIL_MAIL');
 };
 
@@ -84,9 +56,4 @@ export const fetchDetailPageNewsletters = (apiBaseUrl: string) => {
   const request = fetchDetailPageNewslettersWithRetry(apiBaseUrl);
   detailPageNewslettersCache.set(apiBaseUrl, request);
   return request;
-};
-
-// GitHub Actions 실행 화면에 경고로 표시되도록 workflow command 형식으로 출력합니다.
-export const warn = (title: string, message: string) => {
-  console.warn(`::warning title=${title}::${message}`);
 };
