@@ -12,6 +12,27 @@
     <priority>1.0</priority>
   </url>
 
+  <!-- 서비스 소개 -->
+  <url>
+    <loc>https://www.bombom.news/landing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 블로그 목록 -->
+  <url>
+    <loc>https://www.bombom.news/blog</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- 문해력 테스트 -->
+  <url>
+    <loc>https://www.bombom.news/literacy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
   <!-- 고객센터 FAQ -->
   <url>
     <loc>https://www.bombom.news/support</loc>

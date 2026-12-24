@@ -8,7 +8,7 @@ import { SwcMinifyWebpackPlugin } from 'swc-minify-webpack-plugin';
 import webpack from 'webpack';
 import 'webpack-dev-server';
 import { createPrerenderPlugin } from './scripts/prerender';
-import { appendNewsletterUrls } from './scripts/sitemap';
+import { appendDynamicUrls } from './scripts/sitemap';
 
 dotenv.config();
 dotenv.config({ path: '.env.local' });
@@ -152,7 +152,7 @@ export default (env: Env, argv: Argv) => {
                   from: path.resolve(__dirname, 'public', 'sitemap.xml'),
                   to: path.resolve(__dirname, 'dist', 'sitemap.xml'),
                   transform: (content: Buffer) =>
-                    appendNewsletterUrls(
+                    appendDynamicUrls(
                       content.toString(),
                       process.env.API_BASE_URL,
                     ),
