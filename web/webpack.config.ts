@@ -7,6 +7,7 @@ import HtmlWebpackPlugin from 'html-webpack-plugin';
 import { SwcMinifyWebpackPlugin } from 'swc-minify-webpack-plugin';
 import webpack from 'webpack';
 import 'webpack-dev-server';
+import { appendLlmsLinks } from './scripts/llms';
 import { createPrerenderPlugin } from './scripts/prerender';
 import { appendDynamicUrls } from './scripts/sitemap';
 
@@ -145,6 +146,14 @@ export default (env: Env, argv: Argv) => {
               `robots.${process.env.SERVER_TYPE}.txt`,
             ),
             to: path.resolve(__dirname, 'dist', 'robots.txt'),
+          },
+          {
+            from: path.resolve(__dirname, 'public', 'llms.txt'),
+            to: path.resolve(__dirname, 'dist', 'llms.txt'),
+            ...(isProduction && {
+              transform: (content: Buffer) =>
+                appendLlmsLinks(content.toString(), process.env.API_BASE_URL),
+            }),
           },
           ...(isProduction
             ? [

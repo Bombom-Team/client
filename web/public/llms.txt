@@ -1,0 +1,22 @@
+# 봄봄
+
+> 봄봄은 읽고 남기고 쌓는 뉴스레터 리딩 플랫폼입니다. 메일함에 흩어져 있던 뉴스레터를 한곳에 모아 읽고, 중요한 부분은 하이라이트와 메모로 남길 수 있습니다.
+
+- 다양한 카테고리에서 취향에 맞는 뉴스레터를 찾고 구독할 수 있습니다.
+- 오늘 도착한 뉴스레터만 모아 보고, 지난 뉴스레터는 보관함에 보관합니다.
+- 읽다가 중요한 부분을 하이라이트로 표시하고 메모를 남길 수 있습니다.
+- 새 뉴스레터가 도착하면 알림을 받을 수 있습니다.
+- 웹(https://www.bombom.news)과 iOS·Android 앱에서 이용할 수 있습니다.
+
+## 주요 페이지
+
+- [봄봄 홈](https://www.bombom.news/): 뉴스레터 둘러보기
+- [봄봄 소개](https://www.bombom.news/landing): 서비스 소개
+- [봄봄 블로그](https://www.bombom.news/blog): 뉴스레터 추천과 읽기 팁
+- [고객센터](https://www.bombom.news/support): 자주 묻는 질문
+- [문해력 테스트](https://www.bombom.news/literacy)
+
+## 앱
+
+- [App Store](https://apps.apple.com/kr/app/%EB%B4%84%EB%B4%84/id6752014462)
+- [Google Play](https://play.google.com/store/apps/details?id=com.antarctica.bombom)
