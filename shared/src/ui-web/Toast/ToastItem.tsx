@@ -15,13 +15,23 @@ const iconMap: Record<
   success: SuccessIcon,
 };
 
+const EXIT_DURATION_MS = 200;
+
 interface ToastItemProps {
   toast: ToastData;
   isTop: boolean;
   duration: number;
+  isMobile: boolean;
+  successColor?: string;
 }
 
-const ToastItem = ({ toast, isTop, duration }: ToastItemProps) => {
+const ToastItem = ({
+  toast,
+  isTop,
+  duration,
+  isMobile,
+  successColor,
+}: ToastItemProps) => {
   const ToastIcon = iconMap[toast.variant];
 
   useEffect(() => {
@@ -34,10 +44,11 @@ const ToastItem = ({ toast, isTop, duration }: ToastItemProps) => {
   }, [duration, toast.id]);
 
   return (
-    <Container enterFromTop={isTop} variant={toast.variant}>
-      <ToastIcon />
+    <Container isTop={isTop} isMobile={isMobile} duration={duration}>
+      <IconWrapper variant={toast.variant} successColor={successColor}>
+        <ToastIcon aria-hidden="true" />
+      </IconWrapper>
       <Content>{toast.message}</Content>
-      <ProgressBar variant={toast.variant} duration={duration / 1000} />
     </Container>
   );
 };
@@ -53,52 +64,67 @@ const enterUp = keyframes`
   to   { transform: translateY(0); opacity: 1; }
 `;
 
-const progressShrink = keyframes`
-  from { width: 100%; }
-  to { width: 0%; }
+const exitUp = keyframes`
+  from { transform: translateY(0); opacity: 1; }
+  to   { transform: translateY(-8px); opacity: 0; }
+`;
+const exitDown = keyframes`
+  from { transform: translateY(0); opacity: 1; }
+  to   { transform: translateY(8px); opacity: 0; }
 `;
 
 const Container = styled.div<{
-  enterFromTop: boolean;
-  variant: ToastVariant;
+  isTop: boolean;
+  isMobile: boolean;
+  duration: number;
 }>`
-  overflow: hidden;
-  position: relative;
-  width: fit-content;
-  max-width: min(420px, calc(100vw - 32px));
-  padding: 12px;
-  border: 1px solid;
+  width: ${({ isMobile }) => (isMobile ? '100%' : 'fit-content')};
+  max-width: 420px;
+  padding: 16px;
   border-radius: 12px;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 25%);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 16%);
 
   display: flex;
   gap: 8px;
+  align-items: flex-start;
 
-  background-color: ${({ theme }) => theme.colors.white};
-
-  border-color: ${({ theme, variant }) => theme.colors[variant]};
+  background-color: ${({ theme }) => theme.colors.textPrimary};
 
   pointer-events: auto;
   will-change: transform, opacity;
 
   @media (prefers-reduced-motion: no-preference) {
-    animation: ${({ enterFromTop }) => (enterFromTop ? enterDown : enterUp)}
-      160ms ease-out both;
+    /* 퇴장은 노출 시간이 끝나는 시점에 맞춰 끝나고, 그때 목록에서 제거된다 */
+    animation:
+      ${({ isTop }) => (isTop ? enterDown : enterUp)} 160ms ease-out both,
+      ${({ isTop }) => (isTop ? exitUp : exitDown)} ${EXIT_DURATION_MS}ms
+        ease-in ${({ duration }) => duration - EXIT_DURATION_MS}ms forwards;
   }
 `;
 
-const Content = styled.div`
-  font: ${({ theme }) => theme.fonts.t5Regular};
+const IconWrapper = styled.span<{
+  variant: ToastVariant;
+  successColor?: string;
+}>`
+  display: flex;
+  flex-shrink: 0;
+
+  color: ${({ theme, variant, successColor }) =>
+    ({
+      success: successColor ?? theme.colors.primaryBomBom,
+      error: theme.colors.error,
+      info: theme.colors.stroke,
+    })[variant]};
 `;
 
-const ProgressBar = styled.div<{ variant: ToastVariant; duration: number }>`
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
+// 나눔고딕은 줄 안에서 글자가 위로 치우쳐 보여 아이콘 중심에 맞게 내린다.
+const Content = styled.div`
+  min-width: 0;
+  padding-top: 2px;
 
-  background-color: ${({ theme, variant }) => theme.colors[variant]};
+  color: ${({ theme }) => theme.colors.white};
+  font: ${({ theme }) => theme.fonts.t5Regular};
 
-  animation: ${progressShrink} ${({ duration }) => duration}s linear forwards;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
 `;

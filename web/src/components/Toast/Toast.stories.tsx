@@ -37,7 +37,7 @@ const meta = {
   },
   args: {
     position: 'bottom-right',
-    duration: 5000,
+    duration: 3000,
     limit: 3,
   },
 } satisfies Meta<typeof Toast>;
