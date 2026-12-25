@@ -1,5 +1,5 @@
 import { theme } from '@bombom/shared/theme';
-import { Button } from '@bombom/shared/ui-web';
+import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
@@ -46,6 +46,8 @@ function NoticePage() {
   const { category } = Route.useSearch();
   const navigate = Route.useNavigate();
   const language = useLocale();
+  const device = useDevice();
+  const isPC = device === 'pc';
   const {
     data: notices,
     isLoading,
@@ -97,10 +99,12 @@ function NoticePage() {
   return (
     <Container>
       <TitleWrapper>
-        <TitleIconBox>
-          <StyledMegaphoneIcon color={theme.colors.white} />
-        </TitleIconBox>
-        <Title>{t('notice.title')}</Title>
+        {isPC && (
+          <TitleIconBox>
+            <StyledMegaphoneIcon color={theme.colors.white} />
+          </TitleIconBox>
+        )}
+        <Title isPC={isPC}>{t('notice.title')}</Title>
       </TitleWrapper>
 
       {isFetchFailed && (
@@ -177,8 +181,9 @@ const TitleIconBox = styled.div`
   background-color: ${({ theme }) => theme.colors.primaryBomBom};
 `;
 
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
+// 모바일은 하단 탭 위에 쌓인 화면이라 마이페이지 하위 화면과 같은 제목 크기를 쓴다
+const Title = styled.h1<{ isPC: boolean }>`
+  font: ${({ isPC, theme }) => (isPC ? theme.fonts.t11Bold : theme.fonts.t9Bold)};
 `;
 
 // 필터 아래 상단선에 목록이 바로 붙도록 간격 없이 쌓는다

@@ -38,7 +38,7 @@ function PrivacyPolicyPage() {
     <Container device={device} shouldShowHeader={shouldShowHeader}>
       {shouldShowHeader && <MobileDetailHeader />}
       <ContentWrapper>
-        <Title>{t('privacyPolicy.title')}</Title>
+        <Title isPC={device === 'pc'}>{t('privacyPolicy.title')}</Title>
         <Intro>
           <Trans i18nKey="privacyPolicy.intro" components={transComponents} />
         </Intro>
@@ -163,9 +163,10 @@ const ContentWrapper = styled.article`
   word-break: keep-all;
 `;
 
-const Title = styled.h1`
+// 모바일은 마이페이지에서 들어오는 다른 화면과 같은 제목 크기를 쓴다
+const Title = styled.h1<{ isPC: boolean }>`
   color: ${({ theme }) => theme.colors.textPrimary};
-  font: ${({ theme }) => theme.fonts.t12Bold};
+  font: ${({ isPC, theme }) => (isPC ? theme.fonts.t12Bold : theme.fonts.t9Bold)};
 `;
 
 const Intro = styled.p`

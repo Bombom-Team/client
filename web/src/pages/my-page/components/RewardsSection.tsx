@@ -82,7 +82,7 @@ const Title = styled.h2`
   margin: 0;
 
   color: ${({ theme }) => theme.colors.textPrimary};
-  font: ${({ theme }) => theme.fonts.t7Bold};
+  font: ${({ theme }) => theme.fonts.t9Bold};
 `;
 
 const Description = styled.p`

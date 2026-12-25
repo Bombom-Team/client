@@ -1,3 +1,4 @@
+import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import {
   createFileRoute,
@@ -17,6 +18,8 @@ function SupportLayout() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const matches = useMatches();
+  const device = useDevice();
+  const isPC = device === 'pc';
   const isInquiryTabActive = matches.some((match) =>
     match.pathname.startsWith('/support/inquiry'),
   );
@@ -29,7 +32,7 @@ function SupportLayout() {
 
   return (
     <Container>
-      <Title>{t('support.title')}</Title>
+      <Title isPC={isPC}>{t('support.title')}</Title>
 
       <TabList role="tablist">
         <TabButton
@@ -69,8 +72,9 @@ const Container = styled.main`
   box-sizing: border-box;
 `;
 
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
+// 모바일은 하단 탭 위에 쌓인 화면이라 마이페이지 하위 화면과 같은 제목 크기를 쓴다
+const Title = styled.h1<{ isPC: boolean }>`
+  font: ${({ isPC, theme }) => (isPC ? theme.fonts.t11Bold : theme.fonts.t9Bold)};
 `;
 
 const TabList = styled.div`

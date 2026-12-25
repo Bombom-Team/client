@@ -46,6 +46,7 @@ function GuidePage() {
   });
 
   const device = useDevice();
+  const isPC = device === 'pc';
   useTrackedView(
     'guide_list_viewed',
     { count: guideArticles?.length },
@@ -56,8 +57,8 @@ function GuidePage() {
   return (
     <Container>
       <TitleWrapper>
-        <GuideIcon fill={theme.colors.white} />
-        <Title>{t('archive.guide.title')}</Title>
+        {isPC && <GuideIcon fill={theme.colors.white} />}
+        <Title isPC={isPC}>{t('archive.guide.title')}</Title>
       </TitleWrapper>
 
       <ContentWrapper device={device}>
@@ -117,8 +118,9 @@ const TitleWrapper = styled.div`
   align-items: center;
 `;
 
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
+// 모바일은 하단 탭 위에 쌓인 화면이라 마이페이지 하위 화면과 같은 제목 크기를 쓴다
+const Title = styled.h1<{ isPC: boolean }>`
+  font: ${({ isPC, theme }) => (isPC ? theme.fonts.t11Bold : theme.fonts.t9Bold)};
 `;
 
 const GuideIcon = styled(HelpIcon)`

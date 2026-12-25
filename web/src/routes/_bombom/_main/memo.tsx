@@ -43,8 +43,8 @@ function MemoPage() {
     <Container>
       <MainSection>
         <TitleWrapper>
-          <BookmarkStorageIcon fill={theme.colors.white} />
-          <Title>{t('archive.memo.title')}</Title>
+          {isPC && <BookmarkStorageIcon fill={theme.colors.white} />}
+          <Title isPC={isPC}>{t('archive.memo.title')}</Title>
         </TitleWrapper>
 
         <ContentWrapper isPC={isPC}>
@@ -95,8 +95,9 @@ const TitleWrapper = styled.div`
   align-items: center;
 `;
 
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
+// 모바일은 하단 탭 위에 쌓인 화면이라 마이페이지 하위 화면과 같은 제목 크기를 쓴다
+const Title = styled.h1<{ isPC: boolean }>`
+  font: ${({ isPC, theme }) => (isPC ? theme.fonts.t11Bold : theme.fonts.t9Bold)};
 `;
 
 const ContentWrapper = styled.div<{ isPC: boolean }>`

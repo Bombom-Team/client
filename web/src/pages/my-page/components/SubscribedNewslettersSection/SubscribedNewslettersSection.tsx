@@ -91,6 +91,7 @@ const SubscribedNewslettersSection = ({
           section: 'subscriptions',
         })}
       >
+        <Title>{t('my.tabs.newsletters')}</Title>
         <NoticeBox as="aside" aria-label={t('my.subscriptions.noticeLabel')}>
           <NoticeIcon aria-hidden="true" />
           <NoticeText>{t('my.subscriptions.notice')}</NoticeText>
@@ -145,6 +146,13 @@ const Container = styled.div`
   display: flex;
   gap: 16px;
   flex-direction: column;
+`;
+
+const Title = styled.h2`
+  margin: 0;
+
+  color: ${({ theme }) => theme.colors.textPrimary};
+  font: ${({ theme }) => theme.fonts.t9Bold};
 `;
 
 const NoticeBox = styled.div`

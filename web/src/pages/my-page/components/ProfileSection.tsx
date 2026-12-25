@@ -149,6 +149,7 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
     <Container
       ref={observeExposure('my_page_section_viewed', { section: 'profile' })}
     >
+      <Title>{t('my.tabs.profile')}</Title>
       <InputField
         name="nickname"
         label={t('my.profile.nickname')}
@@ -278,6 +279,13 @@ const Container = styled.div`
   display: flex;
   gap: 16px;
   flex-direction: column;
+`;
+
+const Title = styled.h2`
+  margin: 0;
+
+  color: ${({ theme }) => theme.colors.textPrimary};
+  font: ${({ theme }) => theme.fonts.t9Bold};
 `;
 
 const FieldGroup = styled.div`

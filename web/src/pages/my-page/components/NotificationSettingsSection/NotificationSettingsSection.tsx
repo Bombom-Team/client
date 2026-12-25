@@ -51,6 +51,7 @@ const NotificationSettingsSection = () => {
         section: 'notifications',
       })}
     >
+      <Title>{t('my.tabs.notification')}</Title>
       {hasPermission === false && (
         <GoToDeviceSettingSection onClick={openSystemSettings}>
           <InfoText>
@@ -95,6 +96,13 @@ const Container = styled.div`
   display: flex;
   gap: 24px;
   flex-direction: column;
+`;
+
+const Title = styled.h2`
+  margin: 0;
+
+  color: ${({ theme }) => theme.colors.textPrimary};
+  font: ${({ theme }) => theme.fonts.t9Bold};
 `;
 
 const SettingSection = styled.div`
