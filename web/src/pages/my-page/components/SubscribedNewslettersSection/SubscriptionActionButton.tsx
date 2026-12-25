@@ -1,8 +1,8 @@
 import styled from '@emotion/styled';
 import type { ComponentProps } from 'react';
 
-// default: 구독 취소처럼 조용한 동작, strong: 수정처럼 주된 동작, accent: 사용자가 마무리해야 하는 동작
-type SubscriptionActionTone = 'default' | 'strong' | 'accent';
+// 모든 동작은 같은 글꼴을 쓰고, 사용자가 마무리해야 하는 동작(accent)만 색으로 구분한다
+type SubscriptionActionTone = 'default' | 'accent';
 
 interface SubscriptionActionButtonProps extends ComponentProps<'button'> {
   tone?: SubscriptionActionTone;
@@ -21,13 +21,11 @@ export default SubscriptionActionButton;
 const Container = styled.button<{ tone: SubscriptionActionTone }>`
   padding: 8px;
 
-  color: ${({ tone, theme }) => {
-    if (tone === 'strong') return theme.colors.textPrimary;
-    if (tone === 'accent') return theme.colors.primaryBomBom;
-    return theme.colors.textSecondary;
-  }};
-  font: ${({ tone, theme }) =>
-    tone === 'default' ? theme.fonts.t5Regular : theme.fonts.t5SemiBold};
+  color: ${({ tone, theme }) =>
+    tone === 'accent'
+      ? theme.colors.primaryBomBom
+      : theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t5Regular};
   white-space: nowrap;
 
   &:disabled {

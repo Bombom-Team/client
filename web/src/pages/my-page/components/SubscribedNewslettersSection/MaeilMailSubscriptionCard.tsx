@@ -60,7 +60,6 @@ const MaeilMailSubscriptionCard = ({
         actions={
           <>
             <SubscriptionActionButton
-              tone="strong"
               onClick={() => {
                 trackPostHogEvent('maeil_mail_setting_opened', {});
                 openEditModal();
