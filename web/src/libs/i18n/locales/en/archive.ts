@@ -26,7 +26,7 @@ export const EN_ARCHIVE: Translation<typeof KO_ARCHIVE> = {
     navigation: 'Article navigation',
     noteCount: '{{count}} notes',
     summary: 'Articles: {{articles}} · Notes: {{notes}}',
-    title: 'Notes',
+    title: 'My highlights & memos',
     total: 'Total: {{count}}',
     empty: 'No newsletters with notes yet',
   },
