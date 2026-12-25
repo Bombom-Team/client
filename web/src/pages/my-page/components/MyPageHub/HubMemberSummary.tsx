@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, Flag, Gift, Highlighter, Newspaper } from 'lucide-react';
+import { BookOpen, Flag, Gift, Newspaper, NotebookPen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import HubMenuItem from './HubMenuItem';
 import HubMenuSection from './HubMenuSection';
@@ -40,7 +40,7 @@ const HubMemberSummary = ({ userProfile }: HubMemberSummaryProps) => {
         <HubMenuItem
           to="/memo"
           section="memo"
-          icon={Highlighter}
+          icon={NotebookPen}
           label={t('my.hub.menu.memo')}
           value={highlightStatistics?.totalCount.toLocaleString(language)}
         />
