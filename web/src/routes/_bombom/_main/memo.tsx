@@ -101,13 +101,16 @@ const Title = styled.h1<{ isPC: boolean }>`
 `;
 
 const ContentWrapper = styled.div<{ isPC: boolean }>`
-  &:has([data-mobile-detail='true']) > aside { display: none; }
   width: 100%;
 
   display: flex;
   gap: ${({ isPC }) => (isPC ? 32 : 20)}px;
   flex-direction: ${({ isPC }) => (isPC ? 'row' : 'column')};
   align-items: flex-start;
+
+  &:has([data-mobile-detail='true']) > aside {
+    display: none;
+  }
 `;
 
 const SidebarSection = styled.aside<{ isPC: boolean }>`
@@ -121,8 +124,8 @@ const SidebarSection = styled.aside<{ isPC: boolean }>`
 `;
 
 const MainContentSection = styled.div<{ isPC: boolean }>`
-  min-width: 0;
   width: 100%;
+  min-width: 0;
 
   display: flex;
   flex: 1;
