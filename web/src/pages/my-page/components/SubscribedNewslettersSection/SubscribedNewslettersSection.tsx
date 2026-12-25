@@ -90,34 +90,37 @@ const SubscribedNewslettersSection = ({
         ref={observeExposure('my_page_section_viewed', {
           section: 'subscriptions',
         })}
+        isPC={device === 'pc'}
       >
         <Title>{t('my.tabs.newsletters')}</Title>
-        <NoticeBox as="aside" aria-label={t('my.subscriptions.noticeLabel')}>
-          <NoticeIcon aria-hidden="true" />
-          <NoticeText>{t('my.subscriptions.notice')}</NoticeText>
-        </NoticeBox>
+        <ContentWrapper>
+          <NoticeBox as="aside" aria-label={t('my.subscriptions.noticeLabel')}>
+            <NoticeIcon aria-hidden="true" />
+            <NoticeText>{t('my.subscriptions.notice')}</NoticeText>
+          </NoticeBox>
 
-        {newsletters.length > 0 ? (
-          <NewsletterGrid device={device}>
-            {newsletters.map((newsletter) =>
-              newsletter.newsletterSource === NATIVE_NEWSLETTER_SOURCE ? (
-                <MaeilMailSubscriptionCard
-                  key={newsletter.newsletterId}
-                  newsletter={newsletter}
-                />
-              ) : (
-                <MySubscriptionCard
-                  key={newsletter.newsletterId}
-                  newsletter={newsletter}
-                  onUnsubscribeRequest={handleUnsubscribeRequest}
-                  onRemoveRequest={handleRemoveRequest}
-                />
-              ),
-            )}
-          </NewsletterGrid>
-        ) : (
-          <EmptyMessage>{t('my.subscriptions.empty')}</EmptyMessage>
-        )}
+          {newsletters.length > 0 ? (
+            <NewsletterGrid device={device}>
+              {newsletters.map((newsletter) =>
+                newsletter.newsletterSource === NATIVE_NEWSLETTER_SOURCE ? (
+                  <MaeilMailSubscriptionCard
+                    key={newsletter.newsletterId}
+                    newsletter={newsletter}
+                  />
+                ) : (
+                  <MySubscriptionCard
+                    key={newsletter.newsletterId}
+                    newsletter={newsletter}
+                    onUnsubscribeRequest={handleUnsubscribeRequest}
+                    onRemoveRequest={handleRemoveRequest}
+                  />
+                ),
+              )}
+            </NewsletterGrid>
+          ) : (
+            <EmptyMessage>{t('my.subscriptions.empty')}</EmptyMessage>
+          )}
+        </ContentWrapper>
       </Container>
       {createPortal(
         <Modal
@@ -142,7 +145,14 @@ const SubscribedNewslettersSection = ({
 
 export default SubscribedNewslettersSection;
 
-const Container = styled.div`
+// 모바일은 마이페이지에서 들어가는 화면들과 제목 아래 간격(20px)을 맞춘다
+const Container = styled.div<{ isPC: boolean }>`
+  display: flex;
+  gap: ${({ isPC }) => (isPC ? 16 : 20)}px;
+  flex-direction: column;
+`;
+
+const ContentWrapper = styled.div`
   display: flex;
   gap: 16px;
   flex-direction: column;

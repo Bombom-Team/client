@@ -31,45 +31,55 @@ function SupportLayout() {
   };
 
   return (
-    <Container>
+    <Container isPC={isPC}>
       <Title isPC={isPC}>{t('support.title')}</Title>
 
-      <TabList role="tablist">
-        <TabButton
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'FAQ'}
-          selected={activeTab === 'FAQ'}
-          onClick={() => handleTabSelect('FAQ')}
-        >
-          FAQ
-        </TabButton>
-        <TabButton
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'INQUIRY'}
-          selected={activeTab === 'INQUIRY'}
-          onClick={() => handleTabSelect('INQUIRY')}
-        >
-          {t('support.inquiryLink')}
-        </TabButton>
-      </TabList>
+      <TabContent>
+        <TabList role="tablist">
+          <TabButton
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'FAQ'}
+            selected={activeTab === 'FAQ'}
+            onClick={() => handleTabSelect('FAQ')}
+          >
+            FAQ
+          </TabButton>
+          <TabButton
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'INQUIRY'}
+            selected={activeTab === 'INQUIRY'}
+            onClick={() => handleTabSelect('INQUIRY')}
+          >
+            {t('support.inquiryLink')}
+          </TabButton>
+        </TabList>
 
-      <Outlet />
+        <Outlet />
+      </TabContent>
     </Container>
   );
 }
 
-const Container = styled.main`
+// 모바일은 마이페이지에서 들어가는 화면들과 제목 아래 간격(20px)을 맞춘다
+const Container = styled.main<{ isPC: boolean }>`
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
 
   display: flex;
-  gap: 24px;
+  gap: ${({ isPC }) => (isPC ? 24 : 20)}px;
   flex-direction: column;
 
   box-sizing: border-box;
+`;
+
+// 탭과 탭 내용 사이 간격은 제목 아래 간격과 따로 유지한다
+const TabContent = styled.div`
+  display: flex;
+  gap: 24px;
+  flex-direction: column;
 `;
 
 // 모바일은 하단 탭 위에 쌓인 화면이라 마이페이지 하위 화면과 같은 제목 크기를 쓴다

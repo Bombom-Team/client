@@ -97,7 +97,7 @@ function NoticePage() {
   };
 
   return (
-    <Container>
+    <Container isPC={isPC}>
       <TitleWrapper>
         {isPC && (
           <TitleIconBox>
@@ -146,13 +146,14 @@ function NoticePage() {
   );
 }
 
-const Container = styled.div`
+// 모바일은 마이페이지에서 들어가는 화면들과 제목 아래 간격(20px)을 맞춘다
+const Container = styled.div<{ isPC: boolean }>`
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
 
   display: flex;
-  gap: 24px;
+  gap: ${({ isPC }) => (isPC ? 24 : 20)}px;
   flex-direction: column;
 
   box-sizing: border-box;

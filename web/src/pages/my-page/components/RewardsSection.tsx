@@ -1,3 +1,4 @@
+import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +13,8 @@ const COUPON_IMAGE_BASE_URL = 'https://www.bombom.news/';
 const RewardsSection = () => {
   const { t } = useTranslation();
   const locale = useLocale();
+  const device = useDevice();
+  const isPC = device === 'pc';
 
   const getIssuedAtParams = (issuedAt: string) => {
     const date = new Date(issuedAt);
@@ -28,6 +31,7 @@ const RewardsSection = () => {
     return (
       <Container
         ref={observeExposure('my_page_section_viewed', { section: 'rewards' })}
+        isPC={isPC}
       >
         <Title>{t('my.rewards.title')}</Title>
         <Description>{t('my.rewards.loading')}</Description>
@@ -38,6 +42,7 @@ const RewardsSection = () => {
   return (
     <Container
       ref={observeExposure('my_page_section_viewed', { section: 'rewards' })}
+      isPC={isPC}
     >
       <Title>{t('my.rewards.title')}</Title>
       {!coupons || coupons.length === 0 ? (
@@ -70,11 +75,12 @@ const RewardsSection = () => {
 
 export default RewardsSection;
 
-const Container = styled.section`
+// 모바일은 마이페이지에서 들어가는 화면들과 제목 아래 간격(20px)을 맞춘다
+const Container = styled.section<{ isPC: boolean }>`
   width: 100%;
 
   display: flex;
-  gap: 8px;
+  gap: ${({ isPC }) => (isPC ? 8 : 20)}px;
   flex-direction: column;
 `;
 
