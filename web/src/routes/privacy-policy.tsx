@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { Trans, useTranslation } from 'react-i18next';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
+import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
 import type { Device } from '@bombom/shared/ui-web';
 
 const PRIVACY_EMAIL = 'bombom.news7@gmail.com';
@@ -32,19 +33,22 @@ function PrivacyPolicyPage() {
   const device = useDevice();
   const { from } = Route.useSearch();
   const isMobile = device === 'mobile';
+  const isPC = device === 'pc';
   const shouldShowHeader = isMobile && from !== 'signup';
 
   return (
     <Container device={device} shouldShowHeader={shouldShowHeader}>
       {shouldShowHeader && <MobileDetailHeader />}
       <ContentWrapper>
-        <Title isPC={device === 'pc'}>{t('privacyPolicy.title')}</Title>
+        <Title isPC={isPC}>{t('privacyPolicy.title')}</Title>
         <Intro>
           <Trans i18nKey="privacyPolicy.intro" components={transComponents} />
         </Intro>
 
         <Section>
-          <SectionTitle>{t('privacyPolicy.collection.title')}</SectionTitle>
+          <SectionTitle isPC={isPC}>
+            {t('privacyPolicy.collection.title')}
+          </SectionTitle>
           <Paragraph>{t('privacyPolicy.collection.intro')}</Paragraph>
           <List>
             <li>{t('privacyPolicy.collection.items.ip')}</li>
@@ -63,7 +67,9 @@ function PrivacyPolicyPage() {
         </Section>
 
         <Section>
-          <SectionTitle>{t('privacyPolicy.thirdParty.title')}</SectionTitle>
+          <SectionTitle isPC={isPC}>
+            {t('privacyPolicy.thirdParty.title')}
+          </SectionTitle>
           <Paragraph>{t('privacyPolicy.thirdParty.intro')}</Paragraph>
           <List>
             <li>{t('privacyPolicy.thirdParty.items.legal')}</li>
@@ -73,7 +79,9 @@ function PrivacyPolicyPage() {
         </Section>
 
         <Section>
-          <SectionTitle>{t('privacyPolicy.optOut.title')}</SectionTitle>
+          <SectionTitle isPC={isPC}>
+            {t('privacyPolicy.optOut.title')}
+          </SectionTitle>
           <Paragraph>{t('privacyPolicy.optOut.stop')}</Paragraph>
           <Paragraph>
             <Trans
@@ -84,7 +92,9 @@ function PrivacyPolicyPage() {
         </Section>
 
         <Section>
-          <SectionTitle>{t('privacyPolicy.children.title')}</SectionTitle>
+          <SectionTitle isPC={isPC}>
+            {t('privacyPolicy.children.title')}
+          </SectionTitle>
           <Paragraph>{t('privacyPolicy.children.noCollection')}</Paragraph>
           <Paragraph>
             <Trans
@@ -95,7 +105,9 @@ function PrivacyPolicyPage() {
         </Section>
 
         <Section>
-          <SectionTitle>{t('privacyPolicy.changes.title')}</SectionTitle>
+          <SectionTitle isPC={isPC}>
+            {t('privacyPolicy.changes.title')}
+          </SectionTitle>
           <Paragraph>{t('privacyPolicy.changes.updates')}</Paragraph>
           <Paragraph>
             <Trans
@@ -106,7 +118,9 @@ function PrivacyPolicyPage() {
         </Section>
 
         <Section>
-          <SectionTitle>{t('privacyPolicy.deletion.title')}</SectionTitle>
+          <SectionTitle isPC={isPC}>
+            {t('privacyPolicy.deletion.title')}
+          </SectionTitle>
           <Paragraph>{t('privacyPolicy.deletion.intro')}</Paragraph>
           <List>
             <li>{t('privacyPolicy.deletion.items.how')}</li>
@@ -121,7 +135,9 @@ function PrivacyPolicyPage() {
         </Section>
 
         <Section>
-          <SectionTitle>{t('privacyPolicy.contact.title')}</SectionTitle>
+          <SectionTitle isPC={isPC}>
+            {t('privacyPolicy.contact.title')}
+          </SectionTitle>
           <Paragraph>
             <Trans
               i18nKey="privacyPolicy.contact.text"
@@ -143,7 +159,7 @@ const Container = styled.main<{ device: Device; shouldShowHeader: boolean }>`
         ? `calc(${theme.heights.headerMobile} + ${theme.safeArea.top} + 24px)`
         : `calc(${theme.safeArea.top} + 24px)`;
 
-      return `${topPadding} 20px 80px`;
+      return `${topPadding} ${MOBILE_HORIZONTAL_PADDING}px 80px`;
     }
 
     return '80px 20px';
@@ -183,9 +199,10 @@ const Section = styled.section`
   flex-direction: column;
 `;
 
-const SectionTitle = styled.h2`
+// 모바일은 페이지 제목(t9)보다 한 단계 작게 둔다
+const SectionTitle = styled.h2<{ isPC: boolean }>`
   color: ${({ theme }) => theme.colors.textPrimary};
-  font: ${({ theme }) => theme.fonts.t9Bold};
+  font: ${({ isPC, theme }) => (isPC ? theme.fonts.t9Bold : theme.fonts.t7Bold)};
 `;
 
 const Paragraph = styled.p`
