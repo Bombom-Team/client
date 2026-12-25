@@ -6,6 +6,7 @@ export const KO_HEADER = {
     challenge: '챌린지',
     blog: '블로그',
     recommend: '둘러보기',
+    my: '마이페이지',
   },
   footer: {
     brand: '봄봄',

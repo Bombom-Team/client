@@ -41,14 +41,14 @@ export const KO_PRIVACY_POLICY = {
     title: '거부 권리 및 데이터 보유',
     stop: '사용자는 서비스 이용을 중단하거나 앱 또는 계정을 삭제함으로써 정보 수집을 중단할 수 있습니다.',
     retention:
-      '서비스 제공자는 사용자가 서비스를 이용하는 동안 데이터를 보유합니다. 데이터 삭제를 원하시면 <mail>bombom.news7@gmail.com</mail>으로 연락 주시기 바랍니다.',
+      '서비스 제공자는 사용자가 서비스를 이용하는 동안 데이터를 보유합니다. 데이터 삭제를 원하시면 <mail>attractionmanager@gmail.com</mail>으로 연락 주시기 바랍니다.',
   },
   children: {
     title: '아동 관련 사항',
     noCollection:
       '만 13세 미만 아동의 데이터를 고의로 수집하거나 마케팅하지 않습니다.',
     contact:
-      '만약 아동이 개인정보를 제공한 것으로 의심되는 경우, <mail>bombom.news7@gmail.com</mail>으로 연락 주시면 필요한 조치를 취하겠습니다.',
+      '만약 아동이 개인정보를 제공한 것으로 의심되는 경우, <mail>attractionmanager@gmail.com</mail>으로 연락 주시면 필요한 조치를 취하겠습니다.',
   },
   changes: {
     title: '변경 사항 및 동의',
@@ -64,11 +64,11 @@ export const KO_PRIVACY_POLICY = {
       how: '로그인 후 프로필 클릭 > 회원 탈퇴 버튼을 통해 언제든지 계정을 삭제할 수 있습니다.',
       timing:
         '계정을 삭제하면 모든 개인 정보 및 관련 데이터는 지체 없이 삭제되며, 최대 90일 이내에 완전히 제거됩니다.',
-      help: '계정 삭제 과정에서 문제가 발생할 경우, <mail>bombom.news7@gmail.com</mail>으로 문의해 주시기 바랍니다.',
+      help: '계정 삭제 과정에서 문제가 발생할 경우, <mail>attractionmanager@gmail.com</mail>으로 문의해 주시기 바랍니다.',
     },
   },
   contact: {
     title: '문의',
-    text: '개인정보 관련 문의는 이메일 <mail>bombom.news7@gmail.com</mail>으로 연락 바랍니다.',
+    text: '개인정보 관련 문의는 이메일 <mail>attractionmanager@gmail.com</mail>으로 연락 바랍니다.',
   },
 } as const;

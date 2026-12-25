@@ -307,6 +307,8 @@ const DIMENSIONS = {
     'challenges',
     'rewards',
     'reading_activity',
+    'my_page',
+    'support',
     'banner',
     'header',
     'footer',
@@ -532,7 +534,7 @@ const DIMENSIONS = {
     'challenge-todo-reminder',
     'inquiry-message-arrival',
   ],
-  location: ['navigation', 'header', 'footer', 'sidebar', 'empty'],
+  location: ['navigation', 'header', 'footer', 'sidebar', 'empty', 'menu'],
   error_type: ['network', 'validation', 'rejected', 'unknown', 'unavailable'],
 } as const;
 

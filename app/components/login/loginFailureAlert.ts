@@ -15,7 +15,7 @@ type LoginFailureReason =
 type LoginFailureAction = 'retry' | 'support' | 'confirm';
 
 const SUPPORT_URL = 'https://bombom.news/support/inquiry';
-const SUPPORT_EMAIL = 'bombom.news7@gmail.com';
+const SUPPORT_EMAIL = 'attractionmanager@gmail.com';
 
 // 안내 문구는 messages.ts의 loginFailure.guides에 있다
 const GUIDE_ACTIONS: Record<LoginFailureGuideKey, LoginFailureAction> = {
