@@ -4,18 +4,22 @@ import { useTranslation } from 'react-i18next';
 
 const MODAL_CONTENT_KEY = {
   UNSUBSCRIBE: 'unsubscribe',
+  MANUAL: 'manual',
   REMOVE: 'remove',
 } as const;
 
 interface NewsletterUnsubscribeModalProps {
   onClose: () => void;
-  onUnsubscribe: () => void;
-  type: 'UNSUBSCRIBE' | 'REMOVE';
+  onConfirm: () => void;
+  // MANUAL에서 이미 메일 등으로 취소한 사용자가 목록 제거로 넘어갈 때
+  onAlreadyDone?: () => void;
+  type: keyof typeof MODAL_CONTENT_KEY;
 }
 
 const NewsletterUnsubscribeModal = ({
   onClose,
-  onUnsubscribe,
+  onConfirm,
+  onAlreadyDone,
   type,
 }: NewsletterUnsubscribeModalProps) => {
   const { t } = useTranslation();
@@ -33,19 +37,22 @@ const NewsletterUnsubscribeModal = ({
       </UnsubscribeDescription>
 
       <ModalButtonWrapper>
-        <ModalButton
-          isMobile={isMobile}
-          variant="outlined"
-          onClick={() => {
-            onUnsubscribe();
-            onClose();
-          }}
-        >
+        <ModalButton isMobile={isMobile} variant="outlined" onClick={onConfirm}>
           {t(`my.subscriptions.modal.${MODAL_CONTENT_KEY[type]}.confirm`)}
         </ModalButton>
-        <ModalButton isMobile={isMobile} variant="outlined" onClick={onClose}>
-          {t('my.subscriptions.keep')}
-        </ModalButton>
+        {type === 'MANUAL' ? (
+          <ModalButton
+            isMobile={isMobile}
+            variant="outlined"
+            onClick={onAlreadyDone}
+          >
+            {t('my.subscriptions.modal.manual.alreadyDone')}
+          </ModalButton>
+        ) : (
+          <ModalButton isMobile={isMobile} variant="outlined" onClick={onClose}>
+            {t('my.subscriptions.keep')}
+          </ModalButton>
+        )}
       </ModalButtonWrapper>
     </Container>
   );
@@ -63,6 +70,8 @@ const Container = styled.div<{ isMobile: boolean }>`
   justify-content: center;
 
   text-align: center;
+
+  word-break: keep-all;
 `;
 
 const Title = styled.h2`

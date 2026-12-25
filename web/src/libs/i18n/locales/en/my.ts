@@ -142,11 +142,11 @@ export const EN_MY: Translation<typeof KO_MY> = {
   subscriptions: {
     noticeLabel: 'About subscriptions',
     notice:
-      'A subscription appears here automatically once the first newsletter (or welcome email) arrives.',
+      'Newsletters are added here automatically once you receive the first issue or welcome email.',
     empty: "You're not subscribed to any newsletters.",
-    unsubscribing: 'Unsubscribing...',
-    unsubscribeManually: 'Unsubscribe manually',
-    removeFromList: 'Unsubscribed (remove from list)',
+    unsubscribing: 'Unsubscribing',
+    unsubscribeManually: 'Unsubscribe yourself',
+    manualRequired: "BomBom couldn't unsubscribe for you",
     unsubscribeUnsupported: "Unsubscribing isn't supported",
     unsubscribe: 'Unsubscribe',
     unsubscribed: "You've been unsubscribed.",
@@ -158,6 +158,13 @@ export const EN_MY: Translation<typeof KO_MY> = {
         description:
           "If you unsubscribe, you won't receive\nnew issues of this newsletter.",
         confirm: 'Yes, unsubscribe',
+      },
+      manual: {
+        title: 'Please unsubscribe yourself',
+        description:
+          "Unsubscribe on the newsletter's page.\nAfter that, you can remove it from the list.",
+        confirm: 'Go to unsubscribe',
+        alreadyDone: 'I already unsubscribed',
       },
       remove: {
         title: 'Did you finish unsubscribing?',

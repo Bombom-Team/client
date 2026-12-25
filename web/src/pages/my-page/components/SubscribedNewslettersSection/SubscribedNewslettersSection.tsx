@@ -13,9 +13,8 @@ import { useLocale } from '@/libs/i18n/useLocale';
 import { observeExposure } from '@/libs/posthog/exposure';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
-import { scaleByAppFontScale } from '@/libs/webview/appFontScale';
+import { openExternalLink } from '@/utils/externalLink';
 import type { Device } from '@bombom/shared/ui-web';
-import InfoIcon from '#/assets/svg/info-circle.svg';
 
 const NATIVE_NEWSLETTER_SOURCE = 'MAEIL_MAIL' as const;
 
@@ -28,9 +27,9 @@ const SubscribedNewslettersSection = ({
 }: SubscribedNewslettersSectionProps) => {
   const { t } = useTranslation();
   const countRef = useRef(0);
-  const [actionType, setActionType] = useState<'UNSUBSCRIBE' | 'REMOVE'>(
-    'UNSUBSCRIBE',
-  );
+  const [actionType, setActionType] = useState<
+    'UNSUBSCRIBE' | 'MANUAL' | 'REMOVE'
+  >('UNSUBSCRIBE');
 
   const language = useLocale();
   const { data: newsletters = [], isSuccess: loaded } = useQuery({
@@ -56,10 +55,12 @@ const SubscribedNewslettersSection = ({
     loaded,
   );
 
-  const getNewsletterId = (subscriptionId: number | null) =>
+  const findNewsletter = (subscriptionId: number | null) =>
     newsletters.find(
       (newsletter) => newsletter.subscriptionId === subscriptionId,
-    )?.newsletterId;
+    );
+  const getNewsletterId = (subscriptionId: number | null) =>
+    findNewsletter(subscriptionId)?.newsletterId;
 
   const handleUnsubscribeRequest = (subscriptionId: number) => {
     trackPostHogEvent('newsletter_unsubscribe_started', {
@@ -70,10 +71,22 @@ const SubscribedNewslettersSection = ({
     openModal();
   };
 
-  const handleRemoveRequest = (newsletterId: number) => {
-    setActionType('REMOVE');
-    selectNewsletter(newsletterId);
+  // 봄봄이 대신 취소하지 못한 뉴스레터는 발행처 페이지로 안내한 뒤 목록 제거 확인으로 넘어간다
+  const handleManualUnsubscribeRequest = (subscriptionId: number) => {
+    setActionType('MANUAL');
+    selectNewsletter(subscriptionId);
     openModal();
+  };
+
+  const openUnsubscribePage = () => {
+    const newsletter = findNewsletter(selectedSubscriptionId);
+    if (newsletter?.unsubscribeUrl) {
+      trackPostHogEvent('unsubscribe_external_clicked', {
+        newsletter_id: newsletter.newsletterId,
+      });
+      openExternalLink(newsletter.unsubscribeUrl);
+    }
+    setActionType('REMOVE');
   };
 
   const confirmUnsubscribeNewsletter = () => {
@@ -82,6 +95,14 @@ const SubscribedNewslettersSection = ({
       isRemoval: actionType === 'REMOVE',
     });
     closeModal();
+  };
+
+  const handleModalConfirm = () => {
+    if (actionType === 'MANUAL') {
+      openUnsubscribePage();
+      return;
+    }
+    confirmUnsubscribeNewsletter();
   };
 
   return (
@@ -94,13 +115,12 @@ const SubscribedNewslettersSection = ({
       >
         <Title>{t('my.tabs.newsletters')}</Title>
         <ContentWrapper>
-          <NoticeBox as="aside" aria-label={t('my.subscriptions.noticeLabel')}>
-            <NoticeIcon aria-hidden="true" />
-            <NoticeText>{t('my.subscriptions.notice')}</NoticeText>
+          <NoticeBox aria-label={t('my.subscriptions.noticeLabel')}>
+            {t('my.subscriptions.notice')}
           </NoticeBox>
 
           {newsletters.length > 0 ? (
-            <NewsletterGrid device={device}>
+            <NewsletterList>
               {newsletters.map((newsletter) =>
                 newsletter.newsletterSource === NATIVE_NEWSLETTER_SOURCE ? (
                   <MaeilMailSubscriptionCard
@@ -112,11 +132,11 @@ const SubscribedNewslettersSection = ({
                     key={newsletter.newsletterId}
                     newsletter={newsletter}
                     onUnsubscribeRequest={handleUnsubscribeRequest}
-                    onRemoveRequest={handleRemoveRequest}
+                    onManualUnsubscribeRequest={handleManualUnsubscribeRequest}
                   />
                 ),
               )}
-            </NewsletterGrid>
+            </NewsletterList>
           ) : (
             <EmptyMessage>{t('my.subscriptions.empty')}</EmptyMessage>
           )}
@@ -131,7 +151,8 @@ const SubscribedNewslettersSection = ({
           showCloseButton={false}
         >
           <NewsletterUnsubscribeModal
-            onUnsubscribe={confirmUnsubscribeNewsletter}
+            onConfirm={handleModalConfirm}
+            onAlreadyDone={() => setActionType('REMOVE')}
             onClose={closeModal}
             type={actionType}
           />
@@ -152,7 +173,10 @@ const Container = styled.div<{ isPC: boolean }>`
   flex-direction: column;
 `;
 
+// 넓은 화면에서 이름과 오른쪽 버튼이 너무 멀어지지 않게 폭을 제한한다
 const ContentWrapper = styled.div`
+  max-width: 720px;
+
   display: flex;
   gap: 16px;
   flex-direction: column;
@@ -165,42 +189,20 @@ const Title = styled.h2`
   font: ${({ theme }) => theme.fonts.t9Bold};
 `;
 
-const NoticeBox = styled.div`
-  width: 100%;
+const NoticeBox = styled.aside`
   padding: 12px 16px;
-  border-left: 4px solid ${({ theme }) => theme.colors.primaryBomBom};
-  border-radius: 8px;
+  border-radius: 12px;
 
+  background-color: ${({ theme }) => theme.colors.backgroundHover};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t4Regular};
+
+  word-break: keep-all;
+`;
+
+const NewsletterList = styled.ul`
   display: flex;
-  gap: 8px;
-  align-items: flex-start;
-
-  background-color: ${({ theme }) => theme.colors.primaryInfo};
-
-  box-sizing: border-box;
-`;
-
-/* 앱에서 글자가 커지면 안내 아이콘도 같은 비율로 키운다. */
-const NoticeIcon = styled(InfoIcon)`
-  width: ${scaleByAppFontScale(20)};
-  height: ${scaleByAppFontScale(20)};
-
-  flex-shrink: 0;
-
-  fill: ${({ theme }) => theme.colors.primaryBomBom};
-`;
-
-const NoticeText = styled.p`
-  color: ${({ theme }) => theme.colors.textPrimary};
-  font: ${({ theme }) => theme.fonts.t5Regular};
-`;
-
-const NewsletterGrid = styled.div<{ device: Device }>`
-  display: grid;
-  gap: 16px;
-
-  grid-template-columns: ${({ device }) =>
-    device === 'mobile' ? '1fr' : 'repeat(auto-fill, minmax(300px, 1fr))'};
+  flex-direction: column;
 `;
 
 const EmptyMessage = styled.p`

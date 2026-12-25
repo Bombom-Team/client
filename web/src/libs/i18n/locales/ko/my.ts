@@ -137,12 +137,11 @@ export const KO_MY = {
   },
   subscriptions: {
     noticeLabel: '구독 뉴스레터 안내',
-    notice:
-      '첫 번째 뉴스레터(또는 웰컴 메일)가 수신되는 시점부터 구독 목록에 자동으로 반영됩니다.',
+    notice: '첫 뉴스레터나 웰컴 메일을 받으면 목록에 자동으로 추가돼요.',
     empty: '구독 중인 뉴스레터가 없습니다.',
-    unsubscribing: '취소 중...',
-    unsubscribeManually: '직접 취소하러 가기',
-    removeFromList: '취소되었습니다 (목록 제거)',
+    unsubscribing: '취소 중',
+    unsubscribeManually: '직접 취소',
+    manualRequired: '봄봄이 대신 취소하지 못했어요',
     unsubscribeUnsupported: '구독 취소를 지원하지 않아요',
     unsubscribe: '구독 취소',
     unsubscribed: '구독이 취소되었습니다.',
@@ -154,6 +153,13 @@ export const KO_MY = {
         description:
           '구독을 취소하면 해당 뉴스레터의\n새로운 소식을 받아볼 수 없습니다.',
         confirm: '네, 취소할래요',
+      },
+      manual: {
+        title: '직접 취소가 필요해요',
+        description:
+          '뉴스레터 페이지에서 구독을 취소해 주세요.\n취소한 뒤에는 목록에서 지울 수 있어요.',
+        confirm: '취소하러 가기',
+        alreadyDone: '이미 취소했어요',
       },
       remove: {
         title: '구독 취소를 완료하셨나요?',
