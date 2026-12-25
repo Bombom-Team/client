@@ -2,6 +2,7 @@ import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useEffect } from 'react';
 import { hideToast } from './utils/toastActions';
+import { useDevice } from '../hooks/useDevice';
 import { ErrorIcon, SuccessIcon, InfoIcon } from '../icons/ToastIcons';
 import type { ToastData, ToastVariant } from './Toast.types';
 import type { FunctionComponent, SVGProps } from 'react';
@@ -21,7 +22,6 @@ interface ToastItemProps {
   toast: ToastData;
   isTop: boolean;
   duration: number;
-  isMobile: boolean;
   successColor?: string;
 }
 
@@ -29,9 +29,10 @@ const ToastItem = ({
   toast,
   isTop,
   duration,
-  isMobile,
   successColor,
 }: ToastItemProps) => {
+  const device = useDevice();
+  const isMobile = device !== 'pc';
   const ToastIcon = iconMap[toast.variant];
 
   useEffect(() => {

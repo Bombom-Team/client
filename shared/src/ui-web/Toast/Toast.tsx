@@ -40,7 +40,6 @@ const Toast = ({
             toast={toast}
             isTop={position.startsWith('top')}
             duration={duration}
-            isMobile={isMobile}
             successColor={successColor}
           />
         ))}
