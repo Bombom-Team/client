@@ -142,7 +142,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
   subscriptions: {
     noticeLabel: 'About subscriptions',
     notice:
-      'Newsletters are added here automatically once you receive the first issue or welcome email.',
+      'Newsletters are added here once you receive the first issue or welcome email.',
     empty: "You're not subscribed to any newsletters.",
     unsubscribing: 'Unsubscribing',
     unsubscribeManually: 'Unsubscribe yourself',

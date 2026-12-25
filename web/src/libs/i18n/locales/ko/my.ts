@@ -137,7 +137,7 @@ export const KO_MY = {
   },
   subscriptions: {
     noticeLabel: '구독 뉴스레터 안내',
-    notice: '첫 뉴스레터나 웰컴 메일을 받으면 목록에 자동으로 추가돼요.',
+    notice: '첫 뉴스레터나 웰컴 메일을 받으면 목록에 추가돼요.',
     empty: '구독 중인 뉴스레터가 없습니다.',
     unsubscribing: '취소 중',
     unsubscribeManually: '직접 취소',
