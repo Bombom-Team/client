@@ -25,7 +25,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
     sections: {
       reading: 'Reading',
       activity: 'Activity',
-      settings: 'Settings & help',
+      support: 'Support',
     },
     menu: {
       memo: 'My highlights & memos',

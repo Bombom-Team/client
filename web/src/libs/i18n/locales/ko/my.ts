@@ -22,7 +22,7 @@ export const KO_MY = {
     sections: {
       reading: '읽기',
       activity: '활동',
-      settings: '설정과 도움말',
+      support: '고객지원',
     },
     menu: {
       memo: '내 하이라이트·메모',

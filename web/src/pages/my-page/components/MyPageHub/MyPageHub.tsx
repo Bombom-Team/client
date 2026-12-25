@@ -31,7 +31,7 @@ const MyPageHub = () => {
         </LoginPrompt>
       )}
 
-      <HubMenuSection title={t('my.hub.sections.settings')}>
+      <HubMenuSection title={t('my.hub.sections.support')}>
         {userProfile && isWebView() && (
           <HubMenuItem
             to="/my/notification"
