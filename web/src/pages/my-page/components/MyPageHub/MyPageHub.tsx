@@ -1,11 +1,13 @@
 import { isWebView } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Bell, Headset, Megaphone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import HubMemberSummary from './HubMemberSummary';
 import HubMenuItem from './HubMenuItem';
 import HubMenuSection from './HubMenuSection';
+import { queries } from '@/apis/queries';
 import LoginButton from '@/components/Header/LoginButton';
 import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
 import { useAuth } from '@/contexts/AuthContext';
@@ -14,6 +16,11 @@ import { useLogoutMutation } from '@/hooks/useLogoutMutation';
 const MyPageHub = () => {
   const { t } = useTranslation();
   const { userProfile } = useAuth();
+  // 모바일 헤더의 고객센터 버튼을 이 메뉴로 옮겨, 읽지 않은 문의 답변도 여기서 알린다
+  const { data: unreadStatus } = useQuery({
+    ...queries.inquiryUnreadStatus(),
+    enabled: !!userProfile,
+  });
   const { mutate: mutateLogout } = useLogoutMutation();
 
   const handleLogoutClick = () => {
@@ -51,6 +58,9 @@ const MyPageHub = () => {
           section="support"
           icon={Headset}
           label={t('my.hub.menu.support')}
+          unreadLabel={
+            unreadStatus?.hasUnread ? t('my.hub.unreadInquiry') : undefined
+          }
         />
       </HubMenuSection>
 

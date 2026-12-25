@@ -2,6 +2,7 @@ import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
 import { MY_PAGE_ICON_STROKE_WIDTH } from '../../constants/icon';
+import UnreadDot from '@/components/UnreadDot/UnreadDot';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { ProductProperties } from '@/libs/posthog/events';
 import type { LinkProps } from '@tanstack/react-router';
@@ -14,6 +15,8 @@ interface HubMenuItemProps {
   value?: string;
   // PostHog에 남길 이동 목적지
   section: ProductProperties['section'];
+  // 값이 있으면 아이콘에 안 읽음 점을 표시하고 링크 이름에 덧붙인다
+  unreadLabel?: string;
 }
 
 const HubMenuItem = ({
@@ -22,6 +25,7 @@ const HubMenuItem = ({
   label,
   value,
   section,
+  unreadLabel,
 }: HubMenuItemProps) => {
   const handleClick = () => {
     trackPostHogEvent('navigation_clicked', {
@@ -33,9 +37,14 @@ const HubMenuItem = ({
 
   return (
     <Container>
-      <ItemLink to={to} onClick={handleClick}>
+      <ItemLink
+        to={to}
+        onClick={handleClick}
+        aria-label={unreadLabel ? `${label}, ${unreadLabel}` : undefined}
+      >
         <IconBox aria-hidden>
           <Icon size={24} strokeWidth={MY_PAGE_ICON_STROKE_WIDTH} />
+          {unreadLabel && <UnreadDot />}
         </IconBox>
         <Label>{label}</Label>
         {value && <Value>{value}</Value>}
@@ -75,6 +84,8 @@ const ItemLink = styled(Link)`
 `;
 
 const IconBox = styled.span`
+  position: relative;
+
   display: inline-flex;
   flex-shrink: 0;
 

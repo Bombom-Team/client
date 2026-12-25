@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import UnreadDot from '../UnreadDot/UnreadDot';
 import { useSlidingIndicator } from '@/hooks/useSlidingIndicator';
 import { trackRankingMenuClick } from '@/libs/googleAnalytics/rankingAnalytics';
 import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
@@ -22,9 +23,15 @@ type NavKey = Exclude<Nav, null>;
 interface HeaderNavButtonsProps {
   activeNav: Nav;
   device: Device;
+  // 모바일 하단 탭의 마이페이지에 읽지 않은 문의 답변을 표시한다
+  hasUnreadInquiry?: boolean;
 }
 
-const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
+const HeaderNavButtons = ({
+  activeNav,
+  device,
+  hasUnreadInquiry = false,
+}: HeaderNavButtonsProps) => {
   const { t } = useTranslation();
   const isPC = device === 'pc';
   const iconSize = isPC ? 20 : 24;
@@ -128,8 +135,16 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
           isPC={isPC}
           to="/my"
           className="nav-link"
+          aria-label={
+            hasUnreadInquiry
+              ? `${t('header.nav.my')}, ${t('my.hub.unreadInquiry')}`
+              : undefined
+          }
         >
-          <PersonIcon width={iconSize} height={iconSize} />
+          <IconWrapper>
+            <PersonIcon width={iconSize} height={iconSize} />
+            {hasUnreadInquiry && <UnreadDot />}
+          </IconWrapper>
           <NavLabel isPC={isPC}>{t('header.nav.my')}</NavLabel>
         </NavButton>
       )}

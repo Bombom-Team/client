@@ -1,13 +1,16 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
   Outlet,
   useRouterState,
 } from '@tanstack/react-router';
+import { queries } from '@/apis/queries';
 import HeaderNavButtons from '@/components/Header/HeaderNavButtons';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import MobileMainHeader from '@/components/Header/MobileMainHeader';
+import { useAuth } from '@/contexts/AuthContext';
 import { useActiveNav } from '@/hooks/useActiveNav';
 
 // 하단 탭 화면 위에 쌓이는 화면. 모바일에서는 메인 헤더 대신 뒤로가기만 있는 헤더를 쓴다.
@@ -33,6 +36,12 @@ function RouteComponent() {
   const activeNav = useActiveNav();
   const device = useDevice();
   const isPC = device === 'pc';
+  const { userProfile } = useAuth();
+  // 모바일은 헤더에 고객센터 버튼이 없어 하단 탭의 마이페이지에 읽지 않은 문의 답변을 표시한다
+  const { data: unreadStatus } = useQuery({
+    ...queries.inquiryUnreadStatus(),
+    enabled: !isPC && !!userProfile,
+  });
   const isStackedRoute = useRouterState({
     select: ({ location }) => isStackedPath(location.pathname),
   });
@@ -46,7 +55,11 @@ function RouteComponent() {
         <>
           <BottomNavSafeArea />
           <BottomNavWrapper>
-            <HeaderNavButtons activeNav={activeNav} device={device} />
+            <HeaderNavButtons
+              activeNav={activeNav}
+              device={device}
+              hasUnreadInquiry={!!unreadStatus?.hasUnread}
+            />
           </BottomNavWrapper>
         </>
       )}

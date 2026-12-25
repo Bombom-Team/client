@@ -34,6 +34,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
       support: 'Help center',
     },
     loginPrompt: 'Log in to keep your reading record',
+    unreadInquiry: 'unread inquiry reply',
   },
   profile: {
     nickname: 'Nickname',
