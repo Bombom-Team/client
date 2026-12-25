@@ -15,17 +15,33 @@ import Tabs from '@/components/Tabs/Tabs';
 import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import MyPageMobileLayout from '@/pages/my-page/components/MyPageMobileLayout';
 import ReadingCompanionCard from '@/pages/my-page/components/ReadingCompanionCard';
-import {
-  MY_PAGE_DEFAULT_TABS,
-  MY_PAGE_WEBVIEW_TABS,
-} from '@/pages/my-page/constants/tabs';
 import type { Device } from '@bombom/shared/ui-web';
 import type { CSSObject, Theme } from '@emotion/react';
 import AvatarIcon from '#/assets/svg/avatar.svg';
 
+const DEFAULT_TABS = [
+  { id: 'profile', labelKey: 'profile', to: '/my/profile' },
+  {
+    id: 'reading-activity',
+    labelKey: 'readingActivity',
+    to: '/my/reading-activity',
+  },
+  { id: 'challenges', labelKey: 'challenges', to: '/my/challenges' },
+  { id: 'newsletters', labelKey: 'newsletters', to: '/my/newsletters' },
+  { id: 'rewards', labelKey: 'rewards', to: '/my/rewards' },
+] as const;
+
+const WEBVIEW_TABS = [
+  {
+    id: 'notification',
+    labelKey: 'notification',
+    to: '/my/notification',
+  },
+] as const;
+
 type MyPageTabTo =
-  | (typeof MY_PAGE_DEFAULT_TABS)[number]['to']
-  | (typeof MY_PAGE_WEBVIEW_TABS)[number]['to'];
+  | (typeof DEFAULT_TABS)[number]['to']
+  | (typeof WEBVIEW_TABS)[number]['to'];
 
 export const Route = createFileRoute('/_bombom/_main/my')({
   head: () => ({
@@ -51,9 +67,7 @@ function MyPage() {
   const isChallengeAvailable = useIsChallengeAvailable();
 
   const tabs = (
-    isWebView()
-      ? [...MY_PAGE_DEFAULT_TABS, ...MY_PAGE_WEBVIEW_TABS]
-      : [...MY_PAGE_DEFAULT_TABS]
+    isWebView() ? [...DEFAULT_TABS, ...WEBVIEW_TABS] : [...DEFAULT_TABS]
   ).filter((tab) => isChallengeAvailable || tab.id !== 'challenges');
 
   const activeTabId =

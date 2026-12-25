@@ -3,7 +3,7 @@ import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { Trans, useTranslation } from 'react-i18next';
-import MobileMainHeader from '@/components/Header/MobileMainHeader';
+import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import type { Device } from '@bombom/shared/ui-web';
 
 const PRIVACY_EMAIL = 'bombom.news7@gmail.com';
@@ -36,7 +36,7 @@ function PrivacyPolicyPage() {
 
   return (
     <Container device={device} shouldShowHeader={shouldShowHeader}>
-      {shouldShowHeader && <MobileMainHeader />}
+      {shouldShowHeader && <MobileDetailHeader />}
       <ContentWrapper>
         <Title>{t('privacyPolicy.title')}</Title>
         <Intro>
