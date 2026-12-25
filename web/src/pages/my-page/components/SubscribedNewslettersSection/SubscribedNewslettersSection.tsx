@@ -1,13 +1,15 @@
 import { Modal, useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import MaeilMailSubscriptionCard from './MaeilMailSubscriptionCard';
 import MySubscriptionCard from './MySubscriptionCard';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
+import SubscriptionGroup from './SubscriptionGroup';
 import { useUnsubscribe } from '../../hooks/useUnsubscribe';
+import { groupSubscriptions } from '../../utils/subscriptionGroups';
 import { queries } from '@/apis/queries';
 import { useLocale } from '@/libs/i18n/useLocale';
 import { observeExposure } from '@/libs/posthog/exposure';
@@ -40,6 +42,40 @@ const SubscribedNewslettersSection = ({
       return 5 * 1000;
     },
   });
+
+  // 구독을 정리할 때 판단할 수 있도록 뉴스레터별 보관함·하이라이트 수를 함께 보여 준다
+  const { data: articleStatistics } = useQuery(
+    queries.articlesStatisticsNewsletters({}),
+  );
+  const { data: highlightStatistics } = useQuery(
+    queries.highlightStatisticsNewsletter(),
+  );
+  const articleCounts = useMemo(
+    () =>
+      new Map(
+        articleStatistics?.newsletters.map(({ id, articleCount }) => [
+          id,
+          articleCount,
+        ]),
+      ),
+    [articleStatistics],
+  );
+  const highlightCounts = useMemo(
+    () =>
+      new Map(
+        highlightStatistics?.newsletters.map(({ id, highlightCount }) => [
+          id,
+          highlightCount,
+        ]),
+      ),
+    [highlightStatistics],
+  );
+  const groups = groupSubscriptions(newsletters, articleCounts);
+  // 이미 구독을 끊은 뉴스레터의 아티클은 빼고, 구독 중인 뉴스레터의 보관함 수만 더한다
+  const subscribedArticleCount = newsletters.reduce(
+    (sum, { newsletterId }) => sum + (articleCounts.get(newsletterId) ?? 0),
+    0,
+  );
 
   const { selectedSubscriptionId, selectNewsletter, confirmUnsubscribe } =
     useUnsubscribe();
@@ -113,30 +149,58 @@ const SubscribedNewslettersSection = ({
         })}
         isPC={device === 'pc'}
       >
-        <Title>{t('my.tabs.newsletters')}</Title>
+        <Header>
+          <Title>{t('my.tabs.newsletters')}</Title>
+          {newsletters.length > 0 && (
+            <Summary>
+              {t('my.subscriptions.summary', {
+                count: newsletters.length,
+                articleCount: subscribedArticleCount.toLocaleString(),
+              })}
+            </Summary>
+          )}
+        </Header>
         <ContentWrapper>
           <NoticeBox aria-label={t('my.subscriptions.noticeLabel')}>
             {t('my.subscriptions.notice')}
           </NoticeBox>
 
           {newsletters.length > 0 ? (
-            <NewsletterList>
-              {newsletters.map((newsletter) =>
-                newsletter.newsletterSource === NATIVE_NEWSLETTER_SOURCE ? (
-                  <MaeilMailSubscriptionCard
-                    key={newsletter.newsletterId}
-                    newsletter={newsletter}
-                  />
-                ) : (
-                  <MySubscriptionCard
-                    key={newsletter.newsletterId}
-                    newsletter={newsletter}
-                    onUnsubscribeRequest={handleUnsubscribeRequest}
-                    onManualUnsubscribeRequest={handleManualUnsubscribeRequest}
-                  />
-                ),
-              )}
-            </NewsletterList>
+            groups.map(({ key, newsletters: groupedNewsletters }) => (
+              <SubscriptionGroup
+                key={key}
+                title={t(`my.subscriptions.groups.${key}`)}
+                count={groupedNewsletters.length}
+                isAttention={key === 'attention'}
+              >
+                {groupedNewsletters.map((newsletter) => {
+                  const counts = {
+                    articleCount:
+                      articleCounts.get(newsletter.newsletterId) ?? 0,
+                    highlightCount:
+                      highlightCounts.get(newsletter.newsletterId) ?? 0,
+                  };
+                  return newsletter.newsletterSource ===
+                    NATIVE_NEWSLETTER_SOURCE ? (
+                    <MaeilMailSubscriptionCard
+                      key={newsletter.newsletterId}
+                      newsletter={newsletter}
+                      {...counts}
+                    />
+                  ) : (
+                    <MySubscriptionCard
+                      key={newsletter.newsletterId}
+                      newsletter={newsletter}
+                      {...counts}
+                      onUnsubscribeRequest={handleUnsubscribeRequest}
+                      onManualUnsubscribeRequest={
+                        handleManualUnsubscribeRequest
+                      }
+                    />
+                  );
+                })}
+              </SubscriptionGroup>
+            ))
           ) : (
             <EmptyMessage>{t('my.subscriptions.empty')}</EmptyMessage>
           )}
@@ -173,13 +237,25 @@ const Container = styled.div<{ isPC: boolean }>`
   flex-direction: column;
 `;
 
-// 넓은 화면에서 이름과 오른쪽 버튼이 너무 멀어지지 않게 폭을 제한한다
+// 넓은 화면에서 이름과 오른쪽 꺾쇠가 너무 멀어지지 않게 폭을 제한한다
 const ContentWrapper = styled.div`
   max-width: 720px;
 
   display: flex;
-  gap: 16px;
+  gap: 20px;
   flex-direction: column;
+`;
+
+// 요약은 제목의 설명이라 제목 바로 아래에 붙인다
+const Header = styled.div`
+  display: flex;
+  gap: 4px;
+  flex-direction: column;
+`;
+
+const Summary = styled.p`
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t5Regular};
 `;
 
 const Title = styled.h2`
@@ -198,11 +274,6 @@ const NoticeBox = styled.aside`
   font: ${({ theme }) => theme.fonts.t4Regular};
 
   word-break: keep-all;
-`;
-
-const NewsletterList = styled.ul`
-  display: flex;
-  flex-direction: column;
 `;
 
 const EmptyMessage = styled.p`

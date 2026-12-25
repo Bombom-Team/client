@@ -1,10 +1,11 @@
 import { Modal, useModal } from '@bombom/shared/ui-web';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import MaeilMailActionModal from './MaeilMailActionModal';
 import MaeilMailEditModal from './MaeilMailEditModal';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
-import SubscriptionActionButton from './SubscriptionActionButton';
 import SubscriptionListItem from './SubscriptionListItem';
+import SubscriptionStats from './SubscriptionStats';
 import { useUnsubscribeMaeilMailSubscriptionMutations } from '../../hooks/useUnsubscribeMaeilMailSubscriptionMutations';
 import { useUpdateMaeilMailSubscriptionMutations } from '../../hooks/useUpdateMaeilMailSubscriptionMutations';
 import { queries } from '@/apis/queries';
@@ -14,10 +15,14 @@ import type { SubscribedNewsletterResponse } from '@/apis/members/members.api';
 
 interface MaeilMailSubscriptionCardProps {
   newsletter: SubscribedNewsletterResponse;
+  articleCount: number;
+  highlightCount: number;
 }
 
 const MaeilMailSubscriptionCard = ({
   newsletter,
+  articleCount,
+  highlightCount,
 }: MaeilMailSubscriptionCardProps) => {
   const { t } = useTranslation();
   const { data: subscription } = useQuery(
@@ -25,8 +30,15 @@ const MaeilMailSubscriptionCard = ({
   );
   const { mutate: updateSubscription, isPending: isUpdatePending } =
     useUpdateMaeilMailSubscriptionMutations();
-  const { mutate: removeSubscription, isPending: isRemovePending } =
+  const { mutate: removeSubscription } =
     useUnsubscribeMaeilMailSubscriptionMutations();
+
+  const {
+    modalRef: actionModalRef,
+    openModal: openActionModal,
+    closeModal: closeActionModal,
+    isOpen: isActionOpen,
+  } = useModal();
 
   const {
     modalRef: editModalRef,
@@ -57,25 +69,36 @@ const MaeilMailSubscriptionCard = ({
         imageUrl={newsletter.imageUrl}
         name={newsletter.name}
         subtitle={trackLabels}
-        actions={
-          <>
-            <SubscriptionActionButton
-              onClick={() => {
-                trackPostHogEvent('maeil_mail_setting_opened', {});
-                openEditModal();
-              }}
-            >
-              {t('my.maeilMail.edit')}
-            </SubscriptionActionButton>
-            <SubscriptionActionButton
-              onClick={openCancelModal}
-              disabled={isRemovePending}
-            >
-              {t('my.subscriptions.unsubscribe')}
-            </SubscriptionActionButton>
-          </>
+        meta={
+          <SubscriptionStats
+            articleCount={articleCount}
+            highlightCount={highlightCount}
+          />
         }
+        onClick={openActionModal}
       />
+
+      <Modal
+        trackingName="maeil_mail_action"
+        modalRef={actionModalRef}
+        closeModal={closeActionModal}
+        isOpen={isActionOpen}
+        showCloseButton={false}
+      >
+        <MaeilMailActionModal
+          name={newsletter.name}
+          onEdit={() => {
+            closeActionModal();
+            trackPostHogEvent('maeil_mail_setting_opened', {});
+            openEditModal();
+          }}
+          onUnsubscribe={() => {
+            closeActionModal();
+            openCancelModal();
+          }}
+          onClose={closeActionModal}
+        />
+      </Modal>
 
       <Modal
         trackingName="maeil_mail_setting"

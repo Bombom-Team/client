@@ -519,6 +519,7 @@ const DIMENSIONS = {
     'inquiry_image',
     'login',
     'login_failure',
+    'maeil_mail_action',
     'maeil_mail_answer',
     'maeil_mail_setting',
     'profile',
