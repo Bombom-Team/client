@@ -15,6 +15,7 @@ import {
   PREVIOUS_ARTICLE_DETAILS,
   PREVIOUS_ARTICLES,
 } from '../datas/previousArticles';
+import { TRENDY_NEWSLETTERS } from '../datas/trendyNewsLetter';
 import { ENV } from '@/apis/env';
 
 const baseURL = ENV.baseUrl;
@@ -38,25 +39,22 @@ const sortArticlesByArrivedDateTime = (
 export const articleHandlers = [
   // 뉴스레터 통계
   http.get(`${baseURL}/articles/statistics/newsletters`, () => {
+    // 구독 목록 mock(TRENDY_NEWSLETTERS 앞 5개)과 같은 뉴스레터 id로 개수를 돌려준다
+    const newsletters = TRENDY_NEWSLETTERS.slice(0, 5)
+      .map(({ newsletterId, name, imageUrl }, index) => ({
+        id: newsletterId,
+        name,
+        imageUrl,
+        articleCount: [12, 3, 7, 24, 0][index] ?? 0,
+      }))
+      .filter(({ articleCount }) => articleCount > 0);
+
     return HttpResponse.json({
-      totalCount: ARTICLES.length,
-      newsletters: [
-        {
-          newsletter: '테크뉴스',
-          count: 5,
-          imageUrl: 'https://newneek.co/favicon.ico',
-        },
-        {
-          newsletter: '개발자뉴스',
-          count: 3,
-          imageUrl: 'https://newneek.co/favicon.ico',
-        },
-        {
-          newsletter: 'AI뉴스',
-          count: 2,
-          imageUrl: 'https://newneek.co/favicon.ico',
-        },
-      ],
+      totalCount: newsletters.reduce(
+        (sum, { articleCount }) => sum + articleCount,
+        0,
+      ),
+      newsletters,
     });
   }),
 
