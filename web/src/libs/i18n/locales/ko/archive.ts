@@ -30,6 +30,6 @@ export const KO_ARCHIVE = {
     empty: '메모한 뉴스레터가 없어요',
   },
   guide: {
-    title: '가이드 메일 보관함',
+    title: '봄봄 가이드',
   },
 } as const;

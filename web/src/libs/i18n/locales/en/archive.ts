@@ -31,6 +31,6 @@ export const EN_ARCHIVE: Translation<typeof KO_ARCHIVE> = {
     empty: 'No newsletters with notes yet',
   },
   guide: {
-    title: 'Guide mail',
+    title: 'BomBom guide',
   },
 };
