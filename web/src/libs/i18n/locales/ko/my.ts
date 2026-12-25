@@ -3,7 +3,7 @@ export const KO_MY = {
   tabs: {
     profile: '내 정보',
     readingActivity: '읽기 활동',
-    challenges: '나의 챌린지',
+    challenges: '내 챌린지',
     newsletters: '구독 뉴스레터',
     rewards: '선물함',
     notification: '알림 설정',
@@ -20,8 +20,8 @@ export const KO_MY = {
       count_other: '{{count}}개',
     },
     sections: {
-      reading: '읽기',
-      activity: '활동',
+      reading: '나의 읽기',
+      activity: '나의 활동',
       support: '고객지원',
     },
     menu: {

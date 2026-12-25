@@ -23,8 +23,8 @@ export const EN_MY: Translation<typeof KO_MY> = {
       count_other: '{{count}}',
     },
     sections: {
-      reading: 'Reading',
-      activity: 'Activity',
+      reading: 'My reading',
+      activity: 'My activity',
       support: 'Support',
     },
     menu: {
