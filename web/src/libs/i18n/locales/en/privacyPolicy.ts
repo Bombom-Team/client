@@ -47,14 +47,14 @@ export const EN_PRIVACY_POLICY: Translation<typeof KO_PRIVACY_POLICY> = {
     title: 'Opt-out rights and data retention',
     stop: 'You can stop all collection of information by ceasing to use the service or by deleting the app or your account.',
     retention:
-      'The service provider retains your data for as long as you use the service. To request deletion of your data, please contact <mail>bombom.news7@gmail.com</mail>.',
+      'The service provider retains your data for as long as you use the service. To request deletion of your data, please contact <mail>attractionmanager@gmail.com</mail>.',
   },
   children: {
     title: 'Children',
     noCollection:
       'We do not knowingly collect data from or market to children under the age of 13.',
     contact:
-      'If you believe a child has provided personal information, please contact <mail>bombom.news7@gmail.com</mail> and we will take the necessary steps.',
+      'If you believe a child has provided personal information, please contact <mail>attractionmanager@gmail.com</mail> and we will take the necessary steps.',
   },
   changes: {
     title: 'Changes and consent',
@@ -71,11 +71,11 @@ export const EN_PRIVACY_POLICY: Translation<typeof KO_PRIVACY_POLICY> = {
       how: 'After logging in, click your profile > Delete account to delete your account at any time.',
       timing:
         'When you delete your account, all personal information and related data are deleted without delay and completely removed within 90 days.',
-      help: 'If you have any trouble deleting your account, please contact <mail>bombom.news7@gmail.com</mail>.',
+      help: 'If you have any trouble deleting your account, please contact <mail>attractionmanager@gmail.com</mail>.',
     },
   },
   contact: {
     title: 'Contact',
-    text: 'For privacy-related inquiries, please email <mail>bombom.news7@gmail.com</mail>.',
+    text: 'For privacy-related inquiries, please email <mail>attractionmanager@gmail.com</mail>.',
   },
 };

@@ -7,7 +7,7 @@ import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
 import type { Device } from '@bombom/shared/ui-web';
 
-const PRIVACY_EMAIL = 'bombom.news7@gmail.com';
+const PRIVACY_EMAIL = 'attractionmanager@gmail.com';
 
 export const Route = createFileRoute('/privacy-policy')({
   validateSearch: (search: { from?: string }) => ({
