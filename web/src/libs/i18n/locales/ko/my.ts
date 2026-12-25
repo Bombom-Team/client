@@ -25,7 +25,7 @@ export const KO_MY = {
       support: '고객지원',
     },
     menu: {
-      memo: '내 하이라이트·메모',
+      memo: '내 하이라이트 · 메모',
       guide: '봄봄 가이드',
       notice: '공지사항',
       support: '고객센터',
