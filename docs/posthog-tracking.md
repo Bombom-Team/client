@@ -42,7 +42,7 @@
 | --- | --- |
 | `screen_viewed` | 사용자가 화면에 진입할 때마다 `screen`, `view_id`, `source`를 남긴다. 뒤로 돌아오면 새 방문이다. 자동 이동의 중간 화면은 제외한다. |
 | `screen_state_viewed` | 실제 표시된 `empty`, `blocked`, `error`, `maintenance`, `coming_soon` 상태와 사유를 기록한다. 빈 결과와 조회 실패를 구분한다. |
-| `navigation_clicked` | 로고, 메뉴, 바로 가기, 뒤로 가기, 하단 링크, 빈 화면의 추천 버튼 등에서 출발 위치와 목적지를 남긴다. 전용 클릭 이벤트가 있으면 그쪽에만 남긴다. |
+| `navigation_clicked` | 로고, 메뉴, 바로 가기, 뒤로 가기, 하단 링크, 빈 화면의 이동 버튼 등에서 출발 위치와 목적지를 남긴다. 전용 클릭 이벤트가 있으면 그쪽에만 남긴다. |
 | `dialog_opened`, `dialog_closed` | 로그인 유도, 안내, 확인창, 도움말 등에서 종류와 닫은 방법을 남긴다. 전용 열기·닫기 이벤트가 있으면 대체한다. |
 | `list_page_changed`, `list_more_loaded` | 페이지 전환 또는 추가 목록이 표시되면 목록 종류, 페이지, 수동·자동 여부를 남긴다. 미리 불러온 데이터는 제외한다. |
 | `action_started`, `action_cancelled`, `action_failed`, `action_retried` | 아래 저장·수정·삭제·신청·공유 등에 전용 이벤트가 없는 단계에 적용한다. `action`은 해당 결과 이벤트명, `stage`는 실패·취소 지점, `error_type`은 정해진 사유 코드다. 자동 재시도는 새 시도로 세지 않는다. |
