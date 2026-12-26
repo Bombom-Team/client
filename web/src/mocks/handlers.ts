@@ -9,10 +9,12 @@ import { blogHandlers } from './handlers/blog';
 import { bookmarkHandlers } from './handlers/bookmark';
 import { challengeHandlers } from './handlers/challenge';
 import { inquiryHandlers } from './handlers/inquiry';
+import { leagueHandlers } from './handlers/league';
 import { literacyQuizHandlers } from './handlers/literacyQuiz';
 import { maeilMailHandlers } from './handlers/maeilMail';
 import { membersHandlers } from './handlers/members';
 import { newsletterDetailHandlers } from './handlers/newsletterDetail';
+import { newsletterRankingHandlers } from './handlers/newsletterRanking';
 import { queueEntryHandlers } from './handlers/queueEntry';
 import { signupSourceHandlers } from './handlers/signupSource';
 import type { Highlight } from '@/pages/detail/types/highlight';
@@ -25,6 +27,9 @@ let lastHighlightId = 0;
 export const handlers = [
   // 가입 경로 모달 (/newsletters/:id 보다 먼저 매칭되도록 맨 앞에 둔다)
   ...signupSourceHandlers,
+
+  // 뉴스레터 순위 (/newsletters/:id 보다 먼저 매칭되도록 앞에 둔다)
+  ...newsletterRankingHandlers,
 
   // 뉴스레터 목록
   http.get(`${baseURL}/newsletters`, () => {
@@ -151,6 +156,7 @@ export const handlers = [
   ...articleHandlers,
   ...newsletterDetailHandlers,
   ...bookmarkHandlers,
+  ...leagueHandlers,
   ...membersHandlers,
   ...challengeHandlers,
   ...queueEntryHandlers,

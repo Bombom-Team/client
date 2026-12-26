@@ -15,9 +15,6 @@ import PersonIcon from '#/assets/svg/person-line.svg';
 import StorageIcon from '#/assets/svg/storage-line.svg';
 import ChallengeIcon from '#/assets/svg/trophy-line.svg';
 
-// 랭킹이 열리기 전까지 메뉴에 붙이는 예고 표시. 두 언어에서 같은 글자를 쓴다.
-const SOON_LABEL = 'SOON';
-
 type NavKey = Exclude<Nav, null>;
 
 interface HeaderNavButtonsProps {
@@ -80,20 +77,8 @@ const HeaderNavButtons = ({
         className="nav-link"
         onClick={handleRankingClick}
       >
-        <IconWrapper>
-          <RankingIcon width={iconSize} height={iconSize} />
-          {!isPC && (
-            <SoonBadge active={activeNav === 'ranking'} isPC={isPC}>
-              {SOON_LABEL}
-            </SoonBadge>
-          )}
-        </IconWrapper>
+        <RankingIcon width={iconSize} height={iconSize} />
         <NavLabel isPC={isPC}>{t('header.nav.ranking')}</NavLabel>
-        {isPC && (
-          <SoonBadge active={activeNav === 'ranking'} isPC={isPC}>
-            {SOON_LABEL}
-          </SoonBadge>
-        )}
       </NavButton>
       <NavButton
         ref={registerItem('challenge')}
@@ -252,23 +237,4 @@ const IconWrapper = styled.span`
   display: inline-flex;
 
   line-height: 0;
-`;
-
-const SoonBadge = styled.span<{ active: boolean; isPC: boolean }>`
-  position: ${({ isPC }) => (isPC ? 'static' : 'absolute')};
-  top: -8px;
-  left: 16px;
-  margin-left: ${({ isPC }) => (isPC ? '4px' : '0')};
-  padding: 0 4px;
-  border: 2px solid
-    ${({ active, theme }) =>
-      active ? theme.colors.primaryInfo : theme.colors.white};
-  border-radius: 8px;
-
-  background: ${({ theme }) => theme.colors.primaryBomBom};
-  color: ${({ theme }) => theme.colors.white};
-  font: ${({ theme }) => theme.fonts.t1Bold};
-  white-space: nowrap;
-
-  text-shadow: none;
 `;

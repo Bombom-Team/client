@@ -34,8 +34,10 @@ function RouteComponent() {
   const isFirstVisitRef = useRef(true);
   // 영어 화면의 챌린지 준비 중 안내는 비로그인으로 챌린지 링크를 연 사용자도 볼 수 있게 한다
   // 공지 API는 비로그인도 조회할 수 있어 공지 목록·상세도 막지 않는다
+  // 랭킹은 연령별 뉴스레터 순위와 내 기록만 로그인이 필요하다
   const isGuestAccessible =
     pathname === '/' ||
+    pathname === '/ranking' ||
     pathname.startsWith('/support') ||
     pathname.startsWith('/notice') ||
     (!isChallengeAvailable && pathname === '/challenge');

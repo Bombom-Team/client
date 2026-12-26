@@ -1,7 +1,10 @@
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
-import UserBadgeInfo from './UserBadgeInfo';
-import type { Badges } from '../../types/badges';
+import LeagueGem from '@/components/LeagueGem/LeagueGem';
+import UserBadgeInfo from '@/components/UserBadgeInfo/UserBadgeInfo';
+import { useLeagueName } from '@/hooks/useLeagueName';
+import type { LeagueTier } from '@/apis/league/league.api';
+import type { Badges } from '@/types/badges';
 
 const RANK_ICON_MAP: Record<number, string> = {
   1: '👑',
@@ -14,6 +17,9 @@ interface LeaderboardItemProps {
   name: string;
   countText: string;
   badges?: Badges;
+  // 닉네임 뒤에 붙는 리그 보석. 리그에 참여하지 않으면 없다.
+  leagueTier?: LeagueTier | null;
+  isMine?: boolean;
 }
 
 const LeaderboardItem = ({
@@ -21,15 +27,22 @@ const LeaderboardItem = ({
   name,
   countText,
   badges,
+  leagueTier = null,
+  isMine = false,
 }: LeaderboardItemProps) => {
   const { t } = useTranslation();
+  const { getLeagueName } = useLeagueName();
+  const displayName = leagueTier
+    ? `${name} (${getLeagueName(leagueTier)})`
+    : name;
+
   return (
     <Container
       role="listitem"
       tabIndex={0}
       aria-label={t('recommend.leaderboard.itemLabel', {
         rank,
-        name,
+        name: displayName,
         countText,
       })}
     >
@@ -39,7 +52,10 @@ const LeaderboardItem = ({
         </RankIconWrapper>
 
         <UserInfoBox aria-hidden="true">
-          <UserName>{name}</UserName>
+          <NameRow>
+            <UserName isMine={isMine}>{name}</UserName>
+            {leagueTier && <LeagueGem tier={leagueTier} size={20} />}
+          </NameRow>
           <ReadCount>{countText}</ReadCount>
         </UserInfoBox>
       </ContentWrapper>
@@ -55,11 +71,14 @@ export const Container = styled.div`
   border-radius: 12px;
 
   display: flex;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
 `;
 
 const ContentWrapper = styled.div`
+  min-width: 0;
+
   display: flex;
   gap: 10px;
   align-items: center;
@@ -70,6 +89,7 @@ export const RankIconWrapper = styled.div`
   height: 24px;
 
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
 
@@ -78,14 +98,31 @@ export const RankIconWrapper = styled.div`
 `;
 
 export const UserInfoBox = styled.div`
+  min-width: 0;
+
   display: flex;
   gap: 2px;
   flex-direction: column;
 `;
 
-const UserName = styled.p`
-  color: ${({ theme }) => theme.colors.textPrimary};
-  font: ${({ theme }) => theme.fonts.t5Regular};
+const NameRow = styled.div`
+  min-width: 0;
+
+  display: flex;
+  gap: 4px;
+  align-items: center;
+`;
+
+const UserName = styled.p<{ isMine: boolean }>`
+  overflow: hidden;
+
+  color: ${({ isMine, theme }) =>
+    isMine ? theme.colors.primaryDark : theme.colors.textPrimary};
+  font: ${({ isMine, theme }) =>
+    isMine ? theme.fonts.t5Bold : theme.fonts.t5Regular};
+  white-space: nowrap;
+
+  text-overflow: ellipsis;
 `;
 
 const ReadCount = styled.p`

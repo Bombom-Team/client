@@ -1,6 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import LeagueRankingContent from './LeagueRankingContent';
 import MonthlyRankingContent from './MonthlyRankingContent';
 import {
   Container,
@@ -14,9 +15,9 @@ import {
 } from './ReadingKingLeaderboard.styles';
 import ReadingKingLeaderboardSkeleton from './ReadingKingLeaderboardSkeleton';
 import StreakRankingContent from './StreakRankingContent';
-import { useRankingCountdown } from './useRankingCountdown';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import { useImpressionOnce } from '@/hooks/useImpressionOnce';
+import { useRankingCountdown } from '@/hooks/useRankingCountdown';
 import {
   trackRankingImpression,
   trackRankingItemClick,
@@ -27,21 +28,20 @@ import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { padTimeDigit } from '@/utils/time';
 import HelpIcon from '#/assets/svg/help.svg';
 
-type RankingTab = 'monthly' | 'streak';
+type RankingTab = 'league' | 'monthly' | 'streak';
 
 const RANKING_IMPRESSION_THRESHOLD = 0.5;
 
 const ReadingKingLeaderboard = () => {
   const { t } = useTranslation();
   const device = useDevice();
-  const [activeTab, setActiveTab] = useState<RankingTab>('monthly');
+  const [activeTab, setActiveTab] = useState<RankingTab>('league');
   const [rankExplainOpened, setRankExplainOpened] = useState(false);
   const [streakInfoOpened, setStreakInfoOpened] = useState(false);
   const countdownRef = useRef<HTMLDivElement>(null);
   const streakInfoRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLElement>(null);
 
-  const isMonthlyTab = activeTab === 'monthly';
   const { leftTime, isCompleting, isFetching } = useRankingCountdown();
 
   const openRankExplain = () => setRankExplainOpened(true);
@@ -74,6 +74,14 @@ const ReadingKingLeaderboard = () => {
         >
           <TabButton
             role="tab"
+            aria-selected={activeTab === 'league'}
+            active={activeTab === 'league'}
+            onClick={() => handleTabClick('league')}
+          >
+            {t('recommend.leaderboard.league')}
+          </TabButton>
+          <TabButton
+            role="tab"
             aria-selected={activeTab === 'monthly'}
             active={activeTab === 'monthly'}
             onClick={() => handleTabClick('monthly')}
@@ -89,7 +97,7 @@ const ReadingKingLeaderboard = () => {
             {t('recommend.leaderboard.streak')}
           </TabButton>
         </TabToggle>
-        {isMonthlyTab ? (
+        {activeTab === 'monthly' && (
           <CountdownWrapper>
             <Countdown
               ref={countdownRef}
@@ -110,7 +118,8 @@ const ReadingKingLeaderboard = () => {
             </Countdown>
             {(isFetching || isCompleting) && <CountdownLoadingDots />}
           </CountdownWrapper>
-        ) : (
+        )}
+        {activeTab === 'streak' && (
           <InfoIcon
             ref={streakInfoRef}
             onMouseEnter={openStreakInfo}
@@ -133,11 +142,13 @@ const ReadingKingLeaderboard = () => {
         )}
       </TitleWrapper>
 
-      {isMonthlyTab ? (
+      {activeTab === 'league' && <LeagueRankingContent />}
+      {activeTab === 'monthly' && (
         <Suspense fallback={<ReadingKingLeaderboardSkeleton />}>
           <MonthlyRankingContent />
         </Suspense>
-      ) : (
+      )}
+      {activeTab === 'streak' && (
         <Suspense fallback={<ReadingKingLeaderboardSkeleton />}>
           <StreakRankingContent />
         </Suspense>

@@ -2,10 +2,6 @@ import { http, HttpResponse } from 'msw';
 import { ENV } from '../../apis/env';
 import { CUMULATIVE_CATEGORY_STATS } from '../datas/categoryStats';
 import {
-  getRankingMetadata,
-  getStreakRankingMetadata,
-} from '../datas/monthlyReadingRank';
-import {
   getMockCurrentStreak,
   getMockDailyReadCounts,
   getMockFrequentReadNewsletters,
@@ -17,6 +13,12 @@ import {
   getMockReadingRankHistory,
   getMockStreakRankHistory,
 } from '../datas/readingActivity';
+import {
+  getMockMonthlyRanking,
+  getMockRookieRanking,
+  getMockStreakRanking,
+  getMockYearlyRanking,
+} from '../datas/readingKingRanking';
 import { TRENDY_NEWSLETTERS } from '../datas/trendyNewsLetter';
 import type {
   GetMyChallengeSummaryResponse,
@@ -27,6 +29,9 @@ import type {
 } from '@/apis/members/members.api';
 
 const baseURL = ENV.baseUrl;
+
+const getLimit = (request: Request) =>
+  Number(new URL(request.url).searchParams.get('limit') ?? 10);
 
 let warningSetting: getWarningVisibleResponse = { isVisible: true };
 
@@ -144,6 +149,18 @@ const MY_COMPLETED_CHALLENGES_DATA: GetMyCompletedChallengesResponse['content'] 
   ];
 
 export const membersHandlers = [
+  http.get(`${baseURL}/members/me`, () => {
+    return HttpResponse.json({
+      id: 1,
+      email: 'mock@example.com',
+      nickname: 'mock-user',
+      gender: 'NONE',
+      // 이 줄을 지우면 연령별 뉴스레터 순위의 생년월일 등록 안내를 확인할 수 있다.
+      birthDate: '1998-03-02',
+      preferredLocale: 'ko',
+    });
+  }),
+
   http.get(`${baseURL}/members/me/profile`, () => {
     return HttpResponse.json({
       id: 1,
@@ -236,33 +253,21 @@ export const membersHandlers = [
     },
   ),
 
-  http.get(`${baseURL}/members/me/reading/month/rank`, ({ request }) => {
-    const url = new URL(request.url);
-    const limit = url.searchParams.get('limit');
-    const limitNumber = limit ? Number(limit) : 10;
+  http.get(`${baseURL}/members/me/reading/month/rank`, ({ request }) =>
+    HttpResponse.json(getMockMonthlyRanking(getLimit(request))),
+  ),
 
-    const { data, ...metaData } = getRankingMetadata();
-    const rankingData = data.slice(0, limitNumber);
+  http.get(`${baseURL}/members/me/reading/streak/rank`, ({ request }) =>
+    HttpResponse.json(getMockStreakRanking(getLimit(request))),
+  ),
 
-    return HttpResponse.json({
-      ...metaData,
-      data: rankingData,
-    });
-  }),
+  http.get(`${baseURL}/members/me/reading/rookie/rank`, ({ request }) =>
+    HttpResponse.json(getMockRookieRanking(getLimit(request))),
+  ),
 
-  http.get(`${baseURL}/members/me/reading/streak/rank`, ({ request }) => {
-    const url = new URL(request.url);
-    const limit = url.searchParams.get('limit');
-    const limitNumber = limit ? Number(limit) : 10;
-
-    const { data, ...metaData } = getStreakRankingMetadata();
-    const rankingData = data.slice(0, limitNumber);
-
-    return HttpResponse.json({
-      ...metaData,
-      data: rankingData,
-    });
-  }),
+  http.get(`${baseURL}/members/me/reading/year/rank`, ({ request }) =>
+    HttpResponse.json(getMockYearlyRanking(getLimit(request))),
+  ),
 
   http.get(`${baseURL}/members/me/reading/streak/recent`, ({ request }) => {
     const url = new URL(request.url);
@@ -281,6 +286,7 @@ export const membersHandlers = [
       rank: 87,
       nickname: '뉴스레터읽는봄봄이',
       dayCount: getMockCurrentStreak(),
+      leagueTier: 'GOLD',
       badges: {
         challenge: {
           name: '뉴스레터 한달 읽기',
@@ -311,6 +317,7 @@ export const membersHandlers = [
         today.getMonth() + 1,
       ),
       nextRankDifference: 2,
+      leagueTier: 'GOLD',
       badges: {
         challenge: {
           name: '뉴스레터 한달 읽기',

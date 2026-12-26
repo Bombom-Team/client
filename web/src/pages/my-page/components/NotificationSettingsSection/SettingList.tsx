@@ -23,6 +23,10 @@ export const NOTIFICATION_SETTINGS = [
     labelKey: 'challengeTodoReminder',
   },
   {
+    category: CATEGORY.leagueDemotion,
+    labelKey: 'leagueDemotion',
+  },
+  {
     category: CATEGORY.inquiryMessageArrival,
     labelKey: 'inquiryMessageArrival',
   },
