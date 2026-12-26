@@ -120,7 +120,6 @@ const NewsletterDetailDesktop = ({
             newsletterName={newsletterDetail.name}
             previousNewsletterUrl={newsletterDetail.previousNewsletterUrl}
             newsletterSubscribeUrl={newsletterDetail.subscribeUrl}
-            isMobile={false}
           />
         </Section>
 
