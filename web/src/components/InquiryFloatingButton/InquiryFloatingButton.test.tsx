@@ -2,10 +2,9 @@ import { theme } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
 import { ThemeProvider } from '@emotion/react';
 import { useQuery } from '@tanstack/react-query';
-import { useMatchRoute, useNavigate } from '@tanstack/react-router';
+import { useMatchRoute } from '@tanstack/react-router';
 import { fireEvent, render, screen } from '@testing-library/react';
 import InquiryFloatingButton from './InquiryFloatingButton';
-import { useAuth } from '@/contexts/AuthContext';
 
 jest.mock('@bombom/shared/env', () => ({
   ENV: { baseUrl: 'https://api.example.com' },
@@ -18,12 +17,8 @@ jest.mock('@tanstack/react-query', () => ({
   ...jest.requireActual('@tanstack/react-query'),
   useQuery: jest.fn(),
 }));
-jest.mock('@/contexts/AuthContext', () => ({
-  useAuth: jest.fn(),
-}));
 jest.mock('@tanstack/react-router', () => ({
   useMatchRoute: jest.fn(),
-  useNavigate: jest.fn(),
   Link: ({ children, ...props }: { children: React.ReactNode; to: string }) => (
     <a {...props}>{children}</a>
   ),
@@ -48,26 +43,16 @@ const mockRouteMatch = (currentPath: string) => {
   jest.mocked(useMatchRoute).mockReturnValue(matchRoute as never);
 };
 
-const mockNavigate = jest.fn();
-
 const renderButton = ({
   device = 'pc',
   path = '/',
   hasUnread = false,
-  isLoggedIn = true,
-  isAuthLoading = false,
 }: {
   device?: string;
   path?: string;
   hasUnread?: boolean;
-  isLoggedIn?: boolean;
-  isAuthLoading?: boolean;
 } = {}) => {
   jest.mocked(useDevice).mockReturnValue(device as never);
-  jest
-    .mocked(useAuth)
-    .mockReturnValue({ isLoading: isAuthLoading, isLoggedIn } as never);
-  jest.mocked(useNavigate).mockReturnValue(mockNavigate as never);
   jest.mocked(useQuery).mockReturnValue({ data: { hasUnread } } as never);
   mockRouteMatch(path);
 
@@ -85,35 +70,8 @@ describe('InquiryFloatingButton', () => {
     expect(screen.queryByLabelText(BUTTON_LABEL)).not.toBeNull();
   });
 
-  it('모바일 회원에게는 프로필 메뉴로 진입하므로 문의 버튼을 노출하지 않는다.', () => {
+  it('모바일에서는 문의 버튼을 노출하지 않는다.', () => {
     renderButton({ device: 'mobile', path: '/challenge' });
-
-    expect(screen.queryByLabelText(BUTTON_LABEL)).toBeNull();
-  });
-
-  it('모바일 비회원에게는 문의 버튼을 노출하고, 누르면 새 문의 화면으로 이동한다.', () => {
-    mockNavigate.mockClear();
-    renderButton({ device: 'mobile', path: '/', isLoggedIn: false });
-
-    fireEvent.click(screen.getByLabelText(BUTTON_LABEL));
-
-    expect(mockNavigate).toHaveBeenCalledWith({ to: '/support/inquiry/new' });
-    expect(screen.queryByRole('dialog', { name: PANEL_NAME })).toBeNull();
-  });
-
-  it('모바일 비회원에게는 홈이 아닌 탭에서도 문의 버튼을 노출한다.', () => {
-    renderButton({ device: 'mobile', path: '/ranking', isLoggedIn: false });
-
-    expect(screen.queryByLabelText(BUTTON_LABEL)).not.toBeNull();
-  });
-
-  it('로그인 여부를 확인하는 동안에는 모바일에서 문의 버튼을 노출하지 않는다.', () => {
-    renderButton({
-      device: 'mobile',
-      path: '/',
-      isLoggedIn: false,
-      isAuthLoading: true,
-    });
 
     expect(screen.queryByLabelText(BUTTON_LABEL)).toBeNull();
   });
