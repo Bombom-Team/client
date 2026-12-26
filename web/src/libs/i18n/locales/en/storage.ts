@@ -3,6 +3,11 @@ import type { KO_STORAGE } from '../ko/storage';
 
 export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
   title: 'Newsletter library',
+  tabs: {
+    label: 'Library tabs',
+    today: 'Today',
+    all: 'All',
+  },
   empty: 'No saved newsletters',
   loading: 'Loading...',
   warning: {
@@ -15,19 +20,29 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
   },
   search: {
     placeholder: 'Search by newsletter title...',
-    open: 'Open search',
-    close: 'Close search',
     emptyTitle: 'No results found',
     emptyLead: 'No results found for "{{query}}".',
     emptySupport: 'Try a different search term or adjust the category filter.',
     tooShort: 'For better results,\nplease enter at least two characters.',
   },
   controls: {
-    unreadOnly: 'Unread only',
+    unreadOnly: 'Hide read',
     sortNewest: 'Newest',
     sortOldest: 'Oldest',
-    selectDelete: 'Select to delete',
+    sortLabel: 'Sort: {{value}}',
+    selectDelete: 'Delete articles',
     selectedCount: '{{count}} selected',
+  },
+  selection: {
+    title: 'Select articles to delete',
+    close: 'Close selection',
+    selectAll: 'Select all',
+    searchFilter: 'Search "{{keyword}}"',
+    selectAllError: "Couldn't select all articles. Please try again.",
+    delete: 'Delete',
+    deleteCount: 'Delete ({{count}})',
+    deleted: 'Deleted articles: {{count}}',
+    deleteError: "Couldn't delete the articles. Please try again.",
   },
   deleteModal: {
     title: 'Delete the selected articles?',
@@ -42,12 +57,17 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
   filter: {
     title: 'Newsletters',
     all: 'All',
+    allNewsletters: 'All newsletters',
+    searchPlaceholder: 'Search newsletters by name',
   },
   quickMenu: {
     title: 'Shortcuts',
     bookmark: 'Bookmarks',
     memo: 'Notes',
     guide: 'Guide',
+  },
+  manage: {
+    title: 'Manage library',
   },
   usage: {
     caption: 'Library usage {{current}} / {{max}}',

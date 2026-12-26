@@ -1,4 +1,3 @@
-import { theme } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
@@ -16,6 +15,7 @@ import NewsLetterFilter from '@/pages/storage/components/NewsletterFilter/Newsle
 import NewsletterFilterSkeleton from '@/pages/storage/components/NewsletterFilter/NewsletterFilterSkeleton';
 import PCStorageContent from '@/pages/storage/components/PCStorageContent/PCStorageContent';
 import QuickMenu from '@/pages/storage/components/QuickMenu/QuickMenu';
+import StorageHeader from '@/pages/storage/components/StorageHeader/StorageHeader';
 import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticlesMutation';
 import { useStorageArticleFreshness } from '@/pages/storage/hooks/useStorageArticleFreshness';
 import { useStorageFilters } from '@/pages/storage/hooks/useStorageFilters';
@@ -24,7 +24,6 @@ import useWarningVisibleMutation from '@/pages/storage/hooks/useWarningVisibleMu
 import { isValidKeyword } from '@/pages/storage/utils/isValidKeyword';
 import type { GetArticlesStatisticsNewslettersResponse } from '@/apis/articles/articles.api';
 import type { Sort } from '@/pages/storage/components/ArticleListControls/ArticleListControls.types';
-import StorageIcon from '#/assets/svg/storage.svg';
 
 const MIN_WARNING_LIMIT = 450;
 
@@ -70,9 +69,10 @@ function Storage() {
   ];
   const device = useDevice();
   const isPC = device === 'pc';
-  const isMobile = device === 'mobile';
   useStorageArticleFreshness();
   const [editMode, setEditMode] = useState(false);
+  // 모바일에서 글을 고르는 동안에는 선택 화면만 남긴다
+  const isMobileSelecting = !isPC && editMode;
   const { data: warningVisibleStatus } = useQuery(
     queries.warningVisibleStatus(),
   );
@@ -101,6 +101,7 @@ function Storage() {
   const [warningChecked, setWarningChecked] = useState(false);
   const [isWarningClosed, setIsWarningClosed] = useState(false);
   const isWarningVisible =
+    !isMobileSelecting &&
     !isWarningClosed &&
     warningVisibleStatus?.isVisible &&
     (newsletterFilters?.totalCount ?? 0) >= MIN_WARNING_LIMIT;
@@ -133,46 +134,31 @@ function Storage() {
     useStorageFilters();
 
   return (
-    <Container>
-      {!isMobile && (
-        <>
-          {isWarningVisible && (
-            <AnnounceBar
-              announceText={warningMessages}
-              checked={warningChecked}
-              onChangeChecked={setWarningChecked}
-              onClose={handleCloseWarning}
-            />
-          )}
-          <TitleWrapper>
-            <TitleIconBox>
-              <StorageIcon color={theme.colors.white} />
-            </TitleIconBox>
-            <Title>{t('storage.title')}</Title>
-          </TitleWrapper>
-        </>
+    <Container isPC={isPC}>
+      {!isMobileSelecting && <StorageHeader activeTab="all" />}
+      {isWarningVisible && (
+        <AnnounceBar
+          announceText={warningMessages}
+          checked={warningChecked}
+          onChangeChecked={setWarningChecked}
+          onClose={handleCloseWarning}
+        />
       )}
 
-      <ContentWrapper isPC={isPC}>
-        {isMobile && isWarningVisible && (
-          <AnnounceBar
-            announceText={warningMessages}
-            checked={warningChecked}
-            onChangeChecked={setWarningChecked}
-            onClose={handleCloseWarning}
-          />
+      <ContentWrapper>
+        {isPC ? (
+          <SidebarSection>
+            <QuickMenu />
+            {!newsletterFilters ? (
+              <NewsletterFilterSkeleton />
+            ) : (
+              <NewsLetterFilter filters={filters} />
+            )}
+          </SidebarSection>
+        ) : (
+          !isMobileSelecting && <QuickMenu />
         )}
-
-        <SidebarSection isPC={isPC}>
-          {isPC && <QuickMenu />}
-          {!newsletterFilters ? (
-            <NewsletterFilterSkeleton />
-          ) : (
-            <NewsLetterFilter filters={filters} />
-          )}
-          {!isPC && <QuickMenu />}
-        </SidebarSection>
-        <MainContentSection isPC={isPC}>
+        <MainContentSection>
           {isPC ? (
             <PCStorageContent
               baseQueryParams={baseQueryParams}
@@ -187,6 +173,7 @@ function Storage() {
             />
           ) : (
             <MobileStorageContent
+              filters={filters}
               baseQueryParams={baseQueryParams}
               editMode={editMode}
               enableEditMode={enableEditMode}
@@ -202,62 +189,38 @@ function Storage() {
   );
 }
 
-const Container = styled.div`
+const Container = styled.div<{ isPC: boolean }>`
   width: 100%;
   max-width: 1280px;
 
   display: flex;
-  gap: 24px;
+  gap: ${({ isPC }) => (isPC ? '24px' : '16px')};
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
 `;
 
-const TitleWrapper = styled.div`
-  display: flex;
-  gap: 8px;
-  align-items: center;
-`;
-
-const TitleIconBox = styled.div`
-  width: 28px;
-  height: 28px;
-  padding: 6px;
-  border-radius: 14px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background-color: ${({ theme }) => theme.colors.primaryBomBom};
-`;
-
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
-  white-space: nowrap;
-`;
-
-const ContentWrapper = styled.div<{ isPC: boolean }>`
+const ContentWrapper = styled.div`
   width: 100%;
 
   display: flex;
-  gap: ${({ isPC }) => (isPC ? '32px' : 0)};
-  flex-direction: ${({ isPC }) => (isPC ? 'row' : 'column')};
+  gap: 32px;
   align-items: flex-start;
 `;
 
-const SidebarSection = styled.div<{ isPC: boolean }>`
-  width: ${({ isPC }) => (isPC ? '320px' : '100%')};
+const SidebarSection = styled.div`
+  width: 320px;
 
   display: flex;
-  gap: ${({ isPC }) => (isPC ? '20px' : '8px')};
+  gap: 20px;
   flex-direction: column;
 
-  order: ${({ isPC }) => (isPC ? 2 : 0)};
+  order: 2;
 `;
 
-const MainContentSection = styled.div<{ isPC: boolean }>`
+const MainContentSection = styled.div`
   width: 100%;
+  min-width: 0;
 
   display: flex;
   flex: 1;

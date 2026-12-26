@@ -114,7 +114,7 @@ GA의 기존 읽기 완료 지표는 적립 기준을 유지한다. PostHog의 �
 | 화면·행동 | 이벤트 | 구분 기준 |
 | --- | --- | --- |
 | 보관함 | `storage_viewed`, `storage_filter_changed`, `storage_sort_changed` | 뉴스레터 선택·전체 복귀, 미읽음 전환, 최신순·오래된순. 북마크에서도 같은 조작은 화면으로 구분 |
-| 검색 | `storage_search_opened`, `storage_search_performed`, `storage_search_closed` | 최소 길이 미달은 입력 오류로 구분한다. 확정된 결과 수와 검색 길이 구간을 남기고 글 선택은 `list_id`로 연결한다. |
+| 검색 | `storage_search_opened`, `storage_search_performed` | 최소 길이 미달은 입력 오류로 구분한다. 확정된 결과 수와 검색 길이 구간을 남기고 글 선택은 `list_id`로 연결한다. |
 | 용량 | `storage_usage_viewed`, `storage_usage_help_opened`, `storage_warning_viewed`, `storage_warning_dismissed` | 사용률 구간, 단순 닫기·다시 보지 않기 |
 | 선택·삭제 | `storage_edit_mode_changed`, `article_selection_changed`, `article_delete_started`, `article_deleted` | 오늘·보관함·북마크, 단건·일괄, 전체 선택·해제, 선택 수, 북마크 포함 여부와 실제 삭제 수. 일괄 성공은 한 건으로 전송 |
 | 북마크 | `bookmark_added`, `bookmark_removed`, `bookmark_list_viewed` | 목록·본문, 저장 당시 읽음 여부, 목록 수. 글 삭제로 함께 사라진 북마크는 직접 해제에서 제외 |

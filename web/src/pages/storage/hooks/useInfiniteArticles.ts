@@ -1,15 +1,15 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { isValidKeyword } from '../utils/isValidKeyword';
+import { getAppliedArticlesQuery } from '../utils/getAppliedArticlesQuery';
 import { queries } from '@/apis/queries';
 import type { GetStorageArticlesParams } from '@/apis/articles/articles.api';
 
 const useInfiniteArticles = (params: GetStorageArticlesParams) => {
-  const { keyword, unreadOnly, date, ...commonParams } = params;
+  const query = getAppliedArticlesQuery(params);
 
   return useInfiniteQuery(
-    isValidKeyword(keyword)
-      ? queries.infiniteArticlesWithSearch({ keyword, ...commonParams })
-      : queries.infiniteArticles({ unreadOnly, date, ...commonParams }),
+    query.type === 'search'
+      ? queries.infiniteArticlesWithSearch(query.params)
+      : queries.infiniteArticles(query.params),
   );
 };
 

@@ -19,7 +19,7 @@ type Story = StoryObj<typeof PCHeader>;
 
 export const Default: Story = {
   render: () => {
-    const activeNav = 'today';
+    const activeNav = 'storage';
     return <PCHeader activeNav={activeNav} />;
   },
 };

@@ -12,7 +12,6 @@ import RankingIcon from '#/assets/svg/leaderboard-line.svg';
 import MailIcon from '#/assets/svg/mail-line.svg';
 import PenIcon from '#/assets/svg/pen-line.svg';
 import PersonIcon from '#/assets/svg/person-line.svg';
-import StorageIcon from '#/assets/svg/storage-line.svg';
 import ChallengeIcon from '#/assets/svg/trophy-line.svg';
 
 type NavKey = Exclude<Nav, null>;
@@ -50,24 +49,24 @@ const HeaderNavButtons = ({
         />
       )}
       <NavButton
-        ref={registerItem('today')}
-        active={activeNav === 'today'}
+        ref={registerItem('storage')}
+        active={activeNav === 'storage'}
         isPC={isPC}
         to="/today"
         className="nav-link"
       >
         <MailIcon width={iconSize} height={iconSize} />
-        <NavLabel isPC={isPC}>{t('header.nav.today')}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.storage')}</NavLabel>
       </NavButton>
       <NavButton
-        ref={registerItem('storage')}
-        active={activeNav === 'storage'}
+        ref={registerItem('challenge')}
+        active={activeNav === 'challenge'}
         isPC={isPC}
-        to="/storage"
+        to="/challenge"
         className="nav-link"
       >
-        <StorageIcon width={iconSize} height={iconSize} />
-        <NavLabel isPC={isPC}>{t('header.nav.storage')}</NavLabel>
+        <ChallengeIcon width={iconSize} height={iconSize} />
+        <NavLabel isPC={isPC}>{t('header.nav.challenge')}</NavLabel>
       </NavButton>
       <NavButton
         ref={registerItem('ranking')}
@@ -79,16 +78,6 @@ const HeaderNavButtons = ({
       >
         <RankingIcon width={iconSize} height={iconSize} />
         <NavLabel isPC={isPC}>{t('header.nav.ranking')}</NavLabel>
-      </NavButton>
-      <NavButton
-        ref={registerItem('challenge')}
-        active={activeNav === 'challenge'}
-        isPC={isPC}
-        to="/challenge"
-        className="nav-link"
-      >
-        <ChallengeIcon width={iconSize} height={iconSize} />
-        <NavLabel isPC={isPC}>{t('header.nav.challenge')}</NavLabel>
       </NavButton>
       {isPC && (
         <NavButton

@@ -1,5 +1,4 @@
 export const KO_TODAY = {
-  title: '오늘의 뉴스레터',
   empty: '새로운 뉴스레터가 없어요',
   unreadList: '새로운 뉴스레터 ({{count}}개)',
   readList: '읽은 뉴스레터 ({{count}}개)',
@@ -9,7 +8,6 @@ export const KO_TODAY = {
     recommendLink: '추천 뉴스레터 보기',
   },
   card: {
-    from: 'from {{name}}',
     readTime: '{{minutes}}분',
     thumbnailAlt: '아티클 썸네일',
     read: '읽음',

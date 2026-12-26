@@ -1,5 +1,10 @@
 export const KO_STORAGE = {
   title: '뉴스레터 보관함',
+  tabs: {
+    label: '보관함 탭',
+    today: '투데이',
+    all: '전체',
+  },
   empty: '보관된 뉴스레터가 없어요',
   loading: '로딩 중...',
   warning: {
@@ -12,39 +17,53 @@ export const KO_STORAGE = {
   },
   search: {
     placeholder: '뉴스레터 제목으로 검색하세요...',
-    open: '검색 열기',
-    close: '검색 닫기',
     emptyTitle: '검색 결과가 없어요',
     emptyLead: '"{{query}}"에 대한 검색 결과를 찾을 수 없습니다.',
     emptySupport: '다른 검색어를 시도하거나 카테고리 필터를 조정해보세요.',
     tooShort: '더 정확한 검색을 위해\n두 글자 이상 입력해주세요.',
   },
   controls: {
-    unreadOnly: '안 읽은 뉴스레터만',
+    unreadOnly: '읽음 제외',
     sortNewest: '최신순',
     sortOldest: '오래된순',
-    selectDelete: '선택 삭제',
+    sortLabel: '정렬: {{value}}',
+    selectDelete: '글 삭제',
     selectedCount: '{{count}}개 선택됨',
   },
+  selection: {
+    title: '삭제할 글 선택',
+    close: '글 선택 닫기',
+    selectAll: '모두 선택',
+    searchFilter: '"{{keyword}}" 검색',
+    selectAllError: '글을 모두 선택하지 못했어요. 다시 시도해주세요.',
+    delete: '삭제',
+    deleteCount: '{{count}}개 삭제',
+    deleted: '글 {{count}}개를 삭제했어요',
+    deleteError: '글을 삭제하지 못했어요. 다시 시도해주세요.',
+  },
   deleteModal: {
-    title: '선택한 아티클을 삭제하시겠습니까?',
-    bookmarkWarning: '선택한 아티클 중 북마크된 항목이 포함되어 있습니다.',
+    title: '선택한 글을 삭제할까요?',
+    bookmarkWarning: '선택한 글 중 북마크한 글이 포함되어 있어요.',
     descriptionWithBookmark:
-      '삭제하면 복구할 수 없으며, 북마크도 함께 사라집니다. \n 정말 삭제를 진행하시겠습니까?',
-    description:
-      '삭제된 아티클은 복구할 수 없습니다. \n 삭제를 진행하시겠습니까?',
+      '삭제하면 복구할 수 없고, 북마크도 함께 사라져요. \n 정말 삭제할까요?',
+    description: '삭제한 글은 복구할 수 없어요. \n 정말 삭제할까요?',
     delete: '삭제',
     cancel: '취소',
   },
   filter: {
     title: '뉴스레터',
     all: '전체',
+    allNewsletters: '뉴스레터 전체',
+    searchPlaceholder: '뉴스레터 이름 검색',
   },
   quickMenu: {
     title: '바로 가기',
     bookmark: '북마크',
     memo: '메모',
     guide: '가이드',
+  },
+  manage: {
+    title: '보관함 관리',
   },
   usage: {
     caption: '보관함 사용량 {{current}} / {{max}}',
