@@ -1,5 +1,5 @@
 import { theme } from '@bombom/shared/theme';
-import { Toast } from '@bombom/shared/ui-web';
+import { Toast, useDevice } from '@bombom/shared/ui-web';
 import { ThemeProvider } from '@emotion/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
@@ -23,6 +23,9 @@ import { isDevelopment, isLocal } from '@/utils/environment';
 import type { QueryClient } from '@tanstack/react-query';
 import type { redirect } from '@tanstack/react-router';
 
+// 하단 탭이 없는 화면에서도 토스트 위치가 달라지지 않게 모바일은 항상 탭 높이만큼 띄운다.
+const MOBILE_TOAST_OFFSET = `calc(${theme.heights.bottomNav} + ${theme.safeArea.bottom} + 12px)`;
+
 interface BomBomRouterContext {
   queryClient: QueryClient;
 }
@@ -31,6 +34,8 @@ const RootComponent = () => {
   useReferrerTracking();
   useWebViewAuth();
 
+  const device = useDevice();
+  const isMobile = device !== 'pc';
   const showDevtools = isLocal || isDevelopment;
 
   return (
@@ -46,7 +51,7 @@ const RootComponent = () => {
             <RouteTransition>
               <Outlet />
             </RouteTransition>
-            <Toast />
+            <Toast offset={isMobile ? MOBILE_TOAST_OFFSET : undefined} />
           </AuthProvider>
         </ThemeProvider>
         {showDevtools && (
