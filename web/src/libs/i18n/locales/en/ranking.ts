@@ -113,9 +113,9 @@ export const EN_RANKING: Translation<typeof KO_RANKING> = {
       continue: 'Continue',
       gemShape: {
         SPROUT: 'Sprout leaf',
-        SILVER: 'Round',
+        SILVER: 'Rhombus',
         GOLD: 'Cushion',
-        PLATINUM: 'Shield',
+        PLATINUM: 'Winged gem',
         EMERALD: 'Emerald cut',
         RUBY: 'Hexagon',
         VIBRANIUM: 'Blade crystal',
