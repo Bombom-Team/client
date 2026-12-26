@@ -6,6 +6,7 @@ export const KO_STORAGE = {
     all: '전체',
   },
   empty: '보관된 뉴스레터가 없어요',
+  emptyLead: '마음에 드는 뉴스레터를 구독하고 하나씩 모아 보세요.',
   loading: '로딩 중...',
   warning: {
     lowCapacity: '보관함 용량이 얼마 남지 않았어요.',

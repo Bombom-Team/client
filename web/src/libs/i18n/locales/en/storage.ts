@@ -9,6 +9,7 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
     all: 'All',
   },
   empty: 'No saved newsletters',
+  emptyLead: 'Subscribe to newsletters you like and start your collection.',
   loading: 'Loading...',
   warning: {
     lowCapacity: 'Your library is almost full.',

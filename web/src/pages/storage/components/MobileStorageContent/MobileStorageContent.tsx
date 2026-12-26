@@ -166,7 +166,7 @@ export default function MobileStorageContent({
       ) : IsContentsEmpty && baseQueryParams.keyword !== '' ? (
         <EmptySearchCard searchQuery={baseQueryParams.keyword ?? ''} />
       ) : IsContentsEmpty ? (
-        <EmptyLetterCard title={t('storage.empty')} />
+        <EmptyLetterCard variant="storage" />
       ) : !hasInvalidKeyword ? (
         <>
           <ArticleList

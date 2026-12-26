@@ -74,7 +74,7 @@ export default function PCMemoContent({
       </Button>
     );
   if (!isLoading && !hasNextPage && !highlightContent.length)
-    return <EmptyLetterCard title={t('archive.memo.empty')} />;
+    return <EmptyLetterCard variant="memo" />;
 
   const term = keyword.trim().toLocaleLowerCase();
   const containsTerm = (value?: string) =>

@@ -1,11 +1,11 @@
 export const KO_TODAY = {
-  empty: '새로운 뉴스레터가 없어요',
+  empty: '오늘 온 뉴스레터가 없어요',
+  emptyLead: '새 글이 도착하면 여기에서 볼 수 있어요.',
   unreadList: '새로운 뉴스레터 ({{count}}개)',
   readList: '읽은 뉴스레터 ({{count}}개)',
   emptyCard: {
-    lead: '뉴스레터를 구독하고 봄봄에서 편리하게 관리해보세요.',
-    support: '구독한 뉴스레터들이 여기에 깔끔하게 정리되어 나타납니다.',
     recommendLink: '추천 뉴스레터 보기',
+    storageLink: '뉴스레터 보러 가기',
   },
   card: {
     readTime: '{{minutes}}분',

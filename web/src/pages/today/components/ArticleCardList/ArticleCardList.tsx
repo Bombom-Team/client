@@ -63,8 +63,7 @@ const ArticleCardList = ({
     }
   };
 
-  if (articles.length === 0)
-    return <EmptyLetterCard title={t('today.empty')} />;
+  if (articles.length === 0) return <EmptyLetterCard variant="today" />;
 
   return (
     <Container>

@@ -99,7 +99,7 @@ function BookmarkPage() {
             {isLoading ? (
               <ArticleCardListSkeleton />
             ) : haveNoContent ? (
-              <EmptyLetterCard title={t('archive.bookmark.empty')} />
+              <EmptyLetterCard variant="bookmark" />
             ) : (
               <ArticleList
                 articles={bookmarkContent}

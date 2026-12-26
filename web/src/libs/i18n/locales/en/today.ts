@@ -2,13 +2,13 @@ import type { Translation } from '../../types';
 import type { KO_TODAY } from '../ko/today';
 
 export const EN_TODAY: Translation<typeof KO_TODAY> = {
-  empty: 'No new newsletters',
+  empty: 'No newsletters today',
+  emptyLead: 'New issues will show up here when they arrive.',
   unreadList: 'New newsletters ({{count}})',
   readList: 'Read newsletters ({{count}})',
   emptyCard: {
-    lead: 'Subscribe to newsletters and manage them easily on BomBom.',
-    support: 'Your subscribed newsletters will show up here, neatly organized.',
     recommendLink: 'See recommended newsletters',
+    storageLink: 'Go to my newsletters',
   },
   card: {
     readTime: '{{minutes}} min',
