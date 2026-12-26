@@ -119,7 +119,7 @@ export const EN_RANKING: Translation<typeof KO_RANKING> = {
         EMERALD: 'Emerald cut',
         RUBY: 'Hexagon',
         VIBRANIUM: 'Blade crystal',
-        DIAMOND: 'Diamond',
+        DIAMOND: 'Winged diamond',
       },
     },
   },
