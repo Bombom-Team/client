@@ -13,6 +13,7 @@ const StreakRanking = () => {
   const { data, isPending, refetch } = useQuery(
     queries.streakReadingRank({ limit: READING_KING_MAX_RANK }),
   );
+  const readers = data?.data.filter((item) => item.dayCount > 0);
 
   return (
     <>
@@ -22,9 +23,9 @@ const StreakRanking = () => {
       </RankingCaption>
       {isPending && <ReadingKingSkeleton />}
       {!isPending && !data && <RankingLoadError onRetry={refetch} />}
-      {data && (
+      {readers && (
         <ReadingKingRankList
-          ranks={data.data.map((item) => {
+          ranks={readers.map((item) => {
             const streakDays = t('ranking.readingKing.streakDays', {
               count: item.dayCount,
             });
