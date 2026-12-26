@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useCallback, useMemo, useState } from 'react';
+import { useDebounce } from '@/hooks/useDebounce';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { Sort } from '../components/ArticleListControls/ArticleListControls.types';
@@ -11,6 +11,12 @@ const SEARCH_DEBOUNCE_MS = 500;
 export const useArticleListControls = () => {
   const [searchParam, setSearchParam] = useSearchParamState('search');
   const [search, setSearch] = useState(searchParam ?? '');
+  const [syncedSearchParam, setSyncedSearchParam] = useState(searchParam);
+  // 전체 탭을 다시 누르는 등 주소의 검색어가 바뀌면 입력값도 맞춘다
+  if (searchParam !== syncedSearchParam) {
+    setSyncedSearchParam(searchParam);
+    setSearch(searchParam ?? '');
+  }
   const [sort, setSort] = useSearchParamState<Sort>('sort', {
     defaultValue: 'DESC',
   });
@@ -18,16 +24,20 @@ export const useArticleListControls = () => {
     useSearchParamState<boolean>('unreadOnly');
   const hasSearch = Boolean(search || searchParam);
   const showUnreadOnly = (unreadOnlyParam ?? false) && !hasSearch;
-  const debouncedSearchInput = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
-
-  const changeSearch = useCallback((e: ChangeEvent<HTMLInputElement>) => {
-    setSearch(e.target.value);
-  }, []);
 
   // 입력 후 지연 시간을 기다리지 않고 검색어를 바로 적용한다
   const applySearch = useCallback(() => {
     setSearchParam(search || null);
   }, [search, setSearchParam]);
+  const applySearchLater = useDebounce(applySearch, SEARCH_DEBOUNCE_MS);
+
+  const changeSearch = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      setSearch(e.target.value);
+      applySearchLater();
+    },
+    [applySearchLater],
+  );
 
   const changeSort = useCallback(
     (value: Sort) => {
@@ -47,14 +57,6 @@ export const useArticleListControls = () => {
     });
     setUnreadOnlyParam((prev) => (prev ? null : true));
   }, [setUnreadOnlyParam, showUnreadOnly]);
-
-  useEffect(() => {
-    setSearchParam(debouncedSearchInput || null);
-  }, [debouncedSearchInput, setSearchParam]);
-
-  useEffect(() => {
-    setSearch(searchParam ?? '');
-  }, [searchParam]);
 
   return useMemo(
     () => ({
