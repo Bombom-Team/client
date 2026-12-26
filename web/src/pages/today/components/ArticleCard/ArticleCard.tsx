@@ -63,9 +63,7 @@ const ArticleCard = ({
         <Description>{contentsSummary || title}</Description>
         <MetaBottomRow>
           <MetaInfoRow isMobile={isMobile}>
-            <MetaInfoText>
-              {t('today.card.from', { name: newsletter?.name ?? '' })}
-            </MetaInfoText>
+            <MetaInfoText>{newsletter?.name ?? ''}</MetaInfoText>
             <MetaInfoText>
               {formatDate(new Date(arrivedDateTime ?? ''))}
             </MetaInfoText>

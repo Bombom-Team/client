@@ -42,7 +42,7 @@
 | --- | --- |
 | `screen_viewed` | 사용자가 화면에 진입할 때마다 `screen`, `view_id`, `source`를 남긴다. 뒤로 돌아오면 새 방문이다. 자동 이동의 중간 화면은 제외한다. |
 | `screen_state_viewed` | 실제 표시된 `empty`, `blocked`, `error`, `maintenance`, `coming_soon` 상태와 사유를 기록한다. 빈 결과와 조회 실패를 구분한다. |
-| `navigation_clicked` | 로고, 메뉴, 바로 가기, 뒤로 가기, 하단 링크, 빈 화면의 추천 버튼 등에서 출발 위치와 목적지를 남긴다. 전용 클릭 이벤트가 있으면 그쪽에만 남긴다. |
+| `navigation_clicked` | 로고, 메뉴, 바로 가기, 뒤로 가기, 하단 링크, 빈 화면의 이동 버튼 등에서 출발 위치와 목적지를 남긴다. 전용 클릭 이벤트가 있으면 그쪽에만 남긴다. |
 | `dialog_opened`, `dialog_closed` | 로그인 유도, 안내, 확인창, 도움말 등에서 종류와 닫은 방법을 남긴다. 전용 열기·닫기 이벤트가 있으면 대체한다. |
 | `list_page_changed`, `list_more_loaded` | 페이지 전환 또는 추가 목록이 표시되면 목록 종류, 페이지, 수동·자동 여부를 남긴다. 미리 불러온 데이터는 제외한다. |
 | `action_started`, `action_cancelled`, `action_failed`, `action_retried` | 아래 저장·수정·삭제·신청·공유 등에 전용 이벤트가 없는 단계에 적용한다. `action`은 해당 결과 이벤트명, `stage`는 실패·취소 지점, `error_type`은 정해진 사유 코드다. 자동 재시도는 새 시도로 세지 않는다. |
@@ -64,7 +64,7 @@
 | 가입 경로 설문 | `signup_source_selected`, `signup_source_saved` | 선택한 분류만 남기고 직접 입력한 설명은 제외 |
 | 가입 후 추천 | `onboarding_step_viewed`, `onboarding_category_selected`, `onboarding_page_changed`, `onboarding_card_expanded` | 설문·추천, 카테고리, 이전·다음 묶음, 카드 펼침. 카드 노출과 구독은 아래 공통 이벤트 사용 |
 | 추천 종료 | `onboarding_completed`, `onboarding_skipped` | 시작하기와 건너뛰기를 구분한다. 구독 창을 연 개수는 구독 건수와 별개다. |
-| 헤더·계정 | `profile_menu_opened`, `subscription_email_copied`, `logout_completed` | 복사 성공 위치가 프로필인지 구독 과정인지 구분 |
+| 헤더·계정 | `profile_menu_opened`, `subscription_email_copied`, `logout_completed` | 복사 성공 위치가 프로필인지 구독 과정인지 구분. 프로필 메뉴는 PC에만 있고, 모바일·태블릿은 하단 탭의 마이페이지 메뉴 화면이 대신한다 |
 
 ### 추천·뉴스레터·신규 신청
 
@@ -114,7 +114,7 @@ GA의 기존 읽기 완료 지표는 적립 기준을 유지한다. PostHog의 �
 | 화면·행동 | 이벤트 | 구분 기준 |
 | --- | --- | --- |
 | 보관함 | `storage_viewed`, `storage_filter_changed`, `storage_sort_changed` | 뉴스레터 선택·전체 복귀, 미읽음 전환, 최신순·오래된순. 북마크에서도 같은 조작은 화면으로 구분 |
-| 검색 | `storage_search_opened`, `storage_search_performed`, `storage_search_closed` | 최소 길이 미달은 입력 오류로 구분한다. 확정된 결과 수와 검색 길이 구간을 남기고 글 선택은 `list_id`로 연결한다. |
+| 검색 | `storage_search_opened`, `storage_search_performed` | 최소 길이 미달은 입력 오류로 구분한다. 확정된 결과 수와 검색 길이 구간을 남기고 글 선택은 `list_id`로 연결한다. |
 | 용량 | `storage_usage_viewed`, `storage_usage_help_opened`, `storage_warning_viewed`, `storage_warning_dismissed` | 사용률 구간, 단순 닫기·다시 보지 않기 |
 | 선택·삭제 | `storage_edit_mode_changed`, `article_selection_changed`, `article_delete_started`, `article_deleted` | 오늘·보관함·북마크, 단건·일괄, 전체 선택·해제, 선택 수, 북마크 포함 여부와 실제 삭제 수. 일괄 성공은 한 건으로 전송 |
 | 북마크 | `bookmark_added`, `bookmark_removed`, `bookmark_list_viewed` | 목록·본문, 저장 당시 읽음 여부, 목록 수. 글 삭제로 함께 사라진 북마크는 직접 해제에서 제외 |
@@ -125,6 +125,7 @@ GA의 기존 읽기 완료 지표는 적립 기준을 유지한다. PostHog의 �
 | 화면·행동 | 이벤트 | 구분 기준 |
 | --- | --- | --- |
 | 마이페이지 | `my_page_viewed`, `my_page_section_viewed` | 프로필, 읽기 활동, 구독, 챌린지, 리워드, 알림. 모바일 개별 진입과 넓은 화면에서 보이는 영역 모두 포함 |
+| 마이페이지 메뉴 화면 | `navigation_clicked`, `my_page_section_viewed` | 모바일·태블릿의 `/my`. 하단 탭 진입은 `section: my_page`, 메뉴 화면 안의 이동은 `location: menu`와 목적지 `section`으로 남긴다. 읽기 통계 카드 노출은 `section: reading_activity`이며 읽기 활동 화면의 노출과는 `screen`으로 구분한다 |
 | 프로필 | `profile_viewed`, `profile_updated`, `withdrawal_started`, `withdrawal_completed` | 수정 항목명만 허용한다. 탈퇴 확인창을 닫으면 취소, 계정 삭제가 확인되면 완료 |
 | 읽기 활동 | `reading_activity_viewed`, `reading_activity_month_changed` | 헤더·랭킹·주간 기록 등 진입 경로, 조회 월, 이전·다음 방향, 현재 월과의 차이 |
 | 각 통계 | `reading_stat_viewed` | 아래 `stat`별로 실제 노출 및 `data_state` 기록. 순위 없음·기록 없음·조회 실패를 분리 |

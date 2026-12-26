@@ -148,136 +148,154 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
   return (
     <Container
       ref={observeExposure('my_page_section_viewed', { section: 'profile' })}
+      isPC={device === 'pc'}
     >
-      <InputField
-        name="nickname"
-        label={t('my.profile.nickname')}
-        inputValue={nickname}
-        onInputChange={handleNicknameChange}
-        placeholder={t('my.profile.nicknamePlaceholder')}
-        errorString={nicknameError}
-      />
-
-      <FieldGroup>
-        <Label>{t('my.profile.email')}</Label>
-        <ValueText>{userInfo.email}</ValueText>
-      </FieldGroup>
-
-      {hasBirthDate ? (
-        <FieldGroup>
-          <Label>{t('my.profile.birthDate')}</Label>
-          <DisabledText>{birthDate}</DisabledText>
-        </FieldGroup>
-      ) : (
+      <Title>{t('my.tabs.profile')}</Title>
+      <FormWrapper>
         <InputField
-          name="birthDate"
-          label={t('my.profile.birthDate')}
-          inputValue={birthDate}
-          onInputChange={handleBirthDateChange}
-          onBlur={handleBirthDateBlur}
-          placeholder="YYYY-MM-DD"
-          errorString={birthDateError}
+          name="nickname"
+          label={t('my.profile.nickname')}
+          inputValue={nickname}
+          onInputChange={handleNicknameChange}
+          placeholder={t('my.profile.nicknamePlaceholder')}
+          errorString={nicknameError}
         />
-      )}
 
-      <FieldGroup>
-        <Label as="p">{t('my.profile.gender')}</Label>
-        {hasGender ? (
-          <DisabledText>
-            {gender === 'MALE'
-              ? t('my.profile.male')
-              : gender === 'FEMALE'
-                ? t('my.profile.female')
-                : t('my.profile.none')}
-          </DisabledText>
+        <FieldGroup>
+          <Label>{t('my.profile.email')}</Label>
+          <ValueText>{userInfo.email}</ValueText>
+        </FieldGroup>
+
+        {hasBirthDate ? (
+          <FieldGroup>
+            <Label>{t('my.profile.birthDate')}</Label>
+            <DisabledText>{birthDate}</DisabledText>
+          </FieldGroup>
         ) : (
-          <RadioGroup role="radiogroup">
-            <RadioItem>
-              <HiddenRadio
-                id="gender-male"
-                name="gender"
-                value="MALE"
-                type="radio"
-                checked={gender === 'MALE'}
-                onChange={handleGenderChange}
-              />
-              <RadioButtonLabel
-                selected={gender === 'MALE'}
-                htmlFor="gender-male"
-              >
-                {t('my.profile.male')}
-              </RadioButtonLabel>
-            </RadioItem>
-
-            <RadioItem>
-              <HiddenRadio
-                id="gender-female"
-                name="gender"
-                value="FEMALE"
-                type="radio"
-                checked={gender === 'FEMALE'}
-                onChange={handleGenderChange}
-              />
-              <RadioButtonLabel
-                selected={gender === 'FEMALE'}
-                htmlFor="gender-female"
-              >
-                {t('my.profile.female')}
-              </RadioButtonLabel>
-            </RadioItem>
-
-            <RadioItem>
-              <HiddenRadio
-                id="gender-none"
-                name="gender"
-                value="NONE"
-                type="radio"
-                checked={gender === 'NONE'}
-                onChange={handleGenderChange}
-              />
-              <RadioButtonLabel
-                selected={gender === 'NONE'}
-                htmlFor="gender-none"
-              >
-                {t('my.profile.none')}
-              </RadioButtonLabel>
-            </RadioItem>
-          </RadioGroup>
+          <InputField
+            name="birthDate"
+            label={t('my.profile.birthDate')}
+            inputValue={birthDate}
+            onInputChange={handleBirthDateChange}
+            onBlur={handleBirthDateBlur}
+            placeholder="YYYY-MM-DD"
+            errorString={birthDateError}
+          />
         )}
-      </FieldGroup>
 
-      <Button
-        onClick={handleProfileUpdate}
-        disabled={isMemberInfoUpdating || hasError || !hasChanges}
-        style={{ marginLeft: 'auto' }}
-      >
-        {t('my.profile.update')}
-      </Button>
+        <FieldGroup>
+          <Label as="p">{t('my.profile.gender')}</Label>
+          {hasGender ? (
+            <DisabledText>
+              {gender === 'MALE'
+                ? t('my.profile.male')
+                : gender === 'FEMALE'
+                  ? t('my.profile.female')
+                  : t('my.profile.none')}
+            </DisabledText>
+          ) : (
+            <RadioGroup role="radiogroup">
+              <RadioItem>
+                <HiddenRadio
+                  id="gender-male"
+                  name="gender"
+                  value="MALE"
+                  type="radio"
+                  checked={gender === 'MALE'}
+                  onChange={handleGenderChange}
+                />
+                <RadioButtonLabel
+                  selected={gender === 'MALE'}
+                  htmlFor="gender-male"
+                >
+                  {t('my.profile.male')}
+                </RadioButtonLabel>
+              </RadioItem>
 
-      <Divider />
+              <RadioItem>
+                <HiddenRadio
+                  id="gender-female"
+                  name="gender"
+                  value="FEMALE"
+                  type="radio"
+                  checked={gender === 'FEMALE'}
+                  onChange={handleGenderChange}
+                />
+                <RadioButtonLabel
+                  selected={gender === 'FEMALE'}
+                  htmlFor="gender-female"
+                >
+                  {t('my.profile.female')}
+                </RadioButtonLabel>
+              </RadioItem>
 
-      <AccountActionWrapper>
-        <WithdrawButton type="button" onClick={handleWithdrawClick}>
-          {t('my.profile.withdraw')}
-        </WithdrawButton>
-        {isMobile && (
-          <PrivacyPolicyLink to="/privacy-policy">
-            {t('my.profile.privacyPolicy')}
-          </PrivacyPolicyLink>
-        )}
-      </AccountActionWrapper>
+              <RadioItem>
+                <HiddenRadio
+                  id="gender-none"
+                  name="gender"
+                  value="NONE"
+                  type="radio"
+                  checked={gender === 'NONE'}
+                  onChange={handleGenderChange}
+                />
+                <RadioButtonLabel
+                  selected={gender === 'NONE'}
+                  htmlFor="gender-none"
+                >
+                  {t('my.profile.none')}
+                </RadioButtonLabel>
+              </RadioItem>
+            </RadioGroup>
+          )}
+        </FieldGroup>
+
+        <Button
+          onClick={handleProfileUpdate}
+          disabled={isMemberInfoUpdating || hasError || !hasChanges}
+          style={{ marginLeft: 'auto' }}
+        >
+          {t('my.profile.update')}
+        </Button>
+
+        <Divider />
+
+        <AccountActionWrapper>
+          <WithdrawButton type="button" onClick={handleWithdrawClick}>
+            {t('my.profile.withdraw')}
+          </WithdrawButton>
+          {isMobile && (
+            <PrivacyPolicyLink to="/privacy-policy">
+              {t('my.profile.privacyPolicy')}
+            </PrivacyPolicyLink>
+          )}
+        </AccountActionWrapper>
+      </FormWrapper>
     </Container>
   );
 };
 
 export default ProfileSection;
 
-const Container = styled.div`
+// 모바일은 마이페이지에서 들어가는 화면들과 제목 아래 간격(20px)을 맞춘다
+const Container = styled.div<{ isPC: boolean }>`
   max-width: 400px;
 
   display: flex;
+  gap: ${({ isPC }) => (isPC ? 16 : 20)}px;
+  flex-direction: column;
+`;
+
+const FormWrapper = styled.div`
+  display: flex;
   gap: 16px;
   flex-direction: column;
+`;
+
+const Title = styled.h2`
+  margin: 0;
+
+  color: ${({ theme }) => theme.colors.textPrimary};
+  font: ${({ theme }) => theme.fonts.t9Bold};
 `;
 
 const FieldGroup = styled.div`

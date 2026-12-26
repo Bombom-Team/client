@@ -43,6 +43,7 @@ import { Route as AdminNewslettersNewRouteImport } from './routes/_admin/newslet
 import { Route as AdminNewslettersCategoriesRouteImport } from './routes/_admin/newsletters/categories';
 import { Route as AdminNewslettersNewsletterIdRouteImport } from './routes/_admin/newsletters/$newsletterId';
 import { Route as AdminNewsletterRequestsRequestIdRouteImport } from './routes/_admin/newsletter-requests/$requestId';
+import { Route as AdminInquiriesSettingsRouteImport } from './routes/_admin/inquiries/settings';
 import { Route as AdminInquiriesRoomsRouteImport } from './routes/_admin/inquiries/rooms';
 import { Route as AdminFaqsNewRouteImport } from './routes/_admin/faqs/new';
 import { Route as AdminFaqsFaqIdRouteImport } from './routes/_admin/faqs/$faqId';
@@ -240,6 +241,11 @@ const AdminNewsletterRequestsRequestIdRoute =
     path: '/newsletter-requests/$requestId',
     getParentRoute: () => AdminRoute,
   } as any);
+const AdminInquiriesSettingsRoute = AdminInquiriesSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminInquiriesRoute,
+} as any);
 const AdminInquiriesRoomsRoute = AdminInquiriesRoomsRouteImport.update({
   id: '/rooms',
   path: '/rooms',
@@ -375,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/faqs/$faqId': typeof AdminFaqsFaqIdRouteWithChildren;
   '/faqs/new': typeof AdminFaqsNewRoute;
   '/inquiries/rooms': typeof AdminInquiriesRoomsRoute;
+  '/inquiries/settings': typeof AdminInquiriesSettingsRoute;
   '/newsletter-requests/$requestId': typeof AdminNewsletterRequestsRequestIdRoute;
   '/newsletters/$newsletterId': typeof AdminNewslettersNewsletterIdRouteWithChildren;
   '/newsletters/categories': typeof AdminNewslettersCategoriesRoute;
@@ -421,6 +428,7 @@ export interface FileRoutesByTo {
   '/events/$eventId': typeof AdminEventsEventIdRoute;
   '/faqs/new': typeof AdminFaqsNewRoute;
   '/inquiries/rooms': typeof AdminInquiriesRoomsRoute;
+  '/inquiries/settings': typeof AdminInquiriesSettingsRoute;
   '/newsletter-requests/$requestId': typeof AdminNewsletterRequestsRequestIdRoute;
   '/newsletters/categories': typeof AdminNewslettersCategoriesRoute;
   '/newsletters/new': typeof AdminNewslettersNewRoute;
@@ -474,6 +482,7 @@ export interface FileRoutesById {
   '/_admin/faqs/$faqId': typeof AdminFaqsFaqIdRouteWithChildren;
   '/_admin/faqs/new': typeof AdminFaqsNewRoute;
   '/_admin/inquiries/rooms': typeof AdminInquiriesRoomsRoute;
+  '/_admin/inquiries/settings': typeof AdminInquiriesSettingsRoute;
   '/_admin/newsletter-requests/$requestId': typeof AdminNewsletterRequestsRequestIdRoute;
   '/_admin/newsletters/$newsletterId': typeof AdminNewslettersNewsletterIdRouteWithChildren;
   '/_admin/newsletters/categories': typeof AdminNewslettersCategoriesRoute;
@@ -531,6 +540,7 @@ export interface FileRouteTypes {
     | '/faqs/$faqId'
     | '/faqs/new'
     | '/inquiries/rooms'
+    | '/inquiries/settings'
     | '/newsletter-requests/$requestId'
     | '/newsletters/$newsletterId'
     | '/newsletters/categories'
@@ -577,6 +587,7 @@ export interface FileRouteTypes {
     | '/events/$eventId'
     | '/faqs/new'
     | '/inquiries/rooms'
+    | '/inquiries/settings'
     | '/newsletter-requests/$requestId'
     | '/newsletters/categories'
     | '/newsletters/new'
@@ -629,6 +640,7 @@ export interface FileRouteTypes {
     | '/_admin/faqs/$faqId'
     | '/_admin/faqs/new'
     | '/_admin/inquiries/rooms'
+    | '/_admin/inquiries/settings'
     | '/_admin/newsletter-requests/$requestId'
     | '/_admin/newsletters/$newsletterId'
     | '/_admin/newsletters/categories'
@@ -909,6 +921,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminNewsletterRequestsRequestIdRouteImport;
       parentRoute: typeof AdminRoute;
     };
+    '/_admin/inquiries/settings': {
+      id: '/_admin/inquiries/settings';
+      path: '/settings';
+      fullPath: '/inquiries/settings';
+      preLoaderRoute: typeof AdminInquiriesSettingsRouteImport;
+      parentRoute: typeof AdminInquiriesRoute;
+    };
     '/_admin/inquiries/rooms': {
       id: '/_admin/inquiries/rooms';
       path: '/rooms';
@@ -1144,11 +1163,13 @@ const AdminFaqsRouteWithChildren = AdminFaqsRoute._addFileChildren(
 
 interface AdminInquiriesRouteChildren {
   AdminInquiriesRoomsRoute: typeof AdminInquiriesRoomsRoute;
+  AdminInquiriesSettingsRoute: typeof AdminInquiriesSettingsRoute;
   AdminInquiriesIndexRoute: typeof AdminInquiriesIndexRoute;
 }
 
 const AdminInquiriesRouteChildren: AdminInquiriesRouteChildren = {
   AdminInquiriesRoomsRoute: AdminInquiriesRoomsRoute,
+  AdminInquiriesSettingsRoute: AdminInquiriesSettingsRoute,
   AdminInquiriesIndexRoute: AdminInquiriesIndexRoute,
 };
 

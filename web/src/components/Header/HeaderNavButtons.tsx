@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import UnreadDot from '../UnreadDot/UnreadDot';
 import { useSlidingIndicator } from '@/hooks/useSlidingIndicator';
 import { trackRankingMenuClick } from '@/libs/googleAnalytics/rankingAnalytics';
 import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
@@ -10,7 +11,7 @@ import CompassIcon from '#/assets/svg/compass-line.svg';
 import RankingIcon from '#/assets/svg/leaderboard-line.svg';
 import MailIcon from '#/assets/svg/mail-line.svg';
 import PenIcon from '#/assets/svg/pen-line.svg';
-import StorageIcon from '#/assets/svg/storage-line.svg';
+import PersonIcon from '#/assets/svg/person-line.svg';
 import ChallengeIcon from '#/assets/svg/trophy-line.svg';
 
 type NavKey = Exclude<Nav, null>;
@@ -18,9 +19,15 @@ type NavKey = Exclude<Nav, null>;
 interface HeaderNavButtonsProps {
   activeNav: Nav;
   device: Device;
+  // 모바일 하단 탭의 마이페이지에 읽지 않은 문의 답변을 표시한다
+  hasUnreadInquiry?: boolean;
 }
 
-const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
+const HeaderNavButtons = ({
+  activeNav,
+  device,
+  hasUnreadInquiry = false,
+}: HeaderNavButtonsProps) => {
   const { t } = useTranslation();
   const isPC = device === 'pc';
   const iconSize = isPC ? 20 : 24;
@@ -42,24 +49,24 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
         />
       )}
       <NavButton
-        ref={registerItem('today')}
-        active={activeNav === 'today'}
+        ref={registerItem('storage')}
+        active={activeNav === 'storage'}
         isPC={isPC}
         to="/today"
         className="nav-link"
       >
         <MailIcon width={iconSize} height={iconSize} />
-        <NavLabel isPC={isPC}>{t('header.nav.today')}</NavLabel>
+        <NavLabel isPC={isPC}>{t('header.nav.storage')}</NavLabel>
       </NavButton>
       <NavButton
-        ref={registerItem('storage')}
-        active={activeNav === 'storage'}
+        ref={registerItem('challenge')}
+        active={activeNav === 'challenge'}
         isPC={isPC}
-        to="/storage"
+        to="/challenge"
         className="nav-link"
       >
-        <StorageIcon width={iconSize} height={iconSize} />
-        <NavLabel isPC={isPC}>{t('header.nav.storage')}</NavLabel>
+        <ChallengeIcon width={iconSize} height={iconSize} />
+        <NavLabel isPC={isPC}>{t('header.nav.challenge')}</NavLabel>
       </NavButton>
       <NavButton
         ref={registerItem('ranking')}
@@ -71,16 +78,6 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
       >
         <RankingIcon width={iconSize} height={iconSize} />
         <NavLabel isPC={isPC}>{t('header.nav.ranking')}</NavLabel>
-      </NavButton>
-      <NavButton
-        ref={registerItem('challenge')}
-        active={activeNav === 'challenge'}
-        isPC={isPC}
-        to="/challenge"
-        className="nav-link"
-      >
-        <ChallengeIcon width={iconSize} height={iconSize} />
-        <NavLabel isPC={isPC}>{t('header.nav.challenge')}</NavLabel>
       </NavButton>
       {isPC && (
         <NavButton
@@ -104,6 +101,27 @@ const HeaderNavButtons = ({ activeNav, device }: HeaderNavButtonsProps) => {
         <CompassIcon width={iconSize} height={iconSize} />
         <NavLabel isPC={isPC}>{t('header.nav.recommend')}</NavLabel>
       </NavButton>
+      {/* PC는 헤더 프로필 메뉴로 마이페이지에 들어간다 */}
+      {!isPC && (
+        <NavButton
+          ref={registerItem('my')}
+          active={activeNav === 'my'}
+          isPC={isPC}
+          to="/my"
+          className="nav-link"
+          aria-label={
+            hasUnreadInquiry
+              ? `${t('header.nav.my')}, ${t('my.hub.unreadInquiry')}`
+              : undefined
+          }
+        >
+          <IconWrapper>
+            <PersonIcon width={iconSize} height={iconSize} />
+            {hasUnreadInquiry && <UnreadDot />}
+          </IconWrapper>
+          <NavLabel isPC={isPC}>{t('header.nav.my')}</NavLabel>
+        </NavButton>
+      )}
     </>
   );
 };
@@ -200,4 +218,12 @@ const NavLabel = styled.p<{ isPC: boolean }>`
   white-space: nowrap;
 
   text-overflow: ellipsis;
+`;
+
+const IconWrapper = styled.span`
+  position: relative;
+
+  display: inline-flex;
+
+  line-height: 0;
 `;

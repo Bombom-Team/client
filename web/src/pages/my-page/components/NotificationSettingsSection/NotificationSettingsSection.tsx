@@ -51,50 +51,67 @@ const NotificationSettingsSection = () => {
         section: 'notifications',
       })}
     >
-      {hasPermission === false && (
-        <GoToDeviceSettingSection onClick={openSystemSettings}>
-          <InfoText>
-            <InfoIcon width={24} height={24} />
-            {t('my.notification.permissionRequired')}
-          </InfoText>
+      <Title>{t('my.tabs.notification')}</Title>
+      <ContentWrapper>
+        {hasPermission === false && (
+          <GoToDeviceSettingSection onClick={openSystemSettings}>
+            <InfoText>
+              <InfoIcon width={24} height={24} />
+              {t('my.notification.permissionRequired')}
+            </InfoText>
 
-          <SubInfoText>
-            {t('my.notification.openSettings')}
-            <ChevronIcon
-              direction="right"
-              width={20}
-              height={20}
-              fill={theme.colors.black}
-            />
-          </SubInfoText>
-        </GoToDeviceSettingSection>
-      )}
+            <SubInfoText>
+              {t('my.notification.openSettings')}
+              <ChevronIcon
+                direction="right"
+                width={20}
+                height={20}
+                fill={theme.colors.black}
+              />
+            </SubInfoText>
+          </GoToDeviceSettingSection>
+        )}
 
-      <SettingSection>
-        <SectionHeader>
-          <Text font="t5Regular" color="textSecondary">
-            {t('my.notification.accountLinked')}
-          </Text>
-        </SectionHeader>
+        <SettingSection>
+          <SectionHeader>
+            <Text font="t5Regular" color="textSecondary">
+              {t('my.notification.accountLinked')}
+            </Text>
+          </SectionHeader>
 
-        <SettingList
-          hasPermission={!!hasPermission}
-          notificationsEnabled={notificationsEnabled}
-          onToggle={toggleNotification}
-        />
-      </SettingSection>
+          <SettingList
+            hasPermission={!!hasPermission}
+            notificationsEnabled={notificationsEnabled}
+            onToggle={toggleNotification}
+          />
+        </SettingSection>
+      </ContentWrapper>
     </Container>
   );
 };
 
 export default NotificationSettingsSection;
 
+// 앱에서만 열리는 화면이라 모바일 기준 제목 아래 간격(20px)만 쓴다
 const Container = styled.div`
   width: 100%;
 
   display: flex;
+  gap: 20px;
+  flex-direction: column;
+`;
+
+const ContentWrapper = styled.div`
+  display: flex;
   gap: 24px;
   flex-direction: column;
+`;
+
+const Title = styled.h2`
+  margin: 0;
+
+  color: ${({ theme }) => theme.colors.textPrimary};
+  font: ${({ theme }) => theme.fonts.t9Bold};
 `;
 
 const SettingSection = styled.div`

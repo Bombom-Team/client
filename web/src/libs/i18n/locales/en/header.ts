@@ -3,12 +3,12 @@ import type { KO_HEADER } from '../ko/header';
 
 export const EN_HEADER: Translation<typeof KO_HEADER> = {
   nav: {
-    today: 'Today',
-    storage: 'Library',
+    storage: 'Newsletters',
     ranking: 'Ranking',
     challenge: 'Challenge',
     blog: 'Blog',
     recommend: 'Explore',
+    my: 'My page',
   },
   footer: {
     brand: 'BomBom',
@@ -29,6 +29,9 @@ export const EN_HEADER: Translation<typeof KO_HEADER> = {
     subscribedNewsletters: 'Subscriptions',
     giftBox: 'Gifts',
     notificationSettings: 'Notification settings',
+    support: 'Help center',
+    supportUnread: 'Help center (unread messages)',
+    menuUnread: 'Profile menu (unread messages)',
     logout: 'Log out',
   },
 };

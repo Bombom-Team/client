@@ -1,11 +1,9 @@
-import { theme } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useEffect, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import RequireLogin from '@/hocs/RequireLogin';
 import { observeToday } from '@/libs/posthog/today';
@@ -14,6 +12,7 @@ import {
   GUIDE_MAIL_STORAGE_KEY,
   getGuideMails,
 } from '@/pages/guide-detail/constants/guideMail';
+import StorageHeader from '@/pages/storage/components/StorageHeader/StorageHeader';
 import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticlesMutation';
 import ArticleCardList from '@/pages/today/components/ArticleCardList/ArticleCardList';
 import ArticleCardListSkeleton from '@/pages/today/components/ArticleCardList/ArticleCardListSkeleton';
@@ -21,7 +20,6 @@ import StreakWeekBar from '@/pages/today/components/StreakWeekBar/StreakWeekBar'
 import { formatDate } from '@/utils/date';
 import { createStorage } from '@/utils/localStorage';
 import type { LocalGuideMail } from '@/types/guide';
-import HomeIcon from '#/assets/svg/home.svg';
 
 export const Route = createFileRoute('/_bombom/_main/today')({
   head: () => ({
@@ -43,7 +41,6 @@ export const Route = createFileRoute('/_bombom/_main/today')({
 });
 
 function Index() {
-  const { t } = useTranslation();
   const today = useMemo(() => new Date(), []);
   const todayDateStr = useMemo(() => formatDate(today, '-'), [today]);
 
@@ -92,46 +89,48 @@ function Index() {
 
   return (
     <Container isPC={device === 'pc'}>
-      {device !== 'mobile' && (
-        <>
-          <TitleWrapper>
-            <TitleIconBox>
-              <HomeIcon width={20} height={20} color={theme.colors.white} />
-            </TitleIconBox>
-            <Title>{t('today.title')}</Title>
-          </TitleWrapper>
-        </>
-      )}
+      <StorageHeader activeTab="today" />
 
-      <StreakWeekBar />
+      <Content isPC={device === 'pc'}>
+        <StreakWeekBar />
 
-      <ListSection isEmpty={isEmpty}>
-        {isArticlesLoading ? (
-          <ArticleCardListSkeleton />
-        ) : (
-          <ArticleCardList
-            articles={mergedArticles}
-            onDeleteArticles={(articleIds) => deleteArticles(articleIds)}
-          />
-        )}
-      </ListSection>
+        <ListSection isEmpty={isEmpty}>
+          {isArticlesLoading ? (
+            <ArticleCardListSkeleton />
+          ) : (
+            <ArticleCardList
+              articles={mergedArticles}
+              onDeleteArticles={(articleIds) => deleteArticles(articleIds)}
+            />
+          )}
+        </ListSection>
+      </Content>
     </Container>
   );
 }
 
-// PC는 보관함 목록과 같은 폭(1280 - 사이드바 320 - 간격 32)으로 가운데에 둔다.
 const Container = styled.div<{ isPC: boolean }>`
   width: 100%;
-  max-width: ${({ isPC }) => (isPC ? '928px' : '1280px')};
-  margin: 0 auto;
+  max-width: 1280px;
 
   display: flex;
-  gap: 24px;
+  gap: ${({ isPC }) => (isPC ? '24px' : '16px')};
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
 
   box-sizing: border-box;
+`;
+
+// 탭을 바꿔도 목록 위치가 움직이지 않도록 PC는 전체 탭의 목록과 같은 폭(1280 - 사이드바 320 - 간격 32)으로 왼쪽에 둔다.
+const Content = styled.div<{ isPC: boolean }>`
+  width: 100%;
+  max-width: ${({ isPC }) => (isPC ? '928px' : 'none')};
+
+  display: flex;
+  gap: 24px;
+  flex: 1;
+  flex-direction: column;
 `;
 
 const ListSection = styled.div<{ isEmpty: boolean }>`
@@ -141,28 +140,4 @@ const ListSection = styled.div<{ isEmpty: boolean }>`
   flex: 1;
   flex-direction: column;
   justify-content: ${({ isEmpty }) => (isEmpty ? 'center' : 'flex-start')};
-`;
-
-const TitleWrapper = styled.div`
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-`;
-
-const TitleIconBox = styled.div`
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-
-  background-color: ${({ theme }) => theme.colors.primaryBomBom};
-`;
-
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
 `;

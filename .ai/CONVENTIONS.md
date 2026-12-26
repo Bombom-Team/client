@@ -499,3 +499,42 @@ type GetChallengesParams = operations['getChallenges']['parameters']['query'];
 - `device !== 'pc'`(mobile + tablet)는 `isMobile`, `device === 'pc'`는 `isPC`로
   이름을 정합니다. `isCompact`처럼 다른 의미로 해석될 수 있는 이름은 사용하지
   않습니다.
+
+---
+
+### 빈 화면
+
+`web/`에서 목록·검색 결과처럼 화면이나 영역의 주된 내용이 비었을 때는 `web/src/components/EmptyState/EmptyState.tsx`를
+사용합니다. 화면마다 아이콘 크기, 글꼴, 간격을 새로 정하지 않습니다.
+
+- 구성은 회색 선 아이콘(`lucide-react`), 제목 한 줄, 설명 한 줄, 선택적인 버튼 하나입니다. 일러스트와 그라데이션 글자는
+  쓰지 않습니다. 비어 있다는 안내가 화면에서 가장 강한 요소가 되지 않게 하기 위함입니다.
+- 아이콘은 그 화면의 대상을 나타내는 것으로 고릅니다. 이미 다른 상태를 뜻하는 아이콘(예: 읽은 글의 `MailOpen`)은
+  쓰지 않습니다.
+- 제목은 무엇이 없는지, 설명은 다음에 할 수 있는 행동을 권하는 말로 씁니다. 같은 내용을 두 문장으로 반복하지 않습니다.
+- 제목·필터 아래 남은 영역의 세로 가운데에 둡니다. `EmptyState`는 부모가 남은 높이를 채워야 가운데에 놓이므로, 페이지
+  최상위부터 `EmptyState`의 부모까지 `flex: 1`(가로 배치 안에서는 `align-self: stretch`)이 이어지는지 확인합니다.
+- 버튼은 이동할 곳이 있을 때만 둡니다. 다른 화면을 둘러보게 하는 버튼은 `EmptyLetterCard`의 `LinkButton`처럼 테두리
+  버튼으로 두고, 찾던 것을 얻기 위한 요청처럼 사용자가 하려던 일을 이어 주는 버튼만 `RequestNewsletterButton`처럼
+  주황 배경으로 강조합니다.
+- 드롭다운·시트·패널 안의 좁은 목록처럼 이 구성이 들어가지 않는 곳은 예외로 문구만 둘 수 있습니다. 그 밖의 예외는
+  사용자와 정합니다.
+- 이 규칙 전에 만든 빈 화면은 해당 화면을 수정하는 작업에서 바꿉니다.
+- 참고 구현: `web/src/pages/today/components/EmptyLetterCard/EmptyLetterCard.tsx`(버튼 있음),
+  `web/src/pages/storage/components/EmptySearchCard/EmptySearchCard.tsx`(버튼 없음).
+
+---
+
+### 하단 탭 위에 쌓이는 모바일 화면
+
+`web/`의 모바일·태블릿에서 하단 탭 화면 위로 들어가는 화면(마이페이지 하위 화면, 메모, 가이드, 공지사항,
+고객센터 등)은 같은 모양으로 맞춥니다. 어느 탭에서 들어왔는지는 하단 탭의 선택 상태로 보여 줍니다.
+
+- 헤더에는 뒤로가기만 둡니다. 화면을 추가하면 `web/src/routes/_bombom/_main.tsx`의 `STACKED_PATHS`에
+  등록합니다. `_main` 레이아웃 밖의 화면은 `MobileDetailHeader`를 직접 렌더링합니다.
+- 페이지 제목은 본문 첫 줄에 두고, 문구는 그 화면으로 들어오는 메뉴의 문구와 같게 합니다.
+- 모바일 제목은 아이콘 없이 `theme.fonts.t9Bold`로 쓰고, 제목 아래 간격은 20px입니다. PC는 화면별 아이콘과
+  제목을 유지합니다.
+- 제목 아래 간격을 맞추려고 본문 안쪽 간격을 바꾸지 않습니다. 제목을 뺀 본문을 따로 묶습니다.
+- 참고 구현: `web/src/routes/_bombom/_main/notice.tsx`(PC 아이콘 + 모바일 제목),
+  `web/src/pages/my-page/components/SubscribedNewslettersSection/SubscribedNewslettersSection.tsx`(본문 묶음).

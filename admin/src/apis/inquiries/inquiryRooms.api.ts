@@ -67,6 +67,14 @@ export const deleteInquiryRoomAssignee = async ({
   });
 };
 
+// INQUIRY_SUPER_PERMISSION 권한이 있는 운영자만 지울 수 있고, 권한이 없으면 서버가 403으로 거절한다.
+// 방과 메시지를 모두 지우며 되돌릴 수 없다.
+export const deleteInquiryRoom = async (roomId: number) => {
+  return fetcher.delete<never, void>({
+    path: `/inquiries/rooms/${roomId}`,
+  });
+};
+
 export const updateInquiryRoomStatus = async ({
   roomId,
   status,
@@ -90,5 +98,46 @@ export const updateInquiryRoomCategory = async ({
   return fetcher.patch<{ categoryId: number }, void>({
     path: `/inquiries/rooms/${roomId}/category`,
     body: { categoryId },
+  });
+};
+
+// TODO(BOM-1340): 백엔드 배포 후 OpenAPI 타입으로 교체
+// 날짜는 모두 타임존 없는 ISO LocalDateTime이다.
+export type GetInquiryRoomMemberHistoryResponse = {
+  // 비회원 방이거나 회원을 찾을 수 없으면 null이고, 이때 나머지 목록은 모두 빈 배열이다.
+  member: {
+    memberId: number;
+    nickname: string;
+    email: string;
+    // 소문자 문자열(google, apple 등). 모르는 값이 올 수 있다.
+    provider: string;
+    createdAt: string;
+  } | null;
+  subscriptions: {
+    newsletterId: number;
+    // 뉴스레터 행을 찾지 못하면 null이다.
+    newsletterName: string | null;
+    subscribedAt: string;
+  }[];
+  // 최신순 최대 10개.
+  recentArticles: {
+    articleId: number;
+    newsletterName: string | null;
+    title: string;
+    arrivedAt: string;
+  }[];
+  // 지금 방을 뺀 같은 회원의 다른 방. 생성일 최신순 최대 5개.
+  previousInquiries: {
+    roomId: number;
+    // 카테고리 행을 찾지 못하면 null이다.
+    categoryName: string | null;
+    status: InquiryStatus;
+    createdAt: string;
+  }[];
+};
+
+export const getInquiryRoomMemberHistory = async (roomId: number) => {
+  return fetcher.get<GetInquiryRoomMemberHistoryResponse>({
+    path: `/inquiries/rooms/${roomId}/member-history`,
   });
 };

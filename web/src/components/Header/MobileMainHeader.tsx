@@ -1,58 +1,21 @@
-import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
-import { useTranslation } from 'react-i18next';
 import HeaderLogo from './HeaderLogo';
-import HeaderProfile from './HeaderProfile';
 import LoginButton from './LoginButton';
-import UnreadDot from '../UnreadDot/UnreadDot';
-import { queries } from '@/apis/queries';
 import { useAuth } from '@/contexts/AuthContext';
-import HeadsetIcon from '#/assets/svg/headset.svg';
-import MegaphoneIcon from '#/assets/svg/megaphone.svg';
 
+// 공지사항·고객센터는 하단 탭의 마이페이지 메뉴 화면으로 옮겼다.
 const MobileMainHeader = () => {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
   const { userProfile } = useAuth();
-  const { data: unreadStatus } = useQuery(queries.inquiryUnreadStatus());
 
   return (
     <Container>
       <MainRow>
         <HeaderLogo />
-        <UserInfoWrapper>
-          <IconButtonGroup>
-            <NavButton
-              onClick={() => navigate({ to: '/support' })}
-              variant="transparent"
-              aria-label={
-                unreadStatus?.hasUnread
-                  ? t('header.inquiryUnread')
-                  : t('header.inquiry')
-              }
-            >
-              <HeadsetIconWrapper>
-                <HeadsetIcon width={20} height={20} />
-                {unreadStatus?.hasUnread && <UnreadDot />}
-              </HeadsetIconWrapper>
-            </NavButton>
-            <NavButton
-              onClick={() => navigate({ to: '/notice' })}
-              variant="transparent"
-            >
-              <MegaphoneIcon width={20} height={20} />
-            </NavButton>
-          </IconButtonGroup>
-          {userProfile ? (
-            <HeaderProfile userProfile={userProfile} device="mobile" />
-          ) : (
-            <LoginButtonWrapper>
-              <LoginButton />
-            </LoginButtonWrapper>
-          )}
-        </UserInfoWrapper>
+        {!userProfile && (
+          <LoginButtonWrapper>
+            <LoginButton />
+          </LoginButtonWrapper>
+        )}
       </MainRow>
     </Container>
   );
@@ -89,39 +52,6 @@ const MainRow = styled.div`
   justify-content: space-between;
 `;
 
-const UserInfoWrapper = styled.div`
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  justify-content: center;
-`;
-
-const NavButton = styled(Button)`
-  padding: 8px 12px;
-
-  display: flex;
-  gap: 0;
-  flex-direction: column;
-
-  :hover {
-    background: none;
-  }
-`;
-
-const IconButtonGroup = styled.div`
-  display: flex;
-  gap: 4px;
-  align-items: center;
-`;
-
 const LoginButtonWrapper = styled.div`
   margin-left: 4px;
-`;
-
-const HeadsetIconWrapper = styled.span`
-  position: relative;
-
-  display: inline-flex;
-
-  line-height: 0;
 `;

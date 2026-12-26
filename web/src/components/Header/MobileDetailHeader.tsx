@@ -43,6 +43,7 @@ export default MobileDetailHeader;
 const Container = styled.header`
   position: fixed;
   top: 0;
+  left: 0;
   z-index: ${({ theme }) => theme.zIndex.header};
   width: 100%;
   height: calc(
