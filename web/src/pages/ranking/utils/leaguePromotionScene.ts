@@ -42,15 +42,28 @@ const EDGE_POINTS: [number, number][] = [
   [20, 60],
   [20, 26],
 ];
-// 마름모는 위쪽 양옆이 비어 있어 변 위의 점을 쓴다.
-const SILVER_EDGE_POINTS: [number, number][] = [
-  [60, 12],
-  [82, 34],
-  [100, 60],
-  [60, 108],
-  [20, 60],
-  [38, 34],
-];
+// 가장자리가 위 자리와 많이 다른 보석은 따로 적는다.
+const TIER_EDGE_POINTS: Partial<Record<LeagueTier, [number, number][]>> = {
+  // 위쪽 양옆이 비어 있어 변 위의 점을 쓴다.
+  SILVER: [
+    [60, 12],
+    [82, 34],
+    [100, 60],
+    [60, 108],
+    [20, 60],
+    [38, 34],
+  ],
+  // 날개 끝마다 튄다.
+  DIAMOND: [
+    [11, 7],
+    [2, 37],
+    [10, 69],
+    [60, 111],
+    [110, 69],
+    [118, 37],
+    [109, 7],
+  ],
+};
 
 interface Particle {
   sprite: Sprite;
@@ -713,7 +726,7 @@ export const playLeaguePromotion = async ({
       'lit+=.35',
     )
     .to(spark, { rotation: 0, duration: 0.7, ease: 'power3.out' }, 'lit+=.35');
-  const edgePoints = toTier === 'SILVER' ? SILVER_EDGE_POINTS : EDGE_POINTS;
+  const edgePoints = TIER_EDGE_POINTS[toTier] ?? EDGE_POINTS;
   edgePoints.forEach((point, index) => {
     timeline.call(sparkleEdge, [point], `lit+=${0.2 + index * 0.08}`);
   });

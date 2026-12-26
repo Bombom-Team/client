@@ -114,7 +114,7 @@ export const KO_RANKING = {
         EMERALD: '에메랄드 컷',
         RUBY: '육각',
         VIBRANIUM: '칼날 결정',
-        DIAMOND: '다이아몬드',
+        DIAMOND: '날개 단 다이아몬드',
       },
     },
   },
