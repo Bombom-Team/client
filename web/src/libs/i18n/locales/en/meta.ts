@@ -21,6 +21,7 @@ export const EN_META: Translation<typeof KO_META> = {
     memo: 'BomBom | Notes',
     guide: 'BomBom | Guides',
     my: 'BomBom | My page',
+    bomi: 'BomBom | Customize Bomi',
     notice: 'BomBom | Notices',
     support: 'BomBom | Help center',
     inquiry: 'BomBom | 1:1 chat support',

@@ -1,6 +1,7 @@
 import { KO_ARCHIVE } from './archive';
 import { KO_ARTICLE } from './article';
 import { KO_BLOG } from './blog';
+import { KO_BOMI } from './bomi';
 import { KO_CHALLENGE } from './challenge';
 import { KO_COMPONENTS } from './components';
 import { KO_DETAIL } from './detail';
@@ -31,6 +32,7 @@ export const KO_COMMON = {
   archive: KO_ARCHIVE,
   article: KO_ARTICLE,
   blog: KO_BLOG,
+  bomi: KO_BOMI,
   challenge: KO_CHALLENGE,
   components: KO_COMPONENTS,
   detail: KO_DETAIL,

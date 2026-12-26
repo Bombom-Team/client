@@ -31,6 +31,7 @@ export const KO_MY = {
       support: '고객센터',
     },
     loginPrompt: '로그인하고 읽기 기록을 이어가세요',
+    daysTogether: '봄봄과 함께한 지 {{days}}일째!',
     unreadInquiry: '읽지 않은 문의 답변 있음',
   },
   profile: {
