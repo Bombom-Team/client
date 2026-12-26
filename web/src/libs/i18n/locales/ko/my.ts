@@ -169,7 +169,7 @@ export const KO_MY = {
       unsubscribe: {
         title: '구독을 취소하시겠습니까?',
         description:
-          '구독을 취소하면 해당 뉴스레터의\n새로운 소식을 받아볼 수 없습니다.',
+          '구독을 취소하면 해당 뉴스레터의 새로운 소식을 받아볼 수 없습니다.',
         confirm: '구독 취소',
       },
       manual: {
@@ -182,7 +182,7 @@ export const KO_MY = {
       remove: {
         title: '구독 취소를 완료하셨나요?',
         description:
-          '취소하지 않고 목록에서 제거하면\n뉴스레터가 계속 올 수 있어요.',
+          '취소하지 않고 목록에서 제거하면 뉴스레터가 계속 올 수 있어요.',
         confirm: '목록에서 지우기',
       },
     },

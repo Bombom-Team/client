@@ -174,7 +174,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
       unsubscribe: {
         title: 'Unsubscribe from this newsletter?',
         description:
-          "If you unsubscribe, you won't receive\nnew issues of this newsletter.",
+          "If you unsubscribe, you won't receive new issues of this newsletter.",
         confirm: 'Unsubscribe',
       },
       manual: {
@@ -187,7 +187,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
       remove: {
         title: 'Did you finish unsubscribing?',
         description:
-          'If you remove it from the list without unsubscribing,\nthe newsletter may keep arriving.',
+          'If you remove it from the list without unsubscribing, the newsletter may keep arriving.',
         confirm: 'Remove from list',
       },
     },
