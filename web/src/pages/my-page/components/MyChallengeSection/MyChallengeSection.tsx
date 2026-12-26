@@ -22,7 +22,7 @@ const MyChallengeSection = () => {
       ref={observeExposure('my_page_section_viewed', { section: 'challenges' })}
     >
       <Header>
-        <PageTitle>나의 챌린지</PageTitle>
+        <PageTitle>내 챌린지</PageTitle>
         <PageDesc>참여한 챌린지와 상위 기록을 한눈에 확인해보세요.</PageDesc>
       </Header>
 

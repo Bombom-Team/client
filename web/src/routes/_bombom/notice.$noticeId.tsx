@@ -51,10 +51,15 @@ export const Route = createFileRoute('/_bombom/notice/$noticeId')({
 function NoticeDetailPage() {
   const { t } = useTranslation();
   const locale = useLocale();
-  const { notice } = Route.useLoaderData();
+  const { notice: loadedNotice } = Route.useLoaderData();
+  const { noticeId } = Route.useParams();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const language = useLocale();
+  // loader는 언어가 바뀌어도 다시 실행되지 않아, 화면 언어로 다시 조회한 본문을 쓴다
+  const { data: notice = loadedNotice } = useQuery(
+    queries.notice({ noticeId: Number(noticeId), language }),
+  );
   const { data: notices } = useQuery(
     queries.notices({ size: NOTICE_LIST_SIZE, language }),
   );
@@ -99,9 +104,8 @@ function NoticeDetailPage() {
           olderNotice={olderNotice}
         />
 
-        {!isMobile && (
-          <ListLink to="/notice">{t('notice.backToList')}</ListLink>
-        )}
+        {/* 링크로 바로 들어오면 모바일 뒤로 가기로 목록에 갈 수 없어 모바일에도 둔다 */}
+        <ListLink to="/notice">{t('notice.backToList')}</ListLink>
       </Container>
     </>
   );
@@ -110,7 +114,7 @@ function NoticeDetailPage() {
 const Container = styled.div<{ isMobile: boolean }>`
   width: 100%;
   max-width: ${NOTICE_MAX_WIDTH}px;
-  padding-bottom: ${({ isMobile }) => (isMobile ? '24px' : '56px')};
+  padding: ${({ isMobile }) => (isMobile ? '12px 0 24px' : '0 0 56px')};
 
   display: flex;
   flex-direction: column;
@@ -141,6 +145,7 @@ const Header = styled.header<{ isMobile: boolean }>`
   display: flex;
   gap: ${({ isMobile }) => (isMobile ? '8px' : '12px')};
   flex-direction: column;
+  align-items: flex-start;
 `;
 
 const Title = styled.h1<{ isMobile: boolean }>`

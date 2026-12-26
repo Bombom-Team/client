@@ -9,6 +9,7 @@ export const EN_HEADER: Translation<typeof KO_HEADER> = {
     challenge: 'Challenge',
     blog: 'Blog',
     recommend: 'Explore',
+    my: 'My page',
   },
   footer: {
     brand: 'BomBom',

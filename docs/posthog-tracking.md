@@ -64,7 +64,7 @@
 | 가입 경로 설문 | `signup_source_selected`, `signup_source_saved` | 선택한 분류만 남기고 직접 입력한 설명은 제외 |
 | 가입 후 추천 | `onboarding_step_viewed`, `onboarding_category_selected`, `onboarding_page_changed`, `onboarding_card_expanded` | 설문·추천, 카테고리, 이전·다음 묶음, 카드 펼침. 카드 노출과 구독은 아래 공통 이벤트 사용 |
 | 추천 종료 | `onboarding_completed`, `onboarding_skipped` | 시작하기와 건너뛰기를 구분한다. 구독 창을 연 개수는 구독 건수와 별개다. |
-| 헤더·계정 | `profile_menu_opened`, `subscription_email_copied`, `logout_completed` | 복사 성공 위치가 프로필인지 구독 과정인지 구분 |
+| 헤더·계정 | `profile_menu_opened`, `subscription_email_copied`, `logout_completed` | 복사 성공 위치가 프로필인지 구독 과정인지 구분. 프로필 메뉴는 PC에만 있고, 모바일·태블릿은 하단 탭의 마이페이지 메뉴 화면이 대신한다 |
 
 ### 추천·뉴스레터·신규 신청
 
@@ -125,6 +125,7 @@ GA의 기존 읽기 완료 지표는 적립 기준을 유지한다. PostHog의 �
 | 화면·행동 | 이벤트 | 구분 기준 |
 | --- | --- | --- |
 | 마이페이지 | `my_page_viewed`, `my_page_section_viewed` | 프로필, 읽기 활동, 구독, 챌린지, 리워드, 알림. 모바일 개별 진입과 넓은 화면에서 보이는 영역 모두 포함 |
+| 마이페이지 메뉴 화면 | `navigation_clicked`, `my_page_section_viewed` | 모바일·태블릿의 `/my`. 하단 탭 진입은 `section: my_page`, 메뉴 화면 안의 이동은 `location: menu`와 목적지 `section`으로 남긴다. 읽기 통계 카드 노출은 `section: reading_activity`이며 읽기 활동 화면의 노출과는 `screen`으로 구분한다 |
 | 프로필 | `profile_viewed`, `profile_updated`, `withdrawal_started`, `withdrawal_completed` | 수정 항목명만 허용한다. 탈퇴 확인창을 닫으면 취소, 계정 삭제가 확인되면 완료 |
 | 읽기 활동 | `reading_activity_viewed`, `reading_activity_month_changed` | 헤더·랭킹·주간 기록 등 진입 경로, 조회 월, 이전·다음 방향, 현재 월과의 차이 |
 | 각 통계 | `reading_stat_viewed` | 아래 `stat`별로 실제 노출 및 `data_state` 기록. 순위 없음·기록 없음·조회 실패를 분리 |

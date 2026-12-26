@@ -10,6 +10,12 @@ const navMap: Record<string, Nav> = {
   '/': 'recommend',
 };
 
+// 마이페이지는 하위 화면에서도 하단 탭의 마이페이지를 선택 상태로 둔다
+const getNav = (pathname: string): Nav => {
+  if (pathname === '/my' || pathname.startsWith('/my/')) return 'my';
+  return navMap[pathname] ?? null;
+};
+
 export const useActiveNav = (): Nav => {
   const location = useRouterState({
     select: (state) => state.location.pathname,
@@ -18,10 +24,11 @@ export const useActiveNav = (): Nav => {
   const previousNavRef = useRef<Nav>(null);
 
   useEffect(() => {
-    if (navMap[location]) {
-      previousNavRef.current = navMap[location];
+    const nav = getNav(location);
+    if (nav) {
+      previousNavRef.current = nav;
     }
   }, [location]);
 
-  return navMap[location] || previousNavRef.current;
+  return getNav(location) || previousNavRef.current;
 };

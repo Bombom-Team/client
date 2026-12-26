@@ -3,10 +3,35 @@ export const KO_MY = {
   tabs: {
     profile: '내 정보',
     readingActivity: '읽기 활동',
-    challenges: '나의 챌린지',
+    challenges: '내 챌린지',
     newsletters: '구독 뉴스레터',
     rewards: '선물함',
     notification: '알림 설정',
+  },
+  hub: {
+    emailCopy: '복사',
+    stats: {
+      streak: '연속 읽기',
+      monthlyRead: '이번 달 읽음',
+      shield: '보호막',
+      days_one: '{{count}}일',
+      days_other: '{{count}}일',
+      count_one: '{{count}}개',
+      count_other: '{{count}}개',
+    },
+    sections: {
+      reading: '나의 읽기',
+      activity: '나의 활동',
+      support: '고객지원',
+    },
+    menu: {
+      memo: '내 하이라이트 · 메모',
+      guide: '봄봄 가이드',
+      notice: '공지사항',
+      support: '고객센터',
+    },
+    loginPrompt: '로그인하고 읽기 기록을 이어가세요',
+    unreadInquiry: '읽지 않은 문의 답변 있음',
   },
   profile: {
     nickname: '닉네임',

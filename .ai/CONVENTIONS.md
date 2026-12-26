@@ -499,3 +499,19 @@ type GetChallengesParams = operations['getChallenges']['parameters']['query'];
 - `device !== 'pc'`(mobile + tablet)는 `isMobile`, `device === 'pc'`는 `isPC`로
   이름을 정합니다. `isCompact`처럼 다른 의미로 해석될 수 있는 이름은 사용하지
   않습니다.
+
+---
+
+### 하단 탭 위에 쌓이는 모바일 화면
+
+`web/`의 모바일·태블릿에서 하단 탭 화면 위로 들어가는 화면(마이페이지 하위 화면, 메모, 가이드, 공지사항,
+고객센터 등)은 같은 모양으로 맞춥니다. 어느 탭에서 들어왔는지는 하단 탭의 선택 상태로 보여 줍니다.
+
+- 헤더에는 뒤로가기만 둡니다. 화면을 추가하면 `web/src/routes/_bombom/_main.tsx`의 `STACKED_PATHS`에
+  등록합니다. `_main` 레이아웃 밖의 화면은 `MobileDetailHeader`를 직접 렌더링합니다.
+- 페이지 제목은 본문 첫 줄에 두고, 문구는 그 화면으로 들어오는 메뉴의 문구와 같게 합니다.
+- 모바일 제목은 아이콘 없이 `theme.fonts.t9Bold`로 쓰고, 제목 아래 간격은 20px입니다. PC는 화면별 아이콘과
+  제목을 유지합니다.
+- 제목 아래 간격을 맞추려고 본문 안쪽 간격을 바꾸지 않습니다. 제목을 뺀 본문을 따로 묶습니다.
+- 참고 구현: `web/src/routes/_bombom/_main/notice.tsx`(PC 아이콘 + 모바일 제목),
+  `web/src/pages/my-page/components/SubscribedNewslettersSection/SubscribedNewslettersSection.tsx`(본문 묶음).

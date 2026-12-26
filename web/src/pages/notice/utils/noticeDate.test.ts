@@ -15,11 +15,11 @@ describe('formatNoticeDate', () => {
 });
 
 describe('isNewNotice', () => {
-  it('작성 후 7일이 지나지 않았으면 새 공지로 본다', () => {
-    expect(isNewNotice('2026-11-29T13:00:00', NOW)).toBe(true);
+  it('작성 후 15일이 지나지 않았으면 새 공지로 본다', () => {
+    expect(isNewNotice('2026-11-20T13:00:00', NOW)).toBe(true);
   });
 
-  it('작성 후 7일이 지났으면 새 공지로 보지 않는다', () => {
-    expect(isNewNotice('2026-11-28T12:00:00', NOW)).toBe(false);
+  it('작성 후 15일이 지났으면 새 공지로 보지 않는다', () => {
+    expect(isNewNotice('2026-11-20T12:00:00', NOW)).toBe(false);
   });
 });

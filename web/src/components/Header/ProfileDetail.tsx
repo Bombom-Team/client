@@ -1,16 +1,13 @@
 import { toast, isWebView } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '../ImageWithFallback/ImageWithFallback';
 import UnreadDot from '../UnreadDot/UnreadDot';
-import { postLogout } from '@/apis/auth/auth.api';
 import { queries } from '@/apis/queries';
+import { useLogoutMutation } from '@/hooks/useLogoutMutation';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
-import { accountLocaleStorage } from '@/libs/i18n/accountLocaleStorage';
-import { trackAction } from '@/libs/posthog/actions';
-import { syncPostHogMember } from '@/libs/posthog/syncPostHogMember';
 import { copySubscriptionEmail } from '@/utils/copySubscriptionEmail';
 import type { UserProfile } from '@/types/me';
 import CopyIcon from '#/assets/svg/copy.svg';
@@ -26,21 +23,7 @@ const ProfileDetail = ({ userProfile, onClose }: ProfileDetailProps) => {
   const { t } = useTranslation();
   const { data: unreadStatus } = useQuery(queries.inquiryUnreadStatus());
   const hasUnreadInquiry = Boolean(unreadStatus?.hasUnread);
-  const { mutate: mutateLogout } = useMutation({
-    mutationKey: ['logout'],
-    meta: trackAction('logout_completed', {}),
-    mutationFn: postLogout,
-    onSuccess: () => {
-      window.gtag?.('set', { user_id: null });
-      syncPostHogMember(null);
-      // 로그아웃한 기기에는 계정 언어를 남기지 않는다
-      accountLocaleStorage.remove();
-      window.location.reload();
-    },
-    onError: () => {
-      toast.error(t('header.profile.logoutFailed'));
-    },
-  });
+  const { mutate: mutateLogout } = useLogoutMutation();
 
   const handleCopyEmail = () => {
     if (!userProfile.email) return;

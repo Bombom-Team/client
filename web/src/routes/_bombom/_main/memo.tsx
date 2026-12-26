@@ -36,39 +36,32 @@ function MemoPage() {
   const device = useDevice();
   const isPC = device === 'pc';
 
-  const {
-    baseQueryParams,
-    newsletterCounts,
-    handlePageChange,
-    page,
-    resetPage,
-  } = useMemoFilters();
+  const { newsletterId, newsletterCounts, handlePageChange, page } =
+    useMemoFilters();
 
   return (
     <Container>
       <MainSection>
         <TitleWrapper>
-          <BookmarkStorageIcon fill={theme.colors.white} />
-          <Title>{t('archive.memo.title')}</Title>
+          {isPC && <BookmarkStorageIcon fill={theme.colors.white} />}
+          <Title isPC={isPC}>{t('archive.memo.title')}</Title>
         </TitleWrapper>
 
         <ContentWrapper isPC={isPC}>
           <SidebarSection isPC={isPC}>
-            {isPC && <QuickMenu />}
             {!newsletterCounts ? (
               <NewsletterFilterSkeleton />
             ) : (
               <NewsLetterFilter filters={newsletterCounts} />
             )}
-            {!isPC && <QuickMenu />}
+            <QuickMenu />
           </SidebarSection>
 
           <MainContentSection isPC={isPC}>
             <PCMemoContent
-              baseQueryParams={baseQueryParams}
+              newsletterId={newsletterId}
               onPageChange={handlePageChange}
               page={page}
-              resetPage={resetPage}
             />
           </MainContentSection>
         </ContentWrapper>
@@ -79,7 +72,8 @@ function MemoPage() {
 
 const Container = styled.div`
   width: 100%;
-  max-width: 1280px;
+  max-width: 1050px;
+  margin-inline: auto;
 
   display: flex;
   align-items: flex-start;
@@ -101,8 +95,9 @@ const TitleWrapper = styled.div`
   align-items: center;
 `;
 
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
+// 모바일은 하단 탭 위에 쌓인 화면이라 마이페이지 하위 화면과 같은 제목 크기를 쓴다
+const Title = styled.h1<{ isPC: boolean }>`
+  font: ${({ isPC, theme }) => (isPC ? theme.fonts.t11Bold : theme.fonts.t9Bold)};
 `;
 
 const ContentWrapper = styled.div<{ isPC: boolean }>`
@@ -112,20 +107,25 @@ const ContentWrapper = styled.div<{ isPC: boolean }>`
   gap: ${({ isPC }) => (isPC ? 32 : 20)}px;
   flex-direction: ${({ isPC }) => (isPC ? 'row' : 'column')};
   align-items: flex-start;
+
+  &:has([data-mobile-detail='true']) > aside {
+    display: none;
+  }
 `;
 
-const SidebarSection = styled.div<{ isPC: boolean }>`
-  width: ${({ isPC }) => (isPC ? '320px' : '100%')};
+const SidebarSection = styled.aside<{ isPC: boolean }>`
+  width: ${({ isPC }) => (isPC ? '215px' : '100%')};
 
   display: flex;
   gap: 20px;
   flex-direction: column;
 
-  order: ${({ isPC }) => (isPC ? 2 : 0)};
+  order: 0;
 `;
 
 const MainContentSection = styled.div<{ isPC: boolean }>`
   width: 100%;
+  min-width: 0;
 
   display: flex;
   flex: 1;

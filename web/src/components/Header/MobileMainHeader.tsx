@@ -1,37 +1,21 @@
-import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { useNavigate } from '@tanstack/react-router';
 import HeaderLogo from './HeaderLogo';
-import HeaderProfile from './HeaderProfile';
 import LoginButton from './LoginButton';
 import { useAuth } from '@/contexts/AuthContext';
-import MegaphoneIcon from '#/assets/svg/megaphone.svg';
 
+// 공지사항·고객센터는 하단 탭의 마이페이지 메뉴 화면으로 옮겼다.
 const MobileMainHeader = () => {
-  const navigate = useNavigate();
   const { userProfile } = useAuth();
 
   return (
     <Container>
       <MainRow>
         <HeaderLogo />
-        <UserInfoWrapper>
-          <IconButtonGroup>
-            <NavButton
-              onClick={() => navigate({ to: '/notice' })}
-              variant="transparent"
-            >
-              <MegaphoneIcon width={20} height={20} />
-            </NavButton>
-          </IconButtonGroup>
-          {userProfile ? (
-            <HeaderProfile userProfile={userProfile} device="mobile" />
-          ) : (
-            <LoginButtonWrapper>
-              <LoginButton />
-            </LoginButtonWrapper>
-          )}
-        </UserInfoWrapper>
+        {!userProfile && (
+          <LoginButtonWrapper>
+            <LoginButton />
+          </LoginButtonWrapper>
+        )}
       </MainRow>
     </Container>
   );
@@ -66,31 +50,6 @@ const MainRow = styled.div`
   flex: 1;
   align-items: center;
   justify-content: space-between;
-`;
-
-const UserInfoWrapper = styled.div`
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  justify-content: center;
-`;
-
-const NavButton = styled(Button)`
-  padding: 8px 12px;
-
-  display: flex;
-  gap: 0;
-  flex-direction: column;
-
-  :hover {
-    background: none;
-  }
-`;
-
-const IconButtonGroup = styled.div`
-  display: flex;
-  gap: 4px;
-  align-items: center;
 `;
 
 const LoginButtonWrapper = styled.div`
