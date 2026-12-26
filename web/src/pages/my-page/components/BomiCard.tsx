@@ -15,7 +15,7 @@ const BomiCard = () => {
   const { data: catalogItems } = useQuery(queries.bomiItems());
 
   // 아이템 카탈로그가 없으면 봄이를 그릴 수 없어 카드를 숨긴다
-  if (!bomi || !catalogItems) return null;
+  if (!bomi || !catalogItems || catalogItems.length === 0) return null;
 
   const handleClick = () => {
     trackPostHogEvent('navigation_clicked', {

@@ -1,4 +1,5 @@
 import { useDevice } from '@bombom/shared/ui-web';
+import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -99,32 +100,52 @@ const PokeButton = styled.button<{ isPC: boolean }>`
   -webkit-tap-highlight-color: transparent;
 `;
 
+// 누를 때마다 같은 움직임을 다시 재생하려고 두 keyframes를 번갈아 쓴다.
+// Emotion은 내용이 같으면 이름도 같게 만들어, 끝 지점(100%)을 적은 쪽과 안 적은 쪽으로 내용을 다르게 둔다.
+const pokeOdd = keyframes`
+  28% {
+    transform: scale(1.07, 0.92);
+  }
+
+  58% {
+    transform: scale(0.96, 1.06) translateY(-8px);
+  }
+`;
+
+const pokeEven = keyframes`
+  28% {
+    transform: scale(1.07, 0.92);
+  }
+
+  58% {
+    transform: scale(0.96, 1.06) translateY(-8px);
+  }
+
+  100% {
+    transform: none;
+  }
+`;
+
+const breath = keyframes`
+  50% {
+    transform: scale(1.012, 0.988);
+  }
+`;
+
+const greet = keyframes`
+  from {
+    opacity: 0;
+    transform: scale(0.7) translateY(8px);
+  }
+`;
+
 const Bounce = styled.div<{ pokeCount: number }>`
-  animation: ${({ pokeCount }) =>
-    pokeCount === 0
-      ? 'none'
-      : `${pokeCount % 2 === 0 ? 'poke-even' : 'poke-odd'} 0.46s cubic-bezier(0.3, 1.5, 0.5, 1)`};
+  animation: ${({ pokeCount }) => {
+    if (pokeCount === 0) return 'none';
+    return pokeCount % 2 === 0 ? pokeEven : pokeOdd;
+  }}
+    0.46s cubic-bezier(0.3, 1.5, 0.5, 1);
   transform-origin: bottom center;
-
-  @keyframes poke-odd {
-    28% {
-      transform: scale(1.07, 0.92);
-    }
-
-    58% {
-      transform: scale(0.96, 1.06) translateY(-8px);
-    }
-  }
-
-  @keyframes poke-even {
-    28% {
-      transform: scale(1.07, 0.92);
-    }
-
-    58% {
-      transform: scale(0.96, 1.06) translateY(-8px);
-    }
-  }
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -132,14 +153,8 @@ const Bounce = styled.div<{ pokeCount: number }>`
 `;
 
 const Breathing = styled.div`
-  animation: breath 3.4s ease-in-out infinite;
+  animation: ${breath} 3.4s ease-in-out infinite;
   transform-origin: bottom center;
-
-  @keyframes breath {
-    50% {
-      transform: scale(1.012, 0.988);
-    }
-  }
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -164,7 +179,7 @@ const GreetingBubble = styled.p`
   font: ${({ theme }) => theme.fonts.t5Bold};
   white-space: nowrap;
 
-  animation: greet 0.28s cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: ${greet} 0.28s cubic-bezier(0.3, 1.5, 0.5, 1);
 
   transform-origin: bottom left;
 
@@ -177,13 +192,6 @@ const GreetingBubble = styled.p`
     border-left: 8px solid transparent;
 
     content: '';
-  }
-
-  @keyframes greet {
-    from {
-      opacity: 0;
-      transform: scale(0.7) translateY(8px);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {

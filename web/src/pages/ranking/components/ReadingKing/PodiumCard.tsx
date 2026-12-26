@@ -61,7 +61,7 @@ const PodiumCard = ({ item, position }: PodiumCardProps) => {
       >
         {/* 색만으로 순위를 구분하지 않도록 숫자를 함께 쓴다 */}
         <Rank>
-          <span aria-hidden>{rank}</span>
+          <RankNumber aria-hidden>{rank}</RankNumber>
           <VisuallyHidden>
             {t('ranking.readingKing.rank', { rank })}
           </VisuallyHidden>
@@ -107,7 +107,7 @@ const Stand = styled.div<{
   border-radius: 12px 12px 0 0;
 
   display: flex;
-  gap: 2px;
+  gap: 4px;
   flex-direction: column;
   align-items: center;
 
@@ -129,6 +129,8 @@ const VisuallyHidden = styled.span`
 
   clip-path: inset(50%);
 `;
+
+const RankNumber = styled.span``;
 
 const Rank = styled.span`
   font: ${({ theme }) => theme.fonts.t10Bold};

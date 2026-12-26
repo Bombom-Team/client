@@ -13,7 +13,7 @@ interface RankerBomiProps {
 // 랭킹에 선 회원의 봄이. 랭킹은 정지 상태로 그리고, 봄이가 없으면 기본 모습으로 그린다.
 const RankerBomi = ({ bomi, size, variant = 'full' }: RankerBomiProps) => {
   const { data: catalogItems = [] } = useQuery(queries.bomiItems());
-  // TODO(BOM-1358): 서버 PR③ 배포 후 랭킹 응답에 bomi가 항상 오면 기본 모습 대체를 지운다
+  // 서버 배포 전이나 서버가 기본 모습을 만들지 못한 경우(카탈로그 데이터 오류) bomi가 null이라 기본 모습으로 대신한다
   const look = bomi ?? getDefaultBomiLook(catalogItems);
 
   if (!look) return null;

@@ -1,3 +1,4 @@
+import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -156,6 +157,20 @@ const Stage = styled.div<{
 
 // 레이어는 zIndex 순서로 정렬해 DOM에 넣으므로 뒤에 오는 이미지가 위에 그려진다
 // 깜빡임 레이어는 4.6초마다 약 0.16초만 보인다. 움직임 줄이기 설정이면 보이지 않는다.
+const blink = keyframes`
+  0%,
+  92.9%,
+  96.6%,
+  100% {
+    opacity: 0;
+  }
+
+  93%,
+  96.5% {
+    opacity: 1;
+  }
+`;
+
 const Layer = styled.img<{ isBlink: boolean }>`
   position: absolute;
   top: 0;
@@ -163,25 +178,11 @@ const Layer = styled.img<{ isBlink: boolean }>`
   width: 100%;
   height: 100%;
 
-  animation: ${({ isBlink }) => (isBlink ? 'blink 4.6s infinite' : 'none')};
+  animation: ${({ isBlink }) => (isBlink ? blink : 'none')} 4.6s infinite;
 
   opacity: ${({ isBlink }) => (isBlink ? 0 : 1)};
 
   user-select: none;
-
-  @keyframes blink {
-    0%,
-    92.9%,
-    96.6%,
-    100% {
-      opacity: 0;
-    }
-
-    93%,
-    96.5% {
-      opacity: 1;
-    }
-  }
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;

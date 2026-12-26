@@ -14,7 +14,11 @@ import {
   BOMI_SLOT_KEYS,
 } from '../constants/bomiOptions';
 import { useSaveBomiMutation } from '../hooks/useSaveBomiMutation';
-import { isSameBomiLook, pickBomiLook } from '../utils/bomiLook';
+import {
+  clearUnavailableItems,
+  isSameBomiLook,
+  pickBomiLook,
+} from '../utils/bomiLook';
 import BomiAvatar from '@/components/BomiAvatar/BomiAvatar';
 import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
 import type { BomiCategory } from '../types/bomiCategory';
@@ -37,7 +41,21 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
   const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
-  const [draft, setDraft] = useState<BomiLook>(() => pickBomiLook(bomi));
+  const getInitialDraft = (look: GetMyBomiResponse) =>
+    clearUnavailableItems(pickBomiLook(look), catalogItems, look.ownedItemIds);
+  const [draft, setDraft] = useState<BomiLook>(() => getInitialDraft(bomi));
+  // 편집을 시작한 기준이 되는 서버 값
+  const [baseBomi, setBaseBomi] = useState(bomi);
+
+  // 서버 값이 바뀌면(저장 후 다시 조회, 다른 기기에서 저장 등) 렌더 중에 기준을 맞춘다.
+  // 지금 편집 중인 모습과 같으면 방금 저장한 것이라 그대로 두고, 다르면 바뀐 서버 값으로 편집을 새로 시작한다.
+  if (baseBomi !== bomi) {
+    setBaseBomi(bomi);
+    if (!isSameBomiLook(draft, bomi)) {
+      setDraft(getInitialDraft(bomi));
+    }
+  }
+
   const [category, setCategory] = useState<BomiCategory>('HAIR');
   const { mutate: saveBomi, isPending } = useSaveBomiMutation();
 

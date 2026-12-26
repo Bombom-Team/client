@@ -42,7 +42,8 @@ interface RankedMemberLeague {
 }
 
 // TODO(BOM-1358): 백엔드 배포 후 OpenAPI 타입으로 교체
-// 랭킹에 보여줄 회원의 봄이. 꾸민 적 없는 회원은 서버가 기본 모습으로 채운다. 서버 배포 전에는 없을 수 있다.
+// 랭킹에 보여줄 회원의 봄이. 꾸민 적 없는 회원은 서버가 기본 모습으로 채운다.
+// 서버 배포 전에는 없고, 카탈로그 데이터 오류로 기본 모습을 만들 수 없으면 null이다.
 interface RankedMemberBomi {
   bomi?: BomiLook | null;
 }

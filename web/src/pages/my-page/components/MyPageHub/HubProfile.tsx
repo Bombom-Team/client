@@ -13,6 +13,8 @@ import type { UserProfile } from '@/types/me';
 
 const AVATAR_SIZE = 56;
 const BOMI_HEIGHT = 144;
+// 봄이 캔버스 비율(300×410)에 맞춘 너비
+const BOMI_WIDTH = 104;
 
 interface HubProfileProps {
   userProfile: UserProfile;
@@ -22,9 +24,14 @@ const HubProfile = ({ userProfile }: HubProfileProps) => {
   const { t } = useTranslation();
   const { data: joinDays } = useQuery(myPageQueries.getMemberJoinDays());
   // 봄이나 아이템 카탈로그를 불러오지 못하면(서버 배포 전 등) 기존 프로필 사진을 보여준다
-  const { data: myBomi } = useQuery(queries.myBomi());
-  const { data: catalogItems } = useQuery(queries.bomiItems());
-  const bomi = catalogItems ? myBomi : undefined;
+  const { data: myBomi, isPending: isMyBomiPending } = useQuery(
+    queries.myBomi(),
+  );
+  const { data: catalogItems, isPending: isCatalogPending } = useQuery(
+    queries.bomiItems(),
+  );
+  const bomi = catalogItems && catalogItems.length > 0 ? myBomi : undefined;
+  const isBomiLoading = isMyBomiPending || isCatalogPending;
 
   const handleMyInfoClick = () => {
     trackPostHogEvent('navigation_clicked', {
@@ -43,6 +50,9 @@ const HubProfile = ({ userProfile }: HubProfileProps) => {
   };
 
   const renderAvatar = () => {
+    // 불러오는 동안 봄이 자리를 비워 둬, 사진이 먼저 보였다가 바뀌며 아래 내용이 밀리지 않게 한다
+    if (isBomiLoading) return <BomiPlaceholder aria-hidden />;
+
     if (bomi) {
       return (
         <BomiWrapper>
@@ -118,6 +128,13 @@ const Container = styled.div`
   display: flex;
   gap: 16px;
   align-items: center;
+`;
+
+const BomiPlaceholder = styled.div`
+  width: ${BOMI_WIDTH}px;
+  height: ${BOMI_HEIGHT}px;
+
+  flex-shrink: 0;
 `;
 
 const BomiWrapper = styled.div`
