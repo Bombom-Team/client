@@ -62,6 +62,16 @@ const HeaderNavButtons = ({
         <NavLabel isPC={isPC}>{t('header.nav.storage')}</NavLabel>
       </NavButton>
       <NavButton
+        ref={registerItem('challenge')}
+        active={activeNav === 'challenge'}
+        isPC={isPC}
+        to="/challenge"
+        className="nav-link"
+      >
+        <ChallengeIcon width={iconSize} height={iconSize} />
+        <NavLabel isPC={isPC}>{t('header.nav.challenge')}</NavLabel>
+      </NavButton>
+      <NavButton
         ref={registerItem('ranking')}
         active={activeNav === 'ranking'}
         isPC={isPC}
@@ -83,16 +93,6 @@ const HeaderNavButtons = ({
             {SOON_LABEL}
           </SoonBadge>
         )}
-      </NavButton>
-      <NavButton
-        ref={registerItem('challenge')}
-        active={activeNav === 'challenge'}
-        isPC={isPC}
-        to="/challenge"
-        className="nav-link"
-      >
-        <ChallengeIcon width={iconSize} height={iconSize} />
-        <NavLabel isPC={isPC}>{t('header.nav.challenge')}</NavLabel>
       </NavButton>
       {isPC && (
         <NavButton
