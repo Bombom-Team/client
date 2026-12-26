@@ -95,20 +95,24 @@ const SubscriptionSheet = ({
       <Description>{newsletter?.description ?? description}</Description>
 
       {notice && <Notice>{notice}</Notice>}
-      <ActionList>
-        {actions.map(({ label, onClick, isAttention }) => (
-          <ActionButton
-            key={label}
-            variant={isAttention ? 'filled' : 'outlined'}
-            onClick={onClick}
-          >
-            {label}
-          </ActionButton>
-        ))}
-        <ActionButton variant="outlined" onClick={onClose}>
-          {t('my.subscriptions.close')}
-        </ActionButton>
-      </ActionList>
+      {actions.length > 0 && (
+        <ActionList>
+          {actions.map(({ label, onClick, isAttention }) => (
+            <ActionButton
+              key={label}
+              variant={isAttention ? 'filled' : 'outlined'}
+              onClick={onClick}
+            >
+              {label}
+            </ActionButton>
+          ))}
+        </ActionList>
+      )}
+
+      {/* 화면에서는 바깥을 눌러 닫는다. 초점이 시트 안에 갇히는 스크린리더 사용자를 위해서만 닫기를 둔다 */}
+      <ScreenReaderCloseButton type="button" onClick={onClose}>
+        {t('my.subscriptions.close')}
+      </ScreenReaderCloseButton>
     </Container>
   );
 };
@@ -215,4 +219,18 @@ const ActionButton = styled(Button)`
   border-radius: 12px;
 
   font: ${({ theme }) => theme.fonts.t5SemiBold};
+`;
+
+const ScreenReaderCloseButton = styled.button`
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+
+  white-space: nowrap;
+
+  clip: rect(0, 0, 0, 0);
 `;
