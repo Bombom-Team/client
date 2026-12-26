@@ -70,8 +70,10 @@ function MyPage() {
     isWebView() ? [...DEFAULT_TABS, ...WEBVIEW_TABS] : [...DEFAULT_TABS]
   ).filter((tab) => isChallengeAvailable || tab.id !== 'challenges');
 
+  // 구독 뉴스레터 상세(/my/newsletters/{id})처럼 탭 아래 화면에서도 해당 탭을 선택 상태로 둔다
   const activeTabId =
-    tabs.find((tab) => matchRoute({ to: tab.to }))?.id ?? 'profile';
+    tabs.find((tab) => matchRoute({ to: tab.to, fuzzy: true }))?.id ??
+    'profile';
 
   const handleTabSelect = (to: MyPageTabTo) => {
     navigate({ to, replace: true });

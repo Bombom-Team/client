@@ -162,8 +162,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
     close: 'Close',
     unsubscribeManually: 'Unsubscribe yourself',
     manage: 'Manage',
-    sheet: {
-      viewNewsletter: 'View newsletter',
+    detail: {
       unsupported:
         "BomBom can't unsubscribe you from this one. Use the unsubscribe link at the bottom of the email.",
       unsubscribing: "We're unsubscribing you.",

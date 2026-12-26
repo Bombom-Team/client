@@ -1,22 +1,25 @@
 import styled from '@emotion/styled';
+import { createLink } from '@tanstack/react-router';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import type { ReactNode } from 'react';
 
 const IMAGE_SIZE = 44;
 
 interface SubscriptionListItemProps {
+  newsletterId: number;
   imageUrl?: string;
   name: string;
   subtitle?: ReactNode;
   meta?: ReactNode;
-  // 줄 오른쪽에 보이는 표시. 줄 전체가 버튼이라 따로 누르는 요소가 아니다
+  // 줄 오른쪽에 보이는 표시. 줄 전체가 링크라 따로 누르는 요소가 아니다
   trailing?: ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
 }
 
 // 기본 줄 높이는 로고 크기에 맞춘 두 줄(이름 + 보조 줄 또는 숫자 줄)이다.
 // 세 줄이 되는 줄(확인이 필요해요)만 내용만큼 늘어난다.
 const SubscriptionListItem = ({
+  newsletterId,
   imageUrl,
   name,
   subtitle,
@@ -26,7 +29,11 @@ const SubscriptionListItem = ({
 }: SubscriptionListItemProps) => {
   return (
     <Container>
-      <ItemButton type="button" onClick={onClick}>
+      <ItemLink
+        to="/my/newsletters/$newsletterId"
+        params={{ newsletterId: String(newsletterId) }}
+        onClick={onClick}
+      >
         <NewsletterImage
           src={imageUrl ?? ''}
           alt=""
@@ -39,7 +46,7 @@ const SubscriptionListItem = ({
           {meta}
         </NewsletterInfo>
         {trailing}
-      </ItemButton>
+      </ItemLink>
     </Container>
   );
 };
@@ -55,7 +62,7 @@ const Container = styled.li`
   }
 `;
 
-const ItemButton = styled.button`
+const ItemAnchor = styled.a`
   width: 100%;
   padding: 12px 0;
 
@@ -63,10 +70,13 @@ const ItemButton = styled.button`
   gap: 12px;
   align-items: center;
 
-  text-align: left;
-
   -webkit-tap-highlight-color: transparent;
+
+  text-decoration: none;
 `;
+
+// 라우트 경로와 params 타입을 유지하려고 styled(Link) 대신 createLink로 만든다
+const ItemLink = createLink(ItemAnchor);
 
 const NewsletterImage = styled(ImageWithFallback)`
   width: ${IMAGE_SIZE}px;

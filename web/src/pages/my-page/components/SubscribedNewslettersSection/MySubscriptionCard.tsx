@@ -2,23 +2,22 @@ import { useTranslation } from 'react-i18next';
 import SubscriptionListItem from './SubscriptionListItem';
 import SubscriptionStats from './SubscriptionStats';
 import SubscriptionTrailingLabel from './SubscriptionTrailingLabel';
+import { trackCardClick } from '@/libs/posthog/exposure';
 import type { SubscribedNewsletterResponse } from '@/apis/members/members.api';
 
 interface MySubscriptionCardProps {
   newsletter: SubscribedNewsletterResponse;
   articleCount: number;
   highlightCount: number;
-  onOpen: (subscriptionId: number) => void;
 }
 
 const MySubscriptionCard = ({
   newsletter,
   articleCount,
   highlightCount,
-  onOpen,
 }: MySubscriptionCardProps) => {
   const { t } = useTranslation();
-  const { subscriptionId, name, status } = newsletter;
+  const { newsletterId, name, status } = newsletter;
   const isManualRequired = status === 'UNSUBSCRIBE_FAILED';
 
   const renderTrailing = () => {
@@ -38,6 +37,7 @@ const MySubscriptionCard = ({
 
   return (
     <SubscriptionListItem
+      newsletterId={newsletterId}
       imageUrl={newsletter.imageUrl}
       name={name}
       subtitle={isManualRequired && t('my.subscriptions.manualRequired')}
@@ -50,7 +50,12 @@ const MySubscriptionCard = ({
         )
       }
       trailing={renderTrailing()}
-      onClick={() => onOpen(subscriptionId)}
+      onClick={() =>
+        trackCardClick('newsletter_clicked', {
+          newsletter_id: newsletterId,
+          section: 'subscriptions',
+        })
+      }
     />
   );
 };
