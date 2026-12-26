@@ -76,7 +76,7 @@ export function useSelectedDeleteIds(
       return;
     }
 
-    if (!fetchAllArticles || articleList.length >= totalCount) {
+    if (!fetchAllArticles || articleList.length >= listTotalCount) {
       selectAll(articleList);
       return;
     }
@@ -105,7 +105,6 @@ export function useSelectedDeleteIds(
     listTotalCount,
     selectAll,
     t,
-    totalCount,
   ]);
 
   const toggleSelect = useCallback(

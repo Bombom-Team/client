@@ -141,4 +141,24 @@ describe('useSelectedDeleteIds', () => {
 
     expect(result.current.isAllSelected).toBe(false);
   });
+
+  it('전체 개수가 불러온 글보다 줄어든 뒤 다시 전체 선택하면 이전 목록 대신 최신 글을 선택한다', async () => {
+    const remainingArticles = createArticles(1);
+    const fetchAllArticles = jest
+      .fn()
+      .mockResolvedValue({ articles: remainingArticles, totalCount: 1 });
+    const { result } = renderHook(() =>
+      useSelectedDeleteIds(LOADED_ARTICLES, {
+        listTotalCount: 5,
+        fetchAllArticles,
+      }),
+    );
+
+    await act(() => result.current.toggleSelectAll());
+    await act(() => result.current.toggleSelectAll());
+    await act(() => result.current.toggleSelectAll());
+
+    expect(fetchAllArticles).toHaveBeenCalledTimes(2);
+    expect(result.current.selectedIds).toEqual([1]);
+  });
 });
