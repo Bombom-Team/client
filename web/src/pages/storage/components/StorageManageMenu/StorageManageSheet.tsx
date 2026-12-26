@@ -1,11 +1,10 @@
 import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
+import { MAX_STORAGE_COUNT } from '../../constants/storage';
 import ProgressBar from '@/components/ProgressBar/ProgressBar';
 import { observeExposure } from '@/libs/posthog/exposure';
 import { calculateRate } from '@/utils/math';
-
-const MAX_STORAGE_COUNT = 500;
 
 const USAGE_GUIDE_KEYS = [
   'autoDelete',

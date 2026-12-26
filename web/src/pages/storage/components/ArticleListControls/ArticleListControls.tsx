@@ -2,6 +2,7 @@ import { useModal, Select } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
 import SelectionControl from './SelectionControl';
+import { MAX_STORAGE_COUNT } from '../../constants/storage';
 import { useArticleListControls } from '../../hooks/useArticleListControls';
 import ArticleDeleteModal from '../ArticleDeleteModal/ArticleDeleteModal';
 import SearchInput from '@/components/SearchInput/SearchInput';
@@ -73,7 +74,10 @@ const ArticleListControls = ({
             }}
           />
           <StorageUsageBarWrapper>
-            <StorageUsageBar cur={totalStorageCount ?? 0} max={500} />
+            <StorageUsageBar
+              cur={totalStorageCount ?? 0}
+              max={MAX_STORAGE_COUNT}
+            />
           </StorageUsageBarWrapper>
         </SummaryBox>
 
