@@ -2,6 +2,7 @@ import { LEAGUE_TIER_COLORS } from '@/constants/league';
 import {
   createLeagueGemSvg,
   createSvgUrl,
+  getLeagueGemSparkCenter,
   type LeagueGemPart,
 } from '@/utils/leagueGem';
 import type { LeagueTier } from '@/apis/league/league.api';
@@ -41,7 +42,15 @@ const EDGE_POINTS: [number, number][] = [
   [20, 60],
   [20, 26],
 ];
-const SPARK_POINT: [number, number] = [96, 20.8];
+// 마름모는 위쪽 양옆이 비어 있어 변 위의 점을 쓴다.
+const SILVER_EDGE_POINTS: [number, number][] = [
+  [60, 12],
+  [82, 34],
+  [100, 60],
+  [60, 108],
+  [20, 60],
+  [38, 34],
+];
 
 interface Particle {
   sprite: Sprite;
@@ -429,7 +438,7 @@ export const playLeaguePromotion = async ({
   table.scale.set(0.3);
   toGem.addChild(table);
 
-  const [sparkX, sparkY] = toGemPoint(SPARK_POINT);
+  const [sparkX, sparkY] = toGemPoint(getLeagueGemSparkCenter(toTier));
   const spark = createCenteredSprite(pixi, sparkTexture, sparkX, sparkY);
   spark.pivot.set(sparkX, sparkY);
   spark.scale.set(0);
@@ -704,7 +713,8 @@ export const playLeaguePromotion = async ({
       'lit+=.35',
     )
     .to(spark, { rotation: 0, duration: 0.7, ease: 'power3.out' }, 'lit+=.35');
-  EDGE_POINTS.forEach((point, index) => {
+  const edgePoints = toTier === 'SILVER' ? SILVER_EDGE_POINTS : EDGE_POINTS;
+  edgePoints.forEach((point, index) => {
     timeline.call(sparkleEdge, [point], `lit+=${0.2 + index * 0.08}`);
   });
   timeline

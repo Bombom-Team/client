@@ -108,9 +108,9 @@ export const KO_RANKING = {
       continue: '계속하기',
       gemShape: {
         SPROUT: '새싹 잎',
-        SILVER: '둥근 보석',
+        SILVER: '마름모',
         GOLD: '쿠션',
-        PLATINUM: '방패',
+        PLATINUM: '날개 단 보석',
         EMERALD: '에메랄드 컷',
         RUBY: '육각',
         VIBRANIUM: '칼날 결정',
