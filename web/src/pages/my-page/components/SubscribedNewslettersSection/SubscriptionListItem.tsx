@@ -1,71 +1,45 @@
 import styled from '@emotion/styled';
-import { createLink } from '@tanstack/react-router';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
-import { createSlug } from '@/utils/url';
 import type { ReactNode } from 'react';
 
 const IMAGE_SIZE = 44;
 
-// 기본 줄 높이는 로고 크기에 맞춘 두 줄(이름 + 보조 줄 또는 숫자 줄)이다.
-// 세 줄이 되는 줄(확인이 필요해요)만 내용만큼 늘어난다.
-
 interface SubscriptionListItemProps {
-  newsletterId: number;
   imageUrl?: string;
   name: string;
   subtitle?: ReactNode;
   meta?: ReactNode;
-  action?: ReactNode;
-  // 값이 있으면 봄봄 상세 화면 대신 외부 주소를 연다
-  onExternalOpen?: () => void;
-  onNavigate?: () => void;
+  // 줄 오른쪽에 보이는 표시. 줄 전체가 버튼이라 따로 누르는 요소가 아니다
+  trailing?: ReactNode;
+  onClick: () => void;
 }
 
+// 기본 줄 높이는 로고 크기에 맞춘 두 줄(이름 + 보조 줄 또는 숫자 줄)이다.
+// 세 줄이 되는 줄(확인이 필요해요)만 내용만큼 늘어난다.
 const SubscriptionListItem = ({
-  newsletterId,
   imageUrl,
   name,
   subtitle,
   meta,
-  action,
-  onExternalOpen,
-  onNavigate,
+  trailing,
+  onClick,
 }: SubscriptionListItemProps) => {
-  const content = (
-    <>
-      <NewsletterImage
-        src={imageUrl ?? ''}
-        alt=""
-        width={IMAGE_SIZE}
-        height={IMAGE_SIZE}
-      />
-      <NewsletterInfo>
-        <NewsletterName>{name}</NewsletterName>
-        {subtitle && <Subtitle>{subtitle}</Subtitle>}
-        {meta}
-      </NewsletterInfo>
-    </>
-  );
-
   return (
     <Container>
-      {onExternalOpen ? (
-        <ExternalButton type="button" onClick={onExternalOpen}>
-          {content}
-        </ExternalButton>
-      ) : (
-        <DetailLink
-          to="/newsletters/$newsletterId/$name"
-          params={{
-            newsletterId: String(newsletterId),
-            name: createSlug(name, String(newsletterId)),
-          }}
-          onClick={onNavigate}
-        >
-          {content}
-        </DetailLink>
-      )}
-      {action && <ActionWrapper>{action}</ActionWrapper>}
+      <ItemButton type="button" onClick={onClick}>
+        <NewsletterImage
+          src={imageUrl ?? ''}
+          alt=""
+          width={IMAGE_SIZE}
+          height={IMAGE_SIZE}
+        />
+        <NewsletterInfo>
+          <NewsletterName>{name}</NewsletterName>
+          {subtitle && <Subtitle>{subtitle}</Subtitle>}
+          {meta}
+        </NewsletterInfo>
+        {trailing}
+      </ItemButton>
     </Container>
   );
 };
@@ -74,11 +48,6 @@ export default SubscriptionListItem;
 
 const Container = styled.li`
   border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
-
-  display: flex;
-  gap: 8px;
-  align-items: center;
-
   list-style: none;
 
   &:last-of-type {
@@ -86,27 +55,12 @@ const Container = styled.li`
   }
 `;
 
-const DetailAnchor = styled.a`
-  min-width: 0;
+const ItemButton = styled.button`
+  width: 100%;
   padding: 12px 0;
 
   display: flex;
   gap: 12px;
-  flex: 1;
-  align-items: center;
-
-  -webkit-tap-highlight-color: transparent;
-
-  text-decoration: none;
-`;
-
-const ExternalButton = styled.button`
-  min-width: 0;
-  padding: 12px 0;
-
-  display: flex;
-  gap: 12px;
-  flex: 1;
   align-items: center;
 
   text-align: left;
@@ -150,12 +104,3 @@ const Subtitle = styled.p`
   color: ${({ theme }) => theme.colors.textTertiary};
   font: ${({ theme }) => theme.fonts.t4Regular};
 `;
-
-const ActionWrapper = styled.div`
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-`;
-
-// 라우트 경로와 params 타입을 유지하려고 styled(Link) 대신 createLink로 만든다
-const DetailLink = createLink(DetailAnchor);

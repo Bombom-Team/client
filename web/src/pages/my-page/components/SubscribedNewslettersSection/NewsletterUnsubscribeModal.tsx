@@ -6,7 +6,6 @@ const MODAL_CONTENT_KEY = {
   UNSUBSCRIBE: 'unsubscribe',
   MANUAL: 'manual',
   REMOVE: 'remove',
-  UNSUPPORTED: 'unsupported',
 } as const;
 
 interface NewsletterUnsubscribeModalProps {
@@ -41,7 +40,6 @@ const NewsletterUnsubscribeModal = ({
         <ModalButton isMobile={isMobile} variant="outlined" onClick={onConfirm}>
           {t(`my.subscriptions.modal.${MODAL_CONTENT_KEY[type]}.confirm`)}
         </ModalButton>
-        {/* 안내만 하는 UNSUPPORTED는 확인 버튼 하나만 둔다 */}
         {type === 'MANUAL' && (
           <ModalButton
             isMobile={isMobile}
@@ -51,9 +49,9 @@ const NewsletterUnsubscribeModal = ({
             {t('my.subscriptions.modal.manual.alreadyDone')}
           </ModalButton>
         )}
-        {(type === 'UNSUBSCRIBE' || type === 'REMOVE') && (
+        {type !== 'MANUAL' && (
           <ModalButton isMobile={isMobile} variant="outlined" onClick={onClose}>
-            {t('my.subscriptions.keep')}
+            {t('my.subscriptions.close')}
           </ModalButton>
         )}
       </ModalButtonWrapper>

@@ -156,17 +156,22 @@ export const KO_MY = {
     },
     close: '닫기',
     unsubscribeManually: '직접 취소',
-    manage: '{{name}} 구독 관리',
+    manage: '관리',
+    sheet: {
+      viewNewsletter: '뉴스레터 보기',
+      unsupported:
+        '봄봄에서 취소할 수 없는 뉴스레터예요. 받은 메일 맨 아래의 수신 거부로 취소해 주세요.',
+      unsubscribing: '구독을 취소하는 중이에요.',
+    },
     unsubscribe: '구독 취소',
     unsubscribed: '구독이 취소되었습니다.',
     unsubscribeFailed: '구독 취소에 실패했습니다. 다시 시도해주세요.',
-    keep: '아니요, 유지할래요',
     modal: {
       unsubscribe: {
         title: '구독을 취소하시겠습니까?',
         description:
           '구독을 취소하면 해당 뉴스레터의\n새로운 소식을 받아볼 수 없습니다.',
-        confirm: '네, 취소할래요',
+        confirm: '구독 취소',
       },
       manual: {
         title: '직접 취소가 필요해요',
@@ -175,17 +180,11 @@ export const KO_MY = {
         confirm: '취소하러 가기',
         alreadyDone: '이미 취소했어요',
       },
-      unsupported: {
-        title: '구독 취소를 지원하지 않아요',
-        description:
-          '받은 메일 맨 아래의\n수신 거부로 구독을 취소할 수 있어요.',
-        confirm: '확인',
-      },
       remove: {
         title: '구독 취소를 완료하셨나요?',
         description:
           '취소하지 않고 목록에서 제거하면\n뉴스레터가 계속 올 수 있어요.',
-        confirm: '네, 취소했어요',
+        confirm: '목록에서 지우기',
       },
     },
   },

@@ -8,14 +8,16 @@ import MaeilMailSubscriptionCard from './MaeilMailSubscriptionCard';
 import MySubscriptionCard from './MySubscriptionCard';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
 import SubscriptionGroup from './SubscriptionGroup';
+import SubscriptionSheet from './SubscriptionSheet';
 import { useUnsubscribe } from '../../hooks/useUnsubscribe';
 import { groupSubscriptions } from '../../utils/subscriptionGroups';
 import { queries } from '@/apis/queries';
 import { useLocale } from '@/libs/i18n/useLocale';
-import { observeExposure } from '@/libs/posthog/exposure';
+import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import { openExternalLink } from '@/utils/externalLink';
+import type { SubscribedNewsletterResponse } from '@/apis/members/members.api';
 import type { Device } from '@bombom/shared/ui-web';
 
 const NATIVE_NEWSLETTER_SOURCE = 'MAEIL_MAIL' as const;
@@ -30,7 +32,7 @@ const SubscribedNewslettersSection = ({
   const { t } = useTranslation();
   const countRef = useRef(0);
   const [actionType, setActionType] = useState<
-    'UNSUBSCRIBE' | 'MANUAL' | 'REMOVE' | 'UNSUPPORTED'
+    'UNSUBSCRIBE' | 'MANUAL' | 'REMOVE'
   >('UNSUBSCRIBE');
 
   const language = useLocale();
@@ -84,6 +86,15 @@ const SubscribedNewslettersSection = ({
       selectNewsletter(null);
     },
   });
+  const [sheetSubscriptionId, setSheetSubscriptionId] = useState<number | null>(
+    null,
+  );
+  const {
+    modalRef: sheetRef,
+    openModal: openSheet,
+    closeModal: closeSheet,
+    isOpen: isSheetOpen,
+  } = useModal();
 
   useTrackedView(
     'subscription_list_viewed',
@@ -114,11 +125,50 @@ const SubscribedNewslettersSection = ({
     openModal();
   };
 
-  // 취소 링크가 없는 뉴스레터는 봄봄에서 취소할 수 없어, 메일에서 직접 수신 거부하도록 안내한다
-  const handleUnsupportedRequest = () => {
-    setActionType('UNSUPPORTED');
-    openModal();
+  const handleSheetOpen = (subscriptionId: number) => {
+    setSheetSubscriptionId(subscriptionId);
+    openSheet();
   };
+
+  // 시트의 버튼은 시트를 닫고 확인 모달로 이어진다
+  const continueFromSheet = (next: () => void) => () => {
+    closeSheet();
+    next();
+  };
+
+  const getSheetContent = (newsletter: SubscribedNewsletterResponse) => {
+    const { subscriptionId, status, unsubscribeUrl } = newsletter;
+    if (status === 'UNSUBSCRIBE_FAILED')
+      return {
+        notice: t('my.subscriptions.manualRequired'),
+        actions: [
+          {
+            label: t('my.subscriptions.unsubscribeManually'),
+            isAttention: true,
+            onClick: continueFromSheet(() =>
+              handleManualUnsubscribeRequest(subscriptionId),
+            ),
+          },
+        ],
+      };
+    if (status === 'UNSUBSCRIBING')
+      return { notice: t('my.subscriptions.sheet.unsubscribing') };
+    // 취소 링크가 없는 뉴스레터는 봄봄에서 취소할 수 없어, 메일에서 직접 수신 거부하도록 안내한다
+    if (!unsubscribeUrl)
+      return { notice: t('my.subscriptions.sheet.unsupported') };
+    return {
+      actions: [
+        {
+          label: t('my.subscriptions.unsubscribe'),
+          onClick: continueFromSheet(() =>
+            handleUnsubscribeRequest(subscriptionId),
+          ),
+        },
+      ],
+    };
+  };
+
+  const sheetNewsletter = findNewsletter(sheetSubscriptionId);
 
   const openUnsubscribePage = () => {
     const newsletter = findNewsletter(selectedSubscriptionId);
@@ -142,10 +192,6 @@ const SubscribedNewslettersSection = ({
   const handleModalConfirm = () => {
     if (actionType === 'MANUAL') {
       openUnsubscribePage();
-      return;
-    }
-    if (actionType === 'UNSUPPORTED') {
-      closeModal();
       return;
     }
     confirmUnsubscribeNewsletter();
@@ -201,11 +247,7 @@ const SubscribedNewslettersSection = ({
                       key={newsletter.newsletterId}
                       newsletter={newsletter}
                       {...counts}
-                      onUnsubscribeRequest={handleUnsubscribeRequest}
-                      onManualUnsubscribeRequest={
-                        handleManualUnsubscribeRequest
-                      }
-                      onUnsupportedRequest={handleUnsupportedRequest}
+                      onOpen={handleSheetOpen}
                     />
                   );
                 })}
@@ -216,6 +258,41 @@ const SubscribedNewslettersSection = ({
           )}
         </ContentWrapper>
       </Container>
+      {createPortal(
+        <Modal
+          trackingName="subscription_manage"
+          modalRef={sheetRef}
+          closeModal={closeSheet}
+          isOpen={isSheetOpen}
+          position="bottom"
+          showCloseButton={false}
+        >
+          {sheetNewsletter && (
+            <SubscriptionSheet
+              newsletterId={sheetNewsletter.newsletterId}
+              imageUrl={sheetNewsletter.imageUrl}
+              name={sheetNewsletter.name}
+              description={sheetNewsletter.description}
+              articleCount={
+                articleCounts.get(sheetNewsletter.newsletterId) ?? 0
+              }
+              highlightCount={
+                highlightCounts.get(sheetNewsletter.newsletterId) ?? 0
+              }
+              {...getSheetContent(sheetNewsletter)}
+              onDetailOpen={() => {
+                closeSheet();
+                trackCardClick('newsletter_clicked', {
+                  newsletter_id: sheetNewsletter.newsletterId,
+                  section: 'subscriptions',
+                });
+              }}
+              onClose={closeSheet}
+            />
+          )}
+        </Modal>,
+        document.body,
+      )}
       {createPortal(
         <Modal
           trackingName="unsubscribe"

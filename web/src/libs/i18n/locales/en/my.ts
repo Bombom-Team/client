@@ -161,17 +161,22 @@ export const EN_MY: Translation<typeof KO_MY> = {
     },
     close: 'Close',
     unsubscribeManually: 'Unsubscribe yourself',
-    manage: 'Manage {{name}} subscription',
+    manage: 'Manage',
+    sheet: {
+      viewNewsletter: 'View newsletter',
+      unsupported:
+        "BomBom can't unsubscribe you from this one. Use the unsubscribe link at the bottom of the email.",
+      unsubscribing: "We're unsubscribing you.",
+    },
     unsubscribe: 'Unsubscribe',
     unsubscribed: "You've been unsubscribed.",
     unsubscribeFailed: "We couldn't unsubscribe you. Please try again.",
-    keep: 'No, keep it',
     modal: {
       unsubscribe: {
         title: 'Unsubscribe from this newsletter?',
         description:
           "If you unsubscribe, you won't receive\nnew issues of this newsletter.",
-        confirm: 'Yes, unsubscribe',
+        confirm: 'Unsubscribe',
       },
       manual: {
         title: 'Please unsubscribe yourself',
@@ -180,17 +185,11 @@ export const EN_MY: Translation<typeof KO_MY> = {
         confirm: 'Go to unsubscribe',
         alreadyDone: 'I already unsubscribed',
       },
-      unsupported: {
-        title: "Unsubscribing isn't supported",
-        description:
-          'You can unsubscribe using the unsubscribe link\nat the bottom of the email.',
-        confirm: 'OK',
-      },
       remove: {
         title: 'Did you finish unsubscribing?',
         description:
           'If you remove it from the list without unsubscribing,\nthe newsletter may keep arriving.',
-        confirm: 'Yes, I unsubscribed',
+        confirm: 'Remove from list',
       },
     },
   },

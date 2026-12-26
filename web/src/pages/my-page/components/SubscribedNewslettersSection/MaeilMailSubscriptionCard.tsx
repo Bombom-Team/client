@@ -1,12 +1,12 @@
 import { Modal, useModal } from '@bombom/shared/ui-web';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import MaeilMailActionModal from './MaeilMailActionModal';
 import MaeilMailEditModal from './MaeilMailEditModal';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
 import SubscriptionListItem from './SubscriptionListItem';
-import SubscriptionMoreButton from './SubscriptionMoreButton';
+import SubscriptionSheet from './SubscriptionSheet';
 import SubscriptionStats from './SubscriptionStats';
+import SubscriptionTrailingLabel from './SubscriptionTrailingLabel';
 import { useUnsubscribeMaeilMailSubscriptionMutations } from '../../hooks/useUnsubscribeMaeilMailSubscriptionMutations';
 import { useUpdateMaeilMailSubscriptionMutations } from '../../hooks/useUpdateMaeilMailSubscriptionMutations';
 import { queries } from '@/apis/queries';
@@ -39,10 +39,10 @@ const MaeilMailSubscriptionCard = ({
     useUnsubscribeMaeilMailSubscriptionMutations();
 
   const {
-    modalRef: actionModalRef,
-    openModal: openActionModal,
-    closeModal: closeActionModal,
-    isOpen: isActionOpen,
+    modalRef: sheetRef,
+    openModal: openSheet,
+    closeModal: closeSheet,
+    isOpen: isSheetOpen,
   } = useModal();
 
   const {
@@ -71,7 +71,6 @@ const MaeilMailSubscriptionCard = ({
   return (
     <>
       <SubscriptionListItem
-        newsletterId={newsletter.newsletterId}
         imageUrl={newsletter.imageUrl}
         name={newsletter.name}
         subtitle={trackLabels}
@@ -81,34 +80,48 @@ const MaeilMailSubscriptionCard = ({
             highlightCount={highlightCount}
           />
         }
-        action={
-          <SubscriptionMoreButton
-            label={t('my.subscriptions.manage', { name: newsletter.name })}
-            onClick={openActionModal}
-          />
+        trailing={
+          <SubscriptionTrailingLabel>
+            {t('my.subscriptions.manage')}
+          </SubscriptionTrailingLabel>
         }
-        onExternalOpen={() => openExternalLink(MAEIL_MAIL_URL)}
+        onClick={openSheet}
       />
 
       <Modal
-        trackingName="maeil_mail_action"
-        modalRef={actionModalRef}
-        closeModal={closeActionModal}
-        isOpen={isActionOpen}
+        trackingName="subscription_manage"
+        modalRef={sheetRef}
+        closeModal={closeSheet}
+        isOpen={isSheetOpen}
+        position="bottom"
         showCloseButton={false}
       >
-        <MaeilMailActionModal
+        <SubscriptionSheet
+          newsletterId={newsletter.newsletterId}
+          imageUrl={newsletter.imageUrl}
           name={newsletter.name}
-          onEdit={() => {
-            closeActionModal();
-            trackPostHogEvent('maeil_mail_setting_opened', {});
-            openEditModal();
-          }}
-          onUnsubscribe={() => {
-            closeActionModal();
-            openCancelModal();
-          }}
-          onClose={closeActionModal}
+          description={newsletter.description}
+          articleCount={articleCount}
+          highlightCount={highlightCount}
+          actions={[
+            {
+              label: t('my.maeilMail.editTitle'),
+              onClick: () => {
+                closeSheet();
+                trackPostHogEvent('maeil_mail_setting_opened', {});
+                openEditModal();
+              },
+            },
+            {
+              label: t('my.subscriptions.unsubscribe'),
+              onClick: () => {
+                closeSheet();
+                openCancelModal();
+              },
+            },
+          ]}
+          onExternalOpen={() => openExternalLink(MAEIL_MAIL_URL)}
+          onClose={closeSheet}
         />
       </Modal>
 
