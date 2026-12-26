@@ -22,9 +22,9 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
   search: {
     placeholder: 'Search by newsletter title...',
     emptyTitle: 'No results found',
-    emptyLead: 'No results found for "{{query}}".',
-    emptySupport: 'Try a different search term or adjust the category filter.',
-    tooShort: 'For better results,\nplease enter at least two characters.',
+    emptyLead: 'Try a different search term or change your filters.',
+    tooShort: 'Enter at least two characters',
+    tooShortLead: 'Longer search terms give more accurate results.',
   },
   controls: {
     unreadOnly: 'Hide read',

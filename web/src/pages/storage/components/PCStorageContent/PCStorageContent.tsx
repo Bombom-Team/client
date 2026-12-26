@@ -117,7 +117,7 @@ export default function PCStorageContent({
       {isLoading ? (
         <ArticleCardListSkeleton />
       ) : haveNoContent && baseQueryParams.keyword !== '' ? (
-        <EmptySearchCard searchQuery={baseQueryParams.keyword ?? ''} />
+        <EmptySearchCard />
       ) : haveNoContent ? (
         <EmptyLetterCard variant="storage" />
       ) : !hasInvalidKeyword ? (
