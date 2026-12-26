@@ -60,8 +60,10 @@ export default function MobileStorageContent({
 
   const IsContentsEmpty = !isInfiniteLoading && articleList.length === 0;
   const emptyKeyword = !baseQueryParams.keyword;
+  // 잘못된 검색어(한 글자 등)일 때는 목록을 숨기지만 조회 결과는 검색어 없는 전체 목록이다. 보이지 않는 글이 선택되지 않게 막는다
+  const hasInvalidKeyword =
+    !emptyKeyword && !isValidKeyword(baseQueryParams.keyword);
 
-  const totalCount = infiniteArticlesPages[0]?.totalElements ?? 0;
   const newsletterName = filters.newsletters?.find(
     ({ id }) => id === baseQueryParams.newsletterId,
   )?.name;
@@ -69,13 +71,19 @@ export default function MobileStorageContent({
 
   const {
     selectedIds,
+    totalCount,
     hasBookmarkedArticles,
     isAllSelected,
     isSelectingAll,
     toggleSelectAll,
     toggleSelect,
     clearSelection,
-  } = useSelectedDeleteIds(articleList, { totalCount, fetchAllArticles });
+  } = useSelectedDeleteIds(hasInvalidKeyword ? [] : articleList, {
+    totalCount: hasInvalidKeyword
+      ? 0
+      : (infiniteArticlesPages[0]?.totalElements ?? 0),
+    fetchAllArticles,
+  });
 
   const listId = useStorageTracking(
     baseQueryParams,
@@ -132,7 +140,8 @@ export default function MobileStorageContent({
         <MobileSelectionControls
           newsletterName={newsletterName}
           keyword={baseQueryParams.keyword}
-          unreadOnly={baseQueryParams.unreadOnly ?? false}
+          // 검색 중에는 읽음 제외가 적용되지 않으므로 표시하지 않는다
+          unreadOnly={emptyKeyword && (baseQueryParams.unreadOnly ?? false)}
           checkedCount={selectedIds.length}
           totalCount={totalCount}
           isAllSelected={isAllSelected}

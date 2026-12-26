@@ -24,6 +24,11 @@ export const useArticleListControls = () => {
     setSearch(e.target.value);
   }, []);
 
+  // 입력 후 지연 시간을 기다리지 않고 검색어를 바로 적용한다
+  const applySearch = useCallback(() => {
+    setSearchParam(search || null);
+  }, [search, setSearchParam]);
+
   const changeSort = useCallback(
     (value: Sort) => {
       if (sort !== value)
@@ -58,6 +63,7 @@ export const useArticleListControls = () => {
       hasSearch,
       showUnreadOnly,
       changeSearch,
+      applySearch,
       changeSort,
       toggleUnreadOnly,
     }),
@@ -67,6 +73,7 @@ export const useArticleListControls = () => {
       hasSearch,
       showUnreadOnly,
       changeSearch,
+      applySearch,
       changeSort,
       toggleUnreadOnly,
     ],

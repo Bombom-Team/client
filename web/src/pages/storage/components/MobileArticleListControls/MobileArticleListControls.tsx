@@ -27,6 +27,7 @@ const MobileArticleListControls = ({
     hasSearch,
     showUnreadOnly,
     changeSearch,
+    applySearch,
     changeSort,
     toggleUnreadOnly,
   } = useArticleListControls();
@@ -38,6 +39,11 @@ const MobileArticleListControls = ({
 
   const handleSearchFocus = () => {
     trackPostHogEvent('storage_search_opened', {});
+  };
+
+  const handleEnterEditMode = () => {
+    applySearch();
+    onEnterEditMode();
   };
 
   const handleSortClick = () => {
@@ -58,7 +64,7 @@ const MobileArticleListControls = ({
         </SearchInputWrapper>
         <StorageManageMenu
           totalStorageCount={totalStorageCount}
-          onEnterEditMode={onEnterEditMode}
+          onEnterEditMode={handleEnterEditMode}
         />
       </SearchRow>
       <FilterRow>
