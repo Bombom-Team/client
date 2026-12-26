@@ -2,6 +2,7 @@ import { LEAGUE_TIER_COLORS } from '@/constants/league';
 import {
   createLeagueGemSvg,
   createSvgUrl,
+  getLeagueGemSparkCenter,
   type LeagueGemPart,
 } from '@/utils/leagueGem';
 import type { LeagueTier } from '@/apis/league/league.api';
@@ -41,7 +42,6 @@ const EDGE_POINTS: [number, number][] = [
   [20, 60],
   [20, 26],
 ];
-const SPARK_POINT: [number, number] = [96, 20.8];
 
 interface Particle {
   sprite: Sprite;
@@ -429,7 +429,7 @@ export const playLeaguePromotion = async ({
   table.scale.set(0.3);
   toGem.addChild(table);
 
-  const [sparkX, sparkY] = toGemPoint(SPARK_POINT);
+  const [sparkX, sparkY] = toGemPoint(getLeagueGemSparkCenter(toTier));
   const spark = createCenteredSprite(pixi, sparkTexture, sparkX, sparkY);
   spark.pivot.set(sparkX, sparkY);
   spark.scale.set(0);
