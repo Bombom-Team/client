@@ -154,6 +154,7 @@ const Container = styled.div<{ isPC: boolean }>`
 
   display: flex;
   gap: ${({ isPC }) => (isPC ? 24 : 20)}px;
+  flex: 1;
   flex-direction: column;
 
   box-sizing: border-box;
