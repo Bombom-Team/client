@@ -8,9 +8,24 @@ export type LeagueGemPart = 'icon' | 'whole' | 'body' | 'table' | 'spark';
 // 120×120 좌표
 type GemPoint = [number, number];
 
-interface GemFace {
+interface GemToneFace {
   path: string;
   tone: 'light' | 'dark';
+  opacity: number;
+}
+
+// 단계 색을 옅게 얹는 대신 색을 그대로 칠하는 면
+interface GemColorFace {
+  path: string;
+  color: string;
+}
+
+type GemFace = GemToneFace | GemColorFace;
+
+// 면이 만나는 모서리에 맺힌 흰 선
+interface GemLine {
+  path: string;
+  width: number;
   opacity: number;
 }
 
@@ -19,24 +34,37 @@ interface GemPiece {
   outline: string;
   // 빛을 받거나 그늘진 면
   faces: GemFace[];
+  lines?: GemLine[];
   edgeWidth?: number;
 }
 
-interface GemHighlight {
+interface GemEllipse {
   center: GemPoint;
   radius: GemPoint;
+}
+
+interface GemHighlight extends GemEllipse {
   angle: number;
 }
+
+type GemShellColors = Pick<LeagueTierColors, 'main' | 'dark'>;
 
 interface GemShape extends GemPiece {
   // 가운데 평평한 면
   table: string;
   // 보석 뒤에 펼친 깃. 맨 뒤에 있는 깃부터 적는다.
   feathers?: GemPiece[];
+  // 테두리와 밑면의 색. 없으면 단계 색을 쓴다.
+  shellColors?: GemShellColors;
+  // 면마다 색을 정해 명암이 이미 있으므로 가운데 면·밝은 띠·맺힌 빛을 덧그리지 않는다.
+  isColoredByFace?: boolean;
   // 왼쪽 위에 맺힌 빛
   highlight?: GemHighlight;
+  // 바닥 그림자
+  shadow?: GemEllipse;
   // 반짝이는 별의 위쪽 끝
   sparkTop?: GemPoint;
+  sparkRadius?: number;
 }
 
 const createLightFace = (path: string): GemFace => ({
@@ -45,7 +73,27 @@ const createLightFace = (path: string): GemFace => ({
   opacity: 0.55,
 });
 
+const createColorFace = (path: string, color: string): GemFace => ({
+  path,
+  color,
+});
+
+// 다이아몬드의 면 색. 빛을 받는 왼쪽 위부터 그늘진 오른쪽 아래 순서
+const DIAMOND_COLORS = {
+  white: '#FFFFFF',
+  ice: '#E6FBFF',
+  pale: '#BDF3FD',
+  light: '#86E4F6',
+  sky: '#4FD0EC',
+  main: '#27B3E0',
+  deep: '#1A8FCB',
+  shade: '#176FB0',
+  // 면 하나에만 비치는 무지갯빛
+  violet: '#CFCBFF',
+} as const;
+
 const FEATHER_EDGE_WIDTH = 4.2;
+const DIAMOND_FEATHER_EDGE_WIDTH = 3.6;
 
 // 확정한 '납작한 보석' 배지. 120×120 좌표로 그린다.
 const GEM_SHAPES: Record<LeagueTier, GemShape> = {
@@ -170,9 +218,127 @@ const GEM_SHAPES: Record<LeagueTier, GemShape> = {
     table: 'M60 34L78 50 72 86H48L42 50Z',
   },
   DIAMOND: {
-    outline: 'M34 22H86L106 46 60 110 14 46Z',
-    faces: [createLightFace('M34 22H86L106 46H14Z')],
-    table: 'M46 22L38 46H82L74 22Z',
+    outline: 'M41 36L79 36L93 56L60 111L27 56Z',
+    edgeWidth: 6,
+    shellColors: { main: '#2DB7DE', dark: '#125E97' },
+    isColoredByFace: true,
+    faces: [
+      createColorFace('M41 36L45.5 56L27 56Z', DIAMOND_COLORS.pale),
+      createColorFace('M41 36L60 36L45.5 56Z', DIAMOND_COLORS.white),
+      createColorFace('M60 36L74.5 56L45.5 56Z', DIAMOND_COLORS.light),
+      createColorFace('M60 36L79 36L74.5 56Z', DIAMOND_COLORS.ice),
+      createColorFace('M79 36L93 56L74.5 56Z', DIAMOND_COLORS.sky),
+      createColorFace('M27 56L45.5 56L60 111Z', DIAMOND_COLORS.light),
+      createColorFace('M45.5 56L60 56L60 111Z', DIAMOND_COLORS.ice),
+      createColorFace('M60 56L74.5 56L60 111Z', DIAMOND_COLORS.main),
+      createColorFace('M74.5 56L93 56L60 111Z', DIAMOND_COLORS.deep),
+      createColorFace('M27 56L45.5 56L36.9 72.5Z', DIAMOND_COLORS.ice),
+      createColorFace('M45.5 56L60 72.5L60 56Z', DIAMOND_COLORS.violet),
+      createColorFace('M45.5 56L60 72.5L50.7 75.8Z', DIAMOND_COLORS.white),
+      createColorFace('M60 56L60 72.5L74.5 56Z', DIAMOND_COLORS.sky),
+      createColorFace('M60 72.5L74.5 56L69.3 75.8Z', DIAMOND_COLORS.light),
+      createColorFace('M74.5 56L93 56L83.1 72.5Z', DIAMOND_COLORS.main),
+      createColorFace('M83.1 72.5L60 111L74.5 56Z', DIAMOND_COLORS.shade),
+      createColorFace('M60 72.5L69.3 75.8L60 111Z', DIAMOND_COLORS.main),
+      createColorFace('M69.3 75.8L60 111L74.5 56Z', DIAMOND_COLORS.deep),
+      createColorFace('M50.7 75.8L60 72.5L60 111Z', DIAMOND_COLORS.pale),
+      createColorFace('M60 36L51 48.4L69 48.4Z', DIAMOND_COLORS.pale),
+    ],
+    lines: [
+      { path: 'M27 56L93 56', width: 1.5, opacity: 0.95 },
+      { path: 'M41 36L45.5 56L60 36L74.5 56L79 36', width: 1.1, opacity: 0.8 },
+      { path: 'M45.5 56L60 111L74.5 56', width: 0.9, opacity: 0.55 },
+    ],
+    table: 'M41 36L79 36L74.5 56L45.5 56Z',
+    feathers: [
+      {
+        outline: 'M10 69L35.6 78.7L56 96.1L52 101.9L28.4 89.3Z',
+        edgeWidth: DIAMOND_FEATHER_EDGE_WIDTH,
+        faces: [
+          createColorFace(
+            'M10 69L28.4 89.3L52 101.9L54 99Z',
+            DIAMOND_COLORS.pale,
+          ),
+          createColorFace(
+            'M10 69L35.6 78.7L56 96.1L54 99Z',
+            DIAMOND_COLORS.main,
+          ),
+        ],
+        lines: [{ path: 'M10 69L54 99', width: 0.8, opacity: 0.6 }],
+      },
+      {
+        outline: 'M110 69L91.6 89.3L68 101.9L64 96.1L84.4 78.7Z',
+        edgeWidth: DIAMOND_FEATHER_EDGE_WIDTH,
+        faces: [
+          createColorFace(
+            'M110 69L84.4 78.7L64 96.1L66 99Z',
+            DIAMOND_COLORS.sky,
+          ),
+          createColorFace(
+            'M110 69L91.6 89.3L68 101.9L66 99Z',
+            DIAMOND_COLORS.shade,
+          ),
+        ],
+        lines: [{ path: 'M110 69L66 99', width: 0.8, opacity: 0.6 }],
+      },
+      {
+        outline: 'M2 37L31.6 56L53.1 83L46.9 89L20.4 67Z',
+        edgeWidth: DIAMOND_FEATHER_EDGE_WIDTH,
+        faces: [
+          createColorFace('M2 37L20.4 67L46.9 89L50 86Z', DIAMOND_COLORS.ice),
+          createColorFace('M2 37L31.6 56L53.1 83L50 86Z', DIAMOND_COLORS.sky),
+        ],
+        lines: [{ path: 'M2 37L50 86', width: 0.8, opacity: 0.6 }],
+      },
+      {
+        outline: 'M118 37L99.6 67L73.1 89L66.9 83L88.4 56Z',
+        edgeWidth: DIAMOND_FEATHER_EDGE_WIDTH,
+        faces: [
+          createColorFace(
+            'M118 37L88.4 56L66.9 83L70 86Z',
+            DIAMOND_COLORS.light,
+          ),
+          createColorFace(
+            'M118 37L99.6 67L73.1 89L70 86Z',
+            DIAMOND_COLORS.deep,
+          ),
+        ],
+        lines: [{ path: 'M118 37L70 86', width: 0.8, opacity: 0.6 }],
+      },
+      {
+        outline: 'M11 7L37.4 35.2L53.1 69.6L44.9 74.4L22.6 43.8Z',
+        edgeWidth: DIAMOND_FEATHER_EDGE_WIDTH,
+        faces: [
+          createColorFace(
+            'M11 7L22.6 43.8L44.9 74.4L49 72Z',
+            DIAMOND_COLORS.white,
+          ),
+          createColorFace(
+            'M11 7L37.4 35.2L53.1 69.6L49 72Z',
+            DIAMOND_COLORS.light,
+          ),
+        ],
+        lines: [{ path: 'M11 7L49 72', width: 0.8, opacity: 0.6 }],
+      },
+      {
+        outline: 'M109 7L97.4 43.8L75.1 74.4L66.9 69.6L82.6 35.2Z',
+        edgeWidth: DIAMOND_FEATHER_EDGE_WIDTH,
+        faces: [
+          createColorFace(
+            'M109 7L82.6 35.2L66.9 69.6L71 72Z',
+            DIAMOND_COLORS.pale,
+          ),
+          createColorFace(
+            'M109 7L97.4 43.8L75.1 74.4L71 72Z',
+            DIAMOND_COLORS.main,
+          ),
+        ],
+        lines: [{ path: 'M109 7L71 72', width: 0.8, opacity: 0.6 }],
+      },
+    ],
+    shadow: { center: [60, 115], radius: [22, 3.6] },
+    sparkTop: [60, 6.5],
+    sparkRadius: 9.5,
   },
 };
 
@@ -183,23 +349,37 @@ const DEFAULT_HIGHLIGHT: GemHighlight = {
   radius: [9, 5],
   angle: -35,
 };
+const DEFAULT_SHADOW: GemEllipse = { center: [60, 113], radius: [30, 4] };
 const DEFAULT_SPARK_TOP: GemPoint = [96, 16];
-const SPARK_RADIUS = 4.8;
+const DEFAULT_SPARK_RADIUS = 4.8;
 const FIRST_SPARKLING_TIER: LeagueTier = 'PLATINUM';
 
 const createShell = (
   { outline, edgeWidth = DEFAULT_EDGE_WIDTH }: GemPiece,
-  { main, dark }: LeagueTierColors,
+  { main, dark }: GemShellColors,
 ) =>
   `<path d="${outline}" fill="${dark}" stroke="${dark}" stroke-width="${edgeWidth}" stroke-linejoin="round" transform="translate(0 3)"/><path d="${outline}" fill="${main}" stroke="${main}" stroke-width="${edgeWidth}" stroke-linejoin="round"/>`;
 
-const createFaces = ({ faces }: GemPiece, colors: LeagueTierColors) =>
-  faces
-    .map(
-      ({ path, tone, opacity }) =>
-        `<path d="${path}" fill="${colors[tone]}" opacity="${opacity}"/>`,
-    )
-    .join('');
+// 색을 칠한 면은 맞닿은 면 사이로 바탕이 비치지 않도록 같은 색 테두리를 얇게 두른다.
+const createFace = (face: GemFace, colors: LeagueTierColors) =>
+  'color' in face
+    ? `<path d="${face.path}" fill="${face.color}" stroke="${face.color}" stroke-width=".5" stroke-linejoin="round"/>`
+    : `<path d="${face.path}" fill="${colors[face.tone]}" opacity="${face.opacity}"/>`;
+
+const createLine = ({ path, width, opacity }: GemLine) =>
+  `<path d="${path}" fill="none" stroke="#fff" stroke-width="${width}" stroke-opacity="${opacity}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+const createFaces = (
+  { faces, lines = [] }: GemPiece,
+  colors: LeagueTierColors,
+) =>
+  [
+    ...faces.map((face) => createFace(face, colors)),
+    ...lines.map(createLine),
+  ].join('');
+
+const createShadow = ({ center, radius }: GemEllipse) =>
+  `<ellipse cx="${center[0]}" cy="${center[1]}" rx="${radius[0]}" ry="${radius[1]}" fill="#000" opacity=".1"/>`;
 
 const createHighlight = ({ center, radius, angle }: GemHighlight) => {
   const [x, y] = center;
@@ -208,15 +388,27 @@ const createHighlight = ({ center, radius, angle }: GemHighlight) => {
   return `<ellipse cx="${x}" cy="${y}" rx="${radiusX}" ry="${radiusY}" fill="#fff" opacity=".75" transform="rotate(${angle} ${x} ${y})"/>`;
 };
 
-const createSpark = ([x, y]: GemPoint, dark: string) =>
-  `<path d="M${x} ${y}c.6 3.4 1.4 4.2 4.8 4.8-3.4.6-4.2 1.4-4.8 4.8-.6-3.4-1.4-4.2-4.8-4.8 3.4-.6 4.2-1.4 4.8-4.8Z" fill="#fff" stroke="${dark}" stroke-width=".8"/>`;
+const createSpark = ([x, y]: GemPoint, radius: number, dark: string) => {
+  // 반지름의 1/8, 7/24, 17/24, 7/8 자리에서 휘는 네 갈래 별
+  const [near, bend, far, turn] = [1 / 8, 7 / 24, 17 / 24, 7 / 8].map((ratio) =>
+    Number((radius * ratio).toFixed(2)),
+  );
+
+  return `<path d="M${x} ${y}c${near} ${far} ${bend} ${turn} ${radius} ${radius}-${far} ${near}-${turn} ${bend}-${radius} ${radius}-${near}-${far}-${bend}-${turn}-${radius}-${radius} ${far}-${near} ${turn}-${bend} ${radius}-${radius}Z" fill="#fff" stroke="${dark}" stroke-width=".8"/>`;
+};
 
 // 반짝이는 별의 한가운데. 승급 연출은 이 점을 기준으로 별을 돌리며 키운다.
 export const getLeagueGemSparkCenter = (tier: LeagueTier): GemPoint => {
-  const [x, y] = GEM_SHAPES[tier].sparkTop ?? DEFAULT_SPARK_TOP;
+  const { sparkTop = DEFAULT_SPARK_TOP, sparkRadius = DEFAULT_SPARK_RADIUS } =
+    GEM_SHAPES[tier];
+  const [x, y] = sparkTop;
 
-  return [x, y + SPARK_RADIUS];
+  return [x, y + sparkRadius];
 };
+
+// 아이콘에 흰 가운데 면을 얹는 보석인지. 아니면 승급 연출에서도 켠 뒤에 거둬야 아이콘과 같아진다.
+export const hasLeagueGemTable = (tier: LeagueTier) =>
+  !GEM_SHAPES[tier].isColoredByFace;
 
 export const createLeagueGemSvg = (
   tier: LeagueTier,
@@ -225,10 +417,16 @@ export const createLeagueGemSvg = (
 ) => {
   const colors = LEAGUE_TIER_COLORS[tier];
   const gem = GEM_SHAPES[tier];
-  const { outline, table, feathers = [] } = gem;
+  const {
+    outline,
+    table,
+    feathers = [],
+    shellColors = colors,
+    isColoredByFace = false,
+  } = gem;
 
-  const shadow = `<ellipse cx="60" cy="113" rx="30" ry="4" fill="#000" opacity=".1"/>`;
-  const shell = createShell(gem, colors);
+  const shadow = createShadow(gem.shadow ?? DEFAULT_SHADOW);
+  const shell = createShell(gem, shellColors);
   const face = createFaces(gem, colors);
   const tableFace = `<path d="${table}" fill="#fff" opacity=".28"/><path d="${table}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>`;
   // 날개 보석은 몸통과 깃의 밝기가 이어지도록 위쪽 밝은 띠를 얹지 않는다.
@@ -240,10 +438,16 @@ export const createLeagueGemSvg = (
     tier === 'VIBRANIUM'
       ? `<path d="${outline}" fill="none" stroke="${colors.light}" stroke-width="2.2" stroke-opacity=".9"/>`
       : '';
-  const highlight = createHighlight(gem.highlight ?? DEFAULT_HIGHLIGHT);
+  const highlight = isColoredByFace
+    ? ''
+    : createHighlight(gem.highlight ?? DEFAULT_HIGHLIGHT);
   const spark =
     getLeagueTierLevel(tier) >= getLeagueTierLevel(FIRST_SPARKLING_TIER)
-      ? createSpark(gem.sparkTop ?? DEFAULT_SPARK_TOP, colors.dark)
+      ? createSpark(
+          gem.sparkTop ?? DEFAULT_SPARK_TOP,
+          gem.sparkRadius ?? DEFAULT_SPARK_RADIUS,
+          shellColors.dark,
+        )
       : '';
 
   const createClipped = (content: string, clipId = 'outline') =>
@@ -252,10 +456,10 @@ export const createLeagueGemSvg = (
     .map((feather, index) => {
       const clipId = `feather${index}`;
 
-      return `<clipPath id="${clipId}"><path d="${feather.outline}"/></clipPath>${createShell(feather, colors)}${createClipped(createFaces(feather, colors), clipId)}`;
+      return `<clipPath id="${clipId}"><path d="${feather.outline}"/></clipPath>${createShell(feather, shellColors)}${createClipped(createFaces(feather, colors), clipId)}`;
     })
     .join('');
-  const whole = `${wings}${shell}${createClipped(`${face}${tableFace}${topBand}`)}${neon}${highlight}${spark}`;
+  const whole = `${wings}${shell}${createClipped(`${face}${isColoredByFace ? '' : tableFace}${topBand}`)}${neon}${highlight}${spark}`;
 
   const partContents: Record<LeagueGemPart, string> = {
     icon: `${shadow}${whole}`,
