@@ -10,7 +10,9 @@ import {
   StreakValueWrapper,
 } from './MyRank.styles';
 import StreakShieldInfo from './StreakShieldInfo';
-import UserBadgeInfo from './UserBadgeInfo';
+import LeagueGem from '@/components/LeagueGem/LeagueGem';
+import UserBadgeInfo from '@/components/UserBadgeInfo/UserBadgeInfo';
+import { useLeagueName } from '@/hooks/useLeagueName';
 import { observeExposure } from '@/libs/posthog/exposure';
 import type { GetMyStreakReadingRankResponse } from '@/apis/members/members.api';
 
@@ -20,6 +22,7 @@ interface StreakMyRankProps {
 
 const StreakMyRank = ({ userRank }: StreakMyRankProps) => {
   const { t } = useTranslation();
+  const { getLeagueName } = useLeagueName();
   const rankSummary = t('recommend.leaderboard.my.streakSummary', {
     rank: userRank.rank,
     days: userRank.dayCount,
@@ -46,6 +49,13 @@ const StreakMyRank = ({ userRank }: StreakMyRankProps) => {
                 nickname: userRank.nickname,
               })}
             </MyRankLabel>
+            {userRank.leagueTier && (
+              <LeagueGem
+                tier={userRank.leagueTier}
+                size={20}
+                alt={getLeagueName(userRank.leagueTier)}
+              />
+            )}
             <UserBadgeInfo badges={userRank.badges} />
           </NameWrapper>
           <MyRankLabel>{t('recommend.leaderboard.my.streak')}</MyRankLabel>

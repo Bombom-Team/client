@@ -1,8 +1,10 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
   getNewsletterDetail,
+  getNewsletterRanking,
   getNewsletters,
   type GetNewsletterDetailParams,
+  type GetNewsletterRankingParams,
   type GetNewslettersParams,
 } from './newsletters.api';
 
@@ -19,5 +21,11 @@ export const newslettersQueries = {
     queryOptions({
       queryKey: ['newsletters', id, params],
       queryFn: () => getNewsletterDetail({ id, ...params }),
+    }),
+
+  newsletterRanking: (params: GetNewsletterRankingParams) =>
+    queryOptions({
+      queryKey: ['newsletters', 'ranking', params],
+      queryFn: () => getNewsletterRanking(params),
     }),
 };

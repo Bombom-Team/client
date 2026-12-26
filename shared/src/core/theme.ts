@@ -98,6 +98,11 @@ const colors = {
   categoryBlue: '#4F6D9A',
   categoryOrange: '#C0612B',
   categoryRed: '#B9473F',
+  // 리그의 승급·강등 구역. 글자와 선은 진한 색, 칸은 옅은 색을 쓴다.
+  leaguePromotion: '#2F9E52',
+  leaguePromotionLight: '#7ED67A',
+  leagueDemotion: '#D2502E',
+  leagueDemotionLight: '#FFB3A0',
 };
 
 const heights = {

@@ -10,18 +10,21 @@ import {
   ProgressBox,
   ProgressLabel,
 } from './MyRank.styles';
-import UserBadgeInfo from './UserBadgeInfo';
+import LeagueGem from '@/components/LeagueGem/LeagueGem';
 import ProgressBar from '@/components/ProgressBar/ProgressBar';
+import UserBadgeInfo from '@/components/UserBadgeInfo/UserBadgeInfo';
+import { useLeagueName } from '@/hooks/useLeagueName';
 import { observeExposure } from '@/libs/posthog/exposure';
 import { calculateRate } from '@/utils/math';
-import type { components } from '@/types/openapi';
+import type { GetMyMonthlyReadingRankResponse } from '@/apis/members/members.api';
 
 interface MonthlyMyRankProps {
-  userRank: components['schemas']['MemberMonthlyReadingRankResponse'];
+  userRank: GetMyMonthlyReadingRankResponse;
 }
 
 const MonthlyMyRank = ({ userRank }: MonthlyMyRankProps) => {
   const { t } = useTranslation();
+  const { getLeagueName } = useLeagueName();
   const progressRate = calculateRate(
     userRank.monthlyReadCount,
     userRank.monthlyReadCount + userRank.nextRankDifference,
@@ -51,6 +54,13 @@ const MonthlyMyRank = ({ userRank }: MonthlyMyRankProps) => {
                 nickname: userRank.nickname,
               })}
             </MyRankLabel>
+            {userRank.leagueTier && (
+              <LeagueGem
+                tier={userRank.leagueTier}
+                size={20}
+                alt={getLeagueName(userRank.leagueTier)}
+              />
+            )}
             <UserBadgeInfo badges={userRank.badges} />
           </NameWrapper>
           <MyRankLabel>

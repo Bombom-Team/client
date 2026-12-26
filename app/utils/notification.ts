@@ -171,6 +171,8 @@ export const getNotificationUrl = (data: Record<string, unknown>) => {
       if (Number.isNaN(roomId)) return null;
       return `/support/inquiry/${roomId}`;
     }
+    case 'LEAGUE_DEMOTION':
+      return '/ranking';
   }
 
   // 챌린지 할 일 알림은 notificationType이 DEFAULT라 category로 구분한다.

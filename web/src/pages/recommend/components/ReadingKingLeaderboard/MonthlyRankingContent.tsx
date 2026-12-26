@@ -3,18 +3,19 @@ import { useTranslation } from 'react-i18next';
 import LeaderboardItem from './LeaderboardItem';
 import MonthlyMyRank from './MonthlyMyRank';
 import ReadingActivityLink from './ReadingActivityLink';
-import { RANKING } from './ReadingKingLeaderboard.constants';
+import { BOARD_UNIT } from './ReadingKingLeaderboard.constants';
 import { LeaderboardList, Divider } from './ReadingKingLeaderboard.styles';
 import { queries } from '@/apis/queries';
 import { Carousel } from '@/components/Carousel/Carousel';
+import { READING_KING_MAX_RANK } from '@/constants/ranking';
 import { useAuth } from '@/contexts/AuthContext';
 import { chunk } from '@/utils/array';
 
 const MonthlyRankingContent = () => {
   const { t } = useTranslation();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, userProfile } = useAuth();
   const { data: monthlyReadingRank } = useSuspenseQuery(
-    queries.monthlyReadingRank({ limit: RANKING.maxRank }),
+    queries.monthlyReadingRank({ limit: READING_KING_MAX_RANK }),
   );
   const { data: userRank } = useQuery({
     ...queries.myMonthlyReadingRank(),
@@ -26,9 +27,9 @@ const MonthlyRankingContent = () => {
   return (
     <>
       {monthlyContent.length > 0 && (
-        <Carousel.Root loop>
+        <Carousel.Root>
           <Carousel.Slides>
-            {chunk(monthlyContent, RANKING.boardUnit).map(
+            {chunk(monthlyContent, BOARD_UNIT).map(
               (leaderboard, leaderboardIndex) => (
                 <Carousel.Slide key={`slide-${leaderboardIndex}`}>
                   <LeaderboardList
@@ -46,6 +47,8 @@ const MonthlyRankingContent = () => {
                           count: item.monthlyReadCount,
                         })}
                         badges={item.badges}
+                        leagueTier={item.leagueTier}
+                        isMine={item.nickname === userProfile?.nickname}
                       />
                     ))}
                   </LeaderboardList>
@@ -53,7 +56,7 @@ const MonthlyRankingContent = () => {
               ),
             )}
           </Carousel.Slides>
-          <Carousel.NavButtons position="bottom" />
+          <Carousel.Pager />
         </Carousel.Root>
       )}
 
