@@ -95,23 +95,20 @@ const SubscriptionSheet = ({
       <Description>{newsletter?.description ?? description}</Description>
 
       {notice && <Notice>{notice}</Notice>}
-      {actions.length > 0 && (
-        <ActionList>
-          {actions.map(({ label, onClick, isAttention }) => (
-            <ActionButton
-              key={label}
-              variant={isAttention ? 'filled' : 'outlined'}
-              onClick={onClick}
-            >
-              {label}
-            </ActionButton>
-          ))}
-        </ActionList>
-      )}
-
-      <CloseButton type="button" onClick={onClose}>
-        {t('my.subscriptions.close')}
-      </CloseButton>
+      <ActionList>
+        {actions.map(({ label, onClick, isAttention }) => (
+          <ActionButton
+            key={label}
+            variant={isAttention ? 'filled' : 'outlined'}
+            onClick={onClick}
+          >
+            {label}
+          </ActionButton>
+        ))}
+        <ActionButton variant="outlined" onClick={onClose}>
+          {t('my.subscriptions.close')}
+        </ActionButton>
+      </ActionList>
     </Container>
   );
 };
@@ -218,13 +215,4 @@ const ActionButton = styled(Button)`
   border-radius: 12px;
 
   font: ${({ theme }) => theme.fonts.t5SemiBold};
-`;
-
-const CloseButton = styled.button`
-  padding: 8px 0;
-
-  align-self: center;
-
-  color: ${({ theme }) => theme.colors.textTertiary};
-  font: ${({ theme }) => theme.fonts.t5Regular};
 `;
