@@ -1,8 +1,11 @@
 import { toast, isWebView } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '../ImageWithFallback/ImageWithFallback';
+import UnreadDot from '../UnreadDot/UnreadDot';
+import { queries } from '@/apis/queries';
 import { useLogoutMutation } from '@/hooks/useLogoutMutation';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { copySubscriptionEmail } from '@/utils/copySubscriptionEmail';
@@ -18,6 +21,8 @@ interface ProfileDetailProps {
 
 const ProfileDetail = ({ userProfile, onClose }: ProfileDetailProps) => {
   const { t } = useTranslation();
+  const { data: unreadStatus } = useQuery(queries.inquiryUnreadStatus());
+  const hasUnreadInquiry = Boolean(unreadStatus?.hasUnread);
   const { mutate: mutateLogout } = useLogoutMutation();
 
   const handleCopyEmail = () => {
@@ -91,6 +96,19 @@ const ProfileDetail = ({ userProfile, onClose }: ProfileDetailProps) => {
           {t('header.profile.notificationSettings')}
         </MyPageButton>
       )}
+
+      <MyPageButton
+        to="/support"
+        aria-label={
+          hasUnreadInquiry ? t('header.profile.supportUnread') : undefined
+        }
+        onClick={onClose}
+      >
+        <SupportLabel>
+          {t('header.profile.support')}
+          {hasUnreadInquiry && <UnreadDot />}
+        </SupportLabel>
+      </MyPageButton>
 
       <LogoutButton type="button" onClick={handleLogoutClick}>
         <LogoutIcon width={16} height={16} />
@@ -194,6 +212,12 @@ const MyPageButton = styled(Link)`
     text-decoration: underline;
     transition: all 0.2s ease-in-out;
   }
+`;
+
+/* 안읽음 점이 글자 위에 겹치지 않도록 점이 놓일 자리를 오른쪽에 비워 둔다. */
+const SupportLabel = styled.span`
+  position: relative;
+  padding-right: 8px;
 `;
 
 const LogoutButton = styled.button`

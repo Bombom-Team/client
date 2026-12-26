@@ -30,6 +30,9 @@ export const EN_HEADER: Translation<typeof KO_HEADER> = {
     subscribedNewsletters: 'Subscriptions',
     giftBox: 'Gifts',
     notificationSettings: 'Notification settings',
+    support: 'Help center',
+    supportUnread: 'Help center (unread messages)',
+    menuUnread: 'Profile menu (unread messages)',
     logout: 'Log out',
   },
 };
