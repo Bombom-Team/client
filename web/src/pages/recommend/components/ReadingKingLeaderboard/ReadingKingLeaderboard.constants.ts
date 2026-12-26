@@ -1,6 +1,2 @@
-export const RANKING = {
-  maxRank: 20,
-  boardUnit: 5,
-};
-
-export const COUNTDOWN_UPDATE_INTERVAL_MS = 1000 * 60 * 10;
+// 위젯 한 쪽에 보여 주는 사람 수
+export const BOARD_UNIT = 5;

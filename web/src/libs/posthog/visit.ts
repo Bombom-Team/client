@@ -23,6 +23,7 @@ const SCREENS: Record<string, ProductEvent> = {
   '/literacy': 'literacy_quiz_viewed',
   '/literacy/c/$attemptCode': 'literacy_quiz_viewed',
   '/event': 'event_viewed',
+  '/ranking': 'ranking_viewed',
 };
 
 // 같은 대상을 보고 있는 동안에도 바뀌는 값이라 중복 여부를 판단할 때는 제외한다.
@@ -70,10 +71,8 @@ export const trackVisit = (screen: string, pathname: string) => {
   });
   if (path === '/my' || path.startsWith('/my/'))
     trackPostHogEvent('my_page_viewed', {});
-  if (path === '/maintenance' || path === '/ranking')
-    trackPostHogEvent('screen_state_viewed', {
-      state: path === '/ranking' ? 'coming_soon' : 'maintenance',
-    });
+  if (path === '/maintenance')
+    trackPostHogEvent('screen_state_viewed', { state: 'maintenance' });
   const event = SCREENS[path];
   if (event) trackPostHogEvent(event, {});
 };

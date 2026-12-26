@@ -136,7 +136,9 @@ GA의 기존 읽기 완료 지표는 적립 기준을 유지한다. PostHog의 �
 | 외부 해지와 목록 정리 | `unsubscribe_external_clicked`, `subscription_removed_from_list` | 직접 취소하러 가기와 사용자가 취소했다고 확인한 뒤 목록에서 제거한 결과를 구분한다. 둘 다 외부 해지 확정 수에서 제외한다. |
 | 내 챌린지 | `my_challenges_viewed`, `challenge_stats_viewed`, `challenge_medal_viewed`, `my_challenge_clicked` | 참여 현황, 메달 분포, 진행 중·완료 구분, 더 보기는 공통 추가 목록 이벤트 사용 |
 | 리워드 | `rewards_viewed`, `reward_coupon_viewed` | 보유 수, 쿠폰 종류와 위치. 발급 내역을 확인해도 수령이나 사용으로 세지 않는다. |
-| 추천 내 랭킹 | `leaderboard_viewed`, `leaderboard_tab_changed`, `my_rank_viewed`, `ranking_info_opened`, `ranking_reading_activity_clicked` | 월간 다독·연속 읽기, 내 순위 유무, 챌린지·순위·연속 배지, 방어권, 갱신·집계 안내. 랭킹 메뉴의 예고 화면은 별도 상태로 기록 |
+| 추천 내 랭킹 | `leaderboard_viewed`, `leaderboard_tab_changed`, `my_rank_viewed`, `ranking_info_opened`, `ranking_reading_activity_clicked` | 리그·월간 다독·연속 읽기, 내 순위 유무, 챌린지·순위·연속 배지, 방어권, 갱신·집계 안내 |
+| 랭킹 화면 | `ranking_viewed`, `leaderboard_viewed`, `leaderboard_tab_changed`, `ranking_info_opened`, `ranking_age_group_changed` | 추천 내 랭킹과 같은 이름을 쓰고 `screen`으로 구분한다. `metric`은 리그·월간·연속·루키·연간·구독자 수·열독률. 연령대를 바꾸면 전체 여부만 남기고 고른 연령대는 보내지 않는다 |
+| 리그 | `league_tier_changed`, `league_result_viewed` | 둘러본 단계, 지난주 결과(승급·유지·강등)와 옮겨 간 단계. 결과 화면이 실제로 열린 경우만 센다 |
 
 | 읽기 활동의 `stat` | 표시 내용과 해석 |
 | --- | --- |
