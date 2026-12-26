@@ -1,11 +1,10 @@
 import styled from '@emotion/styled';
-import { Check } from 'lucide-react';
+import { Check, Layers } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import SearchInput from '@/components/SearchInput/SearchInput';
 import type { NewsletterFilters } from '@/types/articles';
-import NewsIcon from '#/assets/svg/news.svg';
 
 const IMAGE_SIZE = 32;
 
@@ -48,7 +47,7 @@ const NewsletterFilterSheet = ({
               onClick={() => onSelect(null)}
             >
               <AllIconWrapper>
-                <NewsIcon width={16} height={16} />
+                <Layers size={16} aria-hidden />
               </AllIconWrapper>
               <Name>{t('storage.filter.all')}</Name>
               <Count>{filters.totalCount.toLocaleString()}</Count>
@@ -144,6 +143,8 @@ const AllIconWrapper = styled.span`
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
+
+  color: ${({ theme }) => theme.colors.primaryBomBom};
 `;
 
 const NewsletterImage = styled(ImageWithFallback)`
