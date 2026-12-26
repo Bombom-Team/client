@@ -6,9 +6,8 @@ import type { ReactNode } from 'react';
 
 const IMAGE_SIZE = 44;
 
-// 이름(t6, 22px) + 보조 줄(t4, 18px) + 숫자 줄(t3, 16px)과 그 사이 간격(4px × 2)을 모두 담는 높이.
-// 줄마다 담긴 내용이 달라도 높이를 같게 두고, 내용은 위에서부터 채운다.
-const INFO_MIN_HEIGHT = 64;
+// 기본 줄 높이는 로고 크기에 맞춘 두 줄(이름 + 보조 줄 또는 숫자 줄)이다.
+// 세 줄이 되는 줄(확인이 필요해요)만 내용만큼 늘어난다.
 
 interface SubscriptionListItemProps {
   newsletterId: number;
@@ -78,7 +77,7 @@ const Container = styled.li`
 
   display: flex;
   gap: 8px;
-  align-items: flex-start;
+  align-items: center;
 
   list-style: none;
 
@@ -94,7 +93,7 @@ const DetailAnchor = styled.a`
   display: flex;
   gap: 12px;
   flex: 1;
-  align-items: flex-start;
+  align-items: center;
 
   -webkit-tap-highlight-color: transparent;
 
@@ -108,7 +107,7 @@ const ExternalButton = styled.button`
   display: flex;
   gap: 12px;
   flex: 1;
-  align-items: flex-start;
+  align-items: center;
 
   text-align: left;
 
@@ -128,12 +127,13 @@ const NewsletterImage = styled(ImageWithFallback)`
 
 const NewsletterInfo = styled.div`
   min-width: 0;
-  min-height: ${INFO_MIN_HEIGHT}px;
+  min-height: ${IMAGE_SIZE}px;
 
   display: flex;
   gap: 4px;
   flex: 1;
   flex-direction: column;
+  justify-content: center;
 `;
 
 const NewsletterName = styled.p`
@@ -151,10 +151,7 @@ const Subtitle = styled.p`
   font: ${({ theme }) => theme.fonts.t4Regular};
 `;
 
-// 동작 버튼은 이름 줄 높이에 맞춰 위쪽에 둔다
 const ActionWrapper = styled.div`
-  padding-top: 8px;
-
   display: flex;
   flex-shrink: 0;
   align-items: center;
