@@ -48,19 +48,19 @@ describe('HeaderNavButtons', () => {
   );
 
   it.each<Device>(['mobile', 'pc'])(
-    '%s에서 투데이 메뉴 없이 보관함 메뉴가 투데이 탭으로 연결된다',
+    '%s에서 투데이 메뉴 없이 뉴스레터 메뉴가 투데이 탭으로 연결된다',
     (device) => {
       renderNavButtons(device);
 
       expect(screen.queryByText('투데이')).toBeNull();
-      expect(getNavLink('보관함').getAttribute('to')).toBe('/today');
+      expect(getNavLink('뉴스레터').getAttribute('to')).toBe('/today');
     },
   );
 
   it('다른 메뉴를 누르면 랭킹 메뉴 클릭 이벤트를 보내지 않는다', () => {
     renderNavButtons('pc');
 
-    fireEvent.click(getNavLink('보관함'));
+    fireEvent.click(getNavLink('뉴스레터'));
 
     expect(trackEvent).not.toHaveBeenCalled();
   });

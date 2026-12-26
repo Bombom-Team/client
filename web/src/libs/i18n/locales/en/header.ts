@@ -3,7 +3,7 @@ import type { KO_HEADER } from '../ko/header';
 
 export const EN_HEADER: Translation<typeof KO_HEADER> = {
   nav: {
-    storage: 'Library',
+    storage: 'Newsletters',
     ranking: 'Ranking',
     challenge: 'Challenge',
     blog: 'Blog',
