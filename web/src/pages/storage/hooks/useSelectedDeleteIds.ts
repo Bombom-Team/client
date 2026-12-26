@@ -6,8 +6,8 @@ import type { AllArticles } from './useFetchAllArticles';
 import type { Article } from '@/types/articles';
 
 interface UseSelectedDeleteIdsParams {
-  /** 전체 선택의 기준 개수. 없으면 articleList에 있는 글만 전체로 본다 */
-  totalCount?: number;
+  /** 목록 조회가 알려 준 전체 개수. 없으면 articleList에 있는 글만 전체로 본다 */
+  listTotalCount?: number;
   /** articleList에 아직 없는 글까지 전체 선택할 때 모든 글을 가져온다 */
   fetchAllArticles?: () => Promise<AllArticles>;
 }
@@ -15,7 +15,7 @@ interface UseSelectedDeleteIdsParams {
 export function useSelectedDeleteIds(
   articleList: Article[],
   {
-    totalCount: listTotalCount = articleList.length,
+    listTotalCount = articleList.length,
     fetchAllArticles,
   }: UseSelectedDeleteIdsParams = {},
 ) {

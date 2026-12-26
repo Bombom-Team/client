@@ -29,6 +29,7 @@ const ArticleList = ({
   const device = useDevice();
   const isMobile = device === 'mobile';
   const isPC = device === 'pc';
+  const isSelecting = editMode && checkedIds !== undefined;
   const [pendingDeleteArticle, setPendingDeleteArticle] =
     useState<Article | null>(null);
   const { modalRef, isOpen, openModal, closeModal } = useModal();
@@ -74,7 +75,7 @@ const ArticleList = ({
             key={article.articleId}
             isMobile={isMobile}
           >
-            {editMode && checkedIds && !isPC ? (
+            {isSelecting && !isPC ? (
               <ArticleSelectionCard
                 article={article}
                 checked={checkedIds.includes(article.articleId)}
@@ -82,7 +83,7 @@ const ArticleList = ({
               />
             ) : (
               <>
-                {editMode && checkedIds && (
+                {isSelecting && (
                   <Checkbox
                     variant="outlined"
                     id={String(article.articleId)}

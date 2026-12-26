@@ -122,7 +122,7 @@ export default function PCStorageContent({
         <EmptySearchCard searchQuery={baseQueryParams.keyword ?? ''} />
       ) : haveNoContent ? (
         <EmptyLetterCard title={t('storage.empty')} />
-      ) : emptyKeyword || isValidKeyword(baseQueryParams.keyword) ? (
+      ) : !hasInvalidKeyword ? (
         <>
           <ArticleList
             listId={listId}

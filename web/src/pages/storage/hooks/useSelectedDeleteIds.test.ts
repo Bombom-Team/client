@@ -36,7 +36,7 @@ describe('useSelectedDeleteIds', () => {
       .mockResolvedValue({ articles: ALL_ARTICLES, totalCount: 5 });
     const { result } = renderHook(() =>
       useSelectedDeleteIds(LOADED_ARTICLES, {
-        totalCount: 5,
+        listTotalCount: 5,
         fetchAllArticles,
       }),
     );
@@ -50,7 +50,7 @@ describe('useSelectedDeleteIds', () => {
 
   it('불러온 글만 모두 고르면 전체 선택으로 보지 않는다', () => {
     const { result } = renderHook(() =>
-      useSelectedDeleteIds(LOADED_ARTICLES, { totalCount: 5 }),
+      useSelectedDeleteIds(LOADED_ARTICLES, { listTotalCount: 5 }),
     );
 
     act(() => result.current.toggleSelect(1));
@@ -63,7 +63,7 @@ describe('useSelectedDeleteIds', () => {
     const { fetchAllArticles, resolveArticles } = createPendingFetch();
     const { result } = renderHook(() =>
       useSelectedDeleteIds(LOADED_ARTICLES, {
-        totalCount: 5,
+        listTotalCount: 5,
         fetchAllArticles,
       }),
     );
@@ -88,7 +88,7 @@ describe('useSelectedDeleteIds', () => {
     const { fetchAllArticles, resolveArticles } = createPendingFetch();
     const { result } = renderHook(() =>
       useSelectedDeleteIds(LOADED_ARTICLES, {
-        totalCount: 5,
+        listTotalCount: 5,
         fetchAllArticles,
       }),
     );
@@ -115,7 +115,7 @@ describe('useSelectedDeleteIds', () => {
       .mockResolvedValue({ articles: createArticles(4), totalCount: 4 });
     const { result } = renderHook(() =>
       useSelectedDeleteIds(LOADED_ARTICLES, {
-        totalCount: 5,
+        listTotalCount: 5,
         fetchAllArticles,
       }),
     );
@@ -132,7 +132,7 @@ describe('useSelectedDeleteIds', () => {
       .mockResolvedValue({ articles: createArticles(4), totalCount: 5 });
     const { result } = renderHook(() =>
       useSelectedDeleteIds(LOADED_ARTICLES, {
-        totalCount: 5,
+        listTotalCount: 5,
         fetchAllArticles,
       }),
     );

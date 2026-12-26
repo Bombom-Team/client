@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useFetchAllArticles } from '../../hooks/useFetchAllArticles';
 import { useSelectedDeleteIds } from '../../hooks/useSelectedDeleteIds';
 import { useStorageTracking } from '../../hooks/useStorageTracking';
+import { getAppliedArticlesQuery } from '../../utils/getAppliedArticlesQuery';
 import { isValidKeyword } from '../../utils/isValidKeyword';
 import ArticleList from '../ArticleList/ArticleList';
 import EmptySearchCard from '../EmptySearchCard/EmptySearchCard';
@@ -64,6 +65,9 @@ export default function MobileStorageContent({
   const hasInvalidKeyword =
     !emptyKeyword && !isValidKeyword(baseQueryParams.keyword);
 
+  const appliedQuery = getAppliedArticlesQuery(baseQueryParams);
+  const isUnreadOnlyApplied =
+    appliedQuery.type === 'list' && (appliedQuery.params.unreadOnly ?? false);
   const newsletterName = filters.newsletters?.find(
     ({ id }) => id === baseQueryParams.newsletterId,
   )?.name;
@@ -79,7 +83,7 @@ export default function MobileStorageContent({
     toggleSelect,
     clearSelection,
   } = useSelectedDeleteIds(hasInvalidKeyword ? [] : articleList, {
-    totalCount: hasInvalidKeyword
+    listTotalCount: hasInvalidKeyword
       ? 0
       : (infiniteArticlesPages[0]?.totalElements ?? 0),
     fetchAllArticles,
@@ -140,8 +144,7 @@ export default function MobileStorageContent({
         <MobileSelectionControls
           newsletterName={newsletterName}
           keyword={baseQueryParams.keyword}
-          // 검색 중에는 읽음 제외가 적용되지 않으므로 표시하지 않는다
-          unreadOnly={emptyKeyword && (baseQueryParams.unreadOnly ?? false)}
+          unreadOnly={isUnreadOnlyApplied}
           checkedCount={selectedIds.length}
           totalCount={totalCount}
           isAllSelected={isAllSelected}
@@ -164,7 +167,7 @@ export default function MobileStorageContent({
         <EmptySearchCard searchQuery={baseQueryParams.keyword ?? ''} />
       ) : IsContentsEmpty ? (
         <EmptyLetterCard title={t('storage.empty')} />
-      ) : emptyKeyword || isValidKeyword(baseQueryParams.keyword) ? (
+      ) : !hasInvalidKeyword ? (
         <>
           <ArticleList
             listId={listId}

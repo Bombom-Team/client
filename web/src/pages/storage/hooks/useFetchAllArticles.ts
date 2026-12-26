@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { isValidKeyword } from '../utils/isValidKeyword';
+import { getAppliedArticlesQuery } from '../utils/getAppliedArticlesQuery';
 import { queries } from '@/apis/queries';
 import type { GetStorageArticlesParams } from '@/apis/articles/articles.api';
 import type { Article } from '@/types/articles';
@@ -18,18 +18,20 @@ export const useFetchAllArticles = (params: GetStorageArticlesParams) => {
   const queryClient = useQueryClient();
 
   return useCallback(async (): Promise<AllArticles> => {
-    const { keyword, unreadOnly, date, ...commonParams } = params;
-
     const fetchPage = (page: number) => {
-      const pageParams = { ...commonParams, page, size: FETCH_ALL_PAGE_SIZE };
+      const query = getAppliedArticlesQuery({
+        ...params,
+        page,
+        size: FETCH_ALL_PAGE_SIZE,
+      });
 
-      return isValidKeyword(keyword)
+      return query.type === 'search'
         ? queryClient.fetchQuery({
-            ...queries.storageArticlesWithSearch({ keyword, ...pageParams }),
+            ...queries.storageArticlesWithSearch(query.params),
             staleTime: 0,
           })
         : queryClient.fetchQuery({
-            ...queries.storageArticles({ unreadOnly, date, ...pageParams }),
+            ...queries.storageArticles(query.params),
             staleTime: 0,
           });
     };
