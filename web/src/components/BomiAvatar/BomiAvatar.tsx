@@ -49,7 +49,7 @@ const getLayers = (
     }));
 
   return {
-    layers: [...itemLayers, ...POSE_PROP_LAYERS[pose]].sort(
+    layers: [...itemLayers, ...(POSE_PROP_LAYERS[pose] ?? [])].sort(
       (a, b) => a.zIndex - b.zIndex,
     ),
     wornItems,
