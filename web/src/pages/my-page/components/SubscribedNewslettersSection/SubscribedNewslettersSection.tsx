@@ -30,7 +30,7 @@ const SubscribedNewslettersSection = ({
   const { t } = useTranslation();
   const countRef = useRef(0);
   const [actionType, setActionType] = useState<
-    'UNSUBSCRIBE' | 'MANUAL' | 'REMOVE'
+    'UNSUBSCRIBE' | 'MANUAL' | 'REMOVE' | 'UNSUPPORTED'
   >('UNSUBSCRIBE');
 
   const language = useLocale();
@@ -114,6 +114,12 @@ const SubscribedNewslettersSection = ({
     openModal();
   };
 
+  // 취소 링크가 없는 뉴스레터는 봄봄에서 취소할 수 없어, 메일에서 직접 수신 거부하도록 안내한다
+  const handleUnsupportedRequest = () => {
+    setActionType('UNSUPPORTED');
+    openModal();
+  };
+
   const openUnsubscribePage = () => {
     const newsletter = findNewsletter(selectedSubscriptionId);
     if (newsletter?.unsubscribeUrl) {
@@ -136,6 +142,10 @@ const SubscribedNewslettersSection = ({
   const handleModalConfirm = () => {
     if (actionType === 'MANUAL') {
       openUnsubscribePage();
+      return;
+    }
+    if (actionType === 'UNSUPPORTED') {
+      closeModal();
       return;
     }
     confirmUnsubscribeNewsletter();
@@ -171,7 +181,6 @@ const SubscribedNewslettersSection = ({
                 key={key}
                 title={t(`my.subscriptions.groups.${key}`)}
                 count={groupedNewsletters.length}
-                isAttention={key === 'attention'}
               >
                 {groupedNewsletters.map((newsletter) => {
                   const counts = {
@@ -196,6 +205,7 @@ const SubscribedNewslettersSection = ({
                       onManualUnsubscribeRequest={
                         handleManualUnsubscribeRequest
                       }
+                      onUnsupportedRequest={handleUnsupportedRequest}
                     />
                   );
                 })}

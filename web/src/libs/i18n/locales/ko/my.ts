@@ -155,7 +155,8 @@ export const KO_MY = {
       highlight_other: '하이라이트 {{count}}개',
     },
     close: '닫기',
-    unsubscribeUnsupported: '구독 취소를 지원하지 않아요',
+    unsubscribeManually: '직접 취소',
+    manage: '{{name}} 구독 관리',
     unsubscribe: '구독 취소',
     unsubscribed: '구독이 취소되었습니다.',
     unsubscribeFailed: '구독 취소에 실패했습니다. 다시 시도해주세요.',
@@ -173,6 +174,12 @@ export const KO_MY = {
           '뉴스레터 페이지에서 구독을 취소해 주세요.\n취소한 뒤에는 목록에서 지울 수 있어요.',
         confirm: '취소하러 가기',
         alreadyDone: '이미 취소했어요',
+      },
+      unsupported: {
+        title: '구독 취소를 지원하지 않아요',
+        description:
+          '받은 메일 맨 아래의\n수신 거부로 구독을 취소할 수 있어요.',
+        confirm: '확인',
       },
       remove: {
         title: '구독 취소를 완료하셨나요?',

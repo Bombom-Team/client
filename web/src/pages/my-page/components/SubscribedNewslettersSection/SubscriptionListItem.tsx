@@ -1,26 +1,36 @@
 import styled from '@emotion/styled';
-import { ChevronRight } from 'lucide-react';
-import { MY_PAGE_ICON_STROKE_WIDTH } from '../../constants/icon';
+import { createLink } from '@tanstack/react-router';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
+import { createSlug } from '@/utils/url';
 import type { ReactNode } from 'react';
 
 const IMAGE_SIZE = 44;
 
+// 이름(t6, 22px) + 보조 줄(t4, 18px) + 숫자 줄(t3, 16px)과 그 사이 간격(4px × 2)을 모두 담는 높이.
+// 줄마다 담긴 내용이 달라도 높이를 같게 두고, 내용은 위에서부터 채운다.
+const INFO_MIN_HEIGHT = 64;
+
 interface SubscriptionListItemProps {
+  newsletterId: number;
   imageUrl?: string;
   name: string;
   subtitle?: ReactNode;
   meta?: ReactNode;
-  // 값이 있으면 줄 전체를 누를 수 있다. 할 수 있는 동작이 없는 구독은 넘기지 않는다
-  onClick?: () => void;
+  action?: ReactNode;
+  // 값이 있으면 봄봄 상세 화면 대신 외부 주소를 연다
+  onExternalOpen?: () => void;
+  onNavigate?: () => void;
 }
 
 const SubscriptionListItem = ({
+  newsletterId,
   imageUrl,
   name,
   subtitle,
   meta,
-  onClick,
+  action,
+  onExternalOpen,
+  onNavigate,
 }: SubscriptionListItemProps) => {
   const content = (
     <>
@@ -40,18 +50,23 @@ const SubscriptionListItem = ({
 
   return (
     <Container>
-      {onClick ? (
-        <ItemButton type="button" onClick={onClick}>
+      {onExternalOpen ? (
+        <ExternalButton type="button" onClick={onExternalOpen}>
           {content}
-          <ChevronIcon
-            size={20}
-            strokeWidth={MY_PAGE_ICON_STROKE_WIDTH}
-            aria-hidden
-          />
-        </ItemButton>
+        </ExternalButton>
       ) : (
-        <ItemRow>{content}</ItemRow>
+        <DetailLink
+          to="/newsletters/$newsletterId/$name"
+          params={{
+            newsletterId: String(newsletterId),
+            name: createSlug(name, String(newsletterId)),
+          }}
+          onClick={onNavigate}
+        >
+          {content}
+        </DetailLink>
       )}
+      {action && <ActionWrapper>{action}</ActionWrapper>}
     </Container>
   );
 };
@@ -60,6 +75,11 @@ export default SubscriptionListItem;
 
 const Container = styled.li`
   border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
+
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+
   list-style: none;
 
   &:last-of-type {
@@ -67,34 +87,32 @@ const Container = styled.li`
   }
 `;
 
-const ItemRow = styled.div`
-  width: 100%;
+const DetailAnchor = styled.a`
+  min-width: 0;
   padding: 12px 0;
 
   display: flex;
   gap: 12px;
-  align-items: center;
+  flex: 1;
+  align-items: flex-start;
 
-  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+
+  text-decoration: none;
 `;
 
-const ItemButton = styled.button`
-  width: 100%;
+const ExternalButton = styled.button`
+  min-width: 0;
   padding: 12px 0;
 
   display: flex;
   gap: 12px;
-  align-items: center;
+  flex: 1;
+  align-items: flex-start;
 
   text-align: left;
 
   -webkit-tap-highlight-color: transparent;
-
-  transition: background-color 0.2s ease;
-
-  &:active {
-    background-color: ${({ theme }) => theme.colors.backgroundHover};
-  }
 `;
 
 const NewsletterImage = styled(ImageWithFallback)`
@@ -110,6 +128,7 @@ const NewsletterImage = styled(ImageWithFallback)`
 
 const NewsletterInfo = styled.div`
   min-width: 0;
+  min-height: ${INFO_MIN_HEIGHT}px;
 
   display: flex;
   gap: 4px;
@@ -128,15 +147,18 @@ const NewsletterName = styled.p`
 `;
 
 const Subtitle = styled.p`
-  display: flex;
-  gap: 6px;
-  align-items: center;
-
   color: ${({ theme }) => theme.colors.textTertiary};
   font: ${({ theme }) => theme.fonts.t4Regular};
 `;
 
-const ChevronIcon = styled(ChevronRight)`
+// 동작 버튼은 이름 줄 높이에 맞춰 위쪽에 둔다
+const ActionWrapper = styled.div`
+  padding-top: 8px;
+
+  display: flex;
   flex-shrink: 0;
-  color: ${({ theme }) => theme.colors.icons};
+  align-items: center;
 `;
+
+// 라우트 경로와 params 타입을 유지하려고 styled(Link) 대신 createLink로 만든다
+const DetailLink = createLink(DetailAnchor);

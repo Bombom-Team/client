@@ -5,13 +5,18 @@ import MaeilMailActionModal from './MaeilMailActionModal';
 import MaeilMailEditModal from './MaeilMailEditModal';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
 import SubscriptionListItem from './SubscriptionListItem';
+import SubscriptionMoreButton from './SubscriptionMoreButton';
 import SubscriptionStats from './SubscriptionStats';
 import { useUnsubscribeMaeilMailSubscriptionMutations } from '../../hooks/useUnsubscribeMaeilMailSubscriptionMutations';
 import { useUpdateMaeilMailSubscriptionMutations } from '../../hooks/useUpdateMaeilMailSubscriptionMutations';
 import { queries } from '@/apis/queries';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import { openExternalLink } from '@/utils/externalLink';
 import type { Track } from '../../types/subscribeNewsletters';
 import type { SubscribedNewsletterResponse } from '@/apis/members/members.api';
+
+// 매일메일은 봄봄 안에 상세 화면이 없어 매일메일 사이트로 연결한다
+const MAEIL_MAIL_URL = 'https://maeilmail.bombom.news';
 
 interface MaeilMailSubscriptionCardProps {
   newsletter: SubscribedNewsletterResponse;
@@ -66,6 +71,7 @@ const MaeilMailSubscriptionCard = ({
   return (
     <>
       <SubscriptionListItem
+        newsletterId={newsletter.newsletterId}
         imageUrl={newsletter.imageUrl}
         name={newsletter.name}
         subtitle={trackLabels}
@@ -75,7 +81,13 @@ const MaeilMailSubscriptionCard = ({
             highlightCount={highlightCount}
           />
         }
-        onClick={openActionModal}
+        action={
+          <SubscriptionMoreButton
+            label={t('my.subscriptions.manage', { name: newsletter.name })}
+            onClick={openActionModal}
+          />
+        }
+        onExternalOpen={() => openExternalLink(MAEIL_MAIL_URL)}
       />
 
       <Modal

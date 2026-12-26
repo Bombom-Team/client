@@ -160,7 +160,8 @@ export const EN_MY: Translation<typeof KO_MY> = {
       highlight_other: '{{count}} highlights',
     },
     close: 'Close',
-    unsubscribeUnsupported: "Unsubscribing isn't supported",
+    unsubscribeManually: 'Unsubscribe yourself',
+    manage: 'Manage {{name}} subscription',
     unsubscribe: 'Unsubscribe',
     unsubscribed: "You've been unsubscribed.",
     unsubscribeFailed: "We couldn't unsubscribe you. Please try again.",
@@ -178,6 +179,12 @@ export const EN_MY: Translation<typeof KO_MY> = {
           "Unsubscribe on the newsletter's page.\nAfter that, you can remove it from the list.",
         confirm: 'Go to unsubscribe',
         alreadyDone: 'I already unsubscribed',
+      },
+      unsupported: {
+        title: "Unsubscribing isn't supported",
+        description:
+          'You can unsubscribe using the unsubscribe link\nat the bottom of the email.',
+        confirm: 'OK',
       },
       remove: {
         title: 'Did you finish unsubscribing?',
