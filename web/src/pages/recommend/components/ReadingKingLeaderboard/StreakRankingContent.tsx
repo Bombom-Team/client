@@ -2,19 +2,20 @@ import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import LeaderboardItem from './LeaderboardItem';
 import ReadingActivityLink from './ReadingActivityLink';
-import { RANKING } from './ReadingKingLeaderboard.constants';
+import { BOARD_UNIT } from './ReadingKingLeaderboard.constants';
 import { LeaderboardList, Divider } from './ReadingKingLeaderboard.styles';
 import StreakMyRank from './StreakMyRank';
 import { queries } from '@/apis/queries';
 import { Carousel } from '@/components/Carousel/Carousel';
+import { READING_KING_MAX_RANK } from '@/constants/ranking';
 import { useAuth } from '@/contexts/AuthContext';
 import { chunk } from '@/utils/array';
 
 const StreakRankingContent = () => {
   const { t } = useTranslation();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, userProfile } = useAuth();
   const { data: streakReadingRank } = useSuspenseQuery(
-    queries.streakReadingRank({ limit: RANKING.maxRank }),
+    queries.streakReadingRank({ limit: READING_KING_MAX_RANK }),
   );
   const { data: streakUserRank } = useQuery({
     ...queries.myStreakReadingRank(),
@@ -26,9 +27,9 @@ const StreakRankingContent = () => {
   return (
     <>
       {streakContent.length > 0 && (
-        <Carousel.Root loop>
+        <Carousel.Root>
           <Carousel.Slides>
-            {chunk(streakContent, RANKING.boardUnit).map(
+            {chunk(streakContent, BOARD_UNIT).map(
               (leaderboard, leaderboardIndex) => (
                 <Carousel.Slide key={`slide-${leaderboardIndex}`}>
                   <LeaderboardList
@@ -46,6 +47,8 @@ const StreakRankingContent = () => {
                           count: item.dayCount,
                         })}
                         badges={item.badges}
+                        leagueTier={item.leagueTier}
+                        isMine={item.nickname === userProfile?.nickname}
                       />
                     ))}
                   </LeaderboardList>
@@ -53,7 +56,7 @@ const StreakRankingContent = () => {
               ),
             )}
           </Carousel.Slides>
-          <Carousel.NavButtons position="bottom" />
+          <Carousel.Pager />
         </Carousel.Root>
       )}
 

@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { Link } from '@tanstack/react-router';
 
 export const Container = styled.section`
   width: 100%;
@@ -21,10 +22,10 @@ export const Container = styled.section`
 
 export const TitleWrapper = styled.div`
   position: relative;
-  width: fit-content;
+  width: 100%;
 
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
 `;
 
@@ -46,25 +47,30 @@ export const Title = styled.h3`
 `;
 
 export const TabToggle = styled.div`
-  display: flex;
-  gap: 4px;
   padding: 2px;
   border-radius: 30px;
+
+  display: flex;
+  gap: 4px;
+  flex: 0 1 288px;
 
   background-color: ${({ theme }) => theme.colors.dividers};
 `;
 
+/* 자리가 넉넉하면 세 탭의 폭이 같고, 좁은 휴대폰에서는 글자 폭만큼만 차지한다. */
 export const TabButton = styled.button<{ active: boolean }>`
-  padding: 8px;
+  min-width: fit-content;
+  padding: 8px 4px;
   border: none;
   border-radius: 30px;
 
+  flex: 1 1 0;
+
+  background-color: ${({ active }) => (active ? '#fff' : 'transparent')};
   color: ${({ theme, active }) =>
     active ? theme.colors.textPrimary : theme.colors.textTertiary};
   font: ${({ theme }) => theme.fonts.t4Bold};
-  width: 108px;
-
-  background-color: ${({ active }) => (active ? '#fff' : 'transparent')};
+  white-space: nowrap;
 
   cursor: pointer;
   transition:
@@ -151,10 +157,43 @@ export const LeaderboardList = styled.div`
   min-height: fit-content;
 
   display: flex;
-  gap: 32px;
+  gap: 24px;
   flex-direction: column;
 `;
 
 export const Divider = styled.div`
   border-top: 1px solid ${({ theme }) => theme.colors.dividers};
+`;
+
+export const EmptyText = styled.p`
+  padding: 24px 0;
+
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t5Regular};
+  text-align: center;
+
+  word-break: keep-all;
+`;
+
+// 목록 아래에서 더 자세한 화면으로 보내는 버튼
+export const MoreLink = styled(Link)`
+  min-height: 36px;
+  padding: 0 12px 0 16px;
+  border: 1px solid ${({ theme }) => theme.colors.stroke};
+  border-radius: 12px;
+
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  align-self: center;
+
+  background-color: ${({ theme }) => theme.colors.white};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t4Regular};
+
+  text-decoration: none;
+
+  &:hover {
+    background-color: ${({ theme }) => theme.colors.backgroundHover};
+  }
 `;

@@ -1,4 +1,5 @@
 import { fetcher } from '@bombom/shared/apis';
+import type { LeagueTier } from '../league/league.api';
 import type { components, operations } from '@/types/openapi';
 
 type GetUserInfoResponse = components['schemas']['MemberInfoResponse'];
@@ -26,8 +27,28 @@ export const getUserProfile = async () => {
   }
 };
 
-export type GetMonthlyReadingRankResponse =
-  components['schemas']['MonthlyReadingRankingResponse'];
+// TODO(랭킹 탭): 백엔드 배포 후 OpenAPI 타입으로 교체
+// 어제 23시 59분 순위와 견준 변동. 견줄 순위가 없으면 rankChange가 null이고, 어제 순위에 없었으면 isNew가 true다.
+interface RankMovement {
+  rankChange: number | null;
+  isNew: boolean;
+}
+
+// TODO(랭킹 탭): 백엔드 배포 후 OpenAPI 타입으로 교체
+// 리그에 참여하지 않은 회원은 leagueTier가 null이다.
+interface RankedMemberLeague {
+  leagueTier: LeagueTier | null;
+}
+
+export type MonthlyReadingRankItem =
+  components['schemas']['MonthlyReadingRankResponse'] &
+    RankMovement &
+    RankedMemberLeague;
+
+export type GetMonthlyReadingRankResponse = Omit<
+  components['schemas']['MonthlyReadingRankingResponse'],
+  'data'
+> & { data: MonthlyReadingRankItem[] };
 export type GetMonthlyReadingRankParams =
   operations['getMonthlyReadingRank']['parameters']['query'];
 
@@ -41,7 +62,8 @@ export const getMonthlyReadingRank = async (
 };
 
 export type GetMyMonthlyReadingRankResponse =
-  components['schemas']['MemberMonthlyReadingRankResponse'];
+  components['schemas']['MemberMonthlyReadingRankResponse'] &
+    RankedMemberLeague;
 
 export const getMyMonthlyReadingRank = async () => {
   return await fetcher.get<GetMyMonthlyReadingRankResponse>({
@@ -50,10 +72,14 @@ export const getMyMonthlyReadingRank = async () => {
 };
 
 export type StreakReadingRankItem =
-  components['schemas']['ContinueReadingRankResponse'];
+  components['schemas']['ContinueReadingRankResponse'] &
+    RankMovement &
+    RankedMemberLeague;
 
-export type GetStreakReadingRankResponse =
-  components['schemas']['ContinueReadingRankingResponse'];
+export type GetStreakReadingRankResponse = Omit<
+  components['schemas']['ContinueReadingRankingResponse'],
+  'data'
+> & { data: StreakReadingRankItem[] };
 
 export type GetStreakReadingRankParams = {
   limit: number;
@@ -69,11 +95,82 @@ export const getStreakReadingRank = async (
 };
 
 export type GetMyStreakReadingRankResponse =
-  components['schemas']['MemberContinueReadingRankResponse'];
+  components['schemas']['MemberContinueReadingRankResponse'] &
+    RankedMemberLeague;
 
 export const getMyStreakReadingRank = async () => {
   return await fetcher.get<GetMyStreakReadingRankResponse>({
     path: '/members/me/reading/streak/rank/me',
+  });
+};
+
+export type GetRookieReadingRankParams = {
+  limit: number;
+};
+
+// TODO(랭킹 탭): 백엔드 배포 후 OpenAPI 타입으로 교체
+// joinedDays는 가입한 날을 1로 센다.
+export interface RookieReadingRankItem
+  extends RankMovement,
+    RankedMemberLeague {
+  nickname: string;
+  rank: number;
+  readCount: number;
+  joinedDays: number;
+  badges: components['schemas']['BadgesResponse'] | null;
+}
+
+// TODO(랭킹 탭): 백엔드 배포 후 OpenAPI 타입으로 교체
+export interface GetRookieReadingRankResponse {
+  data: RookieReadingRankItem[];
+}
+
+export const getRookieReadingRank = async (
+  params: GetRookieReadingRankParams,
+) => {
+  return await fetcher.get<GetRookieReadingRankResponse>({
+    path: '/members/me/reading/rookie/rank',
+    query: params,
+  });
+};
+
+export type GetYearlyReadingRankParams = {
+  limit: number;
+};
+
+// TODO(랭킹 탭): 백엔드 배포 후 OpenAPI 타입으로 교체
+// 그 해 이달의 독서왕에서 거둔 가장 높은 순위와 그 순위를 한 달들(이른 달부터)
+export interface BestMonthlyRank {
+  rank: number;
+  months: number[];
+}
+
+// TODO(랭킹 탭): 백엔드 배포 후 OpenAPI 타입으로 교체
+export interface YearlyReadingRankItem extends RankedMemberLeague {
+  nickname: string;
+  rank: number;
+  readCount: number;
+  bestMonthlyRank: BestMonthlyRank | null;
+  badges: components['schemas']['BadgesResponse'] | null;
+}
+
+// TODO(랭킹 탭): 백엔드 배포 후 OpenAPI 타입으로 교체
+// 1월에는 아직 읽은 기록이 적어 지난해의 확정 순위(isClosed)를 준다.
+export interface GetYearlyReadingRankResponse {
+  year: number;
+  baseDate: string;
+  isClosed: boolean;
+  readerCount: number;
+  readCount: number;
+  data: YearlyReadingRankItem[];
+}
+
+export const getYearlyReadingRank = async (
+  params: GetYearlyReadingRankParams,
+) => {
+  return await fetcher.get<GetYearlyReadingRankResponse>({
+    path: '/members/me/reading/year/rank',
+    query: params,
   });
 };
 

@@ -84,6 +84,19 @@ describe('봄봄 첫 화면', () => {
     expect(NAVIGATE).not.toHaveBeenCalled();
   });
 
+  it('랭킹은 로그인하지 않아도 홈으로 보내지 않는다', () => {
+    ROUTER_STATE.mockReturnValue('/ranking');
+    jest.mocked(useAuth).mockReturnValue({
+      isLoading: false,
+      isLoggedIn: false,
+      userProfile: undefined,
+    });
+    render(<Component />);
+
+    expect(screen.queryByText('페이지 본문')).not.toBeNull();
+    expect(NAVIGATE).not.toHaveBeenCalled();
+  });
+
   it('로그인 확인이 필요한 경로에서는 레이아웃을 먼저 표시하고 인증 결과를 기다린다', () => {
     ROUTER_STATE.mockReturnValue('/storage');
     const { rerender } = render(<Component />);

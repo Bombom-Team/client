@@ -184,6 +184,10 @@ export const KO_MY = {
         label: '챌린지 리마인드 알림',
         hint: '오늘의 챌린지 목표 리마인드 알림',
       },
+      leagueDemotion: {
+        label: '리그 마감 알림',
+        hint: '일요일 저녁, 오늘 읽으면 내 리그를 지킬 수 있을 때 알림',
+      },
       inquiryMessageArrival: {
         label: '1:1 채팅 문의 알림',
         hint: '문의 답변이 도착하면 알림',

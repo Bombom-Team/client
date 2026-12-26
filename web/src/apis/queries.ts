@@ -7,6 +7,7 @@ import { eventQueries } from './event/event.query';
 import { faqQueries } from './faq/faq.query';
 import { highlightQueries } from './highlight/highlight.query';
 import { inquiryQueries } from './inquiry/inquiry.query';
+import { leagueQueries } from './league/league.query';
 import { literacyQuizQueries } from './literacyQuiz/literacyQuiz.query';
 import { maeilMailQueries } from './maeilMail/maeilMail.query';
 import { membersQueries } from './members/members.query';
@@ -36,6 +37,9 @@ export const queries = {
 
   // inquiry
   ...inquiryQueries,
+
+  // league
+  ...leagueQueries,
 
   // literacy quiz
   ...literacyQuizQueries,
