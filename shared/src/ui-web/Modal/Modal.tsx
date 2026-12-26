@@ -1,5 +1,5 @@
 import { theme } from '../../core/theme';
-import { css } from '@emotion/react';
+import { css, keyframes } from '@emotion/react';
 import type { CSSObject } from '@emotion/react';
 import styled from '@emotion/styled';
 import CloseIcon from '../icons/CloseIcon';
@@ -115,6 +115,12 @@ const ContentWrapper = styled.div<{ position: Position }>`
   ${({ position }) => contentWrapperStyles[position]}
 `;
 
+// 아래에서 열리는 시트는 화면 아래에서 밀려 올라오며 나타난다
+const slideUp = keyframes`
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+`;
+
 const containerStyles: Record<Position, CSSObject> = {
   dropdown: {
     height: 'auto',
@@ -129,6 +135,9 @@ const containerStyles: Record<Position, CSSObject> = {
     maxHeight: '80vh',
     borderRadius: '12px 12px 0 0',
     boxShadow: 'none',
+    '@media (prefers-reduced-motion: no-preference)': {
+      animation: `${slideUp} 240ms cubic-bezier(0.2, 0, 0, 1)`,
+    },
   },
   center: {
     top: '50%',
