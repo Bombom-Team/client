@@ -11,7 +11,7 @@ export const KO_RECOMMEND = {
     listLabel: '{{category}} 카테고리 뉴스레터 목록',
     cardLabel: '{{name}} 뉴스레터 상세보기',
     emptyTitle: '검색 결과가 없어요',
-    emptyDescription: '다른 검색어나 카테고리를 시도해보세요.',
+    emptyDescription: '찾는 뉴스레터가 없다면 등록을 요청해 보세요.',
     requestLabel: '찾는 뉴스레터가 없다면 등록 요청하기',
     requestTitle: '뉴스레터 등록 요청',
     requestDescription: '찾는 뉴스레터가 없다면 등록을 요청할 수 있어요.',

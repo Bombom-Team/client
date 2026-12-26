@@ -1,11 +1,11 @@
 export const KO_HEADER = {
   nav: {
-    today: '투데이',
-    storage: '보관함',
+    storage: '뉴스레터',
     ranking: '랭킹',
     challenge: '챌린지',
     blog: '블로그',
     recommend: '둘러보기',
+    my: '마이페이지',
   },
   footer: {
     brand: '봄봄',
@@ -26,6 +26,9 @@ export const KO_HEADER = {
     subscribedNewsletters: '구독 뉴스레터',
     giftBox: '선물함',
     notificationSettings: '알림 설정',
+    support: '고객센터',
+    supportUnread: '고객센터 (읽지 않은 문의 있음)',
+    menuUnread: '프로필 메뉴 (읽지 않은 문의 있음)',
     logout: '로그아웃',
   },
 } as const;

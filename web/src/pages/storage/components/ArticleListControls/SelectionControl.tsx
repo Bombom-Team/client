@@ -37,7 +37,12 @@ const SelectionControl = ({
 
   return (
     <DeleteWrapper>
-      <Checkbox id="all" checked={isAllSelected} onChange={onToggleSelectAll} />
+      <Checkbox
+        id="all"
+        variant="outlined"
+        checked={isAllSelected}
+        onChange={onToggleSelectAll}
+      />
       <DeleteCount>
         {t('storage.controls.selectedCount', { count: checkedCount })}
       </DeleteCount>

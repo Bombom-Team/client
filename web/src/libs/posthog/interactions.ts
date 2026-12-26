@@ -9,6 +9,7 @@ const DESTINATIONS: Record<string, ProductProperties['section']> = {
   '/memo': 'memo',
   '/guide': 'guide',
   '/bookmark': 'bookmark',
+  '/my': 'my_page',
   '/my/profile': 'profile',
   '/my/newsletters': 'subscriptions',
   '/my/challenges': 'challenges',

@@ -65,7 +65,7 @@
 - **Disabled**: `disabledBackground` 배경 + `disabledText` 텍스트, 커서 not-allowed
 - **로딩**: 버튼 → 텍스트 자리 스피너 or `Skeleton` 컴포넌트로 영역 치환
 - **에러**: 폼 에러 문구 + `error` 색 보더
-- **빈 상태**: 아이콘 + 안내 문구 + 선택적 CTA 버튼
+- **빈 상태**: [CONVENTIONS.md의 빈 화면](../../CONVENTIONS.md#빈-화면)을 따름
 
 ---
 

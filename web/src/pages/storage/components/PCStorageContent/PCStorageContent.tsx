@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
 import useArticles from '../../hooks/useArticles';
 import { useSelectedDeleteIds } from '../../hooks/useSelectedDeleteIds';
 import { useStorageTracking } from '../../hooks/useStorageTracking';
@@ -36,7 +35,6 @@ export default function PCStorageContent({
   resetPage,
   totalStorageCount,
 }: PCStorageContentProps) {
-  const { t } = useTranslation();
   const queryParams = {
     ...baseQueryParams,
     page: (baseQueryParams.page ?? 1) - 1,
@@ -44,6 +42,10 @@ export default function PCStorageContent({
 
   const { data: articles, isLoading } = useArticles(queryParams);
   const articleList = articles?.content || [];
+  const emptyKeyword = !baseQueryParams.keyword;
+  // 잘못된 검색어(한 글자 등)일 때는 목록을 숨기지만 조회 결과는 검색어 없는 전체 목록이다. 보이지 않는 글이 선택되지 않게 막는다
+  const hasInvalidKeyword =
+    !emptyKeyword && !isValidKeyword(baseQueryParams.keyword);
 
   const {
     selectedIds,
@@ -52,10 +54,9 @@ export default function PCStorageContent({
     toggleSelectAll,
     toggleSelect,
     clearSelection,
-  } = useSelectedDeleteIds(articleList);
+  } = useSelectedDeleteIds(hasInvalidKeyword ? [] : articleList);
 
   const haveNoContent = articleList.length === 0;
-  const emptyKeyword = !baseQueryParams.keyword;
   const totalPages = articles?.totalPages;
 
   useEffect(() => {
@@ -116,10 +117,10 @@ export default function PCStorageContent({
       {isLoading ? (
         <ArticleCardListSkeleton />
       ) : haveNoContent && baseQueryParams.keyword !== '' ? (
-        <EmptySearchCard searchQuery={baseQueryParams.keyword ?? ''} />
+        <EmptySearchCard />
       ) : haveNoContent ? (
-        <EmptyLetterCard title={t('storage.empty')} />
-      ) : emptyKeyword || isValidKeyword(baseQueryParams.keyword) ? (
+        <EmptyLetterCard variant="storage" />
+      ) : !hasInvalidKeyword ? (
         <>
           <ArticleList
             listId={listId}

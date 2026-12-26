@@ -1,7 +1,11 @@
 import { Modal, useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import ProfileDetail from './ProfileDetail';
 import ImageWithFallback from '../ImageWithFallback/ImageWithFallback';
+import UnreadDot from '../UnreadDot/UnreadDot';
+import { queries } from '@/apis/queries';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { UserProfile } from '@/types/me';
 import type { Device } from '@bombom/shared/ui-web';
@@ -12,6 +16,10 @@ interface HeaderProfileProps {
 }
 
 const HeaderProfile = ({ userProfile, device }: HeaderProfileProps) => {
+  const { t } = useTranslation();
+  // 고객센터 진입점이 프로필 메뉴로 옮겨 와, 읽지 않은 문의 답변도 프로필에서 알린다.
+  const { data: unreadStatus } = useQuery(queries.inquiryUnreadStatus());
+  const hasUnreadInquiry = Boolean(unreadStatus?.hasUnread);
   const {
     modalRef: profileModalRef,
     openModal: openProfileModal,
@@ -25,18 +33,24 @@ const HeaderProfile = ({ userProfile, device }: HeaderProfileProps) => {
     <Container>
       <HeaderProfileWrapper
         type="button"
+        aria-label={
+          hasUnreadInquiry ? t('header.profile.menuUnread') : undefined
+        }
         onClick={() => {
           trackPostHogEvent('profile_menu_opened', {});
           openProfileModal();
         }}
       >
         <ProfileInfo>
-          <ProfileImg
-            src={userProfile.profileImageUrl ?? ''}
-            alt="profile"
-            width={32}
-            height={32}
-          />
+          <ProfileImageWrapper>
+            <ProfileImg
+              src={userProfile.profileImageUrl ?? ''}
+              alt="profile"
+              width={32}
+              height={32}
+            />
+            {hasUnreadInquiry && <UnreadDot />}
+          </ProfileImageWrapper>
           {device !== 'mobile' && (
             <ProfileName>{userProfile.nickname}</ProfileName>
           )}
@@ -80,6 +94,14 @@ const HeaderProfileWrapper = styled.button`
   justify-content: flex-end;
 
   background: ${({ theme }) => theme.colors.white};
+`;
+
+const ProfileImageWrapper = styled.span`
+  position: relative;
+
+  display: inline-flex;
+
+  line-height: 0;
 `;
 
 const ProfileImg = styled(ImageWithFallback)`

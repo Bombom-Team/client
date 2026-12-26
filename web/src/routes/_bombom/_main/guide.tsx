@@ -46,6 +46,7 @@ function GuidePage() {
   });
 
   const device = useDevice();
+  const isPC = device === 'pc';
   useTrackedView(
     'guide_list_viewed',
     { count: guideArticles?.length },
@@ -54,10 +55,10 @@ function GuidePage() {
   if (!guideArticles) return null;
 
   return (
-    <Container>
+    <Container isPC={isPC}>
       <TitleWrapper>
-        <GuideIcon fill={theme.colors.white} />
-        <Title>{t('archive.guide.title')}</Title>
+        {isPC && <GuideIcon fill={theme.colors.white} />}
+        <Title isPC={isPC}>{t('archive.guide.title')}</Title>
       </TitleWrapper>
 
       <ContentWrapper device={device}>
@@ -100,12 +101,13 @@ function GuidePage() {
   );
 }
 
-const Container = styled.div`
+// 모바일은 마이페이지에서 들어가는 화면들과 제목 아래 간격(20px)을 맞춘다
+const Container = styled.div<{ isPC: boolean }>`
   width: 100%;
   max-width: 1280px;
 
   display: flex;
-  gap: 24px;
+  gap: ${({ isPC }) => (isPC ? 24 : 20)}px;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
@@ -117,8 +119,9 @@ const TitleWrapper = styled.div`
   align-items: center;
 `;
 
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
+// 모바일은 하단 탭 위에 쌓인 화면이라 마이페이지 하위 화면과 같은 제목 크기를 쓴다
+const Title = styled.h1<{ isPC: boolean }>`
+  font: ${({ isPC, theme }) => (isPC ? theme.fonts.t11Bold : theme.fonts.t9Bold)};
 `;
 
 const GuideIcon = styled(HelpIcon)`

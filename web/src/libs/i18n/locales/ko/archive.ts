@@ -4,6 +4,7 @@ export const KO_ARCHIVE = {
     title: '북마크 보관함',
     total: '총 {{count}}개의 북마크',
     empty: '북마크한 뉴스레터가 없어요',
+    emptyLead: '다시 읽고 싶은 글을 북마크해 보세요.',
   },
   memo: {
     loadingMore: '남은 메모를 불러오는 중이에요.',
@@ -25,11 +26,12 @@ export const KO_ARCHIVE = {
     navigation: '아티클 이동',
     noteCount: '메모 {{count}}개',
     summary: '아티클 {{articles}}개 · 메모 {{notes}}개',
-    title: '메모 보관함',
+    title: '내 하이라이트 · 메모',
     total: '총 {{count}}개의 메모',
     empty: '메모한 뉴스레터가 없어요',
+    emptyLead: '기억하고 싶은 문장에 메모를 남겨 보세요.',
   },
   guide: {
-    title: '가이드 메일 보관함',
+    title: '봄봄 가이드',
   },
 } as const;
