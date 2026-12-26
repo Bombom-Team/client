@@ -27,6 +27,9 @@ export const KO_HEADER = {
     subscribedNewsletters: '구독 뉴스레터',
     giftBox: '선물함',
     notificationSettings: '알림 설정',
+    support: '고객센터',
+    supportUnread: '고객센터 (읽지 않은 문의 있음)',
+    menuUnread: '프로필 메뉴 (읽지 않은 문의 있음)',
     logout: '로그아웃',
   },
 } as const;
