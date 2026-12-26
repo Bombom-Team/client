@@ -1,6 +1,7 @@
 import { theme } from '@bombom/shared/theme';
 import { useModal, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { Mail, MailOpen } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ArticleCard from '../ArticleCard/ArticleCard';
@@ -10,8 +11,6 @@ import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import ArticleDeleteModal from '@/pages/storage/components/ArticleDeleteModal/ArticleDeleteModal';
 import type { Article } from '@/types/articles';
-import CheckIcon from '#/assets/svg/check.svg';
-import LetterIcon from '#/assets/svg/letter.svg';
 
 type ExtendedArticle = Article & {
   type: 'guide' | 'article';
@@ -71,7 +70,9 @@ const ArticleCardList = ({
     <Container>
       <LettersWrapper>
         <ListTitleBox>
-          <LetterIcon width={32} height={32} color={theme.colors.white} />
+          <NewMailIconWrapper>
+            <Mail size={24} color={theme.colors.textPrimary} aria-hidden />
+          </NewMailIconWrapper>
           <ListTitle>
             {t('today.unreadList', { count: grouped.unread.length })}
           </ListTitle>
@@ -124,7 +125,7 @@ const ArticleCardList = ({
       <LettersWrapper>
         {grouped.read.length > 0 && (
           <ListTitleBox>
-            <CheckIcon width={32} height={32} color={theme.colors.black} />
+            <MailOpen size={24} color={theme.colors.textTertiary} aria-hidden />
             <ListTitle>
               {t('today.readList', { count: grouped.read.length })}
             </ListTitle>
@@ -207,8 +208,30 @@ export const LettersWrapper = styled.div`
 
 const ListTitleBox = styled.div`
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
+`;
+
+// 봉투 오른쪽 위에 새 글을 뜻하는 점을 찍는다. 흰 테두리로 봉투 선과 떨어뜨린다
+const NewMailIconWrapper = styled.span`
+  position: relative;
+  display: flex;
+
+  &::after {
+    position: absolute;
+    top: -1px;
+    right: -4px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid ${({ theme }) => theme.colors.white};
+    border-radius: 50%;
+
+    background-color: ${({ theme }) => theme.colors.primaryBomBom};
+
+    box-sizing: border-box;
+
+    content: '';
+  }
 `;
 
 const ListTitle = styled.h5`
