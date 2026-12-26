@@ -3,6 +3,7 @@ import {
   createLeagueGemSvg,
   createSvgUrl,
   getLeagueGemSparkCenter,
+  hasLeagueGemTable,
   type LeagueGemPart,
 } from '@/utils/leagueGem';
 import type { LeagueTier } from '@/apis/league/league.api';
@@ -726,6 +727,13 @@ export const playLeaguePromotion = async ({
       'lit+=.35',
     )
     .to(spark, { rotation: 0, duration: 0.7, ease: 'power3.out' }, 'lit+=.35');
+  if (!hasLeagueGemTable(toTier)) {
+    timeline.to(
+      table,
+      { alpha: 0, duration: 0.6, ease: 'power2.out' },
+      'lit+=.6',
+    );
+  }
   const edgePoints = TIER_EDGE_POINTS[toTier] ?? EDGE_POINTS;
   edgePoints.forEach((point, index) => {
     timeline.call(sparkleEdge, [point], `lit+=${0.2 + index * 0.08}`);

@@ -406,6 +406,10 @@ export const getLeagueGemSparkCenter = (tier: LeagueTier): GemPoint => {
   return [x, y + sparkRadius];
 };
 
+// 아이콘에 흰 가운데 면을 얹는 보석인지. 아니면 승급 연출에서도 켠 뒤에 거둬야 아이콘과 같아진다.
+export const hasLeagueGemTable = (tier: LeagueTier) =>
+  !GEM_SHAPES[tier].isColoredByFace;
+
 export const createLeagueGemSvg = (
   tier: LeagueTier,
   part: LeagueGemPart = 'icon',
