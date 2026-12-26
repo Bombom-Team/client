@@ -46,12 +46,18 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
   const [draft, setDraft] = useState<BomiLook>(() => getInitialDraft(bomi));
   // 편집을 시작한 기준이 되는 서버 값
   const [baseBomi, setBaseBomi] = useState(bomi);
+  // 저장 요청으로 보낸 모습. 저장이 끝나 다시 조회한 값이 이 모습이면 내가 저장한 것이다.
+  const [sentLook, setSentLook] = useState<BomiLook | null>(null);
 
   // 서버 값이 바뀌면(저장 후 다시 조회, 다른 기기에서 저장 등) 렌더 중에 기준을 맞춘다.
-  // 지금 편집 중인 모습과 같으면 방금 저장한 것이라 그대로 두고, 다르면 바뀐 서버 값으로 편집을 새로 시작한다.
+  // 내가 보낸 모습이 돌아온 것이면 저장하는 사이 바꾼 편집을 지키려고 그대로 두고,
+  // 다른 곳에서 바뀐 값이면 그 값으로 편집을 새로 시작한다.
   if (baseBomi !== bomi) {
     setBaseBomi(bomi);
-    if (!isSameBomiLook(draft, bomi)) {
+    const isMySave = sentLook !== null && isSameBomiLook(sentLook, bomi);
+    if (isMySave) {
+      setSentLook(null);
+    } else if (!isSameBomiLook(draft, bomi)) {
       setDraft(getInitialDraft(bomi));
     }
   }
@@ -79,7 +85,10 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
   };
 
   const handleSaveClick = () => {
-    saveBomi(draft);
+    setSentLook(draft);
+    saveBomi(draft, {
+      onError: () => setSentLook(null),
+    });
   };
 
   const renderThumbnail = (slot: BomiSlot, look: BomiLook) => {
