@@ -12,7 +12,6 @@ import RankingIcon from '#/assets/svg/leaderboard-line.svg';
 import MailIcon from '#/assets/svg/mail-line.svg';
 import PenIcon from '#/assets/svg/pen-line.svg';
 import PersonIcon from '#/assets/svg/person-line.svg';
-import StorageIcon from '#/assets/svg/storage-line.svg';
 import ChallengeIcon from '#/assets/svg/trophy-line.svg';
 
 // 랭킹이 열리기 전까지 메뉴에 붙이는 예고 표시. 두 언어에서 같은 글자를 쓴다.
@@ -53,23 +52,13 @@ const HeaderNavButtons = ({
         />
       )}
       <NavButton
-        ref={registerItem('today')}
-        active={activeNav === 'today'}
+        ref={registerItem('storage')}
+        active={activeNav === 'storage'}
         isPC={isPC}
         to="/today"
         className="nav-link"
       >
         <MailIcon width={iconSize} height={iconSize} />
-        <NavLabel isPC={isPC}>{t('header.nav.today')}</NavLabel>
-      </NavButton>
-      <NavButton
-        ref={registerItem('storage')}
-        active={activeNav === 'storage'}
-        isPC={isPC}
-        to="/storage"
-        className="nav-link"
-      >
-        <StorageIcon width={iconSize} height={iconSize} />
         <NavLabel isPC={isPC}>{t('header.nav.storage')}</NavLabel>
       </NavButton>
       <NavButton

@@ -1,5 +1,10 @@
 export const KO_STORAGE = {
   title: '뉴스레터 보관함',
+  tabs: {
+    label: '보관함 탭',
+    today: '투데이',
+    all: '전체',
+  },
   empty: '보관된 뉴스레터가 없어요',
   loading: '로딩 중...',
   warning: {
@@ -12,15 +17,13 @@ export const KO_STORAGE = {
   },
   search: {
     placeholder: '뉴스레터 제목으로 검색하세요...',
-    open: '검색 열기',
-    close: '검색 닫기',
     emptyTitle: '검색 결과가 없어요',
     emptyLead: '"{{query}}"에 대한 검색 결과를 찾을 수 없습니다.',
     emptySupport: '다른 검색어를 시도하거나 카테고리 필터를 조정해보세요.',
     tooShort: '더 정확한 검색을 위해\n두 글자 이상 입력해주세요.',
   },
   controls: {
-    unreadOnly: '안 읽은 뉴스레터만',
+    unreadOnly: '안 읽은 글만',
     sortNewest: '최신순',
     sortOldest: '오래된순',
     selectDelete: '선택 삭제',
@@ -39,6 +42,8 @@ export const KO_STORAGE = {
   filter: {
     title: '뉴스레터',
     all: '전체',
+    allNewsletters: '뉴스레터 전체',
+    searchPlaceholder: '뉴스레터 이름 검색',
   },
   quickMenu: {
     title: '바로 가기',

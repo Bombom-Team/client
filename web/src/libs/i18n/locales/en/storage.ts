@@ -3,6 +3,11 @@ import type { KO_STORAGE } from '../ko/storage';
 
 export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
   title: 'Newsletter library',
+  tabs: {
+    label: 'Library tabs',
+    today: 'Today',
+    all: 'All',
+  },
   empty: 'No saved newsletters',
   loading: 'Loading...',
   warning: {
@@ -15,8 +20,6 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
   },
   search: {
     placeholder: 'Search by newsletter title...',
-    open: 'Open search',
-    close: 'Close search',
     emptyTitle: 'No results found',
     emptyLead: 'No results found for "{{query}}".',
     emptySupport: 'Try a different search term or adjust the category filter.',
@@ -42,6 +45,8 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
   filter: {
     title: 'Newsletters',
     all: 'All',
+    allNewsletters: 'All newsletters',
+    searchPlaceholder: 'Search newsletters by name',
   },
   quickMenu: {
     title: 'Shortcuts',

@@ -2,7 +2,6 @@ import type { Translation } from '../../types';
 import type { KO_TODAY } from '../ko/today';
 
 export const EN_TODAY: Translation<typeof KO_TODAY> = {
-  title: "Today's newsletters",
   empty: 'No new newsletters',
   unreadList: 'New newsletters ({{count}})',
   readList: 'Read newsletters ({{count}})',

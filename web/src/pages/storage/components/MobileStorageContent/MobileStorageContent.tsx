@@ -5,15 +5,17 @@ import { useSelectedDeleteIds } from '../../hooks/useSelectedDeleteIds';
 import { useStorageTracking } from '../../hooks/useStorageTracking';
 import { isValidKeyword } from '../../utils/isValidKeyword';
 import ArticleList from '../ArticleList/ArticleList';
-import ArticleListControls from '../ArticleListControls/ArticleListControls';
 import EmptySearchCard from '../EmptySearchCard/EmptySearchCard';
 import InvalidSearchCard from '../InvalidSearchCard/InvalidSearchCard';
+import MobileArticleListControls from '../MobileArticleListControls/MobileArticleListControls';
 import useInfiniteArticles from '@/pages/storage/hooks/useInfiniteArticles';
 import ArticleCardListSkeleton from '@/pages/today/components/ArticleCardList/ArticleCardListSkeleton';
 import EmptyLetterCard from '@/pages/today/components/EmptyLetterCard/EmptyLetterCard';
 import type { GetStorageArticlesParams } from '@/apis/articles/articles.api';
+import type { NewsletterFilters } from '@/types/articles';
 
 interface MobileStorageContentProps {
+  filters: NewsletterFilters;
   baseQueryParams: GetStorageArticlesParams;
   editMode: boolean;
   enableEditMode: () => void;
@@ -24,6 +26,7 @@ interface MobileStorageContentProps {
 }
 
 export default function MobileStorageContent({
+  filters,
   baseQueryParams,
   editMode,
   enableEditMode,
@@ -111,7 +114,8 @@ export default function MobileStorageContent({
 
   return (
     <>
-      <ArticleListControls
+      <MobileArticleListControls
+        filters={filters}
         editMode={editMode}
         onEnterEditMode={enableEditMode}
         onExitEditMode={disableEditMode}

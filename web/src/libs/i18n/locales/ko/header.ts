@@ -1,6 +1,5 @@
 export const KO_HEADER = {
   nav: {
-    today: '투데이',
     storage: '보관함',
     ranking: '랭킹',
     challenge: '챌린지',

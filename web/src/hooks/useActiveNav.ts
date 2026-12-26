@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'react';
 import type { Nav } from '@/types/nav';
 
 const navMap: Record<string, Nav> = {
-  '/today': 'today',
+  // 투데이와 전체는 보관함 메뉴의 두 탭이다
+  '/today': 'storage',
   '/storage': 'storage',
   '/ranking': 'ranking',
   '/challenge': 'challenge',

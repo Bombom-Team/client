@@ -1,5 +1,4 @@
 export const KO_TODAY = {
-  title: '오늘의 뉴스레터',
   empty: '새로운 뉴스레터가 없어요',
   unreadList: '새로운 뉴스레터 ({{count}}개)',
   readList: '읽은 뉴스레터 ({{count}}개)',
