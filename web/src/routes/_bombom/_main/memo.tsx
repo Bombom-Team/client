@@ -76,7 +76,8 @@ const Container = styled.div`
   margin-inline: auto;
 
   display: flex;
-  align-items: flex-start;
+  flex: 1;
+  align-items: stretch;
   justify-content: center;
 `;
 
@@ -105,6 +106,7 @@ const ContentWrapper = styled.div<{ isPC: boolean }>`
 
   display: flex;
   gap: ${({ isPC }) => (isPC ? 32 : 20)}px;
+  flex: 1;
   flex-direction: ${({ isPC }) => (isPC ? 'row' : 'column')};
   align-items: flex-start;
 
@@ -130,6 +132,7 @@ const MainContentSection = styled.div<{ isPC: boolean }>`
   display: flex;
   flex: 1;
   flex-direction: column;
+  align-self: stretch;
 
   order: 1;
 `;

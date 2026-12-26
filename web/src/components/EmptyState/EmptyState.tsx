@@ -37,6 +37,7 @@ const Container = styled.section`
   padding: 64px 0;
 
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;

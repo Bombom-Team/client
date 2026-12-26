@@ -118,7 +118,8 @@ const Container = styled.div`
   max-width: 1280px;
 
   display: flex;
-  align-items: flex-start;
+  flex: 1;
+  align-items: stretch;
   justify-content: center;
 `;
 
@@ -146,6 +147,7 @@ const ContentWrapper = styled.div<{ device: Device }>`
 
   display: flex;
   gap: ${({ device }) => (device === 'pc' ? '32px' : '20px')};
+  flex: 1;
   flex-direction: ${({ device }) => (device === 'pc' ? 'row' : 'column')};
   align-items: flex-start;
 `;
@@ -167,6 +169,7 @@ const MainContentSection = styled.div<{ device: Device }>`
   gap: 20px;
   flex: 1;
   flex-direction: column;
+  align-self: stretch;
 
   order: 1;
 `;
