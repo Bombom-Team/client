@@ -149,7 +149,7 @@ const SortButton = styled.button`
   white-space: nowrap;
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primaryLight};
+    outline: 2px solid ${({ theme }) => theme.colors.primaryBomBom};
     outline-offset: 2px;
   }
 `;

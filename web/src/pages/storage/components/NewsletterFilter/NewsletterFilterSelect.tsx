@@ -1,6 +1,7 @@
 import { ChevronIcon, Modal, useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
+import { useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import NewsletterFilterSheet from './NewsletterFilterSheet';
@@ -15,6 +16,7 @@ interface NewsletterFilterSelectProps {
 
 const NewsletterFilterSelect = ({ filters }: NewsletterFilterSelectProps) => {
   const { t } = useTranslation();
+  const titleId = useId();
   const { modalRef, isOpen, openModal, closeModal } = useModal();
   const [selectedNewsletterId, setSelectedNewsletterId] = useSearchParamState<
     number | null
@@ -60,8 +62,10 @@ const NewsletterFilterSelect = ({ filters }: NewsletterFilterSelectProps) => {
           closeModal={closeModal}
           position="bottom"
           trackingName="newsletter_filter"
+          aria-labelledby={titleId}
         >
           <NewsletterFilterSheet
+            titleId={titleId}
             filters={filters}
             selectedNewsletterId={selectedNewsletterId}
             onSelect={handleSelect}
@@ -87,7 +91,7 @@ const FilterButton = styled.button<{ isFiltered: boolean }>`
     isFiltered ? theme.colors.primaryBomBom : theme.colors.textPrimary};
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primaryLight};
+    outline: 2px solid ${({ theme }) => theme.colors.primaryBomBom};
     outline-offset: 2px;
   }
 `;

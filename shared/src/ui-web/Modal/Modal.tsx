@@ -15,6 +15,7 @@ interface ModalProps extends PropsWithChildren {
   showCloseButton?: boolean;
   showBackdrop?: boolean;
   trackingName?: string;
+  'aria-labelledby'?: string;
 }
 
 const Modal = ({
@@ -25,6 +26,7 @@ const Modal = ({
   showBackdrop = true,
   isOpen,
   trackingName,
+  'aria-labelledby': ariaLabelledby,
   children,
 }: ModalProps) => {
   if (!isOpen) return null;
@@ -35,6 +37,7 @@ const Modal = ({
       <Container
         role="dialog"
         aria-modal="true"
+        aria-labelledby={ariaLabelledby}
         data-dialog={trackingName}
         ref={modalRef}
         position={position}

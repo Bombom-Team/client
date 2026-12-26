@@ -15,11 +15,13 @@ const USAGE_GUIDE_KEYS = [
 ] as const;
 
 interface StorageManageSheetProps {
+  titleId: string;
   totalStorageCount: number;
   onSelectDelete: () => void;
 }
 
 const StorageManageSheet = ({
+  titleId,
   totalStorageCount,
   onSelectDelete,
 }: StorageManageSheetProps) => {
@@ -28,8 +30,8 @@ const StorageManageSheet = ({
 
   return (
     <Container>
-      <Title>{t('storage.manage.title')}</Title>
-      <div
+      <Title id={titleId}>{t('storage.manage.title')}</Title>
+      <UsageSection
         ref={observeExposure('storage_usage_viewed', {
           value: Math.floor(rate / 10) * 10,
         })}
@@ -41,12 +43,12 @@ const StorageManageSheet = ({
             max: MAX_STORAGE_COUNT,
           })}
         />
-      </div>
+      </UsageSection>
       <GuideList>
         {USAGE_GUIDE_KEYS.map((key) => (
-          <li key={key}>
+          <GuideItem key={key}>
             {t(`storage.usage.${key}`, { max: MAX_STORAGE_COUNT })}
-          </li>
+          </GuideItem>
         ))}
       </GuideList>
       <SelectDeleteButton variant="outlined" onClick={onSelectDelete}>
@@ -72,6 +74,8 @@ const Title = styled.h2`
   font: ${({ theme }) => theme.fonts.t7Bold};
 `;
 
+const UsageSection = styled.div``;
+
 const GuideList = styled.ul`
   padding-left: 16px;
 
@@ -85,6 +89,8 @@ const GuideList = styled.ul`
   list-style: disc;
   word-break: keep-all;
 `;
+
+const GuideItem = styled.li``;
 
 const SelectDeleteButton = styled(Button)`
   width: 100%;

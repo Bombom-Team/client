@@ -9,12 +9,14 @@ import type { NewsletterFilters } from '@/types/articles';
 const IMAGE_SIZE = 32;
 
 interface NewsletterFilterSheetProps {
+  titleId: string;
   filters: NewsletterFilters;
   selectedNewsletterId: number | null;
   onSelect: (newsletterId: number | null) => void;
 }
 
 const NewsletterFilterSheet = ({
+  titleId,
   filters,
   selectedNewsletterId,
   onSelect,
@@ -30,7 +32,7 @@ const NewsletterFilterSheet = ({
 
   return (
     <Container>
-      <Title>{t('storage.filter.title')}</Title>
+      <Title id={titleId}>{t('storage.filter.title')}</Title>
       <SearchInput
         placeholder={t('storage.filter.searchPlaceholder')}
         aria-label={t('storage.filter.searchPlaceholder')}

@@ -1,6 +1,7 @@
 import { Modal, useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Ellipsis } from 'lucide-react';
+import { useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import StorageManageSheet from './StorageManageSheet';
@@ -15,6 +16,7 @@ const StorageManageMenu = ({
   onEnterEditMode,
 }: StorageManageMenuProps) => {
   const { t } = useTranslation();
+  const titleId = useId();
   const { modalRef, isOpen, openModal, closeModal } = useModal();
 
   const handleSelectDelete = () => {
@@ -40,8 +42,10 @@ const StorageManageMenu = ({
           closeModal={closeModal}
           position="bottom"
           trackingName="storage_manage"
+          aria-labelledby={titleId}
         >
           <StorageManageSheet
+            titleId={titleId}
             totalStorageCount={totalStorageCount}
             onSelectDelete={handleSelectDelete}
           />
@@ -67,7 +71,7 @@ const MenuButton = styled.button`
   color: ${({ theme }) => theme.colors.textSecondary};
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primaryLight};
+    outline: 2px solid ${({ theme }) => theme.colors.primaryBomBom};
     outline-offset: 2px;
   }
 `;
