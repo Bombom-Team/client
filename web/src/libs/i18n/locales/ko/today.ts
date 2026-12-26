@@ -8,7 +8,6 @@ export const KO_TODAY = {
     recommendLink: '추천 뉴스레터 보기',
   },
   card: {
-    from: 'from {{name}}',
     readTime: '{{minutes}}분',
     thumbnailAlt: '아티클 썸네일',
     read: '읽음',

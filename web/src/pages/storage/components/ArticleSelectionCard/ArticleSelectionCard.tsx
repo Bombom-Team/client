@@ -62,9 +62,7 @@ const ArticleSelectionCard = ({
         </TitleCheckbox>
         <Description>{contentsSummary || title}</Description>
         <MetaInfoRow isMobile={isMobile}>
-          <MetaInfoText>
-            {t('today.card.from', { name: newsletter?.name ?? '' })}
-          </MetaInfoText>
+          <MetaInfoText>{newsletter?.name ?? ''}</MetaInfoText>
           <MetaInfoText>
             {formatDate(new Date(arrivedDateTime ?? ''))}
           </MetaInfoText>

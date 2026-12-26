@@ -11,7 +11,6 @@ export const EN_TODAY: Translation<typeof KO_TODAY> = {
     recommendLink: 'See recommended newsletters',
   },
   card: {
-    from: 'from {{name}}',
     readTime: '{{minutes}} min',
     thumbnailAlt: 'Article thumbnail',
     read: 'Read',
