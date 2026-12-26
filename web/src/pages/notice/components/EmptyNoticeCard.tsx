@@ -1,16 +1,10 @@
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
-import sadBom from '#/assets/avif/sad-bom.avif';
 
 const EmptyNoticeCard = () => {
   const { t } = useTranslation();
   return (
     <Container>
-      <EmptySearchIconWrapper>
-        {' '}
-        <img width={200} src={sadBom} alt="empty" />
-      </EmptySearchIconWrapper>
-
       <EmptyTitle>{t('notice.emptyTitle')}</EmptyTitle>
 
       <DescriptionWrapper>
@@ -34,19 +28,12 @@ const Container = styled.div`
   justify-content: center;
 `;
 
-const EmptySearchIconWrapper = styled.div`
-  padding: 20px;
-`;
-
 const EmptyTitle = styled.h2`
   margin: 0;
 
-  background: linear-gradient(90deg, #181818 0%, #f96 100%);
-  background-clip: text;
+  color: ${({ theme }) => theme.colors.primaryBomBom};
   font: ${({ theme }) => theme.fonts.t10Bold};
   text-align: center;
-
-  -webkit-text-fill-color: transparent;
 `;
 
 const DescriptionWrapper = styled.div`

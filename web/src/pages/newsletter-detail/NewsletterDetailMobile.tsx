@@ -123,7 +123,6 @@ const NewsletterDetailMobile = ({
               newsletterName={newsletterDetail.name}
               previousNewsletterUrl={newsletterDetail.previousNewsletterUrl}
               newsletterSubscribeUrl={newsletterDetail.subscribeUrl}
-              isMobile
             />
           )}
         </TabContent>

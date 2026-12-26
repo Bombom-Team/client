@@ -1,8 +1,6 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
-import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
-import maintenanceBom from '#/assets/avif/maintenance-bom.avif';
 
 const MaintenanceCard = () => {
   const { t } = useTranslation();
@@ -11,12 +9,6 @@ const MaintenanceCard = () => {
 
   return (
     <Container isMobile={isMobile}>
-      <MaintenanceImage
-        src={maintenanceBom}
-        alt={t('system.maintenance.imageAlt')}
-        isMobile={isMobile}
-      />
-
       <Title isMobile={isMobile}>{t('system.maintenance.title')}</Title>
 
       <DescriptionWrapper>
@@ -49,13 +41,6 @@ const Container = styled.section<{ isMobile: boolean }>`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-`;
-
-const MaintenanceImage = styled(ImageWithFallback, {
-  shouldForwardProp: (prop) => prop !== 'isMobile',
-})<{ isMobile: boolean }>`
-  width: ${({ isMobile }) => (isMobile ? '240px' : '280px')};
-  height: ${({ isMobile }) => (isMobile ? '240px' : '280px')};
 `;
 
 const Title = styled.h1<{ isMobile: boolean }>`
