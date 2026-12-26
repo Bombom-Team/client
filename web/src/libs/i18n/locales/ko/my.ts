@@ -164,6 +164,7 @@ export const KO_MY = {
     },
     unsubscribe: '구독 취소',
     unsubscribed: '구독이 취소되었습니다.',
+    removed: '목록에서 지웠어요.',
     unsubscribeFailed: '구독 취소에 실패했습니다. 다시 시도해주세요.',
     modal: {
       unsubscribe: {
@@ -180,9 +181,9 @@ export const KO_MY = {
         alreadyDone: '이미 취소했어요',
       },
       remove: {
-        title: '구독 취소를 완료하셨나요?',
+        title: '목록에서 지울까요?',
         description:
-          '취소하지 않고 목록에서 제거하면 뉴스레터가 계속 올 수 있어요.',
+          '구독을 취소하지 않고 지우면 메일이 계속 오고, 다음 메일이 올 때 목록에 다시 생겨요.',
         confirm: '목록에서 지우기',
       },
     },

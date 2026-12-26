@@ -169,6 +169,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
     },
     unsubscribe: 'Unsubscribe',
     unsubscribed: "You've been unsubscribed.",
+    removed: 'Removed from your list.',
     unsubscribeFailed: "We couldn't unsubscribe you. Please try again.",
     modal: {
       unsubscribe: {
@@ -185,9 +186,9 @@ export const EN_MY: Translation<typeof KO_MY> = {
         alreadyDone: 'I already unsubscribed',
       },
       remove: {
-        title: 'Did you finish unsubscribing?',
+        title: 'Remove it from your list?',
         description:
-          'If you remove it from the list without unsubscribing, the newsletter may keep arriving.',
+          "If you haven't unsubscribed, emails will keep arriving and it will reappear with the next one.",
         confirm: 'Remove from list',
       },
     },
