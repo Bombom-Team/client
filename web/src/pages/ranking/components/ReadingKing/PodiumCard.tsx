@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
-import RankerBomi from './RankerBomi';
+import RankerBomi from '../RankerBomi';
 import type { ReadingKingRank } from '../../types/readingKing';
 
 interface PodiumStyle {

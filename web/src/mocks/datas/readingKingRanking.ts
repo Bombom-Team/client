@@ -1,4 +1,4 @@
-import type { BomiLook } from '@/apis/bomi/bomi.api';
+import { BOMI_SAMPLES } from './bomiSamples';
 import type { LeagueTier } from '@/apis/league/league.api';
 import type {
   GetRookieReadingRankResponse,
@@ -37,76 +37,6 @@ const LEAGUE_TIER_SAMPLES: (LeagueTier | null)[] = [
   'SILVER',
   'SPROUT',
   null,
-];
-
-// 봄이 꾸미기 목업(handlers/bomi.ts)의 아이템 id. 꾸민 적 없는 회원(null)도 섞어 둔다.
-const BOMI_SAMPLES: (BomiLook | null)[] = [
-  {
-    pose: 'STANDING',
-    items: {
-      hair: 1,
-      face: 4,
-      top: 5,
-      bottom: 6,
-      shoes: 7,
-      head: null,
-      neck: 9,
-      back: 10,
-    },
-  },
-  {
-    pose: 'STANDING',
-    items: {
-      hair: 2,
-      face: 4,
-      top: 5,
-      bottom: 6,
-      shoes: 7,
-      head: null,
-      neck: null,
-      back: null,
-    },
-  },
-  {
-    pose: 'BOMBOM',
-    items: {
-      hair: 1,
-      face: 3,
-      top: 5,
-      bottom: 6,
-      shoes: 7,
-      head: null,
-      neck: 9,
-      back: null,
-    },
-  },
-  {
-    pose: 'STANDING',
-    items: {
-      hair: 1,
-      face: 4,
-      top: 5,
-      bottom: 6,
-      shoes: 7,
-      head: 8,
-      neck: null,
-      back: null,
-    },
-  },
-  null,
-  {
-    pose: 'BOMBOM',
-    items: {
-      hair: 2,
-      face: 3,
-      top: 5,
-      bottom: 6,
-      shoes: 7,
-      head: null,
-      neck: null,
-      back: 10,
-    },
-  },
 ];
 
 const RANK_CHANGE_SAMPLES = [0, 1, -1, 0, 2, -1, 0, 3, 0, -2];

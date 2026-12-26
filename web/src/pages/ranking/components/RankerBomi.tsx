@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { getDefaultBomiLook } from '../../utils/defaultBomiLook';
+import { getDefaultBomiLook } from '../utils/defaultBomiLook';
 import { queries } from '@/apis/queries';
 import BomiAvatar from '@/components/BomiAvatar/BomiAvatar';
 import type { BomiLook } from '@/apis/bomi/bomi.api';

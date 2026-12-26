@@ -1,7 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import RankerBomi from './RankerBomi';
 import MyTag from '../MyTag';
+import RankerBomi from '../RankerBomi';
 import RankMovement from '../RankMovement';
 import LeagueGem from '@/components/LeagueGem/LeagueGem';
 import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
