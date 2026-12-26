@@ -29,6 +29,7 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
     unreadOnly: 'Hide read',
     sortNewest: 'Newest',
     sortOldest: 'Oldest',
+    sortLabel: 'Sort: {{value}}',
     selectDelete: 'Select to delete',
     selectedCount: '{{count}} selected',
   },
@@ -53,6 +54,9 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
     bookmark: 'Bookmarks',
     memo: 'Notes',
     guide: 'Guide',
+  },
+  manage: {
+    title: 'Manage library',
   },
   usage: {
     caption: 'Library usage {{current}} / {{max}}',

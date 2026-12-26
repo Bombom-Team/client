@@ -524,6 +524,7 @@ const DIMENSIONS = {
     'profile',
     'request_duplicate',
     'signup_source',
+    'storage_manage',
     'store_qr',
     'unsubscribe',
   ],

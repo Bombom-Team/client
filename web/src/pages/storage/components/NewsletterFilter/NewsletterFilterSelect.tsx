@@ -1,4 +1,3 @@
-import { theme } from '@bombom/shared/theme';
 import { ChevronIcon, Modal, useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
@@ -44,9 +43,14 @@ const NewsletterFilterSelect = ({ filters }: NewsletterFilterSelectProps) => {
 
   return (
     <>
-      <FilterButton type="button" aria-haspopup="dialog" onClick={openModal}>
+      <FilterButton
+        type="button"
+        aria-haspopup="dialog"
+        isFiltered={selectedNewsletterId !== null}
+        onClick={openModal}
+      >
         <Label>{label}</Label>
-        <ChevronIcon direction="down" width={16} color={theme.colors.black} />
+        <ChevronIcon direction="down" width={16} />
       </FilterButton>
       {/* body에 붙은 바로 가기 플로팅 버튼과 z-index가 같아, 시트도 body에 나중에 붙여 버튼을 덮는다 */}
       {createPortal(
@@ -71,22 +75,16 @@ const NewsletterFilterSelect = ({ filters }: NewsletterFilterSelectProps) => {
 
 export default NewsletterFilterSelect;
 
-// 옆에 나란히 놓이는 shared Select의 토글과 같은 모양으로 맞춘다
-const FilterButton = styled.button`
-  width: 100%;
+const FilterButton = styled.button<{ isFiltered: boolean }>`
   min-width: 0;
-  padding: 8px 12px;
-  border: 1px solid ${({ theme }) => theme.colors.stroke};
-  border-radius: 6px;
+  padding: 8px 0;
 
   display: flex;
-  gap: 10px;
+  gap: 4px;
   align-items: center;
 
-  background-color: ${({ theme }) => theme.colors.white};
-  color: ${({ theme }) => theme.colors.textPrimary};
-
-  box-sizing: border-box;
+  color: ${({ theme, isFiltered }) =>
+    isFiltered ? theme.colors.primaryBomBom : theme.colors.textPrimary};
 
   &:focus-visible {
     outline: 2px solid ${({ theme }) => theme.colors.primaryLight};
@@ -97,10 +95,7 @@ const FilterButton = styled.button`
 const Label = styled.span`
   overflow: hidden;
 
-  flex: 1;
-
-  font: ${({ theme }) => theme.fonts.t5Regular};
-  text-align: start;
+  font: ${({ theme }) => theme.fonts.t5SemiBold};
   white-space: nowrap;
 
   text-overflow: ellipsis;

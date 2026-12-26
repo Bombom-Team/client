@@ -1,17 +1,16 @@
-import { theme } from '@bombom/shared/theme';
-import { Select, useModal } from '@bombom/shared/ui-web';
+import { useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { ArrowDownUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useArticleListControls } from '../../hooks/useArticleListControls';
 import ArticleDeleteModal from '../ArticleDeleteModal/ArticleDeleteModal';
 import SelectionControl from '../ArticleListControls/SelectionControl';
 import NewsletterFilterSelect from '../NewsletterFilter/NewsletterFilterSelect';
-import StorageUsageBar from '../StorageUsageBar/StorageUsageBar';
+import StorageManageMenu from '../StorageManageMenu/StorageManageMenu';
 import SearchInput from '@/components/SearchInput/SearchInput';
+import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { NewsletterFilters } from '@/types/articles';
-
-const MAX_STORAGE_COUNT = 500;
 
 interface MobileArticleListControlsProps {
   filters: NewsletterFilters;
@@ -50,8 +49,17 @@ const MobileArticleListControls = ({
     toggleUnreadOnly,
   } = useArticleListControls();
 
+  const sortLabel =
+    sort === 'DESC'
+      ? t('storage.controls.sortNewest')
+      : t('storage.controls.sortOldest');
+
   const handleSearchFocus = () => {
     trackPostHogEvent('storage_search_opened', {});
+  };
+
+  const handleSortClick = () => {
+    changeSort(sort === 'DESC' ? 'ASC' : 'DESC');
   };
 
   const handleDeleteClick = () => {
@@ -64,31 +72,22 @@ const MobileArticleListControls = ({
 
   return (
     <Container>
-      <SearchInput
-        placeholder={t('storage.search.placeholder')}
-        value={search}
-        onChange={changeSearch}
-        onFocus={handleSearchFocus}
-        disabled={showUnreadOnly}
-      />
-      <SelectRow>
-        <SelectWrapper>
-          <NewsletterFilterSelect filters={filters} />
-        </SelectWrapper>
-        <SelectWrapper>
-          <Select
-            options={[
-              { value: 'DESC', label: t('storage.controls.sortNewest') },
-              { value: 'ASC', label: t('storage.controls.sortOldest') },
-            ]}
-            selectedValue={sort}
-            onSelectOption={changeSort}
-            width="100%"
-            fontSize={theme.fonts.t5Regular}
+      <SearchRow>
+        <SearchInputWrapper>
+          <SearchInput
+            placeholder={t('storage.search.placeholder')}
+            value={search}
+            onChange={changeSearch}
+            onFocus={handleSearchFocus}
+            disabled={showUnreadOnly}
           />
-        </SelectWrapper>
-      </SelectRow>
-      <ActionRow>
+        </SearchInputWrapper>
+        <StorageManageMenu
+          totalStorageCount={totalStorageCount}
+          onEnterEditMode={onEnterEditMode}
+        />
+      </SearchRow>
+      <FilterRow>
         {editMode ? (
           <SelectionControl
             editMode={editMode}
@@ -101,33 +100,30 @@ const MobileArticleListControls = ({
           />
         ) : (
           <>
-            <UsageBarWrapper>
-              <StorageUsageBar
-                cur={totalStorageCount}
-                max={MAX_STORAGE_COUNT}
-              />
-            </UsageBarWrapper>
-            <PillButtonGroup>
-              <PillButton
-                type="button"
-                aria-pressed={showUnreadOnly}
-                isActive={showUnreadOnly}
+            <NewsletterFilterSelect filters={filters} />
+            <ViewControls>
+              <ToggleSwitch
+                size="small"
+                checked={showUnreadOnly}
                 disabled={hasSearch}
                 onClick={toggleUnreadOnly}
               >
-                {t('storage.controls.unreadOnly')}
-              </PillButton>
-              <PillButton
+                <UnreadLabel>{t('storage.controls.unreadOnly')}</UnreadLabel>
+              </ToggleSwitch>
+              <SortButton
                 type="button"
-                isActive={false}
-                onClick={onEnterEditMode}
+                aria-label={t('storage.controls.sortLabel', {
+                  value: sortLabel,
+                })}
+                onClick={handleSortClick}
               >
-                {t('storage.controls.selectDelete')}
-              </PillButton>
-            </PillButtonGroup>
+                {sortLabel}
+                <ArrowDownUp size={14} aria-hidden />
+              </SortButton>
+            </ViewControls>
           </>
         )}
-      </ActionRow>
+      </FilterRow>
       <ArticleDeleteModal
         modalRef={modalRef}
         isOpen={isOpen}
@@ -145,64 +141,56 @@ const Container = styled.div`
   margin-bottom: 4px;
 
   display: flex;
-  gap: 12px;
+  gap: 8px;
   flex-direction: column;
 `;
 
-const SelectRow = styled.div`
+const SearchRow = styled.div`
   display: flex;
-  gap: 8px;
+  gap: 4px;
+  align-items: center;
 `;
 
-const SelectWrapper = styled.div`
+const SearchInputWrapper = styled.div`
   min-width: 0;
   flex: 1;
 `;
 
-// 선택 삭제를 켜고 꺼도 아래 목록이 움직이지 않도록 높이를 맞춘다
-const ActionRow = styled.div`
+const FilterRow = styled.div`
   min-height: 36px;
 
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 16px;
   align-items: center;
   justify-content: space-between;
 `;
 
-const UsageBarWrapper = styled.div`
+const ViewControls = styled.div`
   display: flex;
+  gap: 16px;
+  flex-shrink: 0;
+  align-items: center;
 `;
 
-const PillButtonGroup = styled.div`
-  margin-left: auto;
-
-  display: flex;
-  gap: 8px;
+const UnreadLabel = styled.span`
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t4Regular};
+  white-space: nowrap;
 `;
 
-const PillButton = styled.button<{ isActive: boolean }>`
-  padding: 8px 12px;
-  border: 1px solid
-    ${({ theme, isActive }) =>
-      isActive ? theme.colors.primaryBomBom : theme.colors.stroke};
-  border-radius: 20px;
+const SortButton = styled.button`
+  padding: 8px 0;
 
-  background-color: ${({ theme }) => theme.colors.white};
-  color: ${({ theme, isActive }) =>
-    isActive ? theme.colors.primaryBomBom : theme.colors.textSecondary};
+  display: flex;
+  gap: 4px;
+  align-items: center;
+
+  color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t4Regular};
   white-space: nowrap;
 
   &:focus-visible {
     outline: 2px solid ${({ theme }) => theme.colors.primaryLight};
     outline-offset: 2px;
-  }
-
-  &:disabled {
-    background-color: ${({ theme }) => theme.colors.disabledBackground};
-    color: ${({ theme }) => theme.colors.textTertiary};
-
-    cursor: not-allowed;
   }
 `;

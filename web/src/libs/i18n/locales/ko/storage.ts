@@ -26,6 +26,7 @@ export const KO_STORAGE = {
     unreadOnly: '읽음 제외',
     sortNewest: '최신순',
     sortOldest: '오래된순',
+    sortLabel: '정렬: {{value}}',
     selectDelete: '선택 삭제',
     selectedCount: '{{count}}개 선택됨',
   },
@@ -50,6 +51,9 @@ export const KO_STORAGE = {
     bookmark: '북마크',
     memo: '메모',
     guide: '가이드',
+  },
+  manage: {
+    title: '보관함 관리',
   },
   usage: {
     caption: '보관함 사용량 {{current}} / {{max}}',
