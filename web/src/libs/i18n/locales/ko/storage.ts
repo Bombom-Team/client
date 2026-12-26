@@ -42,12 +42,11 @@ export const KO_STORAGE = {
     deleteError: '글을 삭제하지 못했어요. 다시 시도해주세요.',
   },
   deleteModal: {
-    title: '선택한 아티클을 삭제하시겠습니까?',
-    bookmarkWarning: '선택한 아티클 중 북마크된 항목이 포함되어 있습니다.',
+    title: '선택한 글을 삭제할까요?',
+    bookmarkWarning: '선택한 글 중 북마크한 글이 포함되어 있어요.',
     descriptionWithBookmark:
-      '삭제하면 복구할 수 없으며, 북마크도 함께 사라집니다. \n 정말 삭제를 진행하시겠습니까?',
-    description:
-      '삭제된 아티클은 복구할 수 없습니다. \n 삭제를 진행하시겠습니까?',
+      '삭제하면 복구할 수 없고, 북마크도 함께 사라져요. \n 정말 삭제할까요?',
+    description: '삭제한 글은 복구할 수 없어요. \n 정말 삭제할까요?',
     delete: '삭제',
     cancel: '취소',
   },
