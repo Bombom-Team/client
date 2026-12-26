@@ -1,13 +1,10 @@
-import { Flex, Button, useDevice } from '@bombom/shared/ui-web';
+import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import MailIcon from '#/assets/svg/mail.svg';
-import PlusIcon from '#/assets/svg/plus.svg';
 
 const RequestNewsletterButton = () => {
   const { t } = useTranslation();
-  const device = useDevice();
   const navigate = useNavigate();
 
   const requestAddNewsletter = () => {
@@ -15,17 +12,7 @@ const RequestNewsletterButton = () => {
   };
 
   return (
-    <Container variant="transparent" onClick={requestAddNewsletter}>
-      <Flex align="center">
-        <PlusIcon
-          width={device === 'mobile' ? 12 : 14}
-          height={device === 'mobile' ? 12 : 14}
-        />
-        <MailIcon
-          width={device === 'mobile' ? 20 : 24}
-          height={device === 'mobile' ? 20 : 24}
-        />
-      </Flex>
+    <Container onClick={requestAddNewsletter}>
       {t('recommend.trendy.requestTitle')}
     </Container>
   );
@@ -34,8 +21,8 @@ const RequestNewsletterButton = () => {
 export default RequestNewsletterButton;
 
 const Container = styled(Button)`
-  padding: 8px 12px;
+  padding: 12px 20px;
+  border-radius: 12px;
 
-  color: ${({ theme }) => theme.colors.primaryBomBom};
-  font: ${({ theme }) => theme.fonts.t6Regular};
+  font: ${({ theme }) => theme.fonts.t5Bold};
 `;

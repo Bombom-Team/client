@@ -195,6 +195,7 @@ const Container = styled.div<{ isPC: boolean }>`
 
   display: flex;
   gap: ${({ isPC }) => (isPC ? '24px' : '16px')};
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
@@ -205,6 +206,7 @@ const ContentWrapper = styled.div`
 
   display: flex;
   gap: 32px;
+  flex: 1;
   align-items: flex-start;
 `;
 
@@ -225,6 +227,7 @@ const MainContentSection = styled.div`
   display: flex;
   flex: 1;
   flex-direction: column;
+  align-self: stretch;
 
   order: 1;
 `;

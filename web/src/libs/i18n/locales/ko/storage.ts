@@ -6,6 +6,7 @@ export const KO_STORAGE = {
     all: '전체',
   },
   empty: '보관된 뉴스레터가 없어요',
+  emptyLead: '마음에 드는 뉴스레터를 구독하고 하나씩 모아 보세요.',
   loading: '로딩 중...',
   warning: {
     lowCapacity: '보관함 용량이 얼마 남지 않았어요.',
@@ -18,9 +19,9 @@ export const KO_STORAGE = {
   search: {
     placeholder: '뉴스레터 제목으로 검색하세요...',
     emptyTitle: '검색 결과가 없어요',
-    emptyLead: '"{{query}}"에 대한 검색 결과를 찾을 수 없습니다.',
-    emptySupport: '다른 검색어를 시도하거나 카테고리 필터를 조정해보세요.',
-    tooShort: '더 정확한 검색을 위해\n두 글자 이상 입력해주세요.',
+    emptyLead: '검색어나 필터를 바꿔서 다시 찾아보세요.',
+    tooShort: '두 글자 이상 입력해 주세요',
+    tooShortLead: '검색어가 길수록 원하는 글을 더 정확하게 찾을 수 있어요.',
   },
   controls: {
     unreadOnly: '읽음 제외',

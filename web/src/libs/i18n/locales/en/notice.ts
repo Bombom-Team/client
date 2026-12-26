@@ -8,7 +8,7 @@ export const EN_NOTICE: Translation<typeof KO_NOTICE> = {
   retry: 'Try again',
   emptyCategory: 'No notices in this category yet',
   emptyTitle: 'No notices yet',
-  emptyLead: 'New notices will appear on this page.',
+  emptyLead: "We'll share news here when there's something new.",
   categoryGroup: 'Notice categories',
   all: 'All',
   categories: {

@@ -6,7 +6,7 @@ export const KO_NOTICE = {
   retry: '다시 시도',
   emptyCategory: '이 카테고리의 공지가 아직 없어요',
   emptyTitle: '아직 등록된 공지사항이 없어요',
-  emptyLead: '공지사항이 등록되면 이 페이지에서 확인하실 수 있습니다.',
+  emptyLead: '새 소식이 생기면 여기에서 알려 드릴게요.',
   categoryGroup: '공지 카테고리',
   all: '전체',
   // 서버 categoryName은 한국어 라벨이라 화면에 보일 이름만 바꾼다

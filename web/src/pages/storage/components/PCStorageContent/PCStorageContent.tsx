@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
 import useArticles from '../../hooks/useArticles';
 import { useSelectedDeleteIds } from '../../hooks/useSelectedDeleteIds';
 import { useStorageTracking } from '../../hooks/useStorageTracking';
@@ -36,7 +35,6 @@ export default function PCStorageContent({
   resetPage,
   totalStorageCount,
 }: PCStorageContentProps) {
-  const { t } = useTranslation();
   const queryParams = {
     ...baseQueryParams,
     page: (baseQueryParams.page ?? 1) - 1,
@@ -119,9 +117,9 @@ export default function PCStorageContent({
       {isLoading ? (
         <ArticleCardListSkeleton />
       ) : haveNoContent && baseQueryParams.keyword !== '' ? (
-        <EmptySearchCard searchQuery={baseQueryParams.keyword ?? ''} />
+        <EmptySearchCard />
       ) : haveNoContent ? (
-        <EmptyLetterCard title={t('storage.empty')} />
+        <EmptyLetterCard variant="storage" />
       ) : !hasInvalidKeyword ? (
         <>
           <ArticleList

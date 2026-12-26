@@ -164,9 +164,9 @@ export default function MobileStorageContent({
       {isInfiniteLoading ? (
         <ArticleCardListSkeleton />
       ) : IsContentsEmpty && baseQueryParams.keyword !== '' ? (
-        <EmptySearchCard searchQuery={baseQueryParams.keyword ?? ''} />
+        <EmptySearchCard />
       ) : IsContentsEmpty ? (
-        <EmptyLetterCard title={t('storage.empty')} />
+        <EmptyLetterCard variant="storage" />
       ) : !hasInvalidKeyword ? (
         <>
           <ArticleList

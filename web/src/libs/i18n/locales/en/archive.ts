@@ -6,6 +6,7 @@ export const EN_ARCHIVE: Translation<typeof KO_ARCHIVE> = {
     title: 'Bookmarks',
     total: 'Total: {{count}}',
     empty: 'No bookmarked newsletters yet',
+    emptyLead: 'Bookmark an article you want to read again.',
   },
   memo: {
     loadingMore: 'Loading remaining notes…',
@@ -29,6 +30,7 @@ export const EN_ARCHIVE: Translation<typeof KO_ARCHIVE> = {
     title: 'My highlights & memos',
     total: 'Total: {{count}}',
     empty: 'No newsletters with notes yet',
+    emptyLead: 'Add a note to a sentence you want to remember.',
   },
   guide: {
     title: 'BomBom guide',
