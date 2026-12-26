@@ -101,6 +101,7 @@ function Storage() {
   const [warningChecked, setWarningChecked] = useState(false);
   const [isWarningClosed, setIsWarningClosed] = useState(false);
   const isWarningVisible =
+    !isMobileSelecting &&
     !isWarningClosed &&
     warningVisibleStatus?.isVisible &&
     (newsletterFilters?.totalCount ?? 0) >= MIN_WARNING_LIMIT;
@@ -135,7 +136,7 @@ function Storage() {
   return (
     <Container isPC={isPC}>
       {!isMobileSelecting && <StorageHeader activeTab="all" />}
-      {isWarningVisible && !isMobileSelecting && (
+      {isWarningVisible && (
         <AnnounceBar
           announceText={warningMessages}
           checked={warningChecked}
