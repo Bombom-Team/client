@@ -1,10 +1,17 @@
+import { Modal, useModal } from '@bombom/shared/ui-web';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import MaeilMailEditModal from './MaeilMailEditModal';
+import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
 import SubscriptionListItem from './SubscriptionListItem';
+import SubscriptionSheet from './SubscriptionSheet';
 import SubscriptionStats from './SubscriptionStats';
 import SubscriptionTrailingLabel from './SubscriptionTrailingLabel';
+import { useUnsubscribeMaeilMailSubscriptionMutations } from '../../hooks/useUnsubscribeMaeilMailSubscriptionMutations';
+import { useUpdateMaeilMailSubscriptionMutations } from '../../hooks/useUpdateMaeilMailSubscriptionMutations';
 import { queries } from '@/apis/queries';
-import { trackCardClick } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
+import type { Track } from '../../types/subscribeNewsletters';
 import type { SubscribedNewsletterResponse } from '@/apis/members/members.api';
 
 interface MaeilMailSubscriptionCardProps {
@@ -13,7 +20,6 @@ interface MaeilMailSubscriptionCardProps {
   highlightCount: number;
 }
 
-// 매일메일은 구독 분야를 이름 아래에 보여 준다
 const MaeilMailSubscriptionCard = ({
   newsletter,
   articleCount,
@@ -23,35 +29,127 @@ const MaeilMailSubscriptionCard = ({
   const { data: subscription } = useQuery(
     queries.nativeMaeilMailSubscription(),
   );
+  const { mutate: updateSubscription, isPending: isUpdatePending } =
+    useUpdateMaeilMailSubscriptionMutations();
+  const { mutate: removeSubscription } =
+    useUnsubscribeMaeilMailSubscriptionMutations();
+
+  const {
+    modalRef: sheetRef,
+    openModal: openSheet,
+    closeModal: closeSheet,
+    isOpen: isSheetOpen,
+  } = useModal();
+
+  const {
+    modalRef: editModalRef,
+    openModal: openEditModal,
+    closeModal: closeEditModal,
+    isOpen: isEditOpen,
+  } = useModal();
+
+  const {
+    modalRef: cancelModalRef,
+    openModal: openCancelModal,
+    closeModal: closeCancelModal,
+    isOpen: isCancelOpen,
+  } = useModal();
 
   const trackLabels = subscription?.tracks
     .map((track) => t(`my.maeilMail.tracks.${track}`))
     .join(', ');
 
+  const updateSubscriptionTracks = (tracks: Track[]) => {
+    updateSubscription({ tracks });
+    closeEditModal();
+  };
+
   return (
-    <SubscriptionListItem
-      newsletterId={newsletter.newsletterId}
-      imageUrl={newsletter.imageUrl}
-      name={newsletter.name}
-      subtitle={trackLabels}
-      meta={
-        <SubscriptionStats
-          articleCount={articleCount}
-          highlightCount={highlightCount}
+    <>
+      <SubscriptionListItem
+        imageUrl={newsletter.imageUrl}
+        name={newsletter.name}
+        subtitle={trackLabels}
+        meta={
+          <SubscriptionStats
+            articleCount={articleCount}
+            highlightCount={highlightCount}
+          />
+        }
+        trailing={
+          <SubscriptionTrailingLabel>
+            {t('my.subscriptions.manage')}
+          </SubscriptionTrailingLabel>
+        }
+        onClick={openSheet}
+      />
+
+      <Modal
+        trackingName="subscription_manage"
+        modalRef={sheetRef}
+        closeModal={closeSheet}
+        isOpen={isSheetOpen}
+        position="bottom"
+        showCloseButton={false}
+      >
+        <SubscriptionSheet
+          newsletterId={newsletter.newsletterId}
+          imageUrl={newsletter.imageUrl}
+          name={newsletter.name}
+          description={newsletter.description}
+          actions={[
+            {
+              label: t('my.maeilMail.editTitle'),
+              onClick: () => {
+                closeSheet();
+                trackPostHogEvent('maeil_mail_setting_opened', {});
+                openEditModal();
+              },
+            },
+            {
+              label: t('my.subscriptions.unsubscribe'),
+              onClick: () => {
+                closeSheet();
+                openCancelModal();
+              },
+            },
+          ]}
+          onClose={closeSheet}
         />
-      }
-      trailing={
-        <SubscriptionTrailingLabel>
-          {t('my.subscriptions.manage')}
-        </SubscriptionTrailingLabel>
-      }
-      onClick={() =>
-        trackCardClick('newsletter_clicked', {
-          newsletter_id: newsletter.newsletterId,
-          section: 'subscriptions',
-        })
-      }
-    />
+      </Modal>
+
+      <Modal
+        trackingName="maeil_mail_setting"
+        modalRef={editModalRef}
+        closeModal={closeEditModal}
+        isOpen={isEditOpen}
+        showCloseButton={false}
+      >
+        <MaeilMailEditModal
+          initialTracks={subscription?.tracks ?? []}
+          isPending={isUpdatePending}
+          onSave={updateSubscriptionTracks}
+          onClose={closeEditModal}
+        />
+      </Modal>
+
+      <Modal
+        trackingName="unsubscribe"
+        modalRef={cancelModalRef}
+        closeModal={closeCancelModal}
+        isOpen={isCancelOpen}
+        showCloseButton={false}
+      >
+        <NewsletterUnsubscribeModal
+          type="UNSUBSCRIBE"
+          onConfirm={() => {
+            removeSubscription();
+            closeCancelModal();
+          }}
+          onClose={closeCancelModal}
+        />
+      </Modal>
+    </>
   );
 };
 

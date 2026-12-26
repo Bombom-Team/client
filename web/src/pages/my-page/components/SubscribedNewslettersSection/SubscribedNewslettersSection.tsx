@@ -1,15 +1,23 @@
+import { Modal, useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import MaeilMailSubscriptionCard from './MaeilMailSubscriptionCard';
 import MySubscriptionCard from './MySubscriptionCard';
+import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
 import SubscriptionGroup from './SubscriptionGroup';
+import SubscriptionSheet from './SubscriptionSheet';
+import { useUnsubscribe } from '../../hooks/useUnsubscribe';
 import { groupSubscriptions } from '../../utils/subscriptionGroups';
 import { queries } from '@/apis/queries';
 import { useLocale } from '@/libs/i18n/useLocale';
 import { observeExposure } from '@/libs/posthog/exposure';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
+import { openExternalLink } from '@/utils/externalLink';
+import type { SubscribedNewsletterResponse } from '@/apis/members/members.api';
 import type { Device } from '@bombom/shared/ui-web';
 
 const NATIVE_NEWSLETTER_SOURCE = 'MAEIL_MAIL' as const;
@@ -23,6 +31,10 @@ const SubscribedNewslettersSection = ({
 }: SubscribedNewslettersSectionProps) => {
   const { t } = useTranslation();
   const countRef = useRef(0);
+  const [actionType, setActionType] = useState<
+    'UNSUBSCRIBE' | 'MANUAL' | 'REMOVE'
+  >('UNSUBSCRIBE');
+
   const language = useLocale();
   const { data: newsletters = [], isSuccess: loaded } = useQuery({
     ...queries.mySubscriptions.list({ language }),
@@ -67,70 +79,226 @@ const SubscribedNewslettersSection = ({
     0,
   );
 
+  const { selectedSubscriptionId, selectNewsletter, confirmUnsubscribe } =
+    useUnsubscribe();
+  const { modalRef, openModal, closeModal, isOpen } = useModal({
+    onClose: () => {
+      selectNewsletter(null);
+    },
+  });
+  const [sheetSubscriptionId, setSheetSubscriptionId] = useState<number | null>(
+    null,
+  );
+  const {
+    modalRef: sheetRef,
+    openModal: openSheet,
+    closeModal: closeSheet,
+    isOpen: isSheetOpen,
+  } = useModal();
+
   useTrackedView(
     'subscription_list_viewed',
     { count: newsletters.length },
     loaded,
   );
 
-  return (
-    <Container
-      ref={observeExposure('my_page_section_viewed', {
-        section: 'subscriptions',
-      })}
-      isPC={device === 'pc'}
-    >
-      <Header>
-        <Title>{t('my.tabs.newsletters')}</Title>
-        {newsletters.length > 0 && (
-          <Summary>
-            {t('my.subscriptions.summary', {
-              count: newsletters.length,
-              articleCount: subscribedArticleCount.toLocaleString(),
-            })}
-          </Summary>
-        )}
-      </Header>
-      <ContentWrapper>
-        <NoticeBox aria-label={t('my.subscriptions.noticeLabel')}>
-          {t('my.subscriptions.notice')}
-        </NoticeBox>
+  const findNewsletter = (subscriptionId: number | null) =>
+    newsletters.find(
+      (newsletter) => newsletter.subscriptionId === subscriptionId,
+    );
+  const getNewsletterId = (subscriptionId: number | null) =>
+    findNewsletter(subscriptionId)?.newsletterId;
 
-        {newsletters.length > 0 ? (
-          groups.map(({ key, newsletters: groupedNewsletters }) => (
-            <SubscriptionGroup
-              key={key}
-              title={t(`my.subscriptions.groups.${key}`)}
-              count={groupedNewsletters.length}
-            >
-              {groupedNewsletters.map((newsletter) => {
-                const counts = {
-                  articleCount: articleCounts.get(newsletter.newsletterId) ?? 0,
-                  highlightCount:
-                    highlightCounts.get(newsletter.newsletterId) ?? 0,
-                };
-                return newsletter.newsletterSource ===
-                  NATIVE_NEWSLETTER_SOURCE ? (
-                  <MaeilMailSubscriptionCard
-                    key={newsletter.newsletterId}
-                    newsletter={newsletter}
-                    {...counts}
-                  />
-                ) : (
-                  <MySubscriptionCard
-                    key={newsletter.newsletterId}
-                    newsletter={newsletter}
-                    {...counts}
-                  />
-                );
+  const handleUnsubscribeRequest = (subscriptionId: number) => {
+    trackPostHogEvent('newsletter_unsubscribe_started', {
+      newsletter_id: getNewsletterId(subscriptionId),
+    });
+    setActionType('UNSUBSCRIBE');
+    selectNewsletter(subscriptionId);
+    openModal();
+  };
+
+  // 봄봄이 대신 취소하지 못한 뉴스레터는 발행처 페이지로 안내한 뒤 목록 제거 확인으로 넘어간다
+  const handleManualUnsubscribeRequest = (subscriptionId: number) => {
+    setActionType('MANUAL');
+    selectNewsletter(subscriptionId);
+    openModal();
+  };
+
+  const handleSheetOpen = (subscriptionId: number) => {
+    setSheetSubscriptionId(subscriptionId);
+    openSheet();
+  };
+
+  // 시트의 버튼은 시트를 닫고 확인 모달로 이어진다
+  const continueFromSheet = (next: () => void) => () => {
+    closeSheet();
+    next();
+  };
+
+  const getSheetContent = (newsletter: SubscribedNewsletterResponse) => {
+    const { subscriptionId, status, unsubscribeUrl } = newsletter;
+    if (status === 'UNSUBSCRIBE_FAILED')
+      return {
+        notice: t('my.subscriptions.manualRequired'),
+        actions: [
+          {
+            label: t('my.subscriptions.unsubscribeManually'),
+            isAttention: true,
+            onClick: continueFromSheet(() =>
+              handleManualUnsubscribeRequest(subscriptionId),
+            ),
+          },
+        ],
+      };
+    if (status === 'UNSUBSCRIBING')
+      return { notice: t('my.subscriptions.sheet.unsubscribing') };
+    // 취소 링크가 없는 뉴스레터는 봄봄에서 취소할 수 없어, 메일에서 직접 수신 거부하도록 안내한다
+    if (!unsubscribeUrl)
+      return { notice: t('my.subscriptions.sheet.unsupported') };
+    return {
+      actions: [
+        {
+          label: t('my.subscriptions.unsubscribe'),
+          onClick: continueFromSheet(() =>
+            handleUnsubscribeRequest(subscriptionId),
+          ),
+        },
+      ],
+    };
+  };
+
+  const sheetNewsletter = findNewsletter(sheetSubscriptionId);
+
+  const openUnsubscribePage = () => {
+    const newsletter = findNewsletter(selectedSubscriptionId);
+    if (newsletter?.unsubscribeUrl) {
+      trackPostHogEvent('unsubscribe_external_clicked', {
+        newsletter_id: newsletter.newsletterId,
+      });
+      openExternalLink(newsletter.unsubscribeUrl);
+    }
+    setActionType('REMOVE');
+  };
+
+  const confirmUnsubscribeNewsletter = () => {
+    confirmUnsubscribe({
+      newsletterId: getNewsletterId(selectedSubscriptionId),
+      isRemoval: actionType === 'REMOVE',
+    });
+    closeModal();
+  };
+
+  const handleModalConfirm = () => {
+    if (actionType === 'MANUAL') {
+      openUnsubscribePage();
+      return;
+    }
+    confirmUnsubscribeNewsletter();
+  };
+
+  return (
+    <>
+      <Container
+        ref={observeExposure('my_page_section_viewed', {
+          section: 'subscriptions',
+        })}
+        isPC={device === 'pc'}
+      >
+        <Header>
+          <Title>{t('my.tabs.newsletters')}</Title>
+          {newsletters.length > 0 && (
+            <Summary>
+              {t('my.subscriptions.summary', {
+                count: newsletters.length,
+                articleCount: subscribedArticleCount.toLocaleString(),
               })}
-            </SubscriptionGroup>
-          ))
-        ) : (
-          <EmptyMessage>{t('my.subscriptions.empty')}</EmptyMessage>
-        )}
-      </ContentWrapper>
-    </Container>
+            </Summary>
+          )}
+        </Header>
+        <ContentWrapper>
+          <NoticeBox aria-label={t('my.subscriptions.noticeLabel')}>
+            {t('my.subscriptions.notice')}
+          </NoticeBox>
+
+          {newsletters.length > 0 ? (
+            groups.map(({ key, newsletters: groupedNewsletters }) => (
+              <SubscriptionGroup
+                key={key}
+                title={t(`my.subscriptions.groups.${key}`)}
+                count={groupedNewsletters.length}
+              >
+                {groupedNewsletters.map((newsletter) => {
+                  const counts = {
+                    articleCount:
+                      articleCounts.get(newsletter.newsletterId) ?? 0,
+                    highlightCount:
+                      highlightCounts.get(newsletter.newsletterId) ?? 0,
+                  };
+                  return newsletter.newsletterSource ===
+                    NATIVE_NEWSLETTER_SOURCE ? (
+                    <MaeilMailSubscriptionCard
+                      key={newsletter.newsletterId}
+                      newsletter={newsletter}
+                      {...counts}
+                    />
+                  ) : (
+                    <MySubscriptionCard
+                      key={newsletter.newsletterId}
+                      newsletter={newsletter}
+                      {...counts}
+                      onOpen={handleSheetOpen}
+                    />
+                  );
+                })}
+              </SubscriptionGroup>
+            ))
+          ) : (
+            <EmptyMessage>{t('my.subscriptions.empty')}</EmptyMessage>
+          )}
+        </ContentWrapper>
+      </Container>
+      {createPortal(
+        <Modal
+          trackingName="subscription_manage"
+          modalRef={sheetRef}
+          closeModal={closeSheet}
+          isOpen={isSheetOpen}
+          position="bottom"
+          showCloseButton={false}
+        >
+          {sheetNewsletter && (
+            <SubscriptionSheet
+              newsletterId={sheetNewsletter.newsletterId}
+              imageUrl={sheetNewsletter.imageUrl}
+              name={sheetNewsletter.name}
+              description={sheetNewsletter.description}
+              {...getSheetContent(sheetNewsletter)}
+              onClose={closeSheet}
+            />
+          )}
+        </Modal>,
+        document.body,
+      )}
+      {createPortal(
+        <Modal
+          trackingName="unsubscribe"
+          modalRef={modalRef}
+          closeModal={closeModal}
+          isOpen={isOpen}
+          showCloseButton={false}
+        >
+          <NewsletterUnsubscribeModal
+            onConfirm={handleModalConfirm}
+            onAlreadyDone={() => setActionType('REMOVE')}
+            onClose={closeModal}
+            type={actionType}
+          />
+        </Modal>,
+
+        document.body,
+      )}
+    </>
   );
 };
 

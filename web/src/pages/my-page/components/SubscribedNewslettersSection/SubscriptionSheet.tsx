@@ -1,9 +1,7 @@
+import { Button } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { Navigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import MaeilMailSubscriptionActions from './MaeilMailSubscriptionActions';
-import SubscriptionActions from './SubscriptionActions';
 import { queries } from '@/apis/queries';
 import Badge from '@/components/Badge/Badge';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
@@ -13,41 +11,43 @@ import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { openExternalLink } from '@/utils/externalLink';
 import HomeIcon from '#/assets/svg/home.svg';
 
-const IMAGE_SIZE = 72;
-const POLLING_INTERVAL_MS = 5 * 1000;
+const IMAGE_SIZE = 56;
 
-interface SubscriptionDetailProps {
-  newsletterId: number;
+interface SheetAction {
+  label: string;
+  onClick: () => void;
+  // 사용자가 직접 마무리해야 하는 동작만 주황으로 채운다
+  isAttention?: boolean;
 }
 
-// 구독 뉴스레터 목록에서 들어오는 화면. 뉴스레터 상세의 정보와 소개를 보여 주고,
-// 상세의 구독 방법·구독하기 자리에 구독 수정·취소를 둔다.
-const SubscriptionDetail = ({ newsletterId }: SubscriptionDetailProps) => {
+interface SubscriptionSheetProps {
+  newsletterId: number;
+  imageUrl?: string;
+  name: string;
+  description?: string;
+  // 동작 버튼 대신 또는 함께 보여 줄 상태 안내(취소 중, 봄봄에서 취소할 수 없음 등)
+  notice?: string;
+  actions?: SheetAction[];
+  onClose: () => void;
+}
+
+// 구독 뉴스레터 목록에서 줄을 누르면 아래에서 올라온다.
+// 뉴스레터 상세의 정보와 소개를 보여 주고, 그 아래에 구독 수정·취소를 둔다.
+const SubscriptionSheet = ({
+  newsletterId,
+  imageUrl,
+  name,
+  description,
+  notice,
+  actions = [],
+  onClose,
+}: SubscriptionSheetProps) => {
   const { t } = useTranslation();
   const language = useLocale();
   const getCategoryName = useNewsletterCategoryName();
-
-  const { data: subscriptions, isSuccess: isSubscriptionsLoaded } = useQuery({
-    ...queries.mySubscriptions.list({ language }),
-    // 취소 요청 뒤 결과(완료·실패)가 나올 때까지만 다시 불러온다
-    refetchInterval: ({ state }) =>
-      state.data?.some(({ status }) => status === 'UNSUBSCRIBING')
-        ? POLLING_INTERVAL_MS
-        : false,
-  });
   const { data: newsletter } = useQuery(
     queries.newsletterDetail({ id: newsletterId, language }),
   );
-
-  const subscription = subscriptions?.find(
-    (item) => item.newsletterId === newsletterId,
-  );
-
-  // 구독을 정리해 목록에서 빠졌거나 구독하지 않은 뉴스레터면 목록으로 돌려보낸다
-  if (isSubscriptionsLoaded && !subscription) {
-    return <Navigate to="/my/newsletters" replace />;
-  }
-  if (!subscription) return null;
 
   const openMainSite = () => {
     if (!newsletter) return;
@@ -59,16 +59,16 @@ const SubscriptionDetail = ({ newsletterId }: SubscriptionDetailProps) => {
 
   return (
     <Container>
-      <Hero>
+      <Header>
         <NewsletterImage
-          src={subscription.imageUrl ?? ''}
+          src={imageUrl ?? ''}
           alt=""
           width={IMAGE_SIZE}
           height={IMAGE_SIZE}
         />
-        <InfoBox>
+        <HeaderInfo>
           <TitleRow>
-            <Title>{subscription.name}</Title>
+            <Name>{name}</Name>
             {newsletter?.mainPageUrl && (
               <HomeButton
                 type="button"
@@ -89,38 +89,49 @@ const SubscriptionDetail = ({ newsletterId }: SubscriptionDetailProps) => {
               </IssueCycle>
             </MetaRow>
           )}
-        </InfoBox>
-      </Hero>
+        </HeaderInfo>
+      </Header>
 
-      {subscription.newsletterSource === 'MAEIL_MAIL' ? (
-        <MaeilMailSubscriptionActions />
-      ) : (
-        <SubscriptionActions subscription={subscription} />
+      <Description>{newsletter?.description ?? description}</Description>
+
+      {notice && <Notice>{notice}</Notice>}
+      {actions.length > 0 && (
+        <ActionList>
+          {actions.map(({ label, onClick, isAttention }) => (
+            <ActionButton
+              key={label}
+              variant={isAttention ? 'filled' : 'outlined'}
+              onClick={onClick}
+            >
+              {label}
+            </ActionButton>
+          ))}
+        </ActionList>
       )}
 
-      <Description>
-        {newsletter?.description ?? subscription.description}
-      </Description>
+      <CloseButton type="button" onClick={onClose}>
+        {t('my.subscriptions.close')}
+      </CloseButton>
     </Container>
   );
 };
 
-export default SubscriptionDetail;
+export default SubscriptionSheet;
 
-// 목록 화면과 같은 폭으로 맞춘다
 const Container = styled.div`
-  max-width: 720px;
+  width: 100%;
+  padding: 8px 4px 4px;
 
   display: flex;
-  gap: 20px;
+  gap: 16px;
   flex-direction: column;
 
   word-break: keep-all;
 `;
 
-const Hero = styled.div`
+const Header = styled.div`
   display: flex;
-  gap: 16px;
+  gap: 12px;
   align-items: center;
 `;
 
@@ -135,11 +146,11 @@ const NewsletterImage = styled(ImageWithFallback)`
   object-fit: cover;
 `;
 
-const InfoBox = styled.div`
+const HeaderInfo = styled.div`
   min-width: 0;
 
   display: flex;
-  gap: 8px;
+  gap: 4px;
   flex-direction: column;
 `;
 
@@ -149,9 +160,9 @@ const TitleRow = styled.div`
   align-items: center;
 `;
 
-const Title = styled.h2`
+const Name = styled.h2`
   color: ${({ theme }) => theme.colors.textPrimary};
-  font: ${({ theme }) => theme.fonts.t9Bold};
+  font: ${({ theme }) => theme.fonts.t7Bold};
 `;
 
 const HomeButton = styled.button`
@@ -170,11 +181,11 @@ const StyledHomeIcon = styled(HomeIcon)`
 
 const MetaRow = styled.div`
   display: flex;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
   align-items: center;
 
-  font: ${({ theme }) => theme.fonts.t5Regular};
+  font: ${({ theme }) => theme.fonts.t4Regular};
 `;
 
 const IssueCycle = styled.p`
@@ -183,5 +194,37 @@ const IssueCycle = styled.p`
 
 const Description = styled.p`
   color: ${({ theme }) => theme.colors.textSecondary};
-  font: ${({ theme }) => theme.fonts.t6Regular};
+  font: ${({ theme }) => theme.fonts.t5Regular};
+`;
+
+const Notice = styled.p`
+  padding: 12px 16px;
+  border-radius: 12px;
+
+  background-color: ${({ theme }) => theme.colors.backgroundHover};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t4Regular};
+`;
+
+const ActionList = styled.div`
+  display: flex;
+  gap: 8px;
+  flex-direction: column;
+`;
+
+const ActionButton = styled(Button)`
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+
+  font: ${({ theme }) => theme.fonts.t5SemiBold};
+`;
+
+const CloseButton = styled.button`
+  padding: 8px 0;
+
+  align-self: center;
+
+  color: ${({ theme }) => theme.colors.textTertiary};
+  font: ${({ theme }) => theme.fonts.t5Regular};
 `;

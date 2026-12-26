@@ -52,14 +52,13 @@ import { Route as BombomMainMyRewardsRouteImport } from './routes/_bombom/_main/
 import { Route as BombomMainMyReadingActivityRouteImport } from './routes/_bombom/_main/my/reading-activity';
 import { Route as BombomMainMyProfileRouteImport } from './routes/_bombom/_main/my/profile';
 import { Route as BombomMainMyNotificationRouteImport } from './routes/_bombom/_main/my/notification';
+import { Route as BombomMainMyNewslettersRouteImport } from './routes/_bombom/_main/my/newsletters';
 import { Route as BombomMainMyChallengesRouteImport } from './routes/_bombom/_main/my/challenges';
 import { Route as BombomMainChallengeChallengeIdRouteImport } from './routes/_bombom/_main/challenge/$challengeId';
 import { Route as BombomMainSupportInquiryIndexRouteImport } from './routes/_bombom/_main/support.inquiry.index';
-import { Route as BombomMainMyNewslettersIndexRouteImport } from './routes/_bombom/_main/my/newsletters/index';
 import { Route as BombomMainChallengeChallengeIdIndexRouteImport } from './routes/_bombom/_main/challenge/$challengeId/index';
 import { Route as BombomMainSupportInquiryNewRouteImport } from './routes/_bombom/_main/support.inquiry.new';
 import { Route as BombomMainSupportInquiryRoomIdRouteImport } from './routes/_bombom/_main/support.inquiry.$roomId';
-import { Route as BombomMainMyNewslettersNewsletterIdRouteImport } from './routes/_bombom/_main/my/newsletters/$newsletterId';
 import { Route as BombomMainChallengeChallengeIdReviewRouteImport } from './routes/_bombom/_main/challenge/$challengeId/review';
 import { Route as BombomMainChallengeChallengeIdDashboardRouteImport } from './routes/_bombom/_main/challenge/$challengeId/dashboard';
 import { Route as BombomMainChallengeChallengeIdDailyRouteImport } from './routes/_bombom/_main/challenge/$challengeId/daily';
@@ -290,6 +289,11 @@ const BombomMainMyNotificationRoute =
     path: '/notification',
     getParentRoute: () => BombomMainMyRoute,
   } as any);
+const BombomMainMyNewslettersRoute = BombomMainMyNewslettersRouteImport.update({
+  id: '/newsletters',
+  path: '/newsletters',
+  getParentRoute: () => BombomMainMyRoute,
+} as any);
 const BombomMainMyChallengesRoute = BombomMainMyChallengesRouteImport.update({
   id: '/challenges',
   path: '/challenges',
@@ -306,12 +310,6 @@ const BombomMainSupportInquiryIndexRoute =
     id: '/',
     path: '/',
     getParentRoute: () => BombomMainSupportInquiryRoute,
-  } as any);
-const BombomMainMyNewslettersIndexRoute =
-  BombomMainMyNewslettersIndexRouteImport.update({
-    id: '/newsletters/',
-    path: '/newsletters/',
-    getParentRoute: () => BombomMainMyRoute,
   } as any);
 const BombomMainChallengeChallengeIdIndexRoute =
   BombomMainChallengeChallengeIdIndexRouteImport.update({
@@ -330,12 +328,6 @@ const BombomMainSupportInquiryRoomIdRoute =
     id: '/$roomId',
     path: '/$roomId',
     getParentRoute: () => BombomMainSupportInquiryRoute,
-  } as any);
-const BombomMainMyNewslettersNewsletterIdRoute =
-  BombomMainMyNewslettersNewsletterIdRouteImport.update({
-    id: '/newsletters/$newsletterId',
-    path: '/newsletters/$newsletterId',
-    getParentRoute: () => BombomMainMyRoute,
   } as any);
 const BombomMainChallengeChallengeIdReviewRoute =
   BombomMainChallengeChallengeIdReviewRouteImport.update({
@@ -401,6 +393,7 @@ export interface FileRoutesByFullPath {
   '/newsletters/$newsletterId': typeof NewslettersNewsletterIdIndexRoute;
   '/challenge/$challengeId': typeof BombomMainChallengeChallengeIdRouteWithChildren;
   '/my/challenges': typeof BombomMainMyChallengesRoute;
+  '/my/newsletters': typeof BombomMainMyNewslettersRoute;
   '/my/notification': typeof BombomMainMyNotificationRoute;
   '/my/profile': typeof BombomMainMyProfileRoute;
   '/my/reading-activity': typeof BombomMainMyReadingActivityRoute;
@@ -417,11 +410,9 @@ export interface FileRoutesByFullPath {
   '/challenge/$challengeId/daily': typeof BombomMainChallengeChallengeIdDailyRoute;
   '/challenge/$challengeId/dashboard': typeof BombomMainChallengeChallengeIdDashboardRoute;
   '/challenge/$challengeId/review': typeof BombomMainChallengeChallengeIdReviewRoute;
-  '/my/newsletters/$newsletterId': typeof BombomMainMyNewslettersNewsletterIdRoute;
   '/support/inquiry/$roomId': typeof BombomMainSupportInquiryRoomIdRoute;
   '/support/inquiry/new': typeof BombomMainSupportInquiryNewRoute;
   '/challenge/$challengeId/': typeof BombomMainChallengeChallengeIdIndexRoute;
-  '/my/newsletters': typeof BombomMainMyNewslettersIndexRoute;
   '/support/inquiry/': typeof BombomMainSupportInquiryIndexRoute;
 }
 export interface FileRoutesByTo {
@@ -452,6 +443,7 @@ export interface FileRoutesByTo {
   '/': typeof BombomMainIndexRoute;
   '/newsletters/$newsletterId': typeof NewslettersNewsletterIdIndexRoute;
   '/my/challenges': typeof BombomMainMyChallengesRoute;
+  '/my/newsletters': typeof BombomMainMyNewslettersRoute;
   '/my/notification': typeof BombomMainMyNotificationRoute;
   '/my/profile': typeof BombomMainMyProfileRoute;
   '/my/reading-activity': typeof BombomMainMyReadingActivityRoute;
@@ -467,11 +459,9 @@ export interface FileRoutesByTo {
   '/challenge/$challengeId/daily': typeof BombomMainChallengeChallengeIdDailyRoute;
   '/challenge/$challengeId/dashboard': typeof BombomMainChallengeChallengeIdDashboardRoute;
   '/challenge/$challengeId/review': typeof BombomMainChallengeChallengeIdReviewRoute;
-  '/my/newsletters/$newsletterId': typeof BombomMainMyNewslettersNewsletterIdRoute;
   '/support/inquiry/$roomId': typeof BombomMainSupportInquiryRoomIdRoute;
   '/support/inquiry/new': typeof BombomMainSupportInquiryNewRoute;
   '/challenge/$challengeId': typeof BombomMainChallengeChallengeIdIndexRoute;
-  '/my/newsletters': typeof BombomMainMyNewslettersIndexRoute;
   '/support/inquiry': typeof BombomMainSupportInquiryIndexRoute;
 }
 export interface FileRoutesById {
@@ -510,6 +500,7 @@ export interface FileRoutesById {
   '/newsletters/$newsletterId/': typeof NewslettersNewsletterIdIndexRoute;
   '/_bombom/_main/challenge/$challengeId': typeof BombomMainChallengeChallengeIdRouteWithChildren;
   '/_bombom/_main/my/challenges': typeof BombomMainMyChallengesRoute;
+  '/_bombom/_main/my/newsletters': typeof BombomMainMyNewslettersRoute;
   '/_bombom/_main/my/notification': typeof BombomMainMyNotificationRoute;
   '/_bombom/_main/my/profile': typeof BombomMainMyProfileRoute;
   '/_bombom/_main/my/reading-activity': typeof BombomMainMyReadingActivityRoute;
@@ -526,11 +517,9 @@ export interface FileRoutesById {
   '/_bombom/_main/challenge/$challengeId/daily': typeof BombomMainChallengeChallengeIdDailyRoute;
   '/_bombom/_main/challenge/$challengeId/dashboard': typeof BombomMainChallengeChallengeIdDashboardRoute;
   '/_bombom/_main/challenge/$challengeId/review': typeof BombomMainChallengeChallengeIdReviewRoute;
-  '/_bombom/_main/my/newsletters/$newsletterId': typeof BombomMainMyNewslettersNewsletterIdRoute;
   '/_bombom/_main/support/inquiry/$roomId': typeof BombomMainSupportInquiryRoomIdRoute;
   '/_bombom/_main/support/inquiry/new': typeof BombomMainSupportInquiryNewRoute;
   '/_bombom/_main/challenge/$challengeId/': typeof BombomMainChallengeChallengeIdIndexRoute;
-  '/_bombom/_main/my/newsletters/': typeof BombomMainMyNewslettersIndexRoute;
   '/_bombom/_main/support/inquiry/': typeof BombomMainSupportInquiryIndexRoute;
 }
 export interface FileRouteTypes {
@@ -568,6 +557,7 @@ export interface FileRouteTypes {
     | '/newsletters/$newsletterId'
     | '/challenge/$challengeId'
     | '/my/challenges'
+    | '/my/newsletters'
     | '/my/notification'
     | '/my/profile'
     | '/my/reading-activity'
@@ -584,11 +574,9 @@ export interface FileRouteTypes {
     | '/challenge/$challengeId/daily'
     | '/challenge/$challengeId/dashboard'
     | '/challenge/$challengeId/review'
-    | '/my/newsletters/$newsletterId'
     | '/support/inquiry/$roomId'
     | '/support/inquiry/new'
     | '/challenge/$challengeId/'
-    | '/my/newsletters'
     | '/support/inquiry/';
   fileRoutesByTo: FileRoutesByTo;
   to:
@@ -619,6 +607,7 @@ export interface FileRouteTypes {
     | '/'
     | '/newsletters/$newsletterId'
     | '/my/challenges'
+    | '/my/newsletters'
     | '/my/notification'
     | '/my/profile'
     | '/my/reading-activity'
@@ -634,11 +623,9 @@ export interface FileRouteTypes {
     | '/challenge/$challengeId/daily'
     | '/challenge/$challengeId/dashboard'
     | '/challenge/$challengeId/review'
-    | '/my/newsletters/$newsletterId'
     | '/support/inquiry/$roomId'
     | '/support/inquiry/new'
     | '/challenge/$challengeId'
-    | '/my/newsletters'
     | '/support/inquiry';
   id:
     | '__root__'
@@ -676,6 +663,7 @@ export interface FileRouteTypes {
     | '/newsletters/$newsletterId/'
     | '/_bombom/_main/challenge/$challengeId'
     | '/_bombom/_main/my/challenges'
+    | '/_bombom/_main/my/newsletters'
     | '/_bombom/_main/my/notification'
     | '/_bombom/_main/my/profile'
     | '/_bombom/_main/my/reading-activity'
@@ -692,11 +680,9 @@ export interface FileRouteTypes {
     | '/_bombom/_main/challenge/$challengeId/daily'
     | '/_bombom/_main/challenge/$challengeId/dashboard'
     | '/_bombom/_main/challenge/$challengeId/review'
-    | '/_bombom/_main/my/newsletters/$newsletterId'
     | '/_bombom/_main/support/inquiry/$roomId'
     | '/_bombom/_main/support/inquiry/new'
     | '/_bombom/_main/challenge/$challengeId/'
-    | '/_bombom/_main/my/newsletters/'
     | '/_bombom/_main/support/inquiry/';
   fileRoutesById: FileRoutesById;
 }
@@ -1021,6 +1007,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BombomMainMyNotificationRouteImport;
       parentRoute: typeof BombomMainMyRoute;
     };
+    '/_bombom/_main/my/newsletters': {
+      id: '/_bombom/_main/my/newsletters';
+      path: '/newsletters';
+      fullPath: '/my/newsletters';
+      preLoaderRoute: typeof BombomMainMyNewslettersRouteImport;
+      parentRoute: typeof BombomMainMyRoute;
+    };
     '/_bombom/_main/my/challenges': {
       id: '/_bombom/_main/my/challenges';
       path: '/challenges';
@@ -1042,13 +1035,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BombomMainSupportInquiryIndexRouteImport;
       parentRoute: typeof BombomMainSupportInquiryRoute;
     };
-    '/_bombom/_main/my/newsletters/': {
-      id: '/_bombom/_main/my/newsletters/';
-      path: '/newsletters';
-      fullPath: '/my/newsletters';
-      preLoaderRoute: typeof BombomMainMyNewslettersIndexRouteImport;
-      parentRoute: typeof BombomMainMyRoute;
-    };
     '/_bombom/_main/challenge/$challengeId/': {
       id: '/_bombom/_main/challenge/$challengeId/';
       path: '/';
@@ -1069,13 +1055,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/support/inquiry/$roomId';
       preLoaderRoute: typeof BombomMainSupportInquiryRoomIdRouteImport;
       parentRoute: typeof BombomMainSupportInquiryRoute;
-    };
-    '/_bombom/_main/my/newsletters/$newsletterId': {
-      id: '/_bombom/_main/my/newsletters/$newsletterId';
-      path: '/newsletters/$newsletterId';
-      fullPath: '/my/newsletters/$newsletterId';
-      preLoaderRoute: typeof BombomMainMyNewslettersNewsletterIdRouteImport;
-      parentRoute: typeof BombomMainMyRoute;
     };
     '/_bombom/_main/challenge/$challengeId/review': {
       id: '/_bombom/_main/challenge/$challengeId/review';
@@ -1161,25 +1140,22 @@ const BombomMainChallengeRouteWithChildren =
 
 interface BombomMainMyRouteChildren {
   BombomMainMyChallengesRoute: typeof BombomMainMyChallengesRoute;
+  BombomMainMyNewslettersRoute: typeof BombomMainMyNewslettersRoute;
   BombomMainMyNotificationRoute: typeof BombomMainMyNotificationRoute;
   BombomMainMyProfileRoute: typeof BombomMainMyProfileRoute;
   BombomMainMyReadingActivityRoute: typeof BombomMainMyReadingActivityRoute;
   BombomMainMyRewardsRoute: typeof BombomMainMyRewardsRoute;
   BombomMainMyIndexRoute: typeof BombomMainMyIndexRoute;
-  BombomMainMyNewslettersNewsletterIdRoute: typeof BombomMainMyNewslettersNewsletterIdRoute;
-  BombomMainMyNewslettersIndexRoute: typeof BombomMainMyNewslettersIndexRoute;
 }
 
 const BombomMainMyRouteChildren: BombomMainMyRouteChildren = {
   BombomMainMyChallengesRoute: BombomMainMyChallengesRoute,
+  BombomMainMyNewslettersRoute: BombomMainMyNewslettersRoute,
   BombomMainMyNotificationRoute: BombomMainMyNotificationRoute,
   BombomMainMyProfileRoute: BombomMainMyProfileRoute,
   BombomMainMyReadingActivityRoute: BombomMainMyReadingActivityRoute,
   BombomMainMyRewardsRoute: BombomMainMyRewardsRoute,
   BombomMainMyIndexRoute: BombomMainMyIndexRoute,
-  BombomMainMyNewslettersNewsletterIdRoute:
-    BombomMainMyNewslettersNewsletterIdRoute,
-  BombomMainMyNewslettersIndexRoute: BombomMainMyNewslettersIndexRoute,
 };
 
 const BombomMainMyRouteWithChildren = BombomMainMyRoute._addFileChildren(

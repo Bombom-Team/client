@@ -525,6 +525,7 @@ const DIMENSIONS = {
     'request_duplicate',
     'signup_source',
     'store_qr',
+    'subscription_manage',
     'unsubscribe',
   ],
   category: [
