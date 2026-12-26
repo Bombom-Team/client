@@ -14,7 +14,7 @@ export const EN_RECOMMEND: Translation<typeof KO_RECOMMEND> = {
     listLabel: 'Newsletters in {{category}}',
     cardLabel: 'View {{name}} newsletter details',
     emptyTitle: 'No results found',
-    emptyDescription: 'Try a different search term or category.',
+    emptyDescription: "Can't find a newsletter? Request it.",
     requestLabel: "Can't find a newsletter? Request to add it",
     requestTitle: 'Request a newsletter',
     requestDescription:
