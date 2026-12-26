@@ -16,6 +16,8 @@ const MonthlyRanking = () => {
     queries.monthlyReadingRank({ limit: READING_KING_MAX_RANK }),
   );
   const { leftTime } = useRankingCountdown();
+  // 매월 1일에는 모두 0부터 다시 세어 공동 1위가 된다. 아직 읽지 않은 사람은 순위에 올리지 않는다.
+  const readers = data?.data.filter((item) => item.monthlyReadCount > 0);
 
   return (
     <>
@@ -27,9 +29,9 @@ const MonthlyRanking = () => {
       </RankingCaption>
       {isPending && <ReadingKingSkeleton />}
       {!isPending && !data && <RankingLoadError onRetry={refetch} />}
-      {data && (
+      {readers && (
         <ReadingKingRankList
-          ranks={data.data.map((item) => {
+          ranks={readers.map((item) => {
             const readCount = t('ranking.readingKing.readCount', {
               count: item.monthlyReadCount,
             });

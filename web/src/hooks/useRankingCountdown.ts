@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { queries } from '@/apis/queries';
 import {
   MONTHLY_RANKING_REFRESH_INTERVAL_MS,
@@ -13,9 +14,11 @@ export const useRankingCountdown = () => {
     queries.monthlyReadingRank({ limit: READING_KING_MAX_RANK }),
   );
 
-  const nextRefreshAt =
-    monthlyReadingRank?.nextRefreshAt ??
-    new Date(Date.now() + MONTHLY_RANKING_REFRESH_INTERVAL_MS).toISOString();
+  // 렌더링마다 새로 정하면 카운트다운이 그때마다 다시 시작해, 순위를 불러오는 동안 끝없이 다시 그린다.
+  const [fallbackRefreshAt] = useState(() =>
+    new Date(Date.now() + MONTHLY_RANKING_REFRESH_INTERVAL_MS).toISOString(),
+  );
+  const nextRefreshAt = monthlyReadingRank?.nextRefreshAt ?? fallbackRefreshAt;
 
   const { leftTime, isCompleting } = useCountdown({
     targetTime: nextRefreshAt,
