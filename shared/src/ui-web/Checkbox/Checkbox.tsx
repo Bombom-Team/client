@@ -3,12 +3,14 @@ import type { AppTheme } from '../../core/theme';
 import type { ChangeEvent, PropsWithChildren } from 'react';
 
 type ColorKey = keyof AppTheme['colors'];
+type Variant = 'filled' | 'outlined';
 
 interface CheckboxProps {
   id: string;
   checked: boolean;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
   color?: ColorKey;
+  variant?: Variant;
 }
 
 const Checkbox = ({
@@ -16,6 +18,7 @@ const Checkbox = ({
   checked,
   onChange,
   color = 'primaryBomBom',
+  variant = 'filled',
   children,
 }: PropsWithChildren<CheckboxProps>) => {
   return (
@@ -28,8 +31,15 @@ const Checkbox = ({
         color={color}
       />
       <CheckboxLabel htmlFor={id} checked={checked}>
-        <CheckboxSquare checked={checked} color={color}>
-          {checked && <CheckMark>✓</CheckMark>}
+        <CheckboxSquare checked={checked} color={color} variant={variant}>
+          {checked &&
+            (variant === 'outlined' ? (
+              <OutlinedCheckMark viewBox="0 0 12 12" color={color} aria-hidden>
+                <path d="M2.5 6.5 5 9l4.5-5.5" />
+              </OutlinedCheckMark>
+            ) : (
+              <CheckMark>✓</CheckMark>
+            ))}
         </CheckboxSquare>
         {children}
       </CheckboxLabel>
@@ -71,7 +81,11 @@ const CheckboxLabel = styled.label<{ checked: boolean }>`
   user-select: none;
 `;
 
-const CheckboxSquare = styled.div<{ checked: boolean; color: ColorKey }>`
+const CheckboxSquare = styled.div<{
+  checked: boolean;
+  color: ColorKey;
+  variant: Variant;
+}>`
   width: 20px;
   height: 20px;
   border: 2px solid
@@ -80,13 +94,27 @@ const CheckboxSquare = styled.div<{ checked: boolean; color: ColorKey }>`
   border-radius: 4px;
 
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
 
-  background-color: ${({ theme, checked, color }) =>
-    checked ? theme.colors[color] : theme.colors.white};
+  background-color: ${({ theme, checked, color, variant }) =>
+    checked && variant === 'filled' ? theme.colors[color] : theme.colors.white};
 
   transition: all 0.2s ease;
+`;
+
+const OutlinedCheckMark = styled('svg', {
+  shouldForwardProp: (prop) => prop !== 'color',
+})<{ color: ColorKey }>`
+  width: 12px;
+  height: 12px;
+
+  fill: none;
+  stroke: ${({ theme, color }) => theme.colors[color]};
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
 `;
 
 const CheckMark = styled.span`

@@ -71,6 +71,8 @@ function Storage() {
   const isPC = device === 'pc';
   useStorageArticleFreshness();
   const [editMode, setEditMode] = useState(false);
+  // 모바일에서 글을 고르는 동안에는 선택 화면만 남긴다
+  const isMobileSelecting = !isPC && editMode;
   const { data: warningVisibleStatus } = useQuery(
     queries.warningVisibleStatus(),
   );
@@ -132,8 +134,8 @@ function Storage() {
 
   return (
     <Container isPC={isPC}>
-      <StorageHeader activeTab="all" />
-      {isWarningVisible && (
+      {!isMobileSelecting && <StorageHeader activeTab="all" />}
+      {isWarningVisible && !isMobileSelecting && (
         <AnnounceBar
           announceText={warningMessages}
           checked={warningChecked}
@@ -153,7 +155,7 @@ function Storage() {
             )}
           </SidebarSection>
         ) : (
-          <QuickMenu />
+          !isMobileSelecting && <QuickMenu />
         )}
         <MainContentSection>
           {isPC ? (

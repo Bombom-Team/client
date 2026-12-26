@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFetchAllArticles } from '../../hooks/useFetchAllArticles';
 import { useSelectedDeleteIds } from '../../hooks/useSelectedDeleteIds';
 import { useStorageTracking } from '../../hooks/useStorageTracking';
 import { isValidKeyword } from '../../utils/isValidKeyword';
@@ -8,6 +9,7 @@ import ArticleList from '../ArticleList/ArticleList';
 import EmptySearchCard from '../EmptySearchCard/EmptySearchCard';
 import InvalidSearchCard from '../InvalidSearchCard/InvalidSearchCard';
 import MobileArticleListControls from '../MobileArticleListControls/MobileArticleListControls';
+import MobileSelectionControls from '../MobileSelectionControls/MobileSelectionControls';
 import useInfiniteArticles from '@/pages/storage/hooks/useInfiniteArticles';
 import ArticleCardListSkeleton from '@/pages/today/components/ArticleCardList/ArticleCardListSkeleton';
 import EmptyLetterCard from '@/pages/today/components/EmptyLetterCard/EmptyLetterCard';
@@ -59,23 +61,35 @@ export default function MobileStorageContent({
   const IsContentsEmpty = !isInfiniteLoading && articleList.length === 0;
   const emptyKeyword = !baseQueryParams.keyword;
 
+  const totalCount = infiniteArticlesPages[0]?.totalElements ?? 0;
+  const newsletterName = filters.newsletters?.find(
+    ({ id }) => id === baseQueryParams.newsletterId,
+  )?.name;
+  const fetchAllArticles = useFetchAllArticles(baseQueryParams);
+
   const {
     selectedIds,
     hasBookmarkedArticles,
     isAllSelected,
+    isSelectingAll,
     toggleSelectAll,
     toggleSelect,
     clearSelection,
-  } = useSelectedDeleteIds(articleList);
+  } = useSelectedDeleteIds(articleList, { totalCount, fetchAllArticles });
 
   const listId = useStorageTracking(
     baseQueryParams,
     infiniteArticlesPages[0],
     infiniteArticlesPages.length,
   );
+  const handleCloseSelection = () => {
+    clearSelection();
+    disableEditMode();
+  };
+
   const handleDeleteArticles = () => {
     deleteArticles(selectedIds);
-    clearSelection();
+    handleCloseSelection();
   };
 
   useEffect(() => {
@@ -114,18 +128,27 @@ export default function MobileStorageContent({
 
   return (
     <>
-      <MobileArticleListControls
-        filters={filters}
-        editMode={editMode}
-        onEnterEditMode={enableEditMode}
-        onExitEditMode={disableEditMode}
-        onDeleteSelected={handleDeleteArticles}
-        checkedCount={selectedIds.length}
-        isAllSelected={isAllSelected}
-        onToggleSelectAll={toggleSelectAll}
-        hasBookmarkedArticles={hasBookmarkedArticles}
-        totalStorageCount={totalStorageCount}
-      />
+      {editMode ? (
+        <MobileSelectionControls
+          newsletterName={newsletterName}
+          keyword={baseQueryParams.keyword}
+          unreadOnly={baseQueryParams.unreadOnly ?? false}
+          checkedCount={selectedIds.length}
+          totalCount={totalCount}
+          isAllSelected={isAllSelected}
+          isSelectingAll={isSelectingAll}
+          hasBookmarkedArticles={hasBookmarkedArticles}
+          onToggleSelectAll={toggleSelectAll}
+          onDeleteSelected={handleDeleteArticles}
+          onClose={handleCloseSelection}
+        />
+      ) : (
+        <MobileArticleListControls
+          filters={filters}
+          onEnterEditMode={enableEditMode}
+          totalStorageCount={totalStorageCount}
+        />
+      )}
       {isInfiniteLoading ? (
         <ArticleCardListSkeleton />
       ) : IsContentsEmpty && baseQueryParams.keyword !== '' ? (

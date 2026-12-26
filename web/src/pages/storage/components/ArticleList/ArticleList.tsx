@@ -2,6 +2,7 @@ import { useModal, useDevice, Checkbox } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useState } from 'react';
 import ArticleDeleteModal from '../ArticleDeleteModal/ArticleDeleteModal';
+import ArticleSelectionCard from '../ArticleSelectionCard/ArticleSelectionCard';
 import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import ArticleCard from '@/pages/today/components/ArticleCard/ArticleCard';
@@ -27,6 +28,7 @@ const ArticleList = ({
 }: ArticleListProps) => {
   const device = useDevice();
   const isMobile = device === 'mobile';
+  const isPC = device === 'pc';
   const [pendingDeleteArticle, setPendingDeleteArticle] =
     useState<Article | null>(null);
   const { modalRef, isOpen, openModal, closeModal } = useModal();
@@ -72,34 +74,45 @@ const ArticleList = ({
             key={article.articleId}
             isMobile={isMobile}
           >
-            {editMode && checkedIds && (
-              <Checkbox
-                id={String(article.articleId)}
+            {editMode && checkedIds && !isPC ? (
+              <ArticleSelectionCard
+                article={article}
                 checked={checkedIds.includes(article.articleId)}
-                onChange={() => onCheck?.(article.articleId)}
+                onCheck={() => onCheck?.(article.articleId)}
               />
+            ) : (
+              <>
+                {editMode && checkedIds && (
+                  <Checkbox
+                    variant="outlined"
+                    id={String(article.articleId)}
+                    checked={checkedIds.includes(article.articleId)}
+                    onChange={() => onCheck?.(article.articleId)}
+                  />
+                )}
+                <ArticleCard
+                  onClick={() => {
+                    trackCardClick('article_clicked', {
+                      list_id: listId,
+                      position: index + 1,
+                      article_id: article.articleId,
+                      is_read: article.isRead,
+                      section:
+                        location.pathname === '/bookmark'
+                          ? 'bookmark'
+                          : location.search.includes('search=')
+                            ? 'search'
+                            : 'storage',
+                      content_type: 'article',
+                      is_bookmarked: article.isBookmarked,
+                    });
+                  }}
+                  data={article}
+                  readVariant="badge"
+                  onDelete={() => handleDeleteClick(article)}
+                />
+              </>
             )}
-            <ArticleCard
-              onClick={() => {
-                trackCardClick('article_clicked', {
-                  list_id: listId,
-                  position: index + 1,
-                  article_id: article.articleId,
-                  is_read: article.isRead,
-                  section:
-                    location.pathname === '/bookmark'
-                      ? 'bookmark'
-                      : location.search.includes('search=')
-                        ? 'search'
-                        : 'storage',
-                  content_type: 'article',
-                  is_bookmarked: article.isBookmarked,
-                });
-              }}
-              data={article}
-              readVariant="badge"
-              onDelete={() => handleDeleteClick(article)}
-            />
           </ArticleItem>
         ))}
       </Container>

@@ -1,10 +1,7 @@
-import { useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { ArrowDownUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useArticleListControls } from '../../hooks/useArticleListControls';
-import ArticleDeleteModal from '../ArticleDeleteModal/ArticleDeleteModal';
-import SelectionControl from '../ArticleListControls/SelectionControl';
 import NewsletterFilterSelect from '../NewsletterFilter/NewsletterFilterSelect';
 import StorageManageMenu from '../StorageManageMenu/StorageManageMenu';
 import SearchInput from '@/components/SearchInput/SearchInput';
@@ -14,31 +11,16 @@ import type { NewsletterFilters } from '@/types/articles';
 
 interface MobileArticleListControlsProps {
   filters: NewsletterFilters;
-  editMode: boolean;
   onEnterEditMode: () => void;
-  onExitEditMode: () => void;
-  onDeleteSelected: () => void;
-  checkedCount: number;
-  isAllSelected: boolean;
-  onToggleSelectAll: () => void;
-  hasBookmarkedArticles: boolean;
   totalStorageCount: number;
 }
 
 const MobileArticleListControls = ({
   filters,
-  editMode,
   onEnterEditMode,
-  onExitEditMode,
-  onDeleteSelected,
-  checkedCount,
-  isAllSelected,
-  onToggleSelectAll,
-  hasBookmarkedArticles,
   totalStorageCount,
 }: MobileArticleListControlsProps) => {
   const { t } = useTranslation();
-  const { modalRef, isOpen, openModal, closeModal } = useModal();
   const {
     search,
     sort,
@@ -62,14 +44,6 @@ const MobileArticleListControls = ({
     changeSort(sort === 'DESC' ? 'ASC' : 'DESC');
   };
 
-  const handleDeleteClick = () => {
-    trackPostHogEvent('article_delete_started', {
-      count: checkedCount,
-      is_all: isAllSelected,
-    });
-    openModal();
-  };
-
   return (
     <Container>
       <SearchRow>
@@ -88,49 +62,28 @@ const MobileArticleListControls = ({
         />
       </SearchRow>
       <FilterRow>
-        {editMode ? (
-          <SelectionControl
-            editMode={editMode}
-            checkedCount={checkedCount}
-            isAllSelected={isAllSelected}
-            onEnterEditMode={onEnterEditMode}
-            onExitEditMode={onExitEditMode}
-            onToggleSelectAll={onToggleSelectAll}
-            onDeleteClick={handleDeleteClick}
-          />
-        ) : (
-          <>
-            <NewsletterFilterSelect filters={filters} />
-            <ViewControls>
-              <ToggleSwitch
-                size="small"
-                checked={showUnreadOnly}
-                disabled={hasSearch}
-                onClick={toggleUnreadOnly}
-              >
-                <UnreadLabel>{t('storage.controls.unreadOnly')}</UnreadLabel>
-              </ToggleSwitch>
-              <SortButton
-                type="button"
-                aria-label={t('storage.controls.sortLabel', {
-                  value: sortLabel,
-                })}
-                onClick={handleSortClick}
-              >
-                {sortLabel}
-                <ArrowDownUp size={14} aria-hidden />
-              </SortButton>
-            </ViewControls>
-          </>
-        )}
+        <NewsletterFilterSelect filters={filters} />
+        <ViewControls>
+          <ToggleSwitch
+            size="small"
+            checked={showUnreadOnly}
+            disabled={hasSearch}
+            onClick={toggleUnreadOnly}
+          >
+            <UnreadLabel>{t('storage.controls.unreadOnly')}</UnreadLabel>
+          </ToggleSwitch>
+          <SortButton
+            type="button"
+            aria-label={t('storage.controls.sortLabel', {
+              value: sortLabel,
+            })}
+            onClick={handleSortClick}
+          >
+            {sortLabel}
+            <ArrowDownUp size={14} aria-hidden />
+          </SortButton>
+        </ViewControls>
       </FilterRow>
-      <ArticleDeleteModal
-        modalRef={modalRef}
-        isOpen={isOpen}
-        closeModal={closeModal}
-        onDelete={onDeleteSelected}
-        hasBookmarkedArticles={hasBookmarkedArticles}
-      />
     </Container>
   );
 };
