@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
 import { CATEGORY } from '../../constants/notification';
+import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch';
 import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import type { Category, NotificationSetting } from '../../types/notification';
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -65,15 +66,12 @@ const SettingList = ({
             <SettingLabel>{setting.label}</SettingLabel>
             <SettingHint>{setting.hint}</SettingHint>
           </SettingInfo>
-          <ToggleButton
-            type="button"
+          <ToggleSwitch
+            aria-label={setting.label}
+            checked={setting.enabled}
             disabled={!hasPermission}
             onClick={() => onToggle(setting.category, setting.enabled)}
-          >
-            <ToggleTrack enabled={setting.enabled}>
-              <ToggleThumb enabled={setting.enabled} />
-            </ToggleTrack>
-          </ToggleButton>
+          />
         </SettingRow>
       ))}
     </Container>
@@ -123,36 +121,4 @@ const SettingLabel = styled.p`
 const SettingHint = styled.p`
   color: ${({ theme }) => theme.colors.textTertiary};
   font: ${({ theme }) => theme.fonts.t3Regular};
-`;
-
-const ToggleButton = styled.button<{ disabled?: boolean }>`
-  opacity: ${({ disabled }) => (disabled ? 0.5 : 1)};
-  transition: opacity 0.2s;
-`;
-
-const ToggleTrack = styled.div<{ enabled: boolean }>`
-  position: relative;
-  width: 51px;
-  height: 31px;
-  border-radius: 16px;
-
-  background-color: ${({ theme, enabled }) =>
-    enabled ? theme.colors.primaryBomBom : theme.colors.disabledText};
-
-  transition: background-color 0.3s;
-`;
-
-const ToggleThumb = styled.div<{ enabled: boolean }>`
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 25px;
-  height: 25px;
-  border-radius: 50%;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 20%);
-
-  background-color: ${({ theme }) => theme.colors.white};
-
-  transform: translateX(${({ enabled }) => (enabled ? '20px' : '0')});
-  transition: transform 0.3s;
 `;
