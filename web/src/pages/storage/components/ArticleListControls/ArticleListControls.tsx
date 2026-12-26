@@ -5,6 +5,7 @@ import SelectionControl from './SelectionControl';
 import { useArticleListControls } from '../../hooks/useArticleListControls';
 import ArticleDeleteModal from '../ArticleDeleteModal/ArticleDeleteModal';
 import SearchInput from '@/components/SearchInput/SearchInput';
+import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import StorageUsageBar from '@/pages/storage/components/StorageUsageBar/StorageUsageBar';
 
@@ -77,15 +78,14 @@ const ArticleListControls = ({
         </SummaryBox>
 
         <FilterControls>
-          <UnreadFilterButton
-            type="button"
-            aria-pressed={showUnreadOnly}
-            isActive={showUnreadOnly}
+          <ToggleSwitch
+            size="small"
+            checked={showUnreadOnly}
             disabled={hasSearch}
             onClick={toggleUnreadOnly}
           >
-            {t('storage.controls.unreadOnly')}
-          </UnreadFilterButton>
+            <UnreadLabel>{t('storage.controls.unreadOnly')}</UnreadLabel>
+          </ToggleSwitch>
           <Select
             options={[
               { value: 'DESC', label: t('storage.controls.sortNewest') },
@@ -135,41 +135,16 @@ const FilterControls = styled.div`
   margin-left: auto;
 
   display: flex;
-  gap: 8px;
+  gap: 16px;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
 `;
 
-const UnreadFilterButton = styled.button<{ isActive: boolean }>`
-  width: fit-content;
-  padding: 8px 16px;
-  border: 1px solid
-    ${({ theme, isActive }) =>
-      isActive ? theme.colors.primaryBomBom : theme.colors.stroke};
-  border-radius: 16px;
-
-  background-color: ${({ theme }) => theme.colors.white};
-  color: ${({ theme, isActive }) =>
-    isActive ? theme.colors.primaryBomBom : theme.colors.textSecondary};
+const UnreadLabel = styled.span`
+  color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t4Regular};
   white-space: nowrap;
-
-  transition: all 0.2s ease-in-out;
-
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primaryLight};
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    background-color: ${({ theme }) => theme.colors.disabledBackground};
-    color: ${({ theme }) => theme.colors.textTertiary};
-
-    border-color: ${({ theme }) => theme.colors.stroke};
-
-    cursor: not-allowed;
-  }
 `;
 
 const SummaryBox = styled.div`

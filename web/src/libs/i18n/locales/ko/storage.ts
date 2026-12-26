@@ -23,7 +23,7 @@ export const KO_STORAGE = {
     tooShort: '더 정확한 검색을 위해\n두 글자 이상 입력해주세요.',
   },
   controls: {
-    unreadOnly: '안 읽은 글만',
+    unreadOnly: '읽음 제외',
     sortNewest: '최신순',
     sortOldest: '오래된순',
     selectDelete: '선택 삭제',

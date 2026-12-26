@@ -26,7 +26,7 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
     tooShort: 'For better results,\nplease enter at least two characters.',
   },
   controls: {
-    unreadOnly: 'Unread only',
+    unreadOnly: 'Hide read',
     sortNewest: 'Newest',
     sortOldest: 'Oldest',
     selectDelete: 'Select to delete',
