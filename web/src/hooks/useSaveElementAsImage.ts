@@ -1,7 +1,8 @@
-import { isWebView, sendMessageToRN, toast } from '@bombom/shared/ui-web';
+import { toast } from '@bombom/shared/ui-web';
 import { t } from 'i18next';
 import { useCallback, useMemo, useRef } from 'react';
 import { captureImageSaveError } from '@/libs/sentry/sentryUtils';
+import { saveCanvasImage } from '@/utils/saveCanvasImage';
 import type { RefObject } from 'react';
 
 const saveElementAsImage = async (
@@ -15,19 +16,7 @@ const saveElementAsImage = async (
     if (!elementRef.current) return;
 
     const canvas = await captureElement(elementRef.current);
-    const imageFileBase64 = canvas.toDataURL('image/png');
-
-    if (isWebView()) {
-      sendMessageToRN({
-        type: 'SAVE_IMAGE',
-        payload: { imageFileBase64, fileName, imageKind },
-      });
-    } else {
-      const link = document.createElement('a');
-      link.download = fileName;
-      link.href = imageFileBase64;
-      link.click();
-    }
+    saveCanvasImage(canvas, fileName, imageKind);
   } catch (error) {
     captureImageSaveError({ error });
     toast.error(t('shared.saveImageFailed'));

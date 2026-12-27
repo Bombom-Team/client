@@ -3,6 +3,7 @@ import type { KO_META } from '../ko/meta';
 
 export const EN_META: Translation<typeof KO_META> = {
   title: {
+    recap: 'BomBom | Recap',
     default: 'BomBom',
     home: 'BomBom | Read, note, and keep your newsletters',
     login: 'BomBom | Log in',

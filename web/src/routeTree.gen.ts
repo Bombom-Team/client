@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root';
 import { Route as SignupRouteImport } from './routes/signup';
+import { Route as RecapRouteImport } from './routes/recap';
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy';
 import { Route as MaintenanceRouteImport } from './routes/maintenance';
 import { Route as LoginGuideRouteImport } from './routes/login-guide';
@@ -68,6 +69,11 @@ import { Route as BombomMainChallengeChallengeIdCertificationRouteImport } from 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const RecapRoute = RecapRouteImport.update({
+  id: '/recap',
+  path: '/recap',
   getParentRoute: () => rootRouteImport,
 } as any);
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
@@ -368,6 +374,7 @@ export interface FileRoutesByFullPath {
   '/login-guide': typeof LoginGuideRoute;
   '/maintenance': typeof MaintenanceRoute;
   '/privacy-policy': typeof PrivacyPolicyRoute;
+  '/recap': typeof RecapRoute;
   '/signup': typeof SignupRoute;
   '/maeil-mail/landing': typeof MaeilMailLandingRoute;
   '/blog/': typeof BlogIndexRoute;
@@ -422,6 +429,7 @@ export interface FileRoutesByTo {
   '/login-guide': typeof LoginGuideRoute;
   '/maintenance': typeof MaintenanceRoute;
   '/privacy-policy': typeof PrivacyPolicyRoute;
+  '/recap': typeof RecapRoute;
   '/signup': typeof SignupRoute;
   '/maeil-mail/landing': typeof MaeilMailLandingRoute;
   '/blog': typeof BlogIndexRoute;
@@ -474,6 +482,7 @@ export interface FileRoutesById {
   '/login-guide': typeof LoginGuideRoute;
   '/maintenance': typeof MaintenanceRoute;
   '/privacy-policy': typeof PrivacyPolicyRoute;
+  '/recap': typeof RecapRoute;
   '/signup': typeof SignupRoute;
   '/_bombom/_main': typeof BombomMainRouteWithChildren;
   '/maeil-mail/landing': typeof MaeilMailLandingRoute;
@@ -532,6 +541,7 @@ export interface FileRouteTypes {
     | '/login-guide'
     | '/maintenance'
     | '/privacy-policy'
+    | '/recap'
     | '/signup'
     | '/maeil-mail/landing'
     | '/blog/'
@@ -586,6 +596,7 @@ export interface FileRouteTypes {
     | '/login-guide'
     | '/maintenance'
     | '/privacy-policy'
+    | '/recap'
     | '/signup'
     | '/maeil-mail/landing'
     | '/blog'
@@ -637,6 +648,7 @@ export interface FileRouteTypes {
     | '/login-guide'
     | '/maintenance'
     | '/privacy-policy'
+    | '/recap'
     | '/signup'
     | '/_bombom/_main'
     | '/maeil-mail/landing'
@@ -695,6 +707,7 @@ export interface RootRouteChildren {
   LoginGuideRoute: typeof LoginGuideRoute;
   MaintenanceRoute: typeof MaintenanceRoute;
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute;
+  RecapRoute: typeof RecapRoute;
   SignupRoute: typeof SignupRoute;
   MaeilMailLandingRoute: typeof MaeilMailLandingRoute;
   LiteracyIndexRoute: typeof LiteracyIndexRoute;
@@ -711,6 +724,13 @@ declare module '@tanstack/react-router' {
       path: '/signup';
       fullPath: '/signup';
       preLoaderRoute: typeof SignupRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/recap': {
+      id: '/recap';
+      path: '/recap';
+      fullPath: '/recap';
+      preLoaderRoute: typeof RecapRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/privacy-policy': {
@@ -1269,6 +1289,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginGuideRoute: LoginGuideRoute,
   MaintenanceRoute: MaintenanceRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
+  RecapRoute: RecapRoute,
   SignupRoute: SignupRoute,
   MaeilMailLandingRoute: MaeilMailLandingRoute,
   LiteracyIndexRoute: LiteracyIndexRoute,

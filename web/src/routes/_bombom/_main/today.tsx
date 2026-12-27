@@ -5,6 +5,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useEffect, useMemo } from 'react';
 import { queries } from '@/apis/queries';
+import RecapBanner from '@/components/RecapBanner/RecapBanner';
 import RequireLogin from '@/hocs/RequireLogin';
 import { observeToday } from '@/libs/posthog/today';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
@@ -92,6 +93,7 @@ function Index() {
       <StorageHeader activeTab="today" />
 
       <Content isPC={device === 'pc'}>
+        <RecapBanner />
         <StreakWeekBar />
 
         <ListSection isEmpty={isEmpty}>

@@ -17,6 +17,7 @@ import { KO_NEWSLETTER_REQUEST } from './newsletterRequest';
 import { KO_NOTICE } from './notice';
 import { KO_PRIVACY_POLICY } from './privacyPolicy';
 import { KO_RANKING } from './ranking';
+import { KO_RECAP } from './recap';
 import { KO_RECOMMEND } from './recommend';
 import { KO_SHARED } from './shared';
 import { KO_SIGNUP } from './signup';
@@ -47,6 +48,7 @@ export const KO_COMMON = {
   notice: KO_NOTICE,
   privacyPolicy: KO_PRIVACY_POLICY,
   ranking: KO_RANKING,
+  recap: KO_RECAP,
   recommend: KO_RECOMMEND,
   shared: KO_SHARED,
   signup: KO_SIGNUP,
