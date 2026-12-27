@@ -1,6 +1,6 @@
+import { NotebookPen } from 'lucide-react';
 import BookmarkIcon from '#/assets/svg/bookmark-inactive.svg';
 import HelpIcon from '#/assets/svg/help.svg';
-import MemoIcon from '#/assets/svg/memo.svg';
 
 export const MENU_ITEMS = [
   {
@@ -11,7 +11,7 @@ export const MENU_ITEMS = [
   {
     key: 'memo',
     path: '/memo',
-    Icon: MemoIcon,
+    Icon: NotebookPen,
   },
   {
     key: 'guide',
