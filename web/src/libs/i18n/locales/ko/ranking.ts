@@ -62,9 +62,11 @@ export const KO_RANKING = {
       threeDays: '주 3일',
       fiveDays: '주 5일',
       goalProgress: '{{goal}} 읽기, {{count}}일 채움',
-      keepWeeks_one: '꾸준함 {{count}}주째',
-      keepWeeks_other: '꾸준함 {{count}}주째',
-      keepBonusGiven: '보너스 받고 시작했어요',
+      keepWeeks_one: '지난주까지 {{count}}주 연속 달성',
+      keepWeeks_other: '지난주까지 {{count}}주 연속 달성',
+      keepBonusGiven: '시작 보너스',
+      keepNextWeek: '이번 주 3일을 채우면 다음 주에',
+      keepNextWeekReached: '이번 주 3일을 채워서 다음 주에',
       weekday: {
         MONDAY: '월',
         TUESDAY: '화',
@@ -95,8 +97,9 @@ export const KO_RANKING = {
       threeDaysHint: '요일 상관없이 3일 읽기',
       fiveDays: '주 5일 읽기',
       fiveDaysHint: '요일 상관없이 5일 읽기',
-      keep: '꾸준함 보너스',
-      keepHint: '주 3일을 이어 온 주마다, 월요일에 받고 시작 (최대 +50)',
+      keep: '연속 달성 보너스',
+      keepHint:
+        '주 3일 읽기를 연속으로 채운 주마다 10 XP씩 커져요. 다음 주 월요일에 받고, 한 주 놓치면 처음부터예요.',
     },
     result: {
       stayed: '이번 주도 {{league}}예요',
