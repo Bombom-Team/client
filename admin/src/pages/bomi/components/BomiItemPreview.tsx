@@ -28,6 +28,7 @@ const SLOT_CROP_AREAS: Record<BomiSlot, CropArea> = {
   BOTTOM: FULL_AREA,
   SHOES: FULL_AREA,
   BACK: FULL_AREA,
+  BODY: FULL_AREA,
 };
 
 interface BomiItemPreviewProps {

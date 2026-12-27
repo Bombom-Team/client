@@ -10,7 +10,9 @@ export type BomiSlot =
   | 'SHOES'
   | 'HEAD'
   | 'NECK'
-  | 'BACK';
+  | 'BACK'
+  // 착용 슬롯이 아니라 모든 봄이 맨 아래에 깔리는 맨몸이다
+  | 'BODY';
 
 // TODO(BOM-1358): 백엔드 배포 후 OpenAPI 타입으로 교체
 export interface BomiItem {

@@ -9,6 +9,7 @@ export const BOMI_SLOT_LABELS: Record<BomiSlot, string> = {
   HEAD: '머리',
   NECK: '목',
   BACK: '등',
+  BODY: '맨몸',
 };
 
 export const BOMI_SLOTS = Object.keys(BOMI_SLOT_LABELS) as BomiSlot[];
