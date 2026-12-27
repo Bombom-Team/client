@@ -1,10 +1,10 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { Suspense } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
 import { FiUserPlus } from 'react-icons/fi';
 import BomiItemSummary from './BomiItemSummary';
 import BomiOwnerTable from './BomiOwnerTable';
+import BomiTableErrorBoundary from './BomiTableErrorBoundary';
 import { useBomiItem } from '../hooks/useBomiItem';
 import { Button } from '@/components/Button';
 
@@ -46,9 +46,9 @@ const BomiItemOwnersSection = ({
         </Link>
       </Header>
       {/* 표만 다시 불러오게 해, 페이지를 넘기거나 실패해도 아이템 정보와 부여 버튼은 남긴다 */}
-      <ErrorBoundary
+      <BomiTableErrorBoundary
         resetKeys={[page]}
-        fallback={<Message>보유자 목록을 불러오지 못했습니다.</Message>}
+        message="보유자 목록을 불러오지 못했습니다."
       >
         <Suspense fallback={<Message>불러오는 중...</Message>}>
           <BomiOwnerTable
@@ -58,7 +58,7 @@ const BomiItemOwnersSection = ({
             onPageChange={onPageChange}
           />
         </Suspense>
-      </ErrorBoundary>
+      </BomiTableErrorBoundary>
     </Container>
   );
 };

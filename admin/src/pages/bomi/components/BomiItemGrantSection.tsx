@@ -1,9 +1,9 @@
 import styled from '@emotion/styled';
 import { Suspense, useEffect, useState } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
 import { FiSearch } from 'react-icons/fi';
 import BomiItemSummary from './BomiItemSummary';
 import BomiMemberTable from './BomiMemberTable';
+import BomiTableErrorBoundary from './BomiTableErrorBoundary';
 import {
   BOMI_MEMBER_SORT_OPTIONS,
   MAX_GRANT_MEMBER_COUNT,
@@ -127,9 +127,9 @@ const BomiItemGrantSection = ({
       </Toolbar>
 
       {/* 표만 다시 불러오게 해, 조회에 실패해도 검색·정렬과 고른 회원은 남긴다 */}
-      <ErrorBoundary
+      <BomiTableErrorBoundary
         resetKeys={[search.page, search.sort, search.name]}
-        fallback={<Message>회원 목록을 불러오지 못했습니다.</Message>}
+        message="회원 목록을 불러오지 못했습니다."
       >
         <Suspense fallback={<Message>불러오는 중...</Message>}>
           <BomiMemberTable
@@ -140,7 +140,7 @@ const BomiItemGrantSection = ({
             onPageChange={(page) => onSearchChange({ ...search, page })}
           />
         </Suspense>
-      </ErrorBoundary>
+      </BomiTableErrorBoundary>
     </Container>
   );
 };
