@@ -1,6 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
-  getCategoryNames,
   getNewsletterDetail,
   getNewsletterRanking,
   getNewsletters,
@@ -8,22 +7,8 @@ import {
   type GetNewsletterRankingParams,
   type GetNewslettersParams,
 } from './newsletters.api';
-import type { Locale } from '@/libs/i18n/locale';
 
 export const newslettersQueries = {
-  categoryNames: (language: Locale) =>
-    queryOptions({
-      queryKey: ['newsletters', 'categories', language],
-      queryFn: async () => {
-        const categories = await getCategoryNames(language);
-        return new Map(
-          categories.map(({ originalName, name }) => [originalName, name]),
-        );
-      },
-      staleTime: 1000 * 60 * 60,
-      enabled: language !== 'ko',
-    }),
-
   newsletters: (params: GetNewslettersParams) =>
     queryOptions({
       queryKey: ['newsletters', params],

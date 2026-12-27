@@ -8,7 +8,7 @@ import ActivityBlock from './ActivityBlock';
 import { getRoundedPercents } from '../../utils/roundedPercents';
 import { trackReadingActivityInteraction } from '../../utils/trackReadingActivity';
 import { queries } from '@/apis/queries';
-import { useLocale } from '@/libs/i18n/useLocale';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { observeExposure } from '@/libs/posthog/exposure';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { ViewMonth } from '../../types/viewMonth';
@@ -31,7 +31,7 @@ const FADED_ALPHA = '40';
 
 const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
   const { t } = useTranslation();
-  const language = useLocale();
+  const getCategoryName = useNewsletterCategoryName();
   const device = useDevice();
   const isMobile = device !== 'pc';
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -40,7 +40,7 @@ const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
     data: stats,
     isLoading,
     isError,
-  } = useQuery(queries.categoryStats({ ...viewMonth, language }));
+  } = useQuery(queries.categoryStats(viewMonth));
 
   // 이미 받은 데이터가 있으면 다시 받기에 실패해도 그 데이터를 보여 준다.
   const isFailed = isError && !stats;
@@ -65,6 +65,7 @@ const ReadCategoryStats = ({ viewMonth }: ReadCategoryStatsProps) => {
 
     return {
       ...category,
+      name: getCategoryName(category.name),
       color,
       percent: percents[index] ?? 0,
       segment: `${isDimmed ? `${color}${FADED_ALPHA}` : color} ${start}% ${end}%`,

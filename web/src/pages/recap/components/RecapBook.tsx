@@ -17,6 +17,7 @@ import { metrics, saveCard } from '../utils/postcard';
 import { verifyRecapMember } from '@/apis/recap/verifyRecapMember';
 import RecapReturnLink from '@/components/RecapReturnLink/RecapReturnLink';
 import { campaign } from '@/constants/recapCampaign';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { useLocale } from '@/libs/i18n/useLocale';
 import { isChallengeAvailable } from '@/utils/challengeAvailability';
 import {
@@ -59,9 +60,13 @@ const RecapBook = ({
 }: Props) => {
   const { t } = useTranslation();
   const locale = useLocale();
+  const getCategoryName = useNewsletterCategoryName();
   const { reading, bookmarks, highlights, challenge } = data;
-  const { articleCount, newsletterCount, monthly, topNewsletters, categories } =
-    reading;
+  const { articleCount, newsletterCount, monthly, topNewsletters } = reading;
+  const categories = reading.categories.map((category) => ({
+    ...category,
+    name: getCategoryName(category.name),
+  }));
   const annual =
     period.startDate === campaign.period.startDate &&
     period.endDate === campaign.period.endDate;

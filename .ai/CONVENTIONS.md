@@ -532,9 +532,6 @@ type GetChallengesParams = operations['getChallenges']['parameters']['query'];
 
 - 헤더에는 뒤로가기만 둡니다. 화면을 추가하면 `web/src/routes/_bombom/_main.tsx`의 `STACKED_PATHS`에
   등록합니다. `_main` 레이아웃 밖의 화면은 `MobileDetailHeader`를 직접 렌더링합니다.
-  - 예외: 미리보기를 화면 위 끝까지 채우는 화면(봄이 꾸미기 `/my/bomi`)은 본문 첫 줄에 제목을 둘 수 없어
-    헤더의 뒤로가기 옆에 제목을 둡니다. `_main.tsx`의 `STACKED_HEADER_TITLE_KEYS`에 등록하면
-    `MobileDetailHeader`의 `title`로 `theme.fonts.t7Bold` 제목이 나오고, 본문에는 모바일 제목을 두지 않습니다.
 - 페이지 제목은 본문 첫 줄에 두고, 문구는 그 화면으로 들어오는 메뉴의 문구와 같게 합니다.
 - 모바일 제목은 아이콘 없이 `theme.fonts.t9Bold`로 쓰고, 제목 아래 간격은 20px입니다. PC는 화면별 아이콘과
   제목을 유지합니다.

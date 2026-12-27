@@ -36,7 +36,6 @@ const StreakRanking = () => {
               podiumText: streakDays,
               rowText: streakDays,
               leagueTier: item.leagueTier,
-              bomi: item.bomi ?? null,
               badges: item.badges ?? null,
               rankChange: item.rankChange,
               isNew: item.isNew,

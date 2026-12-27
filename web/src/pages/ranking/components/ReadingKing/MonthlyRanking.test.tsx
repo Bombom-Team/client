@@ -13,9 +13,6 @@ jest.mock('@bombom/shared/env', () => ({
 jest.mock('@/apis/members/members.api', () => ({
   getMonthlyReadingRank: jest.fn(),
 }));
-jest.mock('@/apis/bomi/bomi.api', () => ({
-  getBomiItems: jest.fn().mockResolvedValue([]),
-}));
 jest.mock('@/contexts/AuthContext', () => ({ useAuth: jest.fn() }));
 
 const mockMonthlyRanking = (

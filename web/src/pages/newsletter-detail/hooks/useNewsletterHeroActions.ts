@@ -3,6 +3,7 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { openSubscribeLink } from '../utils';
 import { useAuth } from '@/contexts/AuthContext';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
@@ -13,6 +14,7 @@ export const useNewsletterHeroActions = (
   newsletter: GetNewsletterWithDetailResponse,
 ) => {
   const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const { userProfile, isLoggedIn } = useAuth();
   const navigate = useNavigate();
   const params = useParams({ strict: false });
@@ -84,7 +86,7 @@ export const useNewsletterHeroActions = (
 
   const newsletterSummary = t('newsletterDetail.summary', {
     name: newsletter.name,
-    category: newsletter.category,
+    category: getCategoryName(newsletter.category),
     issueCycle: newsletter.issueCycle,
     description: newsletter.description,
   });

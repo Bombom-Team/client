@@ -1,10 +1,11 @@
 import { http, HttpResponse } from 'msw';
 import { ENV } from '../apis/env';
-import { getMockCategoryNames } from './datas/newsletterCategories';
-import { getMockNewsletters } from './datas/trendyNewsLetter';
+import {
+  NEWSLETTER_CATEGORIES,
+  TRENDY_NEWSLETTERS,
+} from './datas/trendyNewsLetter';
 import { articleHandlers } from './handlers/articles';
 import { blogHandlers } from './handlers/blog';
-import { bomiHandlers } from './handlers/bomi';
 import { bookmarkHandlers } from './handlers/bookmark';
 import { challengeHandlers } from './handlers/challenge';
 import { inquiryHandlers } from './handlers/inquiry';
@@ -30,14 +31,12 @@ export const handlers = [
   // 뉴스레터 순위 (/newsletters/:id 보다 먼저 매칭되도록 앞에 둔다)
   ...newsletterRankingHandlers,
 
-  http.get(`${baseURL}/newsletters/categories`, ({ request }) => {
-    const language = new URL(request.url).searchParams.get('language');
-    return HttpResponse.json(getMockCategoryNames(language));
-  }),
-
-  http.get(`${baseURL}/newsletters`, ({ request }) => {
-    const language = new URL(request.url).searchParams.get('language');
-    return HttpResponse.json(getMockNewsletters(language));
+  // 뉴스레터 목록
+  http.get(`${baseURL}/newsletters`, () => {
+    return HttpResponse.json({
+      categories: NEWSLETTER_CATEGORIES,
+      newsletters: TRENDY_NEWSLETTERS,
+    });
   }),
 
   // ------------------ 하이라이트 CRUD ------------------
@@ -159,7 +158,6 @@ export const handlers = [
   ...bookmarkHandlers,
   ...leagueHandlers,
   ...membersHandlers,
-  ...bomiHandlers,
   ...challengeHandlers,
   ...queueEntryHandlers,
   ...maeilMailHandlers,

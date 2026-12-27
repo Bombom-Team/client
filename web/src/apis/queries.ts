@@ -1,7 +1,6 @@
 import { articlesQueries } from './articles/articles.query';
 import { authQueries } from './auth/auth.query';
 import { blogQueries } from './blog/blog.query';
-import { bomiQueries } from './bomi/bomi.query';
 import { bookmarkQueries } from './bookmark/bookmark.query';
 import { challengeQueries } from './challenge/challenge.query';
 import { eventQueries } from './event/event.query';
@@ -28,9 +27,6 @@ export const queries = {
 
   // auth
   ...authQueries,
-
-  // bomi
-  ...bomiQueries,
 
   // challenge
   ...challengeQueries,

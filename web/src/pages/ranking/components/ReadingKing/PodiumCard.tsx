@@ -1,40 +1,37 @@
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
-import RankerBomi from '../RankerBomi';
+import { MEDAL_IMAGES } from '../../constants/medal';
 import type { ReadingKingRank } from '../../types/readingKing';
 
 interface PodiumStyle {
+  avatarImage: string;
   background: string;
-  textColor: string;
+  shadowColor: string;
 }
 
 const GOLD_STYLE: PodiumStyle = {
-  background: 'linear-gradient(#ffe08a, #f2b632)',
-  textColor: '#4a3200',
+  avatarImage: '/assets/avif/badge_gold.avif',
+  background: 'linear-gradient(165deg, #fff6d2, #ffdf7e)',
+  shadowColor: 'rgb(230 160 0 / 35%)',
 };
 
-// 공동 순위면 같은 색 단상이 두 개 나온다. 색은 순위, 높이는 선 자리(position)를 따른다.
+// 공동 순위면 같은 색 카드가 두 장 나온다.
 const PODIUM_STYLES: Record<number, PodiumStyle> = {
   1: GOLD_STYLE,
   2: {
-    background: 'linear-gradient(#eef0f2, #c3c8cd)',
-    textColor: '#2e3338',
+    avatarImage: '/assets/avif/badge_silver.avif',
+    background: 'linear-gradient(165deg, #f7f9fb, #dce2ea)',
+    shadowColor: 'rgb(110 125 145 / 18%)',
   },
   3: {
-    background: 'linear-gradient(#f0c6a4, #d19a6e)',
-    textColor: '#43230d',
+    avatarImage: '/assets/avif/badge_bronze.avif',
+    background: 'linear-gradient(165deg, #fdf0e5, #f1c7a6)',
+    shadowColor: 'rgb(190 110 60 / 20%)',
   },
 };
 
-// 단상 높이는 선 자리를 따른다. 1위 자리가 가장 높다.
-const PODIUM_HEIGHTS: Record<number, number> = { 1: 116, 2: 96, 3: 84 };
-const LOWEST_PODIUM_HEIGHT = 84;
-
 // 시상대에 선 차례별 칸. 1등이 가운데다.
 const GRID_COLUMNS: Record<number, number> = { 1: 2, 2: 1, 3: 3 };
-
-// 1위 봄이를 조금 더 크게 세운다
-const BOMI_HEIGHT = { center: 176, side: 140 };
 
 interface PodiumCardProps {
   item: ReadingKingRank;
@@ -44,102 +41,80 @@ interface PodiumCardProps {
 
 const PodiumCard = ({ item, position }: PodiumCardProps) => {
   const { t } = useTranslation();
-  const { rank, nickname, podiumText, bomi } = item;
+  const { rank, nickname, podiumText } = item;
   const isCenter = position === 1;
-  const { background, textColor } = PODIUM_STYLES[rank] ?? GOLD_STYLE;
-  const bomiHeight = isCenter ? BOMI_HEIGHT.center : BOMI_HEIGHT.side;
+  const { avatarImage, background, shadowColor } =
+    PODIUM_STYLES[rank] ?? GOLD_STYLE;
 
   return (
-    <Container column={GRID_COLUMNS[position] ?? position}>
-      <BomiWrapper aria-hidden height={bomiHeight}>
-        <RankerBomi bomi={bomi} size={bomiHeight} />
-      </BomiWrapper>
-      <Stand
-        standBackground={background}
-        textColor={textColor}
-        height={PODIUM_HEIGHTS[position] ?? LOWEST_PODIUM_HEIGHT}
-      >
-        {/* 색만으로 순위를 구분하지 않도록 숫자를 함께 쓴다 */}
-        <Rank>
-          <RankNumber aria-hidden>{rank}</RankNumber>
-          <VisuallyHidden>
-            {t('ranking.readingKing.rank', { rank })}
-          </VisuallyHidden>
-        </Rank>
-        <Nickname isCenter={isCenter}>{nickname}</Nickname>
-        <ValueText>{podiumText}</ValueText>
-      </Stand>
+    <Container
+      isCenter={isCenter}
+      column={GRID_COLUMNS[position] ?? position}
+      cardBackground={background}
+      shadowColor={shadowColor}
+    >
+      <Medal
+        src={MEDAL_IMAGES[rank]}
+        alt={t('ranking.readingKing.rank', { rank })}
+        isCenter={isCenter}
+      />
+      <Avatar src={avatarImage} alt="" isCenter={isCenter} />
+      <Nickname isCenter={isCenter}>{nickname}</Nickname>
+      <ValueText>{podiumText}</ValueText>
     </Container>
   );
 };
 
 export default PodiumCard;
 
-const Container = styled.li<{ column: number }>`
-  min-width: 0;
+const Container = styled.li<{
+  isCenter: boolean;
+  column: number;
+  cardBackground: string;
+  shadowColor: string;
+}>`
+  position: relative;
+  padding: ${({ isCenter }) => (isCenter ? '36px 8px 24px' : '28px 8px 16px')};
+  border-radius: 20px;
+  box-shadow: 0 10px 22px ${({ shadowColor }) => shadowColor};
 
   display: flex;
+  gap: 8px;
   flex-direction: column;
   align-items: center;
+
+  background: ${({ cardBackground }) => cardBackground};
+  text-align: center;
 
   grid-column: ${({ column }) => column};
   grid-row: 1;
 `;
 
-// 봄이의 발끝이 이미지 맨 아래라 단상 윗면에 바로 선다.
-// 카탈로그를 받기 전에도 시상대 높이가 바뀌지 않게 봄이 자리를 잡아 둔다.
-const BomiWrapper = styled.div<{ height: number }>`
-  height: ${({ height }) => height}px;
-
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-`;
-
-const Stand = styled.div<{
-  standBackground: string;
-  textColor: string;
-  height: number;
-}>`
-  width: 100%;
-  min-height: ${({ height }) => height}px;
-  padding: 8px 4px;
-  border-radius: 12px 12px 0 0;
-
-  display: flex;
-  gap: 4px;
-  flex-direction: column;
-  align-items: center;
-
-  background: ${({ standBackground }) => standBackground};
-  color: ${({ textColor }) => textColor};
-  text-align: center;
-`;
-
-const VisuallyHidden = styled.span`
-  overflow: hidden;
+/* 메달은 카드 위로 반쯤 걸친다. */
+const Medal = styled.img<{ isCenter: boolean }>`
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
+  top: ${({ isCenter }) => (isCenter ? '-20px' : '-16px')};
+  left: 50%;
+  width: ${({ isCenter }) => (isCenter ? '40px' : '32px')};
+  height: ${({ isCenter }) => (isCenter ? '40px' : '32px')};
 
-  white-space: nowrap;
-
-  clip-path: inset(50%);
+  transform: translateX(-50%);
 `;
 
-const RankNumber = styled.span``;
+const Avatar = styled.img<{ isCenter: boolean }>`
+  width: ${({ isCenter }) => (isCenter ? '72px' : '56px')};
+  height: ${({ isCenter }) => (isCenter ? '72px' : '56px')};
+  border: 3px solid ${({ theme }) => theme.colors.white};
+  border-radius: 50%;
 
-const Rank = styled.span`
-  font: ${({ theme }) => theme.fonts.t10Bold};
+  object-fit: cover;
 `;
 
 const Nickname = styled.p<{ isCenter: boolean }>`
   overflow: hidden;
   max-width: 100%;
 
+  color: ${({ theme }) => theme.colors.textPrimary};
   font: ${({ isCenter, theme }) =>
     isCenter ? theme.fonts.t5Bold : theme.fonts.t4Bold};
   white-space: nowrap;
@@ -149,5 +124,10 @@ const Nickname = styled.p<{ isCenter: boolean }>`
 
 const ValueText = styled.p`
   max-width: 100%;
-  font: ${({ theme }) => theme.fonts.t3Regular};
+  padding: 2px 8px;
+  border-radius: 12px;
+
+  background: ${({ theme }) => `${theme.colors.white}B3`};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t3Bold};
 `;

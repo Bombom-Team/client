@@ -35,7 +35,6 @@ const RookieRanking = () => {
               podiumText: readCount,
               rowText: `${joinedDays} · ${readCount}`,
               leagueTier: item.leagueTier,
-              bomi: item.bomi ?? null,
               badges: item.badges,
               rankChange: item.rankChange,
               isNew: item.isNew,
