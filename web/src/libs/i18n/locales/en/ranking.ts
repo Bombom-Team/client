@@ -66,9 +66,11 @@ export const EN_RANKING: Translation<typeof KO_RANKING> = {
       threeDays: '3 days',
       fiveDays: '5 days',
       goalProgress: '{{goal}} a week, {{count}} done',
-      keepWeeks_one: '{{count}} week in a row',
-      keepWeeks_other: '{{count}} weeks in a row',
-      keepBonusGiven: 'you started with a bonus',
+      keepWeeks_one: '{{count}}-week streak through last week',
+      keepWeeks_other: '{{count}}-week streak through last week',
+      keepBonusGiven: 'starting bonus',
+      keepNextWeek: 'Read 3 days this week, and next week you get',
+      keepNextWeekReached: 'You read 3 days this week, so next week you get',
       weekday: {
         MONDAY: 'M',
         TUESDAY: 'T',
@@ -99,9 +101,9 @@ export const EN_RANKING: Translation<typeof KO_RANKING> = {
       threeDaysHint: 'Any 3 days',
       fiveDays: 'Read 5 days a week',
       fiveDaysHint: 'Any 5 days',
-      keep: 'Consistency bonus',
+      keep: 'Weekly streak bonus',
       keepHint:
-        'For each week in a row with 3 reading days, given on Monday (up to +50)',
+        'Grows by 10 XP for each week in a row with 3 reading days. You get it the next Monday, and missing a week starts it over.',
     },
     result: {
       stayed: "You're staying in the {{league}}",

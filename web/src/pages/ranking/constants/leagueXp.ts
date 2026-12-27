@@ -7,4 +7,5 @@ export const LEAGUE_XP = {
   threeDays: 50,
   fiveDays: 100,
   keepWeek: 10,
+  maxKeepBonus: 50,
 } as const;
