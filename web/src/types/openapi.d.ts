@@ -316,6 +316,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/leagues/me/last-result/check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 지난주 결과 확인
+     * @description 지난주 결과 화면을 봤다고 기록해 다시 보이지 않게 합니다. 이미 확인했거나 결과가 없어도 성공합니다.
+     */
+    post: operations['checkLastResult'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/inquiries/rooms': {
     parameters: {
       query?: never;
@@ -927,6 +947,48 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/newsletters/ranking': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 뉴스레터 순위 조회
+     * @description         매일 새벽에 한 번 매기는 순위입니다. 발행중(ACTIVE) 뉴스레터만 나옵니다.
+     *             - sort=SUBSCRIBER_COUNT: 구독자가 많은 순서
+     *             - sort=READ_RATE: 구독자가 받은 글 중 읽은 글의 비율이 높은 순서. 어제까지 30일 동안 도착한 글로 계산하고, 받은 글이 300개 이상인 뉴스레터만 나옵니다.
+     *             - ageGroup=ALL: 모든 회원을 합친 순위. 로그인하지 않아도 볼 수 있습니다.
+     *             - ageGroup=AGE10S~AGE50PLUS: 그 연령대 회원만 따로 센 순위. 생년월일을 등록한 회원만 볼 수 있습니다.
+     *
+     */
+    get: operations['getNewsletterRanking'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/newsletters/categories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 뉴스레터 카테고리 원문과 표시 이름 조회 */
+    get: operations['getCategoryNames'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/newsletter-requests/suggestions': {
     parameters: {
       query?: never;
@@ -1007,6 +1069,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/members/me/recaps': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 기간별 리캡 조회 */
+    get: operations['summarizeRecap'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/members/me/recaps/visibility': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 기간별 리캡 노출 여부 조회 */
+    get: operations['checkVisibility'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/members/me/reading': {
     parameters: {
       query?: never;
@@ -1019,6 +1115,29 @@ export interface paths {
      * @description 현재 사용자의 주간/오늘/연속 읽기 정보를 조회합니다.
      */
     get: operations['getReadingInformation'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/members/me/reading/year/rank': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 연간 독서왕 조회
+     * @description 올해 1월 1일부터 지금까지 읽은 수로 순위를 매깁니다. 하나도 읽지 않은 회원은 빠집니다.
+     *     1월에는 올해 기록이 거의 없으므로 확정된 지난해 결과를 반환하며, 이때 isClosed가 true입니다.
+     *     bestMonthlyRank는 마감한 달의 이달의 독서왕 순위 중 가장 높은 순위입니다. 기록은 2026년 6월부터 있습니다.
+     *
+     */
+    get: operations['getYearlyReadingRank'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1087,6 +1206,28 @@ export interface paths {
      * @description 실시간 연속 읽기 일수 기준 나의 순위와 연속 읽기 보호막 현황을 반환합니다. day_count가 0이면 월간 순위와 같이 최하위 구간의 공동 순위로 포함됩니다. continue_reading_snapshot 행이 없으면 404입니다.
      */
     get: operations['getMemberContinueReadingRank'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/members/me/reading/rookie/rank': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 루키 독서왕 조회
+     * @description 가입한 지 100일 이내인 회원만 가입한 날부터 읽은 수로 순위를 매깁니다. 하나도 읽지 않은 회원은 빠집니다.
+     *     가입한 날을 1일째로 세어 100일째까지 포함합니다. 저장된 순위가 아니라 실시간 값입니다.
+     *
+     */
+    get: operations['getRookieReadingRank'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1451,6 +1592,66 @@ export interface paths {
      * @description 제출을 마친 시도의 닉네임과 기록을 반환합니다.
      */
     get: operations['getChallenge'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/leagues': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 이번 주 리그 조회
+     * @description 이번 주 기간과 단계별 조 수를 조회합니다. 로그인하지 않아도 볼 수 있습니다.
+     */
+    get: operations['getOverview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/leagues/{tier}/groups/{groupNo}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 조별 순위 조회
+     * @description 한 조의 순위를 XP가 높은 순으로 조회합니다. XP가 같으면 읽은 날이 많은 순, 그래도 같으면 먼저 도달한 순입니다.
+     */
+    get: operations['getGroup'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/leagues/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 나의 리그 조회
+     * @description 이번 주 내 기록과 아직 확인하지 않은 지난주 결과를 조회합니다.
+     */
+    get: operations['getMyLeague'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2580,20 +2781,20 @@ export interface components {
       sort?: components['schemas']['SortObject'];
       first?: boolean;
       last?: boolean;
+      pageable?: components['schemas']['PageableObject'];
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     PageableObject: {
       /** Format: int64 */
       offset?: number;
       sort?: components['schemas']['SortObject'];
-      /** Format: int32 */
-      pageSize?: number;
       paged?: boolean;
       /** Format: int32 */
       pageNumber?: number;
+      /** Format: int32 */
+      pageSize?: number;
       unpaged?: boolean;
     };
     SortObject: {
@@ -2630,6 +2831,8 @@ export interface components {
       name: string;
       description: string;
       imageUrl: string;
+      /** Format: int64 */
+      categoryId: number;
       category: string;
       /** @enum {string} */
       status: 'ACTIVE' | 'SUSPENDED' | 'DISCONTINUED';
@@ -2663,6 +2866,41 @@ export interface components {
       categories: string[];
       /** @description 추천 순서대로 정렬한 뉴스레터 */
       newsletters: components['schemas']['SignupRecommendationResponse'][];
+    };
+    NewsletterRankResponse: {
+      /** Format: int64 */
+      newsletterId: number;
+      name: string;
+      imageUrl: string;
+      category: string;
+      subscribeUrl: string;
+      /** @enum {string} */
+      source: 'EXTERNAL' | 'MAEIL_MAIL';
+      /** Format: int32 */
+      rank: number;
+      /**
+       * Format: int64
+       * @description 어제보다 오른 계단 수. 내려갔으면 음수, 견줄 어제 순위가 없으면 null
+       */
+      rankChange?: number;
+      /** @description 어제까지 순위에 없다가 새로 들어왔는지 */
+      isNew: boolean;
+      /** @description 로그인한 회원이 구독 중인지 */
+      isSubscribed: boolean;
+    };
+    NewsletterRankingResponse: {
+      /**
+       * Format: date
+       * @description 순위를 매긴 날. 아직 한 번도 매기지 않았으면 null
+       */
+      rankedDate?: string;
+      data: components['schemas']['NewsletterRankResponse'][];
+    };
+    CategoryNameResponse: {
+      /** Format: int64 */
+      id: number;
+      originalName: string;
+      name: string;
     };
     NewsletterRequestResponse: {
       /** Format: int64 */
@@ -2721,6 +2959,77 @@ export interface components {
       /** @description 가입 경로 질문을 띄워야 하는지 */
       needsSignupSource: boolean;
     };
+    Article: {
+      /** Format: int64 */
+      articleId?: number;
+      title?: string;
+    };
+    Bookmarks: {
+      /** Format: int32 */
+      count?: number;
+      articles?: components['schemas']['Article'][];
+    };
+    Category: {
+      /** Format: int64 */
+      categoryId?: number;
+      name?: string;
+      /** Format: int32 */
+      readCount?: number;
+    };
+    Highlight: {
+      /** Format: int64 */
+      articleId?: number;
+      title?: string;
+      text?: string;
+      /** Format: date */
+      highlightedOn?: string;
+    };
+    Medal: {
+      /** Format: int64 */
+      challengeId?: number;
+      title?: string;
+      /** @enum {string} */
+      grade?: 'GOLD' | 'SILVER' | 'BRONZE';
+    };
+    Monthly: {
+      yearMonth?: string;
+      /** Format: int32 */
+      readCount?: number;
+    };
+    Newsletter: {
+      /** Format: int64 */
+      newsletterId?: number;
+      name?: string;
+      imageUrl?: string;
+      /** Format: int32 */
+      readCount?: number;
+    };
+    Reading: {
+      /** Format: int32 */
+      articleCount?: number;
+      /** Format: int32 */
+      newsletterCount?: number;
+      monthly?: components['schemas']['Monthly'][];
+      topNewsletters?: components['schemas']['Newsletter'][];
+      categories?: components['schemas']['Category'][];
+    };
+    RecapChallenge: {
+      /** Format: int32 */
+      participatedCount?: number;
+      /** Format: int32 */
+      completedCount?: number;
+      /** Format: int32 */
+      attendanceDays?: number;
+      /** Format: int32 */
+      averageAttendanceRate?: number;
+      medals?: components['schemas']['Medal'][];
+    };
+    RecapResponse: {
+      reading?: components['schemas']['Reading'];
+      bookmarks?: components['schemas']['Bookmarks'];
+      highlights?: components['schemas']['Highlight'][];
+      challenge?: components['schemas']['RecapChallenge'];
+    };
     ReadingInformationResponse: {
       /** Format: int32 */
       streakReadDay: number;
@@ -2738,6 +3047,100 @@ export interface components {
       readCount: number;
       /** Format: int32 */
       goalCount: number;
+    };
+    BadgesResponse: {
+      monthlyRanking?: components['schemas']['MonthlyRankingBadgeResponse'];
+      challenge?: components['schemas']['ChallengeBadgeResponse'];
+      streak?: components['schemas']['StreakBadgeResponse'];
+    };
+    BestMonthlyRankResponse: {
+      /** Format: int64 */
+      rank: number;
+      /**
+       * @description 그 순위를 한 달. 이른 달부터
+       * @example [
+       *       7,
+       *       9,
+       *       10
+       *     ]
+       */
+      months: number[];
+    };
+    ChallengeBadgeResponse: {
+      /** @enum {string} */
+      grade: 'GOLD' | 'SILVER' | 'BRONZE';
+      name: string;
+      /** Format: int32 */
+      generation: number;
+    };
+    MonthlyRankingBadgeResponse: {
+      /** @enum {string} */
+      grade: 'GOLD' | 'SILVER' | 'BRONZE';
+      /** Format: int32 */
+      year: number;
+      /** Format: int32 */
+      month: number;
+    };
+    StreakBadgeResponse: {
+      /** @enum {string} */
+      tier:
+        | 'SEVEN'
+        | 'FIFTEEN'
+        | 'THIRTY'
+        | 'FIFTY'
+        | 'HUNDRED'
+        | 'TWO_HUNDRED'
+        | 'THREE_HUNDRED'
+        | 'FOUR_HUNDRED'
+        | 'FIVE_HUNDRED';
+    };
+    YearlyReadingRankResponse: {
+      nickname: string;
+      /** Format: int64 */
+      rank: number;
+      /**
+       * Format: int64
+       * @description 그 해에 읽은 수
+       */
+      readCount: number;
+      /** @description 그 해 이달의 독서왕에서 거둔 가장 높은 순위. 마감한 달의 기록이 없으면 null */
+      bestMonthlyRank?: components['schemas']['BestMonthlyRankResponse'];
+      /**
+       * @description 이번 주 리그 단계. 리그에 참여하지 않으면 null
+       * @enum {string}
+       */
+      leagueTier?:
+        | 'SPROUT'
+        | 'SILVER'
+        | 'GOLD'
+        | 'PLATINUM'
+        | 'EMERALD'
+        | 'RUBY'
+        | 'VIBRANIUM'
+        | 'DIAMOND';
+      badges?: components['schemas']['BadgesResponse'];
+    };
+    YearlyReadingRankingResponse: {
+      /** Format: int32 */
+      year: number;
+      /**
+       * Format: date
+       * @description 이날까지 읽은 수로 매긴 순위
+       */
+      baseDate: string;
+      /** @description 한 해가 끝나 순위가 더 바뀌지 않는지 */
+      isClosed: boolean;
+      /**
+       * Format: int64
+       * @description 그 해에 하나라도 읽은 회원 수
+       */
+      readerCount: number;
+      /**
+       * Format: int64
+       * @description 그 해에 모든 회원이 읽은 수
+       */
+      readCount: number;
+      data: components['schemas']['YearlyReadingRankResponse'][];
     };
     RecentContinueReadingResponse: {
       /**
@@ -2785,24 +3188,32 @@ export interface components {
       /** Format: int32 */
       monthlyLimit: number;
     };
-    BadgesResponse: {
-      monthlyRanking?: components['schemas']['MonthlyRankingBadgeResponse'];
-      challenge?: components['schemas']['ChallengeBadgeResponse'];
-      streak?: components['schemas']['StreakBadgeResponse'];
-    };
-    ChallengeBadgeResponse: {
-      /** @enum {string} */
-      grade: 'GOLD' | 'SILVER' | 'BRONZE';
-      name: string;
-      /** Format: int32 */
-      generation: number;
-    };
     ContinueReadingRankResponse: {
       nickname: string;
       /** Format: int64 */
       rank: number;
       /** Format: int32 */
       dayCount: number;
+      /**
+       * Format: int64
+       * @description 어제보다 오른 계단 수. 내려갔으면 음수, 견줄 어제 순위가 없으면 null
+       */
+      rankChange?: number;
+      /** @description 어제까지 순위에 없다가 새로 들어왔는지 */
+      isNew: boolean;
+      /**
+       * @description 이번 주 리그 단계. 리그에 참여하지 않으면 null
+       * @enum {string}
+       */
+      leagueTier?:
+        | 'SPROUT'
+        | 'SILVER'
+        | 'GOLD'
+        | 'PLATINUM'
+        | 'EMERALD'
+        | 'RUBY'
+        | 'VIBRANIUM'
+        | 'DIAMOND';
       badges?: components['schemas']['BadgesResponse'];
     };
     ContinueReadingRankingResponse: {
@@ -2814,35 +3225,66 @@ export interface components {
       serverTime: string;
       data: components['schemas']['ContinueReadingRankResponse'][];
     };
-    MonthlyRankingBadgeResponse: {
-      /** @enum {string} */
-      grade: 'GOLD' | 'SILVER' | 'BRONZE';
-      /** Format: int32 */
-      year: number;
-      /** Format: int32 */
-      month: number;
-    };
-    StreakBadgeResponse: {
-      /** @enum {string} */
-      tier:
-        | 'SEVEN'
-        | 'FIFTEEN'
-        | 'THIRTY'
-        | 'FIFTY'
-        | 'HUNDRED'
-        | 'TWO_HUNDRED'
-        | 'THREE_HUNDRED'
-        | 'FOUR_HUNDRED'
-        | 'FIVE_HUNDRED';
-    };
     MemberContinueReadingRankResponse: {
       nickname: string;
       /** Format: int64 */
       rank: number;
       /** Format: int32 */
       dayCount: number;
+      /**
+       * @description 이번 주 리그 단계. 리그에 참여하지 않으면 null
+       * @enum {string}
+       */
+      leagueTier?:
+        | 'SPROUT'
+        | 'SILVER'
+        | 'GOLD'
+        | 'PLATINUM'
+        | 'EMERALD'
+        | 'RUBY'
+        | 'VIBRANIUM'
+        | 'DIAMOND';
       badges?: components['schemas']['BadgesResponse'];
       streakShield: components['schemas']['StreakShieldResponse'];
+    };
+    RookieReadingRankResponse: {
+      nickname: string;
+      /** Format: int64 */
+      rank: number;
+      /**
+       * Format: int64
+       * @description 가입한 날부터 읽은 수
+       */
+      readCount: number;
+      /**
+       * Format: int64
+       * @description 가입 며칠째인지(가입한 날이 1)
+       */
+      joinedDays: number;
+      /**
+       * Format: int64
+       * @description 어제보다 오른 계단 수. 내려갔으면 음수, 견줄 어제 순위가 없으면 null
+       */
+      rankChange?: number;
+      /** @description 어제까지 순위에 없다가 새로 들어왔는지 */
+      isNew: boolean;
+      /**
+       * @description 이번 주 리그 단계. 리그에 참여하지 않으면 null
+       * @enum {string}
+       */
+      leagueTier?:
+        | 'SPROUT'
+        | 'SILVER'
+        | 'GOLD'
+        | 'PLATINUM'
+        | 'EMERALD'
+        | 'RUBY'
+        | 'VIBRANIUM'
+        | 'DIAMOND';
+      badges?: components['schemas']['BadgesResponse'];
+    };
+    RookieReadingRankingResponse: {
+      data: components['schemas']['RookieReadingRankResponse'][];
     };
     MemberMonthlyReadingCountResponse: {
       /** Format: int32 */
@@ -2854,6 +3296,26 @@ export interface components {
       rank: number;
       /** Format: int32 */
       monthlyReadCount: number;
+      /**
+       * Format: int64
+       * @description 어제보다 오른 계단 수. 내려갔으면 음수, 견줄 어제 순위가 없으면 null
+       */
+      rankChange?: number;
+      /** @description 어제까지 순위에 없다가 새로 들어왔는지 */
+      isNew: boolean;
+      /**
+       * @description 이번 주 리그 단계. 리그에 참여하지 않으면 null
+       * @enum {string}
+       */
+      leagueTier?:
+        | 'SPROUT'
+        | 'SILVER'
+        | 'GOLD'
+        | 'PLATINUM'
+        | 'EMERALD'
+        | 'RUBY'
+        | 'VIBRANIUM'
+        | 'DIAMOND';
       badges?: components['schemas']['BadgesResponse'];
     };
     MonthlyReadingRankingResponse: {
@@ -2873,6 +3335,19 @@ export interface components {
       monthlyReadCount: number;
       /** Format: int64 */
       nextRankDifference: number;
+      /**
+       * @description 이번 주 리그 단계. 리그에 참여하지 않으면 null
+       * @enum {string}
+       */
+      leagueTier?:
+        | 'SPROUT'
+        | 'SILVER'
+        | 'GOLD'
+        | 'PLATINUM'
+        | 'EMERALD'
+        | 'RUBY'
+        | 'VIBRANIUM'
+        | 'DIAMOND';
       badges?: components['schemas']['BadgesResponse'];
     };
     FrequentReadNewsletterResponse: {
@@ -3214,9 +3689,9 @@ export interface components {
       sort?: components['schemas']['SortObject'];
       first?: boolean;
       last?: boolean;
+      pageable?: components['schemas']['PageableObject'];
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     CategoryStatsItemResponse: {
@@ -3302,6 +3777,182 @@ export interface components {
       /** @description 내 순위가 20위 밖일 때 앞뒤 2명과 나. 아니면 빈 배열 */
       around: components['schemas']['LiteracyQuizRankerResponse'][];
     };
+    LeagueOverviewResponse: {
+      /** @description 리그가 열렸는지. false면 startDate에 처음 열린다 */
+      opened: boolean;
+      /**
+       * Format: date
+       * @description 이번 주 월요일
+       */
+      startDate: string;
+      /**
+       * Format: date
+       * @description 이번 주 일요일. 이날 24시에 마감한다
+       */
+      endDate: string;
+      /**
+       * Format: int32
+       * @description 오늘을 뺀 남은 날 수. 일요일이면 0
+       */
+      daysLeft: number;
+      /** @description 새싹부터 다이아몬드까지 여덟 단계 */
+      tiers: components['schemas']['LeagueTierResponse'][];
+    };
+    LeagueTierResponse: {
+      /** @enum {string} */
+      tier:
+        | 'SPROUT'
+        | 'SILVER'
+        | 'GOLD'
+        | 'PLATINUM'
+        | 'EMERALD'
+        | 'RUBY'
+        | 'VIBRANIUM'
+        | 'DIAMOND';
+      /**
+       * Format: int32
+       * @description 이번 주 이 단계의 조 수. 회원이 없으면 0
+       */
+      groupCount: number;
+    };
+    LeagueGroupMemberResponse: {
+      /**
+       * Format: int32
+       * @description 조 안의 순위. 공동 순위 없이 1부터 차례로 매긴다
+       */
+      rank: number;
+      nickname: string;
+      /**
+       * Format: int32
+       * @description 이번 주 XP
+       */
+      score: number;
+      /**
+       * Format: int32
+       * @description 봄이 캐릭터 단계. 없으면 null
+       */
+      petLevel?: number;
+      badges?: components['schemas']['BadgesResponse'];
+    };
+    LeagueGroupResponse: {
+      /** @enum {string} */
+      tier:
+        | 'SPROUT'
+        | 'SILVER'
+        | 'GOLD'
+        | 'PLATINUM'
+        | 'EMERALD'
+        | 'RUBY'
+        | 'VIBRANIUM'
+        | 'DIAMOND';
+      /** Format: int32 */
+      groupNo: number;
+      /**
+       * Format: int32
+       * @description 위 단계로 올라가는 인원. 1위부터 이 순위까지다. 다이아몬드는 0
+       */
+      promotionCount: number;
+      /**
+       * Format: int32
+       * @description 아래 단계로 내려가는 인원. 맨 아래부터 센다. 새싹은 0
+       */
+      demotionCount: number;
+      /** @description 순위 순으로 늘어놓은 조원 */
+      members: components['schemas']['LeagueGroupMemberResponse'][];
+    };
+    LeagueLastResultResponse: {
+      /** @enum {string} */
+      result: 'PROMOTED' | 'STAYED' | 'DEMOTED';
+      /**
+       * @description 지난주에 겨룬 단계
+       * @enum {string}
+       */
+      tier:
+        | 'SPROUT'
+        | 'SILVER'
+        | 'GOLD'
+        | 'PLATINUM'
+        | 'EMERALD'
+        | 'RUBY'
+        | 'VIBRANIUM'
+        | 'DIAMOND';
+      /**
+       * @description 결과에 따라 옮겨 간 단계. 그대로면 tier와 같다
+       * @enum {string}
+       */
+      nextTier:
+        | 'SPROUT'
+        | 'SILVER'
+        | 'GOLD'
+        | 'PLATINUM'
+        | 'EMERALD'
+        | 'RUBY'
+        | 'VIBRANIUM'
+        | 'DIAMOND';
+      /** Format: int32 */
+      groupNo: number;
+      /**
+       * Format: int32
+       * @description 지난주 이 단계의 조 수. 하나뿐이면 화면에 조 번호를 붙이지 않는다
+       */
+      groupCount: number;
+      /** Format: int32 */
+      rank: number;
+      /** Format: int32 */
+      score: number;
+    };
+    MyLeagueRecordResponse: {
+      /** @enum {string} */
+      tier:
+        | 'SPROUT'
+        | 'SILVER'
+        | 'GOLD'
+        | 'PLATINUM'
+        | 'EMERALD'
+        | 'RUBY'
+        | 'VIBRANIUM'
+        | 'DIAMOND';
+      /** Format: int32 */
+      groupNo: number;
+      /** Format: int32 */
+      rank: number;
+      /**
+       * Format: int32
+       * @description 이번 주 XP
+       */
+      score: number;
+      /**
+       * Format: int32
+       * @description 승급 구역에 들어가려면 더 모아야 하는 XP. 이미 들었으면 0, 다이아몬드면 null
+       */
+      xpToPromotion?: number;
+      /** @description 이번 주에 읽은 요일 */
+      readDays: (
+        | 'MONDAY'
+        | 'TUESDAY'
+        | 'WEDNESDAY'
+        | 'THURSDAY'
+        | 'FRIDAY'
+        | 'SATURDAY'
+        | 'SUNDAY'
+      )[];
+      /**
+       * Format: int32
+       * @description 주 3일 이상 읽기를 이어 온 주 수
+       */
+      keepWeeks: number;
+      /**
+       * Format: int32
+       * @description 꾸준함 보너스로 받고 시작한 XP
+       */
+      keepBonus: number;
+    };
+    MyLeagueResponse: {
+      /** @description 이번 주 내 기록. 아직 참여하지 않았으면 null이고, 뉴스레터를 하나 읽으면 새싹에서 시작한다 */
+      record?: components['schemas']['MyLeagueRecordResponse'];
+      /** @description 아직 확인하지 않은 지난주 결과. 없으면 null */
+      lastResult?: components['schemas']['LeagueLastResultResponse'];
+    };
     PageInquiryRoomResponse: {
       /** Format: int64 */
       totalElements?: number;
@@ -3315,9 +3966,9 @@ export interface components {
       sort?: components['schemas']['SortObject'];
       first?: boolean;
       last?: boolean;
+      pageable?: components['schemas']['PageableObject'];
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     InquiryMessagePageResponse: {
@@ -3360,9 +4011,9 @@ export interface components {
       sort?: components['schemas']['SortObject'];
       first?: boolean;
       last?: boolean;
+      pageable?: components['schemas']['PageableObject'];
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     /** @description 뉴스레터 별 하이라이트 개수 통계 */
@@ -3409,9 +4060,9 @@ export interface components {
       sort?: components['schemas']['SortObject'];
       first?: boolean;
       last?: boolean;
+      pageable?: components['schemas']['PageableObject'];
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     CouponIssueSummaryResponse: {
@@ -3631,9 +4282,9 @@ export interface components {
       sort?: components['schemas']['SortObject'];
       first?: boolean;
       last?: boolean;
+      pageable?: components['schemas']['PageableObject'];
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     MyChallengeReviewResponse: {
@@ -3681,9 +4332,9 @@ export interface components {
       sort?: components['schemas']['SortObject'];
       first?: boolean;
       last?: boolean;
+      pageable?: components['schemas']['PageableObject'];
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     MyCommentResponse: {
@@ -3740,9 +4391,9 @@ export interface components {
       sort?: components['schemas']['SortObject'];
       first?: boolean;
       last?: boolean;
+      pageable?: components['schemas']['PageableObject'];
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     CommentReplyResponse: {
@@ -3769,9 +4420,9 @@ export interface components {
       sort?: components['schemas']['SortObject'];
       first?: boolean;
       last?: boolean;
+      pageable?: components['schemas']['PageableObject'];
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     ChallengeCommentHighlightResponse: {
@@ -3793,9 +4444,9 @@ export interface components {
       sort?: components['schemas']['SortObject'];
       first?: boolean;
       last?: boolean;
+      pageable?: components['schemas']['PageableObject'];
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     ChallengeCommentCandidateArticleResponse: {
@@ -3840,9 +4491,9 @@ export interface components {
       sort?: components['schemas']['SortObject'];
       first?: boolean;
       last?: boolean;
+      pageable?: components['schemas']['PageableObject'];
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     BookmarkStatusResponse: {
@@ -3884,9 +4535,9 @@ export interface components {
       sort?: components['schemas']['SortObject'];
       first?: boolean;
       last?: boolean;
+      pageable?: components['schemas']['PageableObject'];
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     BlogPostDetailResponse: {
@@ -3953,9 +4604,9 @@ export interface components {
       sort?: components['schemas']['SortObject'];
       first?: boolean;
       last?: boolean;
+      pageable?: components['schemas']['PageableObject'];
       /** Format: int32 */
       numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
       empty?: boolean;
     };
     ArticleDetailResponse: {
@@ -4866,6 +5517,31 @@ export interface operations {
         content?: never;
       };
       /** @description 로그인하지 않음 */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  checkLastResult: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 지난주 결과 확인 성공 */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
       401: {
         headers: {
           [name: string]: unknown;
@@ -6461,6 +7137,85 @@ export interface operations {
       };
     };
   };
+  getNewsletterRanking: {
+    parameters: {
+      query: {
+        /** @description 순위 기준 */
+        sort: 'SUBSCRIBER_COUNT' | 'READ_RATE';
+        /** @description 연령대 (미입력 시 전체) */
+        ageGroup?:
+          | 'ALL'
+          | 'AGE10S'
+          | 'AGE20S'
+          | 'AGE30S'
+          | 'AGE40S'
+          | 'AGE50PLUS';
+        /** @description 응답 언어 */
+        language?: 'ko' | 'en';
+        /** @description 최대 조회 개수 (1~100) */
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 뉴스레터 순위 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['NewsletterRankingResponse'];
+        };
+      };
+      /** @description 잘못된 요청 값 또는 지원하지 않는 언어 코드 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 연령별 순위를 로그인하지 않고 조회함 */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 연령별 순위를 생년월일을 등록하지 않은 회원이 조회함 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getCategoryNames: {
+    parameters: {
+      query?: {
+        /** @description 카테고리 표시 언어 */
+        language?: 'ko' | 'en';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CategoryNameResponse'][];
+        };
+      };
+    };
+  };
   getNewsletterRequestSuggestions: {
     parameters: {
       query?: {
@@ -6584,6 +7339,58 @@ export interface operations {
       };
     };
   };
+  summarizeRecap: {
+    parameters: {
+      query: {
+        /** @example 2026-01-01 */
+        startDate: string;
+        /** @example 2026-12-26 */
+        endDate: string;
+        /** @description 뉴스레터와 카테고리 이름 표시 언어 (ko, en) */
+        language?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['RecapResponse'];
+        };
+      };
+    };
+  };
+  checkVisibility: {
+    parameters: {
+      query: {
+        /** @example 2026-01-01 */
+        startDate: string;
+        /** @example 2026-12-26 */
+        endDate: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': boolean;
+        };
+      };
+    };
+  };
   getReadingInformation: {
     parameters: {
       query?: never;
@@ -6601,6 +7408,43 @@ export interface operations {
         content: {
           '*/*': components['schemas']['ReadingInformationResponse'];
         };
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getYearlyReadingRank: {
+    parameters: {
+      query: {
+        /** @description 최대 조회 개수 (예: ?limit=10) */
+        limit: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 연간 독서왕 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['YearlyReadingRankingResponse'];
+        };
+      };
+      /** @description 잘못된 요청 값 (limit는 1 이상 100 이하) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description 인증 실패 (로그인 필요) */
       401: {
@@ -6729,6 +7573,43 @@ export interface operations {
       };
     };
   };
+  getRookieReadingRank: {
+    parameters: {
+      query: {
+        /** @description 최대 조회 개수 (예: ?limit=10) */
+        limit: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 루키 독서왕 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['RookieReadingRankingResponse'];
+        };
+      };
+      /** @description 잘못된 요청 값 (limit는 1 이상 100 이하) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   getMemberMonthlyReadingCount: {
     parameters: {
       query?: never;
@@ -6836,6 +7717,8 @@ export interface operations {
         month: number;
         /** @description 자주 읽은 뉴스레터 조회 개수 */
         limit: number;
+        /** @description 뉴스레터 이름을 표시할 언어. 영어 이름이 없으면 원래 이름을 반환합니다. */
+        language?: string;
       };
       header?: never;
       path?: never;
@@ -6852,7 +7735,7 @@ export interface operations {
           'application/json': components['schemas']['ReadingDashboardResponse'];
         };
       };
-      /** @description 잘못된 연·월 파라미터 요청 */
+      /** @description 잘못된 연·월, 조회 개수 또는 언어 */
       400: {
         headers: {
           [name: string]: unknown;
@@ -7126,6 +8009,8 @@ export interface operations {
         year: number;
         /** @description 조회할 월 (1-12) */
         month: number;
+        /** @description 카테고리 표시 언어 */
+        language?: 'ko' | 'en';
       };
       header?: never;
       path?: never;
@@ -7142,7 +8027,7 @@ export interface operations {
           '*/*': components['schemas']['CategoryStatsResponse'];
         };
       };
-      /** @description 잘못된 연·월 파라미터 요청 */
+      /** @description 잘못된 연·월 또는 언어 */
       400: {
         headers: {
           [name: string]: unknown;
@@ -7289,6 +8174,100 @@ export interface operations {
       };
       /** @description 없거나 제출하지 않은 시도 */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 이번 주 리그 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['LeagueOverviewResponse'];
+        };
+      };
+    };
+  };
+  getGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description 단계 (예: DIAMOND) */
+        tier:
+          | 'SPROUT'
+          | 'SILVER'
+          | 'GOLD'
+          | 'PLATINUM'
+          | 'EMERALD'
+          | 'RUBY'
+          | 'VIBRANIUM'
+          | 'DIAMOND';
+        /** @description 조 번호 (1부터) */
+        groupNo: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 조별 순위 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['LeagueGroupResponse'];
+        };
+      };
+      /** @description 잘못된 단계나 조 번호 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 이번 주에 없는 조 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getMyLeague: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 나의 리그 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['MyLeagueResponse'];
+        };
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
         headers: {
           [name: string]: unknown;
         };

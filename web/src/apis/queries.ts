@@ -7,6 +7,7 @@ import { eventQueries } from './event/event.query';
 import { faqQueries } from './faq/faq.query';
 import { highlightQueries } from './highlight/highlight.query';
 import { inquiryQueries } from './inquiry/inquiry.query';
+import { leagueQueries } from './league/league.query';
 import { literacyQuizQueries } from './literacyQuiz/literacyQuiz.query';
 import { maeilMailQueries } from './maeilMail/maeilMail.query';
 import { membersQueries } from './members/members.query';
@@ -15,10 +16,12 @@ import { newslettersQueries } from './newsletters/newsletters.query';
 import { noticeQueries } from './notice/notice.query';
 import { notificationQueries } from './notification/notification.query';
 import { previousArticlesQueries } from './previousArticles/previousArticles.query';
+import { recapQueries } from './recap/recap.query';
 import { signupSourceQueries } from './signupSource/signupSource.query';
 import { subscriptionsQueries } from './subscriptions/subscriptions.query';
 
 export const queries = {
+  ...recapQueries,
   // articles
   ...articlesQueries,
 
@@ -36,6 +39,9 @@ export const queries = {
 
   // inquiry
   ...inquiryQueries,
+
+  // league
+  ...leagueQueries,
 
   // literacy quiz
   ...literacyQuizQueries,

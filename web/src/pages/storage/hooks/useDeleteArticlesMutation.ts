@@ -1,4 +1,6 @@
+import { toast } from '@bombom/shared/ui-web';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { deleteArticle } from '@/apis/articles/articles.api';
 import {
   isStorageNormalArticleListQueryKey,
@@ -11,6 +13,7 @@ import { formatDate } from '@/utils/date';
 export const useDeleteArticlesMutation = (
   deleteType: 'today' | 'article' | 'bookmark' = 'article',
 ) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -21,6 +24,9 @@ export const useDeleteArticlesMutation = (
         count: articleIds.length,
         section: deleteType === 'article' ? 'storage' : deleteType,
       });
+      toast.success(
+        t('storage.selection.deleted', { count: articleIds.length }),
+      );
       syncDeletedArticleCaches(queryClient, articleIds);
 
       if (deleteType === 'today') {
@@ -35,6 +41,9 @@ export const useDeleteArticlesMutation = (
           refetchType: 'active',
         });
       }
+    },
+    onError: () => {
+      toast.error(t('storage.selection.deleteError'));
     },
   });
 };

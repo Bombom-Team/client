@@ -86,6 +86,7 @@ const colors = {
   info: '#0D6EFD',
   success: '#198754',
   backgroundHover: '#F9F9F9',
+  recapFooter: '#FAF7EE',
   // 카테고리 비율처럼 항목을 색으로 나누는 차트용. 첫 색은 primaryBomBom을 쓴다.
   chartBlue: '#2878F0',
   chartPurple: '#7C2CF4',
@@ -98,6 +99,11 @@ const colors = {
   categoryBlue: '#4F6D9A',
   categoryOrange: '#C0612B',
   categoryRed: '#B9473F',
+  // 리그의 승급·강등 구역. 글자와 선은 진한 색, 칸은 옅은 색을 쓴다.
+  leaguePromotion: '#2F9E52',
+  leaguePromotionLight: '#7ED67A',
+  leagueDemotion: '#D2502E',
+  leagueDemotionLight: '#FFB3A0',
 };
 
 const heights = {

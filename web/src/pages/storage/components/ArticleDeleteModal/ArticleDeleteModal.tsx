@@ -51,11 +51,14 @@ const ArticleDeleteModal = ({
               onDelete();
               closeModal();
             }}
-            variant="outlined"
           >
             {t('storage.deleteModal.delete')}
           </ModalButton>
-          <ModalButton isMobile={isMobile} onClick={closeModal}>
+          <ModalButton
+            isMobile={isMobile}
+            onClick={closeModal}
+            variant="outlined"
+          >
             {t('storage.deleteModal.cancel')}
           </ModalButton>
         </ModalButtonGroup>

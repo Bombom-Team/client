@@ -73,9 +73,7 @@ export default function NewsletterItemCard({
             <Badge text={getCategoryName(newsletter?.category ?? '')} />
           )}
           <MetaInfo>
-            <NewsletterName>
-              {t('today.card.from', { name: newsletter?.name ?? '' })}
-            </NewsletterName>
+            <NewsletterName>{newsletter?.name ?? ''}</NewsletterName>
             <ReadTimeBox>
               <ClockIcon width={16} height={16} />
               <SourceText>

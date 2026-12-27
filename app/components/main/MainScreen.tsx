@@ -1,7 +1,11 @@
 import styled from '@emotion/native';
 import { Alert, Platform, useWindowDimensions } from 'react-native';
 
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+  type Edge,
+} from 'react-native-safe-area-context';
 import WebView, { WebViewMessageEvent } from 'react-native-webview';
 import type { SuppressMenuItem } from 'react-native-webview/lib/WebViewTypes';
 
@@ -91,10 +95,24 @@ const saveImageToGallery = async (
 const createFontScaleScript = (fontScale: number) =>
   `document.documentElement.style.fontSize = '${fontScale * 100}%';`;
 
+// iOS는 웹의 하단 탭이 떠 있는 반투명 바라, 홈 인디케이터 영역을 네이티브 흰 배경으로 비우면 화면이 탭 아래에서 잘려 보인다.
+// 그래서 iOS만 WebView를 화면 아래 끝까지 펼치고, 홈 인디케이터 높이는 웹이 하단 여백으로 쓰도록 CSS 변수로 넘긴다.
+// 웹은 앱 안에서 이 변수를 0으로 두므로, 인라인 style로 넣어 그 규칙보다 우선하게 한다.
+const IS_EDGE_TO_EDGE_BOTTOM = Platform.OS === 'ios';
+const CONTAINER_EDGES: Edge[] | undefined = IS_EDGE_TO_EDGE_BOTTOM
+  ? ['top', 'left', 'right']
+  : undefined;
+
+const createSafeAreaBottomScript = (bottom: number) =>
+  IS_EDGE_TO_EDGE_BOTTOM
+    ? `document.documentElement.style.setProperty('--safe-area-inset-bottom', '${bottom}px');`
+    : '';
+
 export const MainScreen = () => {
   const { showWebViewLogin, showLogin, hideLogin } = useAuth();
   const { webViewRef } = useWebView();
   const { fontScale } = useWindowDimensions();
+  const { bottom: safeAreaBottom } = useSafeAreaInsets();
   const { sendDeviceInfoToWeb } = useDeviceInfo();
   const [webLoginFailure, setWebLoginFailure] =
     useState<WebViewLoginFailure | null>(null);
@@ -140,6 +158,16 @@ export const MainScreen = () => {
       true;
     `);
   }, [fontScale, webViewRef]);
+
+  // 화면 회전 등으로 홈 인디케이터 높이가 바뀌면 이미 열린 화면에도 새 값을 넣는다.
+  useEffect(() => {
+    if (!IS_EDGE_TO_EDGE_BOTTOM) return;
+
+    webViewRef.current?.injectJavaScript(`
+      ${createSafeAreaBottomScript(safeAreaBottom)}
+      true;
+    `);
+  }, [safeAreaBottom, webViewRef]);
 
   const handleWebViewMessage = (event: WebViewMessageEvent) => {
     try {
@@ -244,7 +272,7 @@ export const MainScreen = () => {
   }
 
   return (
-    <Container>
+    <Container edges={CONTAINER_EDGES}>
       <WebViewContainer>
         <StyledWebView
           ref={webViewRef}
@@ -264,6 +292,7 @@ export const MainScreen = () => {
             window.${DEVICE_LANGUAGES_KEY} = ${JSON.stringify(
               getLocales().map(({ languageTag }) => languageTag),
             )};
+            ${createSafeAreaBottomScript(safeAreaBottom)}
             true;
           `}
           injectedJavaScript={`
@@ -271,6 +300,7 @@ export const MainScreen = () => {
             rootElement.classList.add('webview');
 
             ${createFontScaleScript(fontScale)}
+            ${createSafeAreaBottomScript(safeAreaBottom)}
 
             const meta = document.querySelector('meta[name=viewport]');
             if (meta) {

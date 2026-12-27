@@ -1,18 +1,18 @@
 import { http, HttpResponse } from 'msw';
 import { ENV } from '../apis/env';
-import {
-  NEWSLETTER_CATEGORIES,
-  TRENDY_NEWSLETTERS,
-} from './datas/trendyNewsLetter';
+import { getMockCategoryNames } from './datas/newsletterCategories';
+import { getMockNewsletters } from './datas/trendyNewsLetter';
 import { articleHandlers } from './handlers/articles';
 import { blogHandlers } from './handlers/blog';
 import { bookmarkHandlers } from './handlers/bookmark';
 import { challengeHandlers } from './handlers/challenge';
 import { inquiryHandlers } from './handlers/inquiry';
+import { leagueHandlers } from './handlers/league';
 import { literacyQuizHandlers } from './handlers/literacyQuiz';
 import { maeilMailHandlers } from './handlers/maeilMail';
 import { membersHandlers } from './handlers/members';
 import { newsletterDetailHandlers } from './handlers/newsletterDetail';
+import { newsletterRankingHandlers } from './handlers/newsletterRanking';
 import { queueEntryHandlers } from './handlers/queueEntry';
 import { signupSourceHandlers } from './handlers/signupSource';
 import type { Highlight } from '@/pages/detail/types/highlight';
@@ -26,12 +26,17 @@ export const handlers = [
   // 가입 경로 모달 (/newsletters/:id 보다 먼저 매칭되도록 맨 앞에 둔다)
   ...signupSourceHandlers,
 
-  // 뉴스레터 목록
-  http.get(`${baseURL}/newsletters`, () => {
-    return HttpResponse.json({
-      categories: NEWSLETTER_CATEGORIES,
-      newsletters: TRENDY_NEWSLETTERS,
-    });
+  // 뉴스레터 순위 (/newsletters/:id 보다 먼저 매칭되도록 앞에 둔다)
+  ...newsletterRankingHandlers,
+
+  http.get(`${baseURL}/newsletters/categories`, ({ request }) => {
+    const language = new URL(request.url).searchParams.get('language');
+    return HttpResponse.json(getMockCategoryNames(language));
+  }),
+
+  http.get(`${baseURL}/newsletters`, ({ request }) => {
+    const language = new URL(request.url).searchParams.get('language');
+    return HttpResponse.json(getMockNewsletters(language));
   }),
 
   // ------------------ 하이라이트 CRUD ------------------
@@ -151,6 +156,7 @@ export const handlers = [
   ...articleHandlers,
   ...newsletterDetailHandlers,
   ...bookmarkHandlers,
+  ...leagueHandlers,
   ...membersHandlers,
   ...challengeHandlers,
   ...queueEntryHandlers,

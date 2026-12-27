@@ -239,6 +239,10 @@ export const EN_MY: Translation<typeof KO_MY> = {
         label: 'Challenge reminders',
         hint: "Reminders for today's challenge goal",
       },
+      leagueDemotion: {
+        label: 'League deadline notifications',
+        hint: 'On Sunday evening, when reading today would keep you in your league',
+      },
       inquiryMessageArrival: {
         label: '1:1 chat support notifications',
         hint: 'When you get a reply to your inquiry',

@@ -7,6 +7,8 @@ import {
   getMyMonthlyReadingRank,
   getStreakReadingRank,
   getMyStreakReadingRank,
+  getRookieReadingRank,
+  getYearlyReadingRank,
   getRecentStreak,
   getUserInfo,
   getMySubscriptions,
@@ -18,6 +20,8 @@ import {
   type GetMonthlyReadingRankParams,
   type GetRankSummaryParams,
   type GetStreakReadingRankParams,
+  type GetRookieReadingRankParams,
+  type GetYearlyReadingRankParams,
   type GetRecentStreakParams,
   type GetCategoryStatsParams,
   type GetMyCompletedChallengesParams,
@@ -77,6 +81,18 @@ export const membersQueries = {
     queryOptions({
       queryKey: ['members', 'me', 'reading', 'streak', 'rank', 'me'],
       queryFn: () => getMyStreakReadingRank(),
+    }),
+
+  rookieReadingRank: (params: GetRookieReadingRankParams) =>
+    queryOptions({
+      queryKey: ['members', 'me', 'reading', 'rookie', 'rank', params],
+      queryFn: () => getRookieReadingRank(params),
+    }),
+
+  yearlyReadingRank: (params: GetYearlyReadingRankParams) =>
+    queryOptions({
+      queryKey: ['members', 'me', 'reading', 'year', 'rank', params],
+      queryFn: () => getYearlyReadingRank(params),
     }),
 
   recentStreak: (params: GetRecentStreakParams) =>
