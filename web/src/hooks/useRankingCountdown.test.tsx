@@ -35,7 +35,7 @@ describe('useRankingCountdown', () => {
         renderCount += 1;
         // 끝없이 반복되면 테스트가 멈추므로 상한을 넘으면 시간을 쓰지 않는다.
         if (renderCount <= MAX_RENDER_COUNT) spendRenderTime();
-        return useRankingCountdown();
+        return useRankingCountdown(20);
       },
       { wrapper: Wrapper },
     );

@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import ReadingKingRankList from './ReadingKingRankList';
 import ReadingKingSkeleton from './ReadingKingSkeleton';
 import YearlySummaryCard from './YearlySummaryCard';
+import { RANK_LIST_MAX_RANK } from '../../constants/rankList';
 import { useBestMonthlyRankText } from '../../hooks/useBestMonthlyRankText';
 import RankingCaption from '../RankingCaption';
 import RankingLoadError from '../RankingLoadError';
 import RankingNote from '../RankingNote';
 import { queries } from '@/apis/queries';
-import { READING_KING_MAX_RANK } from '@/constants/ranking';
 import { useLocale } from '@/libs/i18n/useLocale';
 import { formatMonthDayLabel } from '@/utils/date';
 
@@ -20,7 +20,7 @@ const YearlyRanking = () => {
   const locale = useLocale();
   const getBestMonthlyRankText = useBestMonthlyRankText();
   const { data, isPending, refetch } = useQuery(
-    queries.yearlyReadingRank({ limit: READING_KING_MAX_RANK }),
+    queries.yearlyReadingRank({ limit: RANK_LIST_MAX_RANK }),
   );
 
   if (isPending) return <ReadingKingSkeleton />;
