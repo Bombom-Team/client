@@ -141,7 +141,7 @@ const BOMI_ITEMS: BomiItem[] = [
     isBasic: true,
     isDefault: true,
     // 얼굴·손이 있는 맨몸. 헤어·옷은 천과 소품만 그려 이 위에 겹친다.
-    images: [createImage(7, 'body-base')],
+    images: [createImage(7, 'body-base-v2')],
   },
 ];
 
