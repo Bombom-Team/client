@@ -18,6 +18,15 @@ export const stamp = (date: string, closing = false) => {
     accent = closing ? ink : orange;
   const star = (x: number, y: number, r: number, color: string) =>
     `<path transform="translate(${x} ${y}) scale(${r / 20})" fill="${color}" d="M0 -21Q2 -2 18 0Q2 2 0 21Q-2 2 -18 0Q-2 -2 0 -21"/>`;
+  // 기기마다 숫자 글꼴이 달라져도 0과 별은 같은 중심을 사용한다.
+  const century = Math.floor(year / 100);
+  const topRow =
+    century === 20
+      ? `<text x="96" y="181" textLength="110" lengthAdjust="spacingAndGlyphs" letter-spacing="0">2</text>
+ <g transform="translate(216 126)" stroke="none">
+ <ellipse rx="39" ry="44" stroke="${white}" stroke-width="30" fill="none"/>
+ ${star(0, 0, 19, white)}</g>`
+      : `<text x="154" y="181" textLength="224" lengthAdjust="spacingAndGlyphs">${century}</text>`;
   const background = `<g transform="rotate(-14 310 300)">
  <rect x="88" y="138" width="444" height="300" rx="10" fill="#b9cfe8"/>
  <path d="M89 426L304 258L530 426M90 150L281 300Q310 322 339 300L530 150" stroke="#7598c1" stroke-width="2" fill="none"/>
@@ -35,10 +44,10 @@ export const stamp = (date: string, closing = false) => {
  <text x="160" y="50" font-size="14" letter-spacing="3">BOMBOM POST</text>
  <path d="M34 64H286M34 316H286" stroke="${white}" stroke-width="1.5"/>
  <g font-size="158" font-weight="900" letter-spacing="-11" stroke="${white}" stroke-width="5">
- <text x="154" y="181" textLength="224" lengthAdjust="spacingAndGlyphs">${Math.floor(year / 100)}</text>
+ ${topRow}
  <text x="154" y="298" textLength="224" lengthAdjust="spacingAndGlyphs">${year % 100}</text></g>
  <text x="160" y="344" font-size="13" letter-spacing="2.8">YEAR IN REVIEW</text>
- </g>${star(220, 126, 19, white)}${star(103, 245, 13, accent)}
+ </g>${star(103, 245, 13, accent)}
  </g>
  <g transform="translate(456 387) rotate(-12)" fill="none" stroke="${ink}" stroke-width="2.5">
  <circle r="63" fill="#fff8e6" fill-opacity=".88"/><circle r="57"/>${ticks}
