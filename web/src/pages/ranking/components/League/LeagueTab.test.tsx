@@ -116,10 +116,38 @@ describe('LeagueTab', () => {
     expect(screen.getByRole('heading', { name: '이번 주 내 기록' })).not.toBe(
       null,
     );
-    expect(screen.getByText('꾸준함 3주째')).not.toBeNull();
+    expect(screen.getByText('지난주까지 3주 연속 달성')).not.toBeNull();
+    expect(screen.getByText('+30 XP')).not.toBeNull();
     await screen.findByText('mock-user');
     expect(getLeagueGroup).toHaveBeenCalledWith({ tier: 'GOLD', groupNo: 2 });
   });
+
+  it.each([
+    {
+      readDays: ['MONDAY', 'TUESDAY'] as const,
+      message: '이번 주 3일을 채우면 다음 주에',
+    },
+    {
+      readDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY'] as const,
+      message: '이번 주 3일을 채워서 다음 주에',
+    },
+  ])(
+    '연속 달성 보너스가 없고 $readDays.length일 읽었으면 다음 주에 받을 보너스를 알려 준다',
+    async ({ readDays, message }) => {
+      mockMyLeague({
+        record: {
+          ...MOCK_LEAGUE_RECORD,
+          readDays: [...readDays],
+          keepWeeks: 0,
+          keepBonus: 0,
+        },
+      });
+      renderLeagueTab();
+
+      expect(await screen.findByText(message)).not.toBeNull();
+      expect(screen.getByText('+10 XP')).not.toBeNull();
+    },
+  );
 
   it('다른 단계를 누르면 그 단계의 1조를 보여 주고 내 기록은 숨긴다', async () => {
     renderLeagueTab();

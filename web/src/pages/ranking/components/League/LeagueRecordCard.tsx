@@ -5,6 +5,9 @@ import LeagueWeekDays from './LeagueWeekDays';
 import { LEAGUE_XP } from '../../constants/leagueXp';
 import type { LeagueRecord } from '@/apis/league/league.api';
 
+// 이 날수를 채운 주가 이어질수록 다음 주 월요일에 받는 보너스가 커진다.
+const KEEP_GOAL_DAYS = 3;
+
 interface LeagueRecordCardProps {
   record: LeagueRecord;
   daysLeft: number;
@@ -13,6 +16,8 @@ interface LeagueRecordCardProps {
 const LeagueRecordCard = ({ record, daysLeft }: LeagueRecordCardProps) => {
   const { t } = useTranslation();
   const readDayCount = record.readDays.length;
+  const hasKeepBonus = record.keepBonus > 0;
+  const isKeepGoalReached = readDayCount >= KEEP_GOAL_DAYS;
 
   return (
     <Container>
@@ -29,7 +34,7 @@ const LeagueRecordCard = ({ record, daysLeft }: LeagueRecordCardProps) => {
         <GoalList>
           <LeagueGoalProgress
             label={t('ranking.league.record.threeDays')}
-            goalDays={3}
+            goalDays={KEEP_GOAL_DAYS}
             readDayCount={readDayCount}
             bonusXp={LEAGUE_XP.threeDays}
           />
@@ -42,8 +47,8 @@ const LeagueRecordCard = ({ record, daysLeft }: LeagueRecordCardProps) => {
         </GoalList>
       </WeekRow>
 
-      {record.keepBonus > 0 && (
-        <KeepRow>
+      <KeepRow>
+        {hasKeepBonus ? (
           <KeepText>
             <KeepWeeks>
               {t('ranking.league.record.keepWeeks', {
@@ -52,9 +57,17 @@ const LeagueRecordCard = ({ record, daysLeft }: LeagueRecordCardProps) => {
             </KeepWeeks>{' '}
             · {t('ranking.league.record.keepBonusGiven')}
           </KeepText>
-          <KeepBonus>+{record.keepBonus} XP</KeepBonus>
-        </KeepRow>
-      )}
+        ) : (
+          <KeepText>
+            {isKeepGoalReached
+              ? t('ranking.league.record.keepNextWeekReached')
+              : t('ranking.league.record.keepNextWeek')}
+          </KeepText>
+        )}
+        <KeepBonus>
+          +{hasKeepBonus ? record.keepBonus : LEAGUE_XP.keepWeek} XP
+        </KeepBonus>
+      </KeepRow>
     </Container>
   );
 };
