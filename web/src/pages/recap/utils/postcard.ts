@@ -1,25 +1,37 @@
+import { t } from 'i18next';
+import { getCurrentLocale } from '@/libs/i18n/currentLocale';
+import { isChallengeAvailable } from '@/utils/challengeAvailability';
 import { stamp } from '@/utils/recapStamp';
 import { saveCanvasImage } from '@/utils/saveCanvasImage';
 import type { Period, Recap } from '@/apis/recap/recap.api';
 
 export const metrics = ({ reading, bookmarks, challenge }: Recap) => {
-  const values = [
+  const values: { label: string; value: string }[] = [
     {
-      label: '읽은 뉴스레터',
-      value: `${reading.articleCount.toLocaleString()}편`,
+      label: t('recap.volume'),
+      value: t('recap.issueCount', { count: reading.articleCount }),
     },
-    { label: '뉴스레터 종류', value: `${reading.newsletterCount}가지` },
-    { label: '북마크', value: `${bookmarks.count}개` },
     {
-      label: '가장 많이 읽은 뉴스레터',
-      value: reading.topNewsletters[0]?.name ?? '기록 없음',
+      label: t('recap.newsletters'),
+      value: t('recap.titles', { count: reading.newsletterCount }),
+    },
+    {
+      label: t('recap.bookmarks'),
+      value: t('recap.number', { count: bookmarks.count }),
+    },
+    {
+      label: t('recap.most'),
+      value: reading.topNewsletters[0]?.name ?? t('recap.none'),
     },
   ];
-  if (challenge.completedCount > 0)
+  if (isChallengeAvailable(getCurrentLocale()) && challenge.completedCount > 0)
     values.push(
-      { label: '수료한 챌린지', value: `${challenge.completedCount}개` },
       {
-        label: '평균 출석률(보호일 포함)',
+        label: t('recap.completed'),
+        value: t('recap.number', { count: challenge.completedCount }),
+      },
+      {
+        label: t('recap.attendance'),
         value: `${challenge.averageAttendanceRate}%`,
       },
     );
@@ -56,9 +68,9 @@ export const saveCard = async (
   art.src = stamp(period.endDate);
   await art.decode();
   ctx.drawImage(art, 194, 0, 175, 158);
-  text('봄봄   /   리캡', 20, 44, 14, orange);
-  text('나의 뉴스레터', 20, 91, 26);
-  text('기록', 20, 122, 26);
+  text(t('recap.title'), 20, 44, 14, orange);
+  text(t('recap.cardTop'), 20, 91, 26);
+  text(t('recap.cardBottom'), 20, 122, 26);
   ctx.fillStyle = '#fffefa';
   ctx.fillRect(18, 164, 324, 226);
   for (let i = 0; i < 18; i++) {
@@ -68,9 +80,9 @@ export const saveCard = async (
   values.forEach(({ label, value }, i) => {
     const x = 36 + 153 * (i % 2),
       y = 200 + (values.length === 6 ? 70 : 100) * Math.floor(i / 2);
-    text(label, x, y, 12, '#655f58');
+    text(label, x, y, 12, '#655f58', 132);
     text(value, x, y + 32, 24, i === 0 ? orange : ink, 132);
   });
   text(`${period.startDate}  —  ${period.endDate}`, 20, 426, 12, '#605d58');
-  saveCanvasImage(canvas, `봄봄-${period.endDate}-리캡.png`);
+  saveCanvasImage(canvas, t('recap.filename', { date: period.endDate }));
 };

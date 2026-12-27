@@ -2,6 +2,7 @@ import { myPageQueries } from '@bombom/shared/apis/mypage';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import FrequentNewsletters from './ReadingActivityStats/FrequentNewsletters';
@@ -17,6 +18,7 @@ import {
   shiftViewMonth,
   toMonthKey,
 } from '../utils/viewMonth';
+import RecapBanner from '@/components/RecapBanner/RecapBanner';
 import { observeExposure } from '@/libs/posthog/exposure';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import type { ViewMonth } from '../types/viewMonth';
@@ -25,7 +27,12 @@ const ReadingActivitySection = () => {
   const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
-  const [viewMonth, setViewMonth] = useState<ViewMonth>(getCurrentViewMonth);
+  const recapMonth = useLocation({
+    select: (location) => location.state.recapMonth,
+  });
+  const [viewMonth, setViewMonth] = useState<ViewMonth>(
+    () => recapMonth ?? getCurrentViewMonth(),
+  );
   const { data: joinDays } = useQuery(myPageQueries.getMemberJoinDays());
 
   const monthKey = toMonthKey(viewMonth);
@@ -80,6 +87,7 @@ const ReadingActivitySection = () => {
         />
       </Header>
 
+      <RecapBanner activityMonth={viewMonth} />
       <ReadingSummary viewMonth={viewMonth} />
 
       <BlockGrid isPC={isPC}>

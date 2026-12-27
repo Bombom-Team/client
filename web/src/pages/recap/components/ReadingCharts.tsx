@@ -1,9 +1,12 @@
 import { theme } from '@bombom/shared/theme';
 import styled from '@emotion/styled';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import BookStack from '@/components/BookStack/BookStack';
+import { getCurrentLocale } from '@/libs/i18n/currentLocale';
 import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
 import { getRoundedPercents } from '@/pages/my-page/utils/roundedPercents';
+import { formatMonthLabel, formatYearMonthLabel } from '@/utils/date';
 import { crossedMilestones } from '@/utils/readingVolume';
 import { recapFontSize } from '@/utils/recapFontSize';
 import type { Recap } from '@/apis/recap/recap.api';
@@ -18,7 +21,11 @@ const colors = [
 ];
 export const monthLabel = (month: string, monthly: Reading['monthly']) => {
   const year = month.slice(0, 4);
-  return `${monthly.some((item) => !item.yearMonth.startsWith(year)) ? year.slice(2) + '년 ' : ''}${Number(month.slice(-2))}월`;
+  const locale = getCurrentLocale();
+  const number = Number(month.slice(-2));
+  return monthly.some((item) => !item.yearMonth.startsWith(year))
+    ? formatYearMonthLabel(Number(year), number, locale)
+    : formatMonthLabel(number, locale);
 };
 
 export const Cumulative = ({
@@ -26,6 +33,7 @@ export const Cumulative = ({
   monthly,
   characters,
 }: Reading & { characters: string }) => {
+  const { t } = useTranslation();
   let count = 0;
   const points = monthly.map(({ yearMonth, readCount }, index) => {
     const before = count;
@@ -45,13 +53,13 @@ export const Cumulative = ({
         <div>
           <TotalCount digits={String(articleCount).length}>
             {articleCount.toLocaleString()}
-            <span>편</span>
+            <span>{t('recap.issueUnit', { count: articleCount })}</span>
           </TotalCount>
-          <strong>약 {characters}자</strong>
+          <strong>{t('recap.chars', { amount: characters })}</strong>
         </div>
         <BookStack />
       </Totals>
-      <svg role="img" aria-label="월별 누적 독서량" viewBox="-8 0 408 185">
+      <svg role="img" aria-label={t('recap.chart')} viewBox="-8 0 408 185">
         <path d={`${path} V167 Z`} fill="#ffeadb" />
         <path
           d={path}
@@ -79,18 +87,19 @@ export const Cumulative = ({
             const label =
               milestones.length > 2
                 ? `${milestones[0]?.toLocaleString()}~${last?.toLocaleString()}`
-                : milestones
-                    .map((value) => value.toLocaleString())
-                    .join('편, ');
-            return `${monthLabel(yearMonth, monthly)} ${label}편 달성`;
+                : milestones.map((value) => value.toLocaleString()).join(', ');
+            return t('recap.milestone', {
+              month: monthLabel(yearMonth, monthly),
+              amount: label,
+            });
           })
-          .join('  /  ') || '월별 누적 읽기 기록'}
+          .join('  /  ') || t('recap.chartEmpty')}
       </small>
     </>
   );
 };
 
-export const Categories = ({ categories }: Reading) => {
+export const Categories = ({ categories }: Pick<Reading, 'categories'>) => {
   const percentages = getRoundedPercents(categories.map((c) => c.readCount));
   let start = 0;
   const stops = percentages.map((percent, i) => {
@@ -117,6 +126,7 @@ export const Categories = ({ categories }: Reading) => {
 };
 
 export const Monthly = ({ monthly }: Reading) => {
+  const { t } = useTranslation();
   const max = Math.max(...monthly.map((m) => m.readCount));
   const [selected, setSelected] = useState(
     monthly.findIndex((m) => m.readCount === max),
@@ -126,8 +136,10 @@ export const Monthly = ({ monthly }: Reading) => {
     <>
       {current && (
         <p aria-live="polite">
-          {monthLabel(current.yearMonth, monthly)}에 읽은 뉴스레터{' '}
-          <b>{current.readCount}편</b>
+          {t('recap.selected', {
+            month: monthLabel(current.yearMonth, monthly),
+          })}{' '}
+          <b>{t('recap.issueCount', { count: current.readCount })}</b>
         </p>
       )}
       <Bars>
@@ -143,7 +155,7 @@ export const Monthly = ({ monthly }: Reading) => {
           </button>
         ))}
       </Bars>
-      <small>막대를 누르면 해당 월의 기록을 볼 수 있어요.</small>
+      <small>{t('recap.bars')}</small>
     </>
   );
 };
