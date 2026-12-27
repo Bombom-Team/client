@@ -22,7 +22,8 @@ export const KO_BOMI = {
   none: '없음',
   locked: '잠김',
   lockReason: '봄봄이 특별한 분께 드리는 아이템이에요. 입어 볼 수는 있어요',
-  lockedSaveBlocked: '잠긴 아이템은 저장할 수 없어요. 빼고 저장해 주세요',
+  unavailableSaveBlocked:
+    '잠겼거나 사라진 아이템은 저장할 수 없어요. 다른 아이템으로 바꿔 주세요',
   save: '저장하기',
   saved: '봄이의 모습을 저장했어요',
   saveFailed: '봄이를 저장하지 못했어요. 다시 시도해 주세요.',

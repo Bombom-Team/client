@@ -70,10 +70,15 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
   const isLocked = (item: BomiItem) =>
     !item.isBasic && !bomi.ownedItemIds.includes(item.id);
   // 잠긴 아이템도 미리 입어 볼 수 있다. 입고 있으면 서버가 저장을 거절하므로 저장만 막는다.
-  const wornItemIds = Object.values(draft.items);
-  const isWearingLockedItem = catalogItems.some(
-    (item) => isLocked(item) && wornItemIds.includes(item.id),
+  // 착용 ID를 기준으로 본다. 미리보기 중에 카탈로그가 갱신돼 입은 아이템이 빠지면, 화면에 없는 ID가 저장되지 않게 그것도 막는다.
+  const wornItemIds = Object.values(draft.items).filter(
+    (itemId): itemId is number => itemId !== null,
   );
+  const isUnavailable = (itemId: number) => {
+    const item = catalogItems.find(({ id }) => id === itemId);
+    return !item || isLocked(item);
+  };
+  const isWearingUnavailableItem = wornItemIds.some(isUnavailable);
 
   // 선택 슬롯만 null(미착용)이 들어온다
   const getLookWith = (
@@ -182,15 +187,15 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
         <OptionsWrapper>{renderOptions()}</OptionsWrapper>
 
         <SaveBar isPC={isPC}>
-          {isWearingLockedItem && (
+          {isWearingUnavailableItem && (
             <SaveBlockedNotice role="status">
               <Lock size={12} strokeWidth={2.4} aria-hidden />
-              {t('bomi.lockedSaveBlocked')}
+              {t('bomi.unavailableSaveBlocked')}
             </SaveBlockedNotice>
           )}
           <SaveButton
             onClick={handleSaveClick}
-            disabled={!isDirty || isPending || isWearingLockedItem}
+            disabled={!isDirty || isPending || isWearingUnavailableItem}
           >
             {t('bomi.save')}
           </SaveButton>
