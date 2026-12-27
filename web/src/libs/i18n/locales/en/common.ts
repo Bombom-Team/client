@@ -1,6 +1,7 @@
 import { EN_ARCHIVE } from './archive';
 import { EN_ARTICLE } from './article';
 import { EN_BLOG } from './blog';
+import { EN_BOMI } from './bomi';
 import { EN_CHALLENGE } from './challenge';
 import { EN_COMPONENTS } from './components';
 import { EN_DETAIL } from './detail';
@@ -33,6 +34,7 @@ export const EN_COMMON: Translation<typeof KO_COMMON> = {
   archive: EN_ARCHIVE,
   article: EN_ARTICLE,
   blog: EN_BLOG,
+  bomi: EN_BOMI,
   challenge: EN_CHALLENGE,
   components: EN_COMPONENTS,
   detail: EN_DETAIL,

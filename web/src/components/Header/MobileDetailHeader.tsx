@@ -8,9 +8,15 @@ import type { ReactNode } from 'react';
 interface MobileDetailHeaderProps {
   left?: ReactNode;
   right?: ReactNode;
+  // 뒤로가기 옆에 보여줄 화면 제목. 본문 첫 줄에 제목을 두지 않는 화면만 쓴다.
+  title?: string;
 }
 
-const MobileDetailHeader = ({ left, right }: MobileDetailHeaderProps) => {
+const MobileDetailHeader = ({
+  left,
+  right,
+  title,
+}: MobileDetailHeaderProps) => {
   const { t } = useTranslation();
   const router = useRouter();
 
@@ -24,15 +30,18 @@ const MobileDetailHeader = ({ left, right }: MobileDetailHeaderProps) => {
 
   return (
     <Container>
-      {left ?? (
-        <BackButton
-          type="button"
-          onClick={handleBackClick}
-          aria-label={t('header.back')}
-        >
-          <ChevronIcon width={32} height={32} direction="left" />
-        </BackButton>
-      )}
+      <LeftGroup>
+        {left ?? (
+          <BackButton
+            type="button"
+            onClick={handleBackClick}
+            aria-label={t('header.back')}
+          >
+            <ChevronIcon width={32} height={32} direction="left" />
+          </BackButton>
+        )}
+        {title && <Title>{title}</Title>}
+      </LeftGroup>
       {right}
     </Container>
   );
@@ -59,6 +68,24 @@ const Container = styled.header`
   justify-content: space-between;
 
   background: ${({ theme }) => theme.colors.white};
+`;
+
+const LeftGroup = styled.div`
+  min-width: 0;
+
+  display: flex;
+  gap: 4px;
+  align-items: center;
+`;
+
+const Title = styled.h1`
+  overflow: hidden;
+
+  color: ${({ theme }) => theme.colors.textPrimary};
+  font: ${({ theme }) => theme.fonts.t7Bold};
+  white-space: nowrap;
+
+  text-overflow: ellipsis;
 `;
 
 const BackButton = styled.button`

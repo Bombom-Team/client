@@ -1,8 +1,8 @@
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
-import LeaguePetAvatar from './LeaguePetAvatar';
 import { MEDAL_IMAGES } from '../../constants/medal';
 import MyTag from '../MyTag';
+import RankerBomi from '../RankerBomi';
 import type { LeagueGroupMember } from '@/apis/league/league.api';
 
 interface LeagueMemberItemProps {
@@ -12,7 +12,7 @@ interface LeagueMemberItemProps {
 
 const LeagueMemberItem = ({ member, isMine }: LeagueMemberItemProps) => {
   const { t } = useTranslation();
-  const { rank, nickname, score, petLevel } = member;
+  const { rank, nickname, score, bomi } = member;
   const medalImage = MEDAL_IMAGES[rank];
 
   return (
@@ -24,7 +24,9 @@ const LeagueMemberItem = ({ member, isMine }: LeagueMemberItemProps) => {
           rank
         )}
       </Rank>
-      <LeaguePetAvatar petLevel={petLevel} index={rank - 1} isMine={isMine} />
+      <BomiWrapper aria-hidden>
+        <RankerBomi bomi={bomi ?? null} size={36} variant="face" />
+      </BomiWrapper>
       <NameWrapper>
         <Nickname isMine={isMine}>{nickname}</Nickname>
         {isMine && <MyTag />}
@@ -62,6 +64,14 @@ const Rank = styled.span`
 
   color: ${({ theme }) => theme.colors.textTertiary};
   font: ${({ theme }) => theme.fonts.t5Bold};
+`;
+
+// 카탈로그를 받기 전에도 줄 높이와 글자 위치가 흔들리지 않게 자리를 잡아 둔다
+const BomiWrapper = styled.div`
+  width: 36px;
+  height: 36px;
+
+  flex-shrink: 0;
 `;
 
 const Medal = styled.img`
