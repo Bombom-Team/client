@@ -1,6 +1,13 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, Flag, Gift, Newspaper, NotebookPen } from 'lucide-react';
+import {
+  BookOpen,
+  ChartColumn,
+  Flag,
+  Gift,
+  Newspaper,
+  NotebookPen,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import HubMenuItem from './HubMenuItem';
 import HubMenuSection from './HubMenuSection';
@@ -10,6 +17,7 @@ import SubscriptionEmailCard from './SubscriptionEmailCard';
 import { queries } from '@/apis/queries';
 import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import { useLocale } from '@/libs/i18n/useLocale';
+import { useFeatureFlagVariant } from '@/libs/posthog/useFeatureFlagVariant';
 import type { UserProfile } from '@/types/me';
 
 interface HubMemberSummaryProps {
@@ -21,6 +29,9 @@ const HubMemberSummary = ({ userProfile }: HubMemberSummaryProps) => {
   const { t } = useTranslation();
   const language = useLocale();
   const isChallengeAvailable = useIsChallengeAvailable();
+  // 실험: test는 읽기 활동 카드 외에 '나의 활동' 첫 항목으로도 들어갈 수 있다
+  const isReadingActivityMenuVisible =
+    useFeatureFlagVariant('my-page-reading-activity-menu') === 'test';
   const { data: highlightStatistics } = useQuery(
     queries.highlightStatisticsNewsletter(),
   );
@@ -60,6 +71,14 @@ const HubMemberSummary = ({ userProfile }: HubMemberSummaryProps) => {
       </HubMenuSection>
 
       <HubMenuSection title={t('my.hub.sections.activity')}>
+        {isReadingActivityMenuVisible && (
+          <HubMenuItem
+            to="/my/reading-activity"
+            section="reading_activity"
+            icon={ChartColumn}
+            label={t('my.tabs.readingActivity')}
+          />
+        )}
         {isChallengeAvailable && (
           <HubMenuItem
             to="/my/challenges"

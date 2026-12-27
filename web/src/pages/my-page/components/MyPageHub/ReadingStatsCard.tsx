@@ -29,7 +29,8 @@ const ReadingStatsCard = () => {
     trackPostHogEvent('navigation_clicked', {
       section: 'reading_activity',
       location: 'menu',
-      trigger: 'link',
+      // 실험에서 '나의 활동' 메뉴(link)로 들어온 것과 구분한다
+      trigger: 'card',
     });
   };
 
