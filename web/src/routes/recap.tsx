@@ -8,6 +8,7 @@ import { campaign, LAST_STEP } from '@/constants/recapCampaign';
 import { useAuth } from '@/contexts/AuthContext';
 import RequireLogin from '@/hocs/RequireLogin';
 import RecapBook, { Notice } from '@/pages/recap/components/RecapBook';
+import RecapLoading from '@/pages/recap/components/RecapLoading';
 
 export const Route = createFileRoute('/recap')({
   head: () => ({
@@ -42,7 +43,7 @@ function RecapPage() {
     ...queries.recap(userProfile?.id ?? 0, period),
     enabled: !!userProfile,
   });
-  if (isLoading) return <Notice>로그인을 확인하고 있어요.</Notice>;
+  if (isLoading) return <RecapLoading />;
   if (!userProfile) return <RequireLogin />;
   if (error && !(data && error instanceof RecapRefreshError)) {
     const status = error instanceof ApiError ? error.status : 0;
@@ -58,7 +59,7 @@ function RecapPage() {
       </Notice>
     );
   }
-  if (data === undefined) return <Notice>읽기 기록을 모으고 있어요.</Notice>;
+  if (data === undefined) return <RecapLoading />;
   if (data === null) return <ReadingInvitation standalone />;
   return (
     <RecapBook

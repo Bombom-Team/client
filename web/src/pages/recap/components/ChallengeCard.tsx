@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
-import ChallengeArtwork from './ChallengeArtwork';
+import RecapEnvelope from './RecapEnvelope';
 import type { Recap } from '@/apis/recap/recap.api';
 import Bronze from '#/assets/avif/challenge-bronze-medal.avif';
 import Gold from '#/assets/avif/challenge-gold-medal.avif';
@@ -73,7 +73,7 @@ export const ChallengeCard = ({ challenge }: { challenge: Challenge }) => {
   }
   return (
     <Invite>
-      <ChallengeArtwork />
+      <RecapEnvelope />
       <Caption>
         <strong>읽기 챌린지 초대장</strong>
         <span>

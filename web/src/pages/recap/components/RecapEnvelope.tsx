@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 
-const ChallengeArtwork = () => (
+const RecapEnvelope = () => (
   <Artwork viewBox="0 0 264 162" aria-hidden="true">
     <ellipse cx="132" cy="147" rx="86" ry="7" fill="#eee8da" />
     <path
@@ -78,7 +78,7 @@ const ChallengeArtwork = () => (
   </Artwork>
 );
 
-export default ChallengeArtwork;
+export default RecapEnvelope;
 
 const Artwork = styled.svg`
   width: min(100%, 264px);
