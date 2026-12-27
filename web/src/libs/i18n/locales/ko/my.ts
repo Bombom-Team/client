@@ -2,7 +2,7 @@ export const KO_MY = {
   title: '마이페이지',
   tabs: {
     profile: '내 정보',
-    readingActivity: '읽기 활동',
+    readingActivity: '내 읽기 활동',
     challenges: '내 챌린지',
     newsletters: '구독 뉴스레터',
     rewards: '선물함',
@@ -53,7 +53,7 @@ export const KO_MY = {
     privacyPolicy: '개인정보 처리방침',
   },
   activity: {
-    title: '읽기 활동',
+    title: '내 읽기 활동',
     daysTogether: '봄봄과 함께한 지 {{days}}일째',
     companion: {
       label: '봄봄과 함께한 지',

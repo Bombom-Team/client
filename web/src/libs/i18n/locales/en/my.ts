@@ -5,7 +5,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
   title: 'My page',
   tabs: {
     profile: 'My info',
-    readingActivity: 'Reading activity',
+    readingActivity: 'My reading activity',
     challenges: 'My challenges',
     newsletters: 'Subscriptions',
     rewards: 'Gifts',
@@ -56,7 +56,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
     privacyPolicy: 'Privacy Policy',
   },
   activity: {
-    title: 'Reading activity',
+    title: 'My reading activity',
     daysTogether: 'Day {{days}} with BomBom',
     companion: {
       label: "You've been with BomBom for",
