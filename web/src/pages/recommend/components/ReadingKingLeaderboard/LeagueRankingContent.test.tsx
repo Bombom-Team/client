@@ -140,7 +140,7 @@ describe('LeagueRankingContent', () => {
   it('다이아몬드 리그에는 승급 선을 긋지 않는다', async () => {
     renderContent();
 
-    expect(await screen.findByText('▼ 여기부터 비브라늄 강등')).not.toBeNull();
+    expect(await screen.findByText('▼ 여기부터 오로라 강등')).not.toBeNull();
     expect(screen.queryByText(/승급$/)).toBeNull();
   });
 
