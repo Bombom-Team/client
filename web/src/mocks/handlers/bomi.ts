@@ -143,6 +143,71 @@ const BOMI_ITEMS: BomiItem[] = [
     // 얼굴·손이 있는 맨몸. 헤어·옷은 천과 소품만 그려 이 위에 겹친다.
     images: [createImage(7, 'body-base')],
   },
+  {
+    id: 14,
+    name: '줄무늬 티',
+    slot: 'TOP',
+    isBasic: true,
+    isDefault: false,
+    images: [
+      createImage(30, 'top-green-stripe'),
+      createImage(40, 'top-green-stripe-sleeve'),
+    ],
+  },
+  {
+    id: 15,
+    name: '후드티',
+    slot: 'TOP',
+    isBasic: true,
+    isDefault: false,
+    images: [
+      createImage(30, 'top-orange-hoodie'),
+      createImage(40, 'top-orange-hoodie-sleeve'),
+    ],
+  },
+  {
+    id: 16,
+    name: '하프집업',
+    slot: 'TOP',
+    isBasic: true,
+    isDefault: false,
+    images: [
+      createImage(30, 'top-half-zip-knit'),
+      createImage(40, 'top-half-zip-knit-sleeve'),
+    ],
+  },
+  {
+    id: 17,
+    name: '베이지 반바지',
+    slot: 'BOTTOM',
+    isBasic: true,
+    isDefault: false,
+    images: [createImage(20, 'bottom-beige-shorts')],
+  },
+  {
+    id: 18,
+    name: '청바지',
+    slot: 'BOTTOM',
+    isBasic: true,
+    isDefault: false,
+    images: [createImage(20, 'bottom-rollup-jeans')],
+  },
+  {
+    id: 19,
+    name: '조거팬츠',
+    slot: 'BOTTOM',
+    isBasic: true,
+    isDefault: false,
+    images: [createImage(20, 'bottom-jogger-pants')],
+  },
+  {
+    id: 20,
+    name: '초록 운동화',
+    slot: 'SHOES',
+    isBasic: true,
+    isDefault: false,
+    images: [createImage(10, 'shoes-green-sneakers')],
+  },
 ];
 
 // 메달과 망토를 부여받은 회원. VIP 머리띠는 잠금 표시 확인용으로 잠가 둔다.
