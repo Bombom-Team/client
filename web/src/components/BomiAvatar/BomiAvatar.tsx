@@ -30,9 +30,12 @@ const getLayers = (
   const wornItems = itemIds
     .map((id) => catalogItems.find((item) => item.id === id))
     .filter((item): item is BomiItem => item !== undefined);
+  // 헤어·옷 이미지에는 얼굴과 손이 없어 맨몸을 항상 밑에 깐다. 카탈로그에 맨몸이 없으면 착용 아이템만 그린다.
+  const bodyItems = catalogItems.filter(({ slot }) => slot === 'BODY');
+  const bodyItem = bodyItems.find(({ isDefault }) => isDefault) ?? bodyItems[0];
   // 상의처럼 한 포즈에 레이어가 여러 장(몸통·소매)인 아이템이 있어 포즈가 맞는 이미지를 모두 쓴다
   // 깜빡임 레이어(BLINK)는 깜빡이는 곳에서만 넣는다
-  const itemLayers = wornItems
+  const itemLayers = [...(bodyItem ? [bodyItem] : []), ...wornItems]
     .flatMap(({ images }) => images.filter((image) => image.pose === pose))
     .filter(({ role }) => isBlinking || role === 'BASE')
     .map(({ imageUrl, zIndex, role }) => ({

@@ -24,7 +24,7 @@ import type { BomiCategory } from '../types/bomiCategory';
 import type {
   BomiItem,
   BomiLook,
-  BomiSlot,
+  BomiWornSlot,
   GetMyBomiResponse,
 } from '@/apis/bomi/bomi.api';
 
@@ -70,12 +70,15 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
     !item.isBasic && !bomi.ownedItemIds.includes(item.id);
 
   // 선택 슬롯만 null(미착용)이 들어온다
-  const getLookWith = (slot: BomiSlot, itemId: number | null): BomiLook => ({
+  const getLookWith = (
+    slot: BomiWornSlot,
+    itemId: number | null,
+  ): BomiLook => ({
     ...draft,
     items: { ...draft.items, [BOMI_SLOT_KEYS[slot]]: itemId },
   });
 
-  const handleItemSelect = (slot: BomiSlot, itemId: number | null) => {
+  const handleItemSelect = (slot: BomiWornSlot, itemId: number | null) => {
     setDraft(getLookWith(slot, itemId));
   };
 
@@ -86,7 +89,7 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
     });
   };
 
-  const renderThumbnail = (slot: BomiSlot, look: BomiLook) => {
+  const renderThumbnail = (slot: BomiWornSlot, look: BomiLook) => {
     const isFaceThumbnail = BOMI_FACE_THUMBNAIL_SLOTS.includes(slot);
 
     return (

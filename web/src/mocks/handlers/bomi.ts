@@ -34,7 +34,7 @@ const BOMI_ITEMS: BomiItem[] = [
     slot: 'HAIR',
     isBasic: true,
     isDefault: true,
-    images: [createImage(50, 'hair-basic-female')],
+    images: [createImage(50, 'hair-basic-female-1-v2')],
   },
   {
     id: 2,
@@ -42,7 +42,7 @@ const BOMI_ITEMS: BomiItem[] = [
     slot: 'HAIR',
     isBasic: true,
     isDefault: false,
-    images: [createImage(50, 'hair-basic-male-1')],
+    images: [createImage(50, 'hair-basic-male-1-v2')],
   },
   {
     id: 11,
@@ -50,7 +50,7 @@ const BOMI_ITEMS: BomiItem[] = [
     slot: 'HAIR',
     isBasic: true,
     isDefault: false,
-    images: [createImage(50, 'hair-basic-male-2')],
+    images: [createImage(50, 'hair-basic-male-2-v2')],
   },
   {
     id: 12,
@@ -60,7 +60,7 @@ const BOMI_ITEMS: BomiItem[] = [
     isDefault: false,
     // 긴머리는 몸 뒤로 넘어가는 뒷머리를 옷보다 아래(5)에 따로 둔다
     images: [
-      createImage(50, 'hair-basic-female-2'),
+      createImage(50, 'hair-basic-female-2-v2'),
       createImage(5, 'hair-basic-female-2-back'),
     ],
   },
@@ -90,8 +90,8 @@ const BOMI_ITEMS: BomiItem[] = [
     isBasic: true,
     isDefault: true,
     images: [
-      createImage(30, 'top-basic-sweater'),
-      createImage(40, 'top-basic-sweater-sleeve-standing'),
+      createImage(30, 'top-basic-sweater-v2'),
+      createImage(40, 'top-basic-sweater-sleeve-standing-v2'),
     ],
   },
   {
@@ -100,7 +100,7 @@ const BOMI_ITEMS: BomiItem[] = [
     slot: 'BOTTOM',
     isBasic: true,
     isDefault: true,
-    images: [createImage(20, 'bottom-basic-pants')],
+    images: [createImage(20, 'bottom-basic-pants-v2')],
   },
   {
     id: 7,
@@ -108,7 +108,7 @@ const BOMI_ITEMS: BomiItem[] = [
     slot: 'SHOES',
     isBasic: true,
     isDefault: true,
-    images: [createImage(10, 'shoes-basic')],
+    images: [createImage(10, 'shoes-basic-v2')],
   },
   {
     id: 8,
@@ -133,6 +133,15 @@ const BOMI_ITEMS: BomiItem[] = [
     isBasic: false,
     isDefault: false,
     images: [createImage(45, 'accessory-cape-standing')],
+  },
+  {
+    id: 13,
+    name: '기본 맨몸',
+    slot: 'BODY',
+    isBasic: true,
+    isDefault: true,
+    // 얼굴·손이 있는 맨몸. 헤어·옷은 천과 소품만 그려 이 위에 겹친다.
+    images: [createImage(7, 'body-base')],
   },
 ];
 

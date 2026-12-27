@@ -1,7 +1,9 @@
 import { fetcher } from '@bombom/shared/apis';
 
 // TODO(BOM-1358): 백엔드 배포 후 OpenAPI 타입으로 교체
+// BODY는 모든 봄이 밑에 까는 맨몸이다. 회원이 고르거나 저장하는 슬롯이 아니다.
 export type BomiSlot =
+  | 'BODY'
   | 'HAIR'
   | 'FACE'
   | 'TOP'
@@ -10,6 +12,9 @@ export type BomiSlot =
   | 'HEAD'
   | 'NECK'
   | 'BACK';
+
+// 착용 정보(items)에 담기는 슬롯
+export type BomiWornSlot = Exclude<BomiSlot, 'BODY'>;
 
 // TODO(BOM-1358): 백엔드 배포 후 OpenAPI 타입으로 교체
 export type BomiPose = 'STANDING';
