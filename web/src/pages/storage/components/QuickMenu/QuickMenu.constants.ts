@@ -1,6 +1,5 @@
-import { NotebookPen } from 'lucide-react';
+import { CircleQuestionMark, NotebookPen } from 'lucide-react';
 import BookmarkIcon from '#/assets/svg/bookmark-inactive.svg';
-import HelpIcon from '#/assets/svg/help.svg';
 
 export const MENU_ITEMS = [
   {
@@ -16,6 +15,6 @@ export const MENU_ITEMS = [
   {
     key: 'guide',
     path: '/guide',
-    Icon: HelpIcon,
+    Icon: CircleQuestionMark,
   },
 ] as const;
