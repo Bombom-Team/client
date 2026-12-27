@@ -1,0 +1,81 @@
+import { ApiError } from '@bombom/shared/apis';
+import { useQuery } from '@tanstack/react-query';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { queries } from '@/apis/queries';
+import { useAuth } from '@/contexts/AuthContext';
+import RequireLogin from '@/hocs/RequireLogin';
+import { campaign, LAST_STEP } from '@/pages/recap/campaign';
+import ReadingInvitation from '@/pages/recap/ReadingInvitation';
+import RecapBook, { Notice } from '@/pages/recap/RecapBook';
+
+export const Route = createFileRoute('/recap')({
+  head: () => ({
+    meta: [
+      { title: '봄봄 | 리캡' },
+      { name: 'robots', content: 'noindex, nofollow' },
+    ],
+  }),
+  validateSearch: (search) => {
+    const defaults =
+      search.startDate === undefined && search.endDate === undefined;
+    const step = Number(search.step);
+    return {
+      ...(defaults
+        ? campaign.period
+        : {
+            startDate: String(search.startDate ?? ''),
+            endDate: String(search.endDate ?? ''),
+          }),
+      step: Number.isInteger(step) && step >= 1 && step <= LAST_STEP ? step : 1,
+    };
+  },
+  component: RecapPage,
+});
+
+function RecapPage() {
+  const { userProfile, isLoading } = useAuth();
+  const { startDate, endDate, step } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const period = { startDate, endDate };
+  const { data, error, refetch } = useQuery({
+    ...queries.recap(userProfile?.id ?? 0, period),
+    enabled: !!userProfile,
+  });
+  if (isLoading) return <Notice>로그인을 확인하고 있어요.</Notice>;
+  if (!userProfile) return <RequireLogin />;
+  const temporaryError =
+    !(error instanceof ApiError) || error.status >= 500 || error.status === 0;
+  if (error && (!data || !temporaryError)) {
+    if (error instanceof ApiError && error.status === 404) {
+      return <ReadingInvitation standalone />;
+    }
+    const status = error instanceof ApiError ? error.status : 0;
+    return (
+      <Notice>
+        {status === 400
+          ? '조회 기간을 확인해 주세요.'
+          : '리캡을 불러오지 못했어요.'}
+        {status !== 400 && (
+          <button onClick={() => void refetch()}>다시 시도</button>
+        )}
+        <Link to="/today">홈으로 돌아가기</Link>
+      </Notice>
+    );
+  }
+  if (!data) return <Notice>읽기 기록을 모으고 있어요.</Notice>;
+  return (
+    <RecapBook
+      data={data}
+      period={period}
+      nickname={userProfile.nickname ?? ''}
+      step={step}
+      go={(next) =>
+        void navigate({
+          search: { ...period, step: next },
+          replace: true,
+          resetScroll: true,
+        })
+      }
+    />
+  );
+}

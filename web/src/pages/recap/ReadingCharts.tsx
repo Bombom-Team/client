@@ -1,0 +1,274 @@
+import { theme } from '@bombom/shared/theme';
+import styled from '@emotion/styled';
+import { useState } from 'react';
+import BookStack from './BookStack';
+import { crossedMilestones } from './readingVolume';
+import { getRoundedPercents } from '@/pages/my-page/utils/roundedPercents';
+import type { Recap } from '@/apis/recap/recap.api';
+
+type Reading = Recap['reading'];
+const colors = [
+  theme.colors.primaryBomBom,
+  theme.colors.chartBlue,
+  theme.colors.chartGreen,
+  theme.colors.chartYellow,
+  '#b8b4ab',
+];
+export const monthLabel = (month: string, monthly: Reading['monthly']) => {
+  const year = month.slice(0, 4);
+  return `${monthly.some((item) => !item.yearMonth.startsWith(year)) ? year.slice(2) + '년 ' : ''}${Number(month.slice(-2))}월`;
+};
+
+export const Cumulative = ({
+  articleCount,
+  monthly,
+  characters,
+}: Reading & { characters: string }) => {
+  let count = 0;
+  const points = monthly.map(({ yearMonth, readCount }, index) => {
+    const before = count;
+    count += readCount;
+    return {
+      yearMonth,
+      x: ((index + 1) * 390) / monthly.length,
+      y: 167 - (count * 142) / articleCount,
+      milestones: crossedMilestones(before, count),
+    };
+  });
+  const milestoneMonths = points.filter((point) => point.milestones.length);
+  const path = `M0 167 ${points.map((p) => `L${p.x} ${p.y}`).join(' ')}`;
+  return (
+    <>
+      <Totals>
+        <div>
+          <TotalCount digits={String(articleCount).length}>
+            {articleCount.toLocaleString()}
+            <span>편</span>
+          </TotalCount>
+          <strong>약 {characters}자</strong>
+        </div>
+        <BookStack />
+      </Totals>
+      <svg role="img" aria-label="월별 누적 독서량" viewBox="-8 0 408 185">
+        <path d={`${path} V167 Z`} fill="#ffeadb" />
+        <path
+          d={path}
+          fill="none"
+          stroke={colors[0]}
+          strokeWidth="4"
+          strokeLinejoin="round"
+        />
+        {points.map((point) => (
+          <circle
+            key={point.yearMonth}
+            cx={point.x}
+            cy={point.y}
+            r={point.milestones.length ? 7 : 4}
+            fill={colors[0]}
+            stroke="white"
+            strokeWidth="2"
+          />
+        ))}
+      </svg>
+      <small>
+        {milestoneMonths
+          .map(({ yearMonth, milestones }) => {
+            const last = milestones.at(-1);
+            const label =
+              milestones.length > 2
+                ? `${milestones[0]?.toLocaleString()}~${last?.toLocaleString()}`
+                : milestones
+                    .map((value) => value.toLocaleString())
+                    .join('편, ');
+            return `${monthLabel(yearMonth, monthly)} ${label}편 달성`;
+          })
+          .join('  /  ') || '월별 누적 읽기 기록'}
+      </small>
+    </>
+  );
+};
+
+export const Categories = ({ categories }: Reading) => {
+  const percentages = getRoundedPercents(categories.map((c) => c.readCount));
+  let start = 0;
+  const stops = percentages.map((percent, i) => {
+    const from = start;
+    start += percent;
+    return `${colors[i]} ${from}% ${start}%`;
+  });
+  return (
+    <Split>
+      <Ring style={{ background: `conic-gradient(${stops.join(',')})` }}>
+        <strong>{percentages[0]}%</strong>
+      </Ring>
+      <div>
+        {categories.map(({ categoryId, name }, i) => (
+          <Line key={categoryId ?? 'other'}>
+            <i style={{ background: colors[i] }} />
+            {name}
+            <b>{percentages[i]}%</b>
+          </Line>
+        ))}
+      </div>
+    </Split>
+  );
+};
+
+export const Monthly = ({ monthly }: Reading) => {
+  const max = Math.max(...monthly.map((m) => m.readCount));
+  const [selected, setSelected] = useState(
+    monthly.findIndex((m) => m.readCount === max),
+  );
+  const current = monthly[selected];
+  return (
+    <>
+      {current && (
+        <p aria-live="polite">
+          {monthLabel(current.yearMonth, monthly)}에 읽은 뉴스레터{' '}
+          <b>{current.readCount}편</b>
+        </p>
+      )}
+      <Bars>
+        {monthly.map(({ yearMonth, readCount }, i) => (
+          <button
+            key={yearMonth}
+            aria-label={monthLabel(yearMonth, monthly)}
+            aria-pressed={i === selected}
+            onClick={() => setSelected(i)}
+          >
+            <span style={{ height: `${(readCount * 78) / max}%` }} />
+            {Number(yearMonth.slice(-2))}
+          </button>
+        ))}
+      </Bars>
+      <small>막대를 누르면 해당 월의 기록을 볼 수 있어요.</small>
+    </>
+  );
+};
+
+export const Big = styled.div`
+  color: ${theme.colors.primaryBomBom};
+  font:
+    900 clamp(64px, 8vw, 112px) / 1 Arial,
+    sans-serif;
+  letter-spacing: -0.07em;
+
+  span {
+    margin-left: 6px;
+
+    font-size: 0.34em;
+    letter-spacing: 0;
+  }
+`;
+const Bars = styled.div`
+  height: clamp(140px, 24vh, 235px);
+
+  display: flex;
+  gap: 5px;
+
+  button {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: end;
+
+    font: ${theme.fonts.t3Bold};
+  }
+
+  span {
+    width: 100%;
+    min-height: 3px;
+    max-width: 38px;
+    border-radius: 6px 6px 0 0;
+
+    background: #f9c5a4;
+  }
+
+  button[aria-pressed='true'] span,
+  button:hover span {
+    background: ${theme.colors.primaryBomBom};
+  }
+`;
+const Split = styled.div`
+  min-height: 195px;
+
+  display: grid;
+  gap: 6%;
+  align-items: center;
+
+  grid-template-columns: 1fr 1fr;
+`;
+const Ring = styled.div`
+  border-radius: 50%;
+
+  display: grid;
+
+  aspect-ratio: 1;
+  place-items: center;
+
+  strong {
+    width: 68%;
+    border-radius: 50%;
+
+    display: grid;
+
+    background: #fffdf9;
+    font: 800 clamp(20px, 3vw, 40px) Arial, sans-serif;
+
+    aspect-ratio: 1;
+    place-items: center;
+  }
+`;
+export const Line = styled.div`
+  padding: 10px 0;
+
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  font: ${theme.fonts.t5Bold};
+
+  i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+
+    flex-shrink: 0;
+  }
+
+  em, img {
+    flex-shrink: 0;
+  }
+
+  b {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+`;
+
+const TotalCount = styled(Big)<{ digits: number }>`
+  font-size: min(clamp(64px, 8vw, 112px), ${({ digits }) => 110 / (digits + 1)}cqi);
+  white-space: nowrap;
+`;
+
+const Totals = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  container-type: inline-size;
+
+  svg {
+    width: 40%;
+  }
+
+  strong {
+    margin-top: 8px;
+
+    display: block;
+
+    font: ${theme.fonts.t6Bold};
+  }
+`;

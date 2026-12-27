@@ -12,6 +12,7 @@ import {
   GUIDE_MAIL_STORAGE_KEY,
   getGuideMails,
 } from '@/pages/guide-detail/constants/guideMail';
+import RecapBanner from '@/pages/recap/RecapBanner';
 import StorageHeader from '@/pages/storage/components/StorageHeader/StorageHeader';
 import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticlesMutation';
 import ArticleCardList from '@/pages/today/components/ArticleCardList/ArticleCardList';
@@ -92,6 +93,7 @@ function Index() {
       <StorageHeader activeTab="today" />
 
       <Content isPC={device === 'pc'}>
+        <RecapBanner />
         <StreakWeekBar />
 
         <ListSection isEmpty={isEmpty}>
