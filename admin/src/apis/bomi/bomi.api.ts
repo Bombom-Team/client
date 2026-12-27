@@ -107,7 +107,9 @@ export const deleteBomiItemOwner = async ({
 export type BomiMemberSort =
   | 'MEDAL_COUNT'
   | 'BEST_STREAK'
-  | 'YEARLY_READ_COUNT';
+  | 'YEARLY_READ_COUNT'
+  // 가입일 오래된 순. 나머지 지표는 많은 순이다.
+  | 'JOINED_AT';
 
 // TODO(BOM-1358): 백엔드 배포 후 OpenAPI 타입으로 교체
 export interface BomiMember {
@@ -122,6 +124,7 @@ export interface BomiMember {
   bestStreakDays: number;
   // 올해 누적 읽은 수
   yearlyReadCount: number;
+  joinedAt: string;
   // itemId를 넘기지 않으면 null
   owned: boolean | null;
 }

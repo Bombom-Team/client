@@ -4,12 +4,24 @@ import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { Layout } from '@/components/Layout';
 import BomiItemTable from '@/pages/bomi/components/BomiItemTable';
+import { BOMI_SLOTS } from '@/pages/bomi/constants/bomi';
+import type { BomiSlot } from '@/apis/bomi/bomi.api';
 
 export const Route = createFileRoute('/_admin/bomi/')({
+  validateSearch: (search: Record<string, unknown>): { slot?: BomiSlot } => ({
+    slot: BOMI_SLOTS.find((slot) => slot === search.slot),
+  }),
   component: BomiItemsPage,
 });
 
 function BomiItemsPage() {
+  const { slot } = Route.useSearch();
+  const navigate = Route.useNavigate();
+
+  const handleSlotChange = (nextSlot?: BomiSlot) => {
+    navigate({ search: { slot: nextSlot }, replace: true });
+  };
+
   return (
     <Layout title="봄이 아이템">
       <Container>
@@ -24,7 +36,7 @@ function BomiItemsPage() {
           fallback={<Message>아이템 목록을 불러오지 못했습니다.</Message>}
         >
           <Suspense fallback={<Message>불러오는 중...</Message>}>
-            <BomiItemTable />
+            <BomiItemTable slot={slot} onSlotChange={handleSlotChange} />
           </Suspense>
         </ErrorBoundary>
       </Container>

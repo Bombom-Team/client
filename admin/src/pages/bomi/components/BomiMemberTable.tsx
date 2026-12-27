@@ -80,6 +80,7 @@ const BomiMemberTable = ({
             <Th>메달</Th>
             <Th>최고 연속 읽기</Th>
             <Th>올해 읽은 수</Th>
+            <Th>가입일</Th>
             <Th>보유</Th>
           </tr>
         </Thead>

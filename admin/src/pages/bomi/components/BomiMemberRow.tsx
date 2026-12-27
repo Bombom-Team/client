@@ -40,6 +40,7 @@ const BomiMemberRow = ({
       </Td>
       <Td>{member.bestStreakDays > 0 ? `${member.bestStreakDays}일` : '-'}</Td>
       <Td>{member.yearlyReadCount.toLocaleString('ko-KR')}</Td>
+      <Td>{new Date(member.joinedAt).toLocaleDateString('ko-KR')}</Td>
       <Td>{isOwned ? <OwnedBadge>보유 중</OwnedBadge> : '-'}</Td>
     </Tr>
   );

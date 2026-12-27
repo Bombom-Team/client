@@ -11,6 +11,8 @@ export const BOMI_SLOT_LABELS: Record<BomiSlot, string> = {
   BACK: '등',
 };
 
+export const BOMI_SLOTS = Object.keys(BOMI_SLOT_LABELS) as BomiSlot[];
+
 export const BOMI_MEMBER_SORT_OPTIONS: {
   value: BomiMemberSort;
   label: string;
@@ -18,6 +20,7 @@ export const BOMI_MEMBER_SORT_OPTIONS: {
   { value: 'MEDAL_COUNT', label: '메달 많은 순' },
   { value: 'BEST_STREAK', label: '최고 연속 읽기 순' },
   { value: 'YEARLY_READ_COUNT', label: '올해 읽은 수 순' },
+  { value: 'JOINED_AT', label: '가입일 오래된 순' },
 ];
 
 export const BOMI_MEMBER_SORTS = BOMI_MEMBER_SORT_OPTIONS.map(
