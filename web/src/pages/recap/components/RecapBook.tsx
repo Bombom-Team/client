@@ -672,16 +672,16 @@ const Container = styled.main`
     footer {
       position: sticky;
       bottom: 0;
-      z-index: 1;
+      z-index: ${({ theme }) => theme.zIndex.content};
       margin: auto -6vw 0;
-      padding: 14px 6vw calc(20px + var(--safe-area-inset-bottom));
+      padding: 16px 6vw calc(20px + var(--safe-area-inset-bottom));
 
       display: grid;
       gap: 8px;
       align-self: stretch;
       justify-content: center;
 
-      background: linear-gradient(transparent, #faf7ee 14px);
+      background: linear-gradient(transparent, ${({ theme }) => theme.colors.recapFooter} 16px);
 
       grid-template-columns: 1fr min(46vw, 160px) 1fr;
     }
@@ -696,7 +696,7 @@ const Container = styled.main`
     footer button:last-of-type {
       width: 100%;
       min-width: 0;
-      padding-inline: 6px;
+      padding-inline: 8px;
 
       grid-column: 2;
     }
