@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { Download } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { ChallengeCard, challengeCopy } from './ChallengeCard';
 import {
   Big,
@@ -14,7 +15,11 @@ import {
 } from './ReadingCharts';
 import { metrics, saveCard } from '../utils/postcard';
 import { verifyRecapMember } from '@/apis/recap/verifyRecapMember';
-import { campaign, LAST_STEP } from '@/constants/recapCampaign';
+import RecapReturnLink from '@/components/RecapReturnLink/RecapReturnLink';
+import { campaign } from '@/constants/recapCampaign';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
+import { useLocale } from '@/libs/i18n/useLocale';
+import { isChallengeAvailable } from '@/utils/challengeAvailability';
 import {
   communityReadingVolume,
   readingEncouragement,
@@ -41,6 +46,7 @@ interface Page {
   description: ReactNode;
   content: ReactNode;
   action?: ReactNode;
+  hidden?: boolean;
 }
 
 const RecapBook = ({
@@ -49,19 +55,27 @@ const RecapBook = ({
   nickname,
   memberId,
   isChecking,
-  step,
-  go,
+  step: requestedStep,
+  go: navigateToStep,
 }: Props) => {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const getCategoryName = useNewsletterCategoryName();
   const { reading, bookmarks, highlights, challenge } = data;
-  const { articleCount, newsletterCount, monthly, topNewsletters, categories } =
-    reading;
+  const { articleCount, newsletterCount, monthly, topNewsletters } = reading;
+  const categories = reading.categories.map((category) => ({
+    ...category,
+    name: getCategoryName(category.name),
+  }));
   const annual =
     period.startDate === campaign.period.startDate &&
     period.endDate === campaign.period.endDate;
   const year = Number(period.endDate.slice(0, 4));
   const dates = `${period.startDate} — ${period.endDate}`;
-  const name = nickname ? `${nickname}님` : '';
-  const summarySubject = name ? `${name}의 기록을` : '기록을';
+  const name = nickname ? t('recap.name', { name: nickname }) : '';
+  const summarySubject = name
+    ? t('recap.summary', { name })
+    : t('recap.summaryShort');
   const favorite = topNewsletters[0]?.name;
   const peak = Math.max(...monthly.map((m) => m.readCount));
   const months = monthly
@@ -79,7 +93,7 @@ const RecapBook = ({
   const touch = useRef({ x: 0, y: 0 });
   const pages: Page[] = [
     {
-      label: annual ? `${year} 봄봄 리캡` : '봄봄 리캡',
+      label: annual ? t('recap.annual', { year }) : t('recap.title'),
       title: (
         <>
           {name && (
@@ -87,22 +101,23 @@ const RecapBook = ({
               <FittedName length={nickname.length + 2}>{name},</FittedName>
             </TitleLine>
           )}
-          {year}년 리캡이
+          {t('recap.cover', { year })}
           <br />
-          <em>도착했어요</em>
+          <em>{t('recap.coverEnd')}</em>
         </>
       ),
       description: dates,
       content: <img alt="" src={stamp(period.endDate)} />,
     },
     {
-      label: '읽은 뉴스레터',
+      label: t('recap.volume'),
       title: (
-        <>
-          책으로 치면
-          <br />
-          <em>약 {volume.amount}권</em> 분량이에요
-        </>
+        <Trans
+          i18nKey="recap.books"
+          count={volume.amount}
+          values={{ amount: volume.amount.toLocaleString(locale) }}
+          components={{ em: <em />, br: <br /> }}
+        />
       ),
       description: (
         <>
@@ -112,49 +127,56 @@ const RecapBook = ({
               <br />
               {encouragement}
               <span>
-                우리가 함께 읽은 뉴스레터는
-                <br />책 <strong>약 {communityBooks}권</strong> 분량이에요.
+                <Trans
+                  i18nKey="recap.together"
+                  values={{ amount: communityBooks }}
+                  components={{ strong: <strong />, br: <br /> }}
+                />
               </span>
             </CommunityNote>
           )}
-          <small>{volumeBasis}</small>
+          <small>{volumeBasis()}</small>
         </>
       ),
       content: <Cumulative {...reading} characters={volume.characters} />,
     },
     {
-      label: '뉴스레터 종류',
+      label: t('recap.newsletters'),
       title: (
-        <>
-          {newsletterCount}가지 뉴스레터를 <DesktopBreak />
-          읽었어요
-        </>
+        <Trans
+          i18nKey="recap.variety"
+          count={newsletterCount}
+          components={{ line: <DesktopBreak /> }}
+        />
       ),
-      description: '한 편이라도 읽은 뉴스레터를 모두 세었어요.',
+      description: t('recap.varietyHint'),
       content: (
         <Ticket>
           <span>BOMBOM POST</span>
           <Big>
             {newsletterCount}
-            <span>가지</span>
+            <span>{t('recap.kinds', { count: newsletterCount })}</span>
           </Big>
           <small>{dates}</small>
         </Ticket>
       ),
     },
     {
-      label: '자주 읽은 뉴스레터',
+      label: t('recap.top'),
       title:
-        favorite && favorite !== '뉴스레터' && favorite.length <= 12 ? (
-          <>
-            {favorite}의 뉴스레터를
-            <br />
-            가장 많이 읽었어요
-          </>
+        favorite &&
+        favorite !== '뉴스레터' &&
+        favorite !== 'Newsletter' &&
+        favorite.length <= 12 ? (
+          <Trans
+            i18nKey="recap.favorite"
+            values={{ name: favorite }}
+            components={{ br: <br /> }}
+          />
         ) : (
-          '가장 많이 읽은 뉴스레터예요'
+          t('recap.topTitle')
         ),
-      description: '읽은 편수가 많은 순서대로 모았어요.',
+      description: t('recap.topHint'),
       content: topNewsletters.map((n, i) => (
         <Line key={n.newsletterId}>
           <em>0{i + 1}</em>
@@ -169,52 +191,49 @@ const RecapBook = ({
             }}
           />
           {n.name}
-          <b>{n.readCount}편</b>
+          <b>{t('recap.issueCount', { count: n.readCount })}</b>
         </Line>
       )),
     },
     {
-      label: '관심 분야',
+      label: t('recap.topics'),
       title: categories[0]?.categoryId
-        ? `${categories[0].name} 분야의 뉴스레터를 자주 읽었어요`
-        : '읽은 뉴스레터를 분야별로 모았어요',
-      description: '읽은 뉴스레터를 분야별 비율로 살펴보세요.',
-      content: <Categories {...reading} />,
+        ? t('recap.topic', { name: categories[0].name })
+        : t('recap.topicsTitle'),
+      description: t('recap.topicsHint'),
+      content: <Categories categories={categories} />,
     },
     {
-      label: '월별 기록',
+      label: t('recap.monthly'),
       title:
         months.length === 1 ? (
-          <>
-            {months[0]}에 뉴스레터를
-            <br />
-            가장 많이 읽었어요
-          </>
+          <Trans
+            i18nKey="recap.peak"
+            values={{ month: months[0] ?? '' }}
+            components={{ br: <br /> }}
+          />
         ) : (
-          `한 달에 뉴스레터를 최대 ${peak}편 읽었어요`
+          t('recap.max', { count: peak })
         ),
-      description: `월평균 ${average}편을 읽었어요. ${months.length > 1 ? '최다 기록은 ' + months.join(', ') + '이에요.' : ''}`,
+      description: [
+        t('recap.mean', { count: average }),
+        months.length > 1 && t('recap.ties', { months: months.join(', ') }),
+      ]
+        .filter(Boolean)
+        .join(' '),
       content: <Monthly {...reading} />,
     },
     {
-      label: '북마크한 뉴스레터',
+      label: t('recap.saved'),
       title: bookmarks.count ? (
-        `다시 읽고 싶은 뉴스레터를 ${bookmarks.count}편 담았어요`
+        t('recap.savedTitle', { count: bookmarks.count })
       ) : (
-        <>
-          기억하고 싶은
-          <br />
-          뉴스레터가 있다면
-        </>
+        <Trans i18nKey="recap.savePrompt" components={{ br: <br /> }} />
       ),
       description: bookmarks.count ? (
-        '최근에 북마크한 뉴스레터를 눌러 다시 읽어 보세요.'
+        t('recap.savedHint')
       ) : (
-        <>
-          뉴스레터에서 북마크를 누르면
-          <br />
-          보관함에서 다시 찾을 수 있어요.
-        </>
+        <Trans i18nKey="recap.saveHint" components={{ br: <br /> }} />
       ),
       content: bookmarks.articles.length ? (
         bookmarks.articles.map((a) => (
@@ -228,23 +247,19 @@ const RecapBook = ({
           </ArticleLink>
         ))
       ) : (
-        <Ticket>아직 북마크한 뉴스레터가 없어요.</Ticket>
+        <Ticket>{t('recap.noBookmarks')}</Ticket>
       ),
     },
     {
-      label: '하이라이트',
+      label: t('recap.highlights'),
       title: highlights.length ? (
-        <>
-          마음에 남은 문장을
-          <br />
-          다시 꺼냈어요
-        </>
+        <Trans i18nKey="recap.highlightTitle" components={{ br: <br /> }} />
       ) : (
-        '오래 간직하고 싶은 문장이 있다면'
+        t('recap.highlightPrompt')
       ),
       description: highlights.length
-        ? '문장을 누르면 원문을 읽을 수 있어요.'
-        : '문장을 선택해 하이라이트를 남겨 보세요.',
+        ? t('recap.highlightHint')
+        : t('recap.addHighlight'),
       content: highlights.length ? (
         highlights.map((h) => (
           <ArticleLink
@@ -262,26 +277,27 @@ const RecapBook = ({
           </ArticleLink>
         ))
       ) : (
-        <Ticket>아직 하이라이트가 없어요.</Ticket>
+        <Ticket>{t('recap.noHighlights')}</Ticket>
       ),
     },
     {
-      label: '챌린지',
+      hidden: !isChallengeAvailable(locale),
+      label: t('recap.challenge'),
       title: challengeTitle,
       description: challengeDesc,
       content: <ChallengeCard challenge={challenge} />,
     },
     {
-      label: '나의 읽기 엽서',
+      label: t('recap.card'),
       title: (
         <>
           <TitleLine>
             {nickname.length > 5 ? (
               <>
                 <FittedName length={nickname.length + 2}>
-                  {nickname}님의
+                  {t('recap.longName', { name: nickname })}
                 </FittedName>
-                읽기 기록을
+                {t('recap.longSummary')}
               </>
             ) : (
               <FittedName length={summarySubject.length}>
@@ -289,11 +305,10 @@ const RecapBook = ({
               </FittedName>
             )}
           </TitleLine>
-          한 장에 담았어요
+          {t('recap.summaryEnd')}
         </>
       ),
-      description:
-        '이름과 북마크, 하이라이트를 뺀 엽서를 이미지로 저장해 보세요.',
+      description: t('recap.cardHint'),
       content: (
         <>
           <Grid>
@@ -321,38 +336,45 @@ const RecapBook = ({
                 .catch(() => setSaveState('failed'));
             }}
           >
-            <Download size={16} aria-hidden /> 이미지 저장
+            <Download size={16} aria-hidden /> {t('recap.save')}
           </Button>
-          {saveState === 'failed' && (
-            <p role="alert">저장하지 못했어요. 다시 시도해 주세요.</p>
-          )}
+          {saveState === 'failed' && <p role="alert">{t('recap.saveError')}</p>}
         </>
       ),
     },
     {
-      label: '봄봄에서 보낸 편지',
+      label: t('recap.letter'),
       title: (
         <>
-          {annual ? `${year + 1}년에도` : '다음에도'}
+          {annual ? t('recap.nextYear', { year: year + 1 }) : t('recap.again')}
           <br />
-          <em>함께 읽어요</em>
+          <em>{t('recap.togetherEnd')}</em>
         </>
       ),
-      description: '봄봄과 함께 읽어 주셔서 고맙습니다.',
+      description: t('recap.thanks'),
       content: <img alt="" src={stamp(period.endDate, annual)} />,
     },
   ];
-  const page = pages[step - 1] ?? pages[0];
+  // URL의 단계 번호는 언어와 무관하게 유지하고, 숨긴 단계로 들어오면 다음 장을 연다.
+  const visiblePages = pages
+    .map((item, index) => ({ ...item, routeStep: index + 1 }))
+    .filter((item) => !item.hidden);
+  const step =
+    visiblePages.findIndex((item) => item.routeStep >= requestedStep) + 1;
+  const page = visiblePages[step - 1];
+  const lastStep = visiblePages.length;
+  const previous = visiblePages[step - 2]?.routeStep;
+  const next = visiblePages[step]?.routeStep;
   useEffect(() => {
     if (isChecking) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key === 'ArrowRight' && step < LAST_STEP) go(step + 1);
-      if (e.key === 'ArrowLeft' && step > 1) go(step - 1);
+      if (e.key === 'ArrowRight' && next) navigateToStep(next);
+      if (e.key === 'ArrowLeft' && previous) navigateToStep(previous);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, isChecking, step]);
+  }, [navigateToStep, isChecking, previous, next]);
   if (!page) return null;
   return (
     <Container
@@ -370,23 +392,27 @@ const RecapBook = ({
           Math.abs(dx) < Math.abs(point.clientY - touch.current.y)
         )
           return;
-        const next = step - Math.sign(dx);
-        if (next >= 1 && next <= LAST_STEP) go(next);
+        const target = dx < 0 ? next : previous;
+        if (target) navigateToStep(target);
       }}
     >
       <header>
         <img src="/assets/avif/logo.avif" width="32" alt="" />
-        <img src="/assets/avif/bombom-text-logo.avif" width="58" alt="봄봄" />
+        <img
+          src="/assets/avif/bombom-text-logo.avif"
+          width="58"
+          alt={t('recap.brand')}
+        />
         <small>YEAR IN REVIEW</small>
-        <Link to="/today">닫기 ×</Link>
+        <RecapReturnLink />
       </header>
-      <nav aria-label="리캡 순서">
-        {pages.map(({ label }, i) => (
+      <nav aria-label={t('recap.steps')}>
+        {visiblePages.map(({ label, routeStep }, i) => (
           <button
             key={label}
             aria-label={label}
             aria-current={step === i + 1 ? 'step' : undefined}
-            onClick={() => go(i + 1)}
+            onClick={() => navigateToStep(routeStep)}
           />
         ))}
       </nav>
@@ -396,7 +422,7 @@ const RecapBook = ({
           <h1>{page.title}</h1>
           <p>{page.description}</p>
         </div>
-        {step === 1 || step === LAST_STEP ? (
+        {step === 1 || step === lastStep ? (
           <Art>{page.content}</Art>
         ) : (
           <PaperColumn key={step}>
@@ -411,20 +437,23 @@ const RecapBook = ({
           </PaperColumn>
         )}
         <footer>
-          {step > 1 && (
-            <button aria-label="이전" onClick={() => go(step - 1)}>
+          {previous && (
+            <button
+              aria-label={t('recap.prev')}
+              onClick={() => navigateToStep(previous)}
+            >
               ←
             </button>
           )}
-          <button onClick={() => go(step === LAST_STEP ? 1 : step + 1)}>
+          <button onClick={() => navigateToStep(next ?? 1)}>
             {step === 1
-              ? '열어보기 →'
-              : step === LAST_STEP
-                ? '처음부터 보기'
-                : '다음 →'}
+              ? t('recap.start')
+              : step === lastStep
+                ? t('recap.restart')
+                : t('recap.next')}
           </button>
           <small>
-            {String(step).padStart(2, '0')} / {LAST_STEP}
+            {String(step).padStart(2, '0')} / {lastStep}
           </small>
         </footer>
       </section>

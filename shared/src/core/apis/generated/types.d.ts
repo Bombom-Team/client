@@ -146,6 +146,12 @@ export interface components {
        * @description 자주 읽은 뉴스레터 조회 개수
        */
       limit: number;
+      /**
+       * @description 뉴스레터 이름을 표시할 언어. 영어 이름이 없으면 원래 이름을 반환합니다.
+       * @default ko
+       * @enum {string}
+       */
+      language: 'ko' | 'en';
     };
     /** @description 월간 리포트 조회 조건 */
     MonthlyReportRequest: {
@@ -351,6 +357,8 @@ export interface operations {
         month: number;
         /** @description 자주 읽은 뉴스레터 조회 개수 */
         limit: number;
+        /** @description 뉴스레터 이름을 표시할 언어. 영어 이름이 없으면 원래 이름을 반환합니다. */
+        language?: 'ko' | 'en';
       };
       header?: never;
       path?: never;
@@ -367,7 +375,7 @@ export interface operations {
           'application/json': components['schemas']['ReadingDashboardResponse'];
         };
       };
-      /** @description 잘못된 연·월 파라미터 요청 */
+      /** @description 잘못된 연·월, 조회 개수 또는 언어 */
       400: {
         headers: {
           [name: string]: unknown;

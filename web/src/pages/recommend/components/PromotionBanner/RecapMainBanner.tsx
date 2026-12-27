@@ -1,5 +1,6 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import BookStack from '@/components/BookStack/BookStack';
 import RecapBannerLink from '@/components/RecapBannerLink/RecapBannerLink';
 import { campaign } from '@/constants/recapCampaign';
@@ -12,29 +13,20 @@ interface RecapMainBannerProps {
 }
 
 const RecapMainBanner = ({ eligible }: RecapMainBannerProps) => {
+  const { t } = useTranslation();
   const device = useDevice();
   const content = (
     <>
       <Content isMobile={device === 'mobile'}>
-        <Label>{campaign.period.endDate.slice(0, 4)} 봄봄 리캡</Label>
+        <Label>
+          {t('recap.annual', { year: campaign.period.endDate.slice(0, 4) })}
+        </Label>
         <Title isMobile={device === 'mobile'}>
-          {eligible ? (
-            <>
-              올해의 읽기 기록이
-              <br />
-              도착했어요
-            </>
-          ) : (
-            <>
-              오늘 한 편,
-              <br />
-              같이 읽어 볼까요?
-            </>
-          )}
+          {eligible ? t('recap.hero') : t('recap.invite')}
+          <br />
+          {eligible ? t('recap.heroEnd') : t('recap.inviteEnd')}
         </Title>
-        <Action>
-          {eligible ? '내 리캡 열어보기' : '안 읽은 뉴스레터 보기'} →
-        </Action>
+        <Action>{eligible ? t('recap.open') : t('recap.unread')} →</Action>
       </Content>
       <Illustration>
         {eligible ? (

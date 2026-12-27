@@ -1,14 +1,18 @@
 import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import RecapEnvelope from './RecapEnvelope';
 
-const RecapLoading = () => (
-  <Container>
-    <RecapEnvelope />
-    <Label>봄봄 리캡</Label>
-    <Message role="status">읽기 기록을 모으고 있어요</Message>
-  </Container>
-);
+const RecapLoading = () => {
+  const { t } = useTranslation();
+  return (
+    <Container>
+      <RecapEnvelope />
+      <Label>{t('recap.title')}</Label>
+      <Message role="status">{t('recap.loading')}</Message>
+    </Container>
+  );
+};
 
 export default RecapLoading;
 

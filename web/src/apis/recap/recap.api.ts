@@ -1,40 +1,25 @@
 import { ApiError, fetcher } from '@bombom/shared/apis';
+import type { Locale } from '@/libs/i18n/locale';
+import type { components, operations } from '@/types/openapi';
 
-// TODO(period-recap): 백엔드 배포 후 OpenAPI 타입으로 교체
-export type Period = { startDate: string; endDate: string };
-type Article = { articleId: number; title: string };
-export type Recap = {
-  reading: {
-    articleCount: number;
-    newsletterCount: number;
-    monthly: { yearMonth: string; readCount: number }[];
-    topNewsletters: {
-      newsletterId: number;
-      name: string;
-      imageUrl: string | null;
-      readCount: number;
-    }[];
-    categories: {
-      categoryId: number | null;
-      name: string;
-      readCount: number;
-    }[];
+export type Period = operations['checkVisibility']['parameters']['query'];
+export type GetRecapParams =
+  operations['summarizeRecap']['parameters']['query'] & {
+    language: Locale;
   };
-  bookmarks: { count: number; articles: Article[] };
-  highlights: (Article & { text: string; highlightedOn: string })[];
-  challenge: {
-    participatedCount: number;
-    completedCount: number;
-    attendanceDays: number;
-    averageAttendanceRate: number;
-    medals: {
-      challengeId: number;
-      title: string;
-      grade: 'GOLD' | 'SILVER' | 'BRONZE';
-    }[];
-  };
-};
-export const getRecap = async (query: Period) => {
+
+// 서버 명세에는 응답 필드가 모두 선택 사항으로 표시되지만, 실제로 null이 가능한 값은 두 필드다.
+type RecapFields<T> = T extends object
+  ? {
+      [K in keyof T]-?: K extends 'imageUrl' | 'categoryId'
+        ? NonNullable<T[K]> | null
+        : RecapFields<NonNullable<T[K]>>;
+    }
+  : T;
+
+export type Recap = RecapFields<components['schemas']['RecapResponse']>;
+
+export const getRecap = async (query: GetRecapParams) => {
   try {
     return await fetcher.get<Recap>({ path: '/members/me/recaps', query });
   } catch (error) {

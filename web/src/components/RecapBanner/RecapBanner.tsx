@@ -1,13 +1,20 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import ReadingInvitation from '@/components/ReadingInvitation/ReadingInvitation';
 import RecapBannerLink from '@/components/RecapBannerLink/RecapBannerLink';
 import { campaign } from '@/constants/recapCampaign';
 import { useRecapVisibility } from '@/hooks/useRecapVisibility';
 import { stamp } from '@/utils/recapStamp';
+import type { MemberViewMonth } from '@/pages/my-page/types/viewMonth';
 import type { Link } from '@tanstack/react-router';
 
-const RecapBanner = () => {
+interface RecapBannerProps {
+  activityMonth?: MemberViewMonth;
+}
+
+const RecapBanner = ({ activityMonth }: RecapBannerProps) => {
+  const { t } = useTranslation();
   const visible = useRecapVisibility();
   const device = useDevice();
 
@@ -15,11 +22,15 @@ const RecapBanner = () => {
   if (visible !== true) return null;
 
   return (
-    <Container to="/recap" search={{ ...campaign.period, step: 1 }}>
+    <Container
+      to="/recap"
+      state={(prev) => ({ ...prev, recapMonth: activityMonth })}
+      search={{ ...campaign.period, step: 1 }}
+    >
       <Content isMobile={device === 'mobile'}>
         <Stamp src={stamp(campaign.period.endDate)} alt="" />
         <span>
-          {campaign.period.endDate.slice(0, 4)} 봄봄 리캡이 도착했어요
+          {t('recap.banner', { year: campaign.period.endDate.slice(0, 4) })}
         </span>
         <Action aria-hidden="true">→</Action>
       </Content>

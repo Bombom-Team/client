@@ -40,10 +40,12 @@ interface RankedMemberLeague {
   leagueTier: LeagueTier | null;
 }
 
-export type MonthlyReadingRankItem =
-  components['schemas']['MonthlyReadingRankResponse'] &
-    RankMovement &
-    RankedMemberLeague;
+export type MonthlyReadingRankItem = Omit<
+  components['schemas']['MonthlyReadingRankResponse'],
+  'rankChange' | 'leagueTier'
+> &
+  RankMovement &
+  RankedMemberLeague;
 
 export type GetMonthlyReadingRankResponse = Omit<
   components['schemas']['MonthlyReadingRankingResponse'],
@@ -71,10 +73,12 @@ export const getMyMonthlyReadingRank = async () => {
   });
 };
 
-export type StreakReadingRankItem =
-  components['schemas']['ContinueReadingRankResponse'] &
-    RankMovement &
-    RankedMemberLeague;
+export type StreakReadingRankItem = Omit<
+  components['schemas']['ContinueReadingRankResponse'],
+  'rankChange' | 'leagueTier'
+> &
+  RankMovement &
+  RankedMemberLeague;
 
 export type GetStreakReadingRankResponse = Omit<
   components['schemas']['ContinueReadingRankingResponse'],

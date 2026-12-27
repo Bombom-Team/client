@@ -1,14 +1,20 @@
+import { t } from 'i18next';
 import { campaign } from '@/constants/recapCampaign';
+import { getCurrentLocale } from '@/libs/i18n/currentLocale';
 import type { Period } from '@/apis/recap/recap.api';
 
 const { charactersPerArticle, charactersPerBook } = campaign;
 
 export const readingVolume = (count: number) => {
+  const locale = getCurrentLocale();
   const total = count * charactersPerArticle;
   const books = total / charactersPerBook;
   return {
-    amount: books.toLocaleString('ko-KR', { maximumFractionDigits: 1 }),
-    characters: `${(total / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만`,
+    amount: Math.round(books * 10) / 10,
+    characters:
+      locale === 'en'
+        ? total.toLocaleString(locale)
+        : `${(total / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만`,
   };
 };
 
@@ -23,7 +29,16 @@ export const crossedMilestones = (before: number, after: number) => {
 export const articlesPerBook = Math.round(
   charactersPerBook / charactersPerArticle,
 );
-export const volumeBasis = `한 편 약 ${charactersPerArticle.toLocaleString('ko-KR')}자, 책 한 권 ${charactersPerBook / 10000}만 자 기준`;
+export const volumeBasis = () => {
+  const locale = getCurrentLocale();
+  return t('recap.basis', {
+    issue: charactersPerArticle.toLocaleString(locale),
+    book:
+      locale === 'ko'
+        ? charactersPerBook / 10000
+        : charactersPerBook.toLocaleString(locale),
+  });
+};
 
 export const communityReadingVolume = ({ startDate, endDate }: Period) => {
   const { community } = campaign;
@@ -35,7 +50,7 @@ export const communityReadingVolume = ({ startDate, endDate }: Period) => {
     return null;
   return Math.round(
     (community.articles * charactersPerArticle) / charactersPerBook,
-  ).toLocaleString('ko-KR');
+  ).toLocaleString(getCurrentLocale());
 };
 
 export const readingEncouragement = (count: number) => {
@@ -46,16 +61,14 @@ export const readingEncouragement = (count: number) => {
       (365 * charactersPerArticle) / charactersPerBook,
     );
     return [
-      '하루 한 편이면 충분해요.',
-      `1년이면 책 약 ${yearlyBooks}권 분량이 쌓여요.`,
+      t('recap.daily'),
+      t('recap.yearly', { books: yearlyBooks }),
     ] as const;
   }
   const year = Number(campaign.community.endDate.slice(0, 4));
   const multiple = Number(ratio.toFixed(1));
   return [
-    multiple === 1
-      ? '봄봄 독자 평균만큼 읽었어요!'
-      : `봄봄 독자 평균의 ${multiple}배를 읽었어요!`,
-    `${year}년에 쌓은 읽기 습관, ${year + 1}년에도 이어가 봐요.`,
+    multiple === 1 ? t('recap.average') : t('recap.multiple', { multiple }),
+    t('recap.keep', { year, nextYear: year + 1 }),
   ] as const;
 };

@@ -1,9 +1,7 @@
-import { monthlyReportQueries } from '@bombom/shared/apis/monthlyreport';
 import styled from '@emotion/styled';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import ActivityBlock from './ActivityBlock';
-import { FREQUENT_NEWSLETTER_LIMIT } from '../../constants/readingActivity';
+import { useReadingDashboard } from '../../hooks/useReadingDashboard';
 import { observeExposure } from '@/libs/posthog/exposure';
 import type { ViewMonth } from '../../types/viewMonth';
 
@@ -15,14 +13,9 @@ const FrequentNewsletters = ({ viewMonth }: FrequentNewslettersProps) => {
   const { t } = useTranslation();
   const {
     data: dashboard,
-    isLoading,
+    isPending,
     isError,
-  } = useQuery(
-    monthlyReportQueries.getReadingDashboard({
-      ...viewMonth,
-      limit: FREQUENT_NEWSLETTER_LIMIT,
-    }),
-  );
+  } = useReadingDashboard(viewMonth);
   // 이미 받은 데이터가 있으면 다시 받기에 실패해도 그 데이터를 보여 준다.
   const isFailed = isError && !dashboard;
   const newsletters = dashboard?.frequentReadNewsletters ?? [];
@@ -49,7 +42,7 @@ const FrequentNewsletters = ({ viewMonth }: FrequentNewslettersProps) => {
         {isFailed && (
           <EmptyMessage>{t('my.activity.frequent.failed')}</EmptyMessage>
         )}
-        {!isLoading && !isFailed && newsletters.length === 0 && (
+        {!isPending && !isFailed && newsletters.length === 0 && (
           <EmptyMessage>{t('my.activity.frequent.empty')}</EmptyMessage>
         )}
         {newsletters.map(({ newsletterId, rank, name, readCount }) => (
