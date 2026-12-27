@@ -42,7 +42,8 @@ const LeagueGuideXpPanel = () => {
     {
       title: t('ranking.league.guide.keep'),
       hint: t('ranking.league.guide.keepHint'),
-      xp: LEAGUE_XP.keepWeek,
+      // 이어 온 주 수에 따라 커지므로 처음 받는 값과 최대값을 함께 보여 준다.
+      xp: `${LEAGUE_XP.keepWeek}~${LEAGUE_XP.maxKeepBonus}`,
       bonuses: [],
     },
   ];
