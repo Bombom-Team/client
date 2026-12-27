@@ -120,6 +120,33 @@ describe('PostHog 전송 필터', () => {
     ).toBe(7);
   });
 
+  it('등록한 실험 플래그가 노출되면 플래그 이름과 variant만 남긴다', () => {
+    const result = capture('$feature_flag_called', '/my/', {
+      $feature_flag: 'my-page-reading-activity-menu',
+      $feature_flag_response: 'test',
+      $feature_flag_payload: 'private',
+    });
+    expect(result?.properties).toMatchObject({
+      $feature_flag: 'my-page-reading-activity-menu',
+      $feature_flag_response: 'test',
+      '$feature/my-page-reading-activity-menu': 'test',
+    });
+    expect(JSON.stringify(result)).not.toContain('private');
+  });
+
+  it.each([
+    ['등록하지 않은 플래그', 'unknown-flag', 'test'],
+    ['등록하지 않은 variant', 'my-page-reading-activity-menu', 'other'],
+    ['실험에서 빠진 회원', 'my-page-reading-activity-menu', false],
+  ])('%s의 노출 기록은 전송하지 않는다', (_, flag, response) => {
+    expect(
+      capture('$feature_flag_called', '/my/', {
+        $feature_flag: flag,
+        $feature_flag_response: response,
+      }),
+    ).toBeNull();
+  });
+
   it('마이페이지 메뉴에서 이동하면 메뉴 위치와 목적지를 유지한다', () => {
     const result = capture('navigation_clicked', '/my/', {
       section: 'support',
