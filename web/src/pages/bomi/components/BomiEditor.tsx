@@ -9,8 +9,8 @@ import {
   BOMI_CATEGORIES,
   BOMI_CATEGORY_ICONS,
   BOMI_FACE_THUMBNAIL_SLOTS,
+  BOMI_PART_THUMBNAIL_SLOTS,
   BOMI_OPTIONAL_SLOTS,
-  BOMI_POSES,
   BOMI_SLOT_KEYS,
 } from '../constants/bomiOptions';
 import { useSaveBomiMutation } from '../hooks/useSaveBomiMutation';
@@ -25,11 +25,11 @@ import type { BomiCategory } from '../types/bomiCategory';
 import type {
   BomiItem,
   BomiLook,
-  BomiSlot,
+  BomiWornSlot,
   GetMyBomiResponse,
 } from '@/apis/bomi/bomi.api';
 
-const FACE_THUMBNAIL_SIZE = 64;
+const THUMBNAIL_SIZE = 64;
 const FULL_THUMBNAIL_SIZE = 72;
 
 interface BomiEditorProps {
@@ -69,19 +69,28 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
 
   const isLocked = (item: BomiItem) =>
     !item.isBasic && !bomi.ownedItemIds.includes(item.id);
+  // 잠긴 아이템도 미리 입어 볼 수 있다. 입고 있으면 서버가 저장을 거절하므로 저장만 막는다.
+  // 착용 ID를 기준으로 본다. 미리보기 중에 카탈로그가 갱신돼 입은 아이템이 빠지면, 화면에 없는 ID가 저장되지 않게 그것도 막는다.
+  const wornItemIds = Object.values(draft.items).filter(
+    (itemId): itemId is number => itemId !== null,
+  );
+  const isUnavailable = (itemId: number) => {
+    const item = catalogItems.find(({ id }) => id === itemId);
+    return !item || isLocked(item);
+  };
+  const isWearingUnavailableItem = wornItemIds.some(isUnavailable);
 
   // 선택 슬롯만 null(미착용)이 들어온다
-  const getLookWith = (slot: BomiSlot, itemId: number | null): BomiLook => ({
+  const getLookWith = (
+    slot: BomiWornSlot,
+    itemId: number | null,
+  ): BomiLook => ({
     ...draft,
     items: { ...draft.items, [BOMI_SLOT_KEYS[slot]]: itemId },
   });
 
-  const handleItemSelect = (slot: BomiSlot, itemId: number | null) => {
+  const handleItemSelect = (slot: BomiWornSlot, itemId: number | null) => {
     setDraft(getLookWith(slot, itemId));
-  };
-
-  const handlePoseSelect = (pose: BomiLook['pose']) => {
-    setDraft((prev) => ({ ...prev, pose }));
   };
 
   const handleSaveClick = () => {
@@ -91,37 +100,25 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
     });
   };
 
-  const renderThumbnail = (slot: BomiSlot, look: BomiLook) => {
-    const isFaceThumbnail = BOMI_FACE_THUMBNAIL_SLOTS.includes(slot);
+  const renderThumbnail = (slot: BomiWornSlot, look: BomiLook) => {
+    if (BOMI_FACE_THUMBNAIL_SLOTS.includes(slot)) {
+      return <BomiAvatar {...look} size={THUMBNAIL_SIZE} variant="face" />;
+    }
 
-    return (
+    const partSlot = BOMI_PART_THUMBNAIL_SLOTS.find((part) => part === slot);
+    return partSlot ? (
       <BomiAvatar
         {...look}
-        size={isFaceThumbnail ? FACE_THUMBNAIL_SIZE : FULL_THUMBNAIL_SIZE}
-        variant={isFaceThumbnail ? 'face' : 'full'}
+        size={THUMBNAIL_SIZE}
+        variant="part"
+        partSlot={partSlot}
       />
+    ) : (
+      <BomiAvatar {...look} size={FULL_THUMBNAIL_SIZE} />
     );
   };
 
   const renderOptions = () => {
-    if (category === 'POSE') {
-      return (
-        <OptionGrid>
-          {BOMI_POSES.map((pose) => (
-            <BomiOptionButton
-              key={pose}
-              thumbnail={
-                <BomiAvatar {...draft} pose={pose} size={FULL_THUMBNAIL_SIZE} />
-              }
-              label={t(`bomi.pose.${pose}`)}
-              isSelected={draft.pose === pose}
-              onSelect={() => handlePoseSelect(pose)}
-            />
-          ))}
-        </OptionGrid>
-      );
-    }
-
     const slot = category;
     const slotItems = catalogItems.filter((item) => item.slot === slot);
     const hasLockedItem = slotItems.some(isLocked);
@@ -190,9 +187,15 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
         <OptionsWrapper>{renderOptions()}</OptionsWrapper>
 
         <SaveBar isPC={isPC}>
+          {isWearingUnavailableItem && (
+            <SaveBlockedNotice role="status">
+              <Lock size={12} strokeWidth={2.4} aria-hidden />
+              {t('bomi.unavailableSaveBlocked')}
+            </SaveBlockedNotice>
+          )}
           <SaveButton
             onClick={handleSaveClick}
-            disabled={!isDirty || isPending}
+            disabled={!isDirty || isPending || isWearingUnavailableItem}
           >
             {t('bomi.save')}
           </SaveButton>
@@ -299,6 +302,18 @@ const SaveBar = styled.div<{ isPC: boolean }>`
   padding: 12px 0;
 
   background-color: ${({ theme }) => theme.colors.white};
+`;
+
+const SaveBlockedNotice = styled.p`
+  margin-bottom: 8px;
+
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t3Regular};
 `;
 
 const SaveButton = styled(Button)`

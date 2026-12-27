@@ -7,7 +7,7 @@ interface BomiOptionButtonProps {
   thumbnail: ReactNode;
   label: string;
   isSelected: boolean;
-  // 잠긴 아이템은 자물쇠로 표시하고 선택되지 않는다. 이유는 목록 위 안내 문구로 보여준다.
+  // 잠긴 아이템은 자물쇠로 표시한다. 미리보기로 입어 볼 수는 있고 저장만 막는다(BomiEditor).
   isLocked?: boolean;
   onSelect: () => void;
 }
@@ -22,20 +22,14 @@ const BomiOptionButton = ({
 }: BomiOptionButtonProps) => {
   const { t } = useTranslation();
 
-  const handleClick = () => {
-    if (isLocked) return;
-    onSelect();
-  };
-
   return (
     <Container
       type="button"
       aria-pressed={isSelected}
-      aria-disabled={isLocked}
       aria-label={isLocked ? `${label}, ${t('bomi.locked')}` : undefined}
       isSelected={isSelected}
       isLocked={isLocked}
-      onClick={handleClick}
+      onClick={onSelect}
     >
       <Thumbnail aria-hidden isLocked={isLocked}>
         {thumbnail}
@@ -77,14 +71,14 @@ const Container = styled.button<{ isSelected: boolean; isLocked: boolean }>`
     return theme.colors.white;
   }};
 
-  cursor: ${({ isLocked }) => (isLocked ? 'not-allowed' : 'pointer')};
+  cursor: pointer;
 
   -webkit-tap-highlight-color: transparent;
 
   transition: transform 0.1s ease;
 
   &:active {
-    transform: ${({ isLocked }) => (isLocked ? 'none' : 'scale(0.96)')};
+    transform: scale(0.96);
   }
 `;
 
@@ -95,9 +89,9 @@ const Thumbnail = styled.div<{ isLocked: boolean }>`
   align-items: center;
   justify-content: center;
 
-  filter: ${({ isLocked }) => (isLocked ? 'grayscale(0.9)' : 'none')};
+  filter: ${({ isLocked }) => (isLocked ? 'grayscale(0.5)' : 'none')};
 
-  opacity: ${({ isLocked }) => (isLocked ? 0.5 : 1)};
+  opacity: ${({ isLocked }) => (isLocked ? 0.75 : 1)};
 `;
 
 const Label = styled.span`

@@ -1,4 +1,3 @@
-import { BOMI_SAMPLES } from './bomiSamples';
 import type {
   LeagueGroupMember,
   LeagueLastResult,
@@ -203,7 +202,7 @@ export const getMockLeagueMembers = (tier: LeagueTier): LeagueGroupMember[] =>
     score,
     // 서버 응답에 남아 있는 필드. 화면은 아래 bomi로 그린다.
     petLevel: index === 9 ? null : ((index * 3) % 10) + 1,
-    bomi: BOMI_SAMPLES[index % BOMI_SAMPLES.length] ?? null,
+    bomi: null,
     badges:
       index % 3 === 0
         ? null
