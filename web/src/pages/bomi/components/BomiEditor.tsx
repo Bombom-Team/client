@@ -10,7 +10,6 @@ import {
   BOMI_CATEGORY_ICONS,
   BOMI_FACE_THUMBNAIL_SLOTS,
   BOMI_OPTIONAL_SLOTS,
-  BOMI_POSES,
   BOMI_SLOT_KEYS,
 } from '../constants/bomiOptions';
 import { useSaveBomiMutation } from '../hooks/useSaveBomiMutation';
@@ -80,10 +79,6 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
     setDraft(getLookWith(slot, itemId));
   };
 
-  const handlePoseSelect = (pose: BomiLook['pose']) => {
-    setDraft((prev) => ({ ...prev, pose }));
-  };
-
   const handleSaveClick = () => {
     setSentLook(draft);
     saveBomi(draft, {
@@ -104,24 +99,6 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
   };
 
   const renderOptions = () => {
-    if (category === 'POSE') {
-      return (
-        <OptionGrid>
-          {BOMI_POSES.map((pose) => (
-            <BomiOptionButton
-              key={pose}
-              thumbnail={
-                <BomiAvatar {...draft} pose={pose} size={FULL_THUMBNAIL_SIZE} />
-              }
-              label={t(`bomi.pose.${pose}`)}
-              isSelected={draft.pose === pose}
-              onSelect={() => handlePoseSelect(pose)}
-            />
-          ))}
-        </OptionGrid>
-      );
-    }
-
     const slot = category;
     const slotItems = catalogItems.filter((item) => item.slot === slot);
     const hasLockedItem = slotItems.some(isLocked);

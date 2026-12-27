@@ -15,11 +15,9 @@ export const KO_BOMI = {
     HEAD: '머리',
     NECK: '목',
     BACK: '등',
-    POSE: '포즈',
   },
   pose: {
     STANDING: '서 있기',
-    BOMBOM: '봄봄 보기',
   },
   none: '없음',
   locked: '잠김',

@@ -3,8 +3,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
-import type { BomiItem, BomiLook, BomiPose } from '@/apis/bomi/bomi.api';
-import phoneBombom from '#/assets/avif/bomi-phone-bombom.avif';
+import type { BomiItem, BomiLook } from '@/apis/bomi/bomi.api';
 
 // 모든 레이어 이미지는 같은 캔버스(900×1230, 발끝이 맨 아래)에 위치를 맞춰 그렸다. 아래 좌표는 그 1/3 크기 기준이다.
 const CANVAS_WIDTH = 300;
@@ -18,13 +17,6 @@ interface BomiLayer {
   zIndex: number;
   isBlink: boolean;
 }
-
-// 포즈에 딸린 소품은 아이템이 아니라 클라이언트가 직접 얹는다.
-// 핸드폰은 상의 몸통(30)과 소매(40) 사이에 들어가야 손에 들린 모습이 된다.
-const POSE_PROP_LAYERS: Record<BomiPose, BomiLayer[]> = {
-  STANDING: [],
-  BOMBOM: [{ imageUrl: phoneBombom, zIndex: 35, isBlink: false }],
-};
 
 const getLayers = (
   { pose, items }: BomiLook,
@@ -50,9 +42,7 @@ const getLayers = (
     }));
 
   return {
-    layers: [...itemLayers, ...(POSE_PROP_LAYERS[pose] ?? [])].sort(
-      (a, b) => a.zIndex - b.zIndex,
-    ),
+    layers: itemLayers.sort((a, b) => a.zIndex - b.zIndex),
     wornItems,
   };
 };

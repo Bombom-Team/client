@@ -16,32 +16,53 @@ const itemImage = (fileName: string) =>
   `${ITEM_IMAGE_BASE_URL}/${fileName}.avif`;
 
 // 서버 seed와 같은 아이템 구성
-const createImages = (
+const createImage = (
   zIndex: number,
-  standing: string,
-  bombom = standing,
+  fileName: string,
   role: BomiItemImage['role'] = 'BASE',
-): BomiItemImage[] => [
-  { pose: 'STANDING', role, imageUrl: standing, zIndex },
-  { pose: 'BOMBOM', role, imageUrl: bombom, zIndex },
-];
+): BomiItemImage => ({
+  pose: 'STANDING',
+  role,
+  imageUrl: itemImage(fileName),
+  zIndex,
+});
 
 const BOMI_ITEMS: BomiItem[] = [
   {
     id: 1,
-    name: '여자 기본 헤어',
+    name: '여자 기본 헤어 1',
     slot: 'HAIR',
     isBasic: true,
     isDefault: true,
-    images: createImages(50, itemImage('hair-basic-female')),
+    images: [createImage(50, 'hair-basic-female')],
   },
   {
     id: 2,
-    name: '남자 기본 헤어',
+    name: '남자 기본 헤어 1',
     slot: 'HAIR',
     isBasic: true,
     isDefault: false,
-    images: createImages(50, itemImage('hair-basic-male')),
+    images: [createImage(50, 'hair-basic-male-1')],
+  },
+  {
+    id: 11,
+    name: '남자 기본 헤어 2',
+    slot: 'HAIR',
+    isBasic: true,
+    isDefault: false,
+    images: [createImage(50, 'hair-basic-male-2')],
+  },
+  {
+    id: 12,
+    name: '여자 기본 헤어 2',
+    slot: 'HAIR',
+    isBasic: true,
+    isDefault: false,
+    // 긴머리는 몸 뒤로 넘어가는 뒷머리를 옷보다 아래(5)에 따로 둔다
+    images: [
+      createImage(50, 'hair-basic-female-2'),
+      createImage(5, 'hair-basic-female-2-back'),
+    ],
   },
   {
     id: 3,
@@ -50,13 +71,8 @@ const BOMI_ITEMS: BomiItem[] = [
     isBasic: true,
     isDefault: true,
     images: [
-      ...createImages(60, itemImage('face-smile')),
-      ...createImages(
-        61,
-        itemImage('face-smile-blink'),
-        itemImage('face-smile-blink'),
-        'BLINK',
-      ),
+      createImage(60, 'face-smile'),
+      createImage(61, 'face-smile-blink', 'BLINK'),
     ],
   },
   {
@@ -65,7 +81,7 @@ const BOMI_ITEMS: BomiItem[] = [
     slot: 'FACE',
     isBasic: true,
     isDefault: false,
-    images: createImages(60, itemImage('face-wink')),
+    images: [createImage(60, 'face-wink')],
   },
   {
     id: 5,
@@ -74,12 +90,8 @@ const BOMI_ITEMS: BomiItem[] = [
     isBasic: true,
     isDefault: true,
     images: [
-      ...createImages(30, itemImage('top-basic-sweater')),
-      ...createImages(
-        40,
-        itemImage('top-basic-sweater-sleeve-standing'),
-        itemImage('top-basic-sweater-sleeve-bombom'),
-      ),
+      createImage(30, 'top-basic-sweater'),
+      createImage(40, 'top-basic-sweater-sleeve-standing'),
     ],
   },
   {
@@ -88,7 +100,7 @@ const BOMI_ITEMS: BomiItem[] = [
     slot: 'BOTTOM',
     isBasic: true,
     isDefault: true,
-    images: createImages(20, itemImage('bottom-basic-pants')),
+    images: [createImage(20, 'bottom-basic-pants')],
   },
   {
     id: 7,
@@ -96,7 +108,7 @@ const BOMI_ITEMS: BomiItem[] = [
     slot: 'SHOES',
     isBasic: true,
     isDefault: true,
-    images: createImages(10, itemImage('shoes-basic')),
+    images: [createImage(10, 'shoes-basic')],
   },
   {
     id: 8,
@@ -104,7 +116,7 @@ const BOMI_ITEMS: BomiItem[] = [
     slot: 'HEAD',
     isBasic: false,
     isDefault: false,
-    images: createImages(80, itemImage('accessory-headband')),
+    images: [createImage(80, 'accessory-headband')],
   },
   {
     id: 9,
@@ -112,7 +124,7 @@ const BOMI_ITEMS: BomiItem[] = [
     slot: 'NECK',
     isBasic: false,
     isDefault: false,
-    images: createImages(70, itemImage('accessory-medal')),
+    images: [createImage(70, 'accessory-medal')],
   },
   {
     id: 10,
@@ -120,11 +132,7 @@ const BOMI_ITEMS: BomiItem[] = [
     slot: 'BACK',
     isBasic: false,
     isDefault: false,
-    images: createImages(
-      45,
-      itemImage('accessory-cape-standing'),
-      itemImage('accessory-cape-bombom'),
-    ),
+    images: [createImage(45, 'accessory-cape-standing')],
   },
 ];
 

@@ -18,11 +18,9 @@ export const EN_BOMI: Translation<typeof KO_BOMI> = {
     HEAD: 'Head',
     NECK: 'Neck',
     BACK: 'Back',
-    POSE: 'Pose',
   },
   pose: {
     STANDING: 'Standing',
-    BOMBOM: 'Reading BomBom',
   },
   none: 'None',
   locked: 'Locked',

@@ -29,7 +29,7 @@ export const BOMI_SAMPLES: (BomiLook | null)[] = [
     },
   },
   {
-    pose: 'BOMBOM',
+    pose: 'STANDING',
     items: {
       hair: 1,
       face: 3,
@@ -56,7 +56,7 @@ export const BOMI_SAMPLES: (BomiLook | null)[] = [
   },
   null,
   {
-    pose: 'BOMBOM',
+    pose: 'STANDING',
     items: {
       hair: 2,
       face: 3,

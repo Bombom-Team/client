@@ -12,7 +12,7 @@ export type BomiSlot =
   | 'BACK';
 
 // TODO(BOM-1358): 백엔드 배포 후 OpenAPI 타입으로 교체
-export type BomiPose = 'STANDING' | 'BOMBOM';
+export type BomiPose = 'STANDING';
 
 // TODO(BOM-1358): 백엔드 배포 후 OpenAPI 타입으로 교체
 // BASE는 항상 겹치는 이미지, BLINK는 눈을 깜빡이는 순간에만 보이는 이미지
