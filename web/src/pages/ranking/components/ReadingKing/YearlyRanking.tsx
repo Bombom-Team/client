@@ -62,7 +62,6 @@ const YearlyRanking = () => {
               ? `${yearlyReadCount} · ${getBestMonthlyRankText(item.bestMonthlyRank)}`
               : yearlyReadCount,
             leagueTier: item.leagueTier,
-            bomi: item.bomi ?? null,
             badges: item.badges,
           };
         })}

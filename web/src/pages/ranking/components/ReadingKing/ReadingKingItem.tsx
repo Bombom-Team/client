@@ -1,7 +1,6 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import MyTag from '../MyTag';
-import RankerBomi from '../RankerBomi';
 import RankMovement from '../RankMovement';
 import LeagueGem from '@/components/LeagueGem/LeagueGem';
 import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
@@ -23,7 +22,6 @@ const ReadingKingItem = ({ item, isMine }: ReadingKingItemProps) => {
     rowText,
     leagueTier,
     badges,
-    bomi,
     rankChange = null,
     isNew = false,
   } = item;
@@ -34,9 +32,6 @@ const ReadingKingItem = ({ item, isMine }: ReadingKingItemProps) => {
         <Rank>{rank}</Rank>
         <RankMovement rankChange={rankChange} isNew={isNew} />
       </RankWrapper>
-      <BomiWrapper aria-hidden>
-        <RankerBomi bomi={bomi} size={44} variant="face" />
-      </BomiWrapper>
       <ContentWrapper>
         <NameRow>
           <Nickname isMine={isMine}>{nickname}</Nickname>
@@ -90,14 +85,6 @@ const RankWrapper = styled.div`
 const Rank = styled.span`
   color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t5Bold};
-`;
-
-// 카탈로그를 받기 전에도 줄 높이와 글자 위치가 흔들리지 않게 자리를 잡아 둔다
-const BomiWrapper = styled.div`
-  width: 44px;
-  height: 44px;
-
-  flex-shrink: 0;
 `;
 
 const ContentWrapper = styled.div`

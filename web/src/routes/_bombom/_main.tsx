@@ -6,7 +6,6 @@ import {
   Outlet,
   useRouterState,
 } from '@tanstack/react-router';
-import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import HeaderNavButtons from '@/components/Header/HeaderNavButtons';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
@@ -24,24 +23,6 @@ const STACKED_PATHS = [
   '/support/inquiry',
 ];
 
-// 본문에 제목을 두지 않고 헤더에 제목을 보여주는 화면(제목 i18n key).
-// 미리보기를 화면 위까지 채우는 꾸미기 화면처럼 본문 첫 줄에 제목을 둘 수 없을 때만 등록한다.
-const STACKED_HEADER_TITLE_KEYS = {
-  '/my/bomi': 'bomi.title',
-} as const;
-
-type StackedHeaderTitleKey =
-  (typeof STACKED_HEADER_TITLE_KEYS)[keyof typeof STACKED_HEADER_TITLE_KEYS];
-
-const getStackedHeaderTitleKey = (
-  pathname: string,
-): StackedHeaderTitleKey | undefined => {
-  const path = pathname.replace(/\/$/, '');
-  return path in STACKED_HEADER_TITLE_KEYS
-    ? STACKED_HEADER_TITLE_KEYS[path as keyof typeof STACKED_HEADER_TITLE_KEYS]
-    : undefined;
-};
-
 const isStackedPath = (pathname: string) => {
   const path = pathname.replace(/\/$/, '');
   return path.startsWith('/my/') || STACKED_PATHS.includes(path);
@@ -52,7 +33,6 @@ export const Route = createFileRoute('/_bombom/_main')({
 });
 
 function RouteComponent() {
-  const { t } = useTranslation();
   const activeNav = useActiveNav();
   const device = useDevice();
   const isPC = device === 'pc';
@@ -68,18 +48,11 @@ function RouteComponent() {
   const isStackedRoute = useRouterState({
     select: ({ location }) => isStackedPath(location.pathname),
   });
-  const headerTitleKey = useRouterState({
-    select: ({ location }) => getStackedHeaderTitleKey(location.pathname),
-  });
 
   return (
     <>
       {!isPC &&
-        (isStackedRoute ? (
-          <MobileDetailHeader title={headerTitleKey && t(headerTitleKey)} />
-        ) : (
-          <MobileMainHeader />
-        ))}
+        (isStackedRoute ? <MobileDetailHeader /> : <MobileMainHeader />)}
       <Outlet />
       {!isPC && (
         <>

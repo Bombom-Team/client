@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import RankMovement from '../RankMovement';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import { MAEIL_MAIL_URL } from '@/constants/newsletter';
+import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
 import { createSlug } from '@/utils/url';
 import type { NewsletterRankItem } from '@/apis/newsletters/newsletters.api';
@@ -21,6 +22,7 @@ const NewsletterRankingItem = ({
   onSubscribe,
 }: NewsletterRankingItemProps) => {
   const { t } = useTranslation();
+  const getCategoryName = useNewsletterCategoryName();
   const {
     newsletterId,
     name,
@@ -44,7 +46,7 @@ const NewsletterRankingItem = ({
       <Logo src={imageUrl} alt="" />
       <TextWrapper>
         <Name>{name}</Name>
-        <Category>{category}</Category>
+        <Category>{getCategoryName(category)}</Category>
       </TextWrapper>
     </>
   );

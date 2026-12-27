@@ -1,6 +1,5 @@
 import { fetcher } from '@bombom/shared/apis';
 import type { LeagueTier } from '../league/league.api';
-import type { BomiLook } from '@/apis/bomi/bomi.api';
 import type { components, operations } from '@/types/openapi';
 
 type GetUserInfoResponse = components['schemas']['MemberInfoResponse'];
@@ -41,20 +40,12 @@ interface RankedMemberLeague {
   leagueTier: LeagueTier | null;
 }
 
-// TODO(BOM-1358): 백엔드 배포 후 OpenAPI 타입으로 교체
-// 랭킹에 보여줄 회원의 봄이. 꾸민 적 없는 회원은 서버가 기본 모습으로 채운다.
-// 서버 배포 전에는 없고, 카탈로그 데이터 오류로 기본 모습을 만들 수 없으면 null이다.
-interface RankedMemberBomi {
-  bomi?: BomiLook | null;
-}
-
 export type MonthlyReadingRankItem = Omit<
   components['schemas']['MonthlyReadingRankResponse'],
   'rankChange' | 'leagueTier'
 > &
   RankMovement &
-  RankedMemberLeague &
-  RankedMemberBomi;
+  RankedMemberLeague;
 
 export type GetMonthlyReadingRankResponse = Omit<
   components['schemas']['MonthlyReadingRankingResponse'],
@@ -87,8 +78,7 @@ export type StreakReadingRankItem = Omit<
   'rankChange' | 'leagueTier'
 > &
   RankMovement &
-  RankedMemberLeague &
-  RankedMemberBomi;
+  RankedMemberLeague;
 
 export type GetStreakReadingRankResponse = Omit<
   components['schemas']['ContinueReadingRankingResponse'],
@@ -126,8 +116,7 @@ export type GetRookieReadingRankParams = {
 // joinedDays는 가입한 날을 1로 센다.
 export interface RookieReadingRankItem
   extends RankMovement,
-    RankedMemberLeague,
-    RankedMemberBomi {
+    RankedMemberLeague {
   nickname: string;
   rank: number;
   readCount: number;
@@ -161,9 +150,7 @@ export interface BestMonthlyRank {
 }
 
 // TODO(랭킹 탭): 백엔드 배포 후 OpenAPI 타입으로 교체
-export interface YearlyReadingRankItem
-  extends RankedMemberLeague,
-    RankedMemberBomi {
+export interface YearlyReadingRankItem extends RankedMemberLeague {
   nickname: string;
   rank: number;
   readCount: number;

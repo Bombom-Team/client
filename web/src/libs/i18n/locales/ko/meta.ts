@@ -19,7 +19,6 @@ export const KO_META = {
     memo: '봄봄 | 메모 보관함',
     guide: '봄봄 | 가이드 보관함',
     my: '봄봄 | 마이페이지',
-    bomi: '봄봄 | 봄이 꾸미기',
     notice: '봄봄 | 공지사항',
     support: '봄봄 | 고객센터',
     inquiry: '봄봄 | 1:1 채팅 문의',

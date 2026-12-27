@@ -1,5 +1,8 @@
-import { getMockCategory } from './newsletterCategories';
-import type { GetNewslettersResponse } from '@/apis/newsletters/newsletters.api';
+export const NEWSLETTER_CATEGORIES = [
+  { id: 1, name: 'IT/테크' },
+  { id: 2, name: '비즈/재테크' },
+  { id: 3, name: '문화/예술' },
+];
 
 export const TRENDY_NEWSLETTERS = [
   {
@@ -88,24 +91,4 @@ export const TRENDY_NEWSLETTERS = [
     status: 'SUSPENDED' as const,
     isSubscribed: false,
   },
-].map((newsletter) => ({
-  ...newsletter,
-  categoryId: getMockCategory(newsletter.category, 'ko').id,
-  source: 'EXTERNAL' as const,
-}));
-
-export const getMockNewsletters = (
-  language: string | null,
-): GetNewslettersResponse => {
-  const newsletters = TRENDY_NEWSLETTERS.map((newsletter) => ({
-    ...newsletter,
-    category: getMockCategory(newsletter.category, language).name,
-  }));
-  const categories = new Map(
-    newsletters.map(({ categoryId, category }) => [
-      categoryId,
-      { id: categoryId, name: category },
-    ]),
-  );
-  return { categories: [...categories.values()], newsletters };
-};
+];

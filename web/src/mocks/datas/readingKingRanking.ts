@@ -1,4 +1,3 @@
-import { BOMI_SAMPLES } from './bomiSamples';
 import type { LeagueTier } from '@/apis/league/league.api';
 import type {
   GetRookieReadingRankResponse,
@@ -48,7 +47,6 @@ const getMember = (index: number) => ({
   rank: index + 1,
   leagueTier: getSample(LEAGUE_TIER_SAMPLES, index),
   badges: getSample(BADGE_SAMPLES, index),
-  bomi: getSample(BOMI_SAMPLES, index),
 });
 
 const getMovement = (index: number, isNew = false) => ({

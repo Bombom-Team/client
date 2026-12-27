@@ -1,7 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { ENV } from '../../apis/env';
 import { CUMULATIVE_CATEGORY_STATS } from '../datas/categoryStats';
-import { getMockCategory } from '../datas/newsletterCategories';
 import {
   getMockCurrentStreak,
   getMockDailyReadCounts,
@@ -189,19 +188,11 @@ export const membersHandlers = [
     const year = url.searchParams.get('year');
     const month = url.searchParams.get('month');
 
-    const language = url.searchParams.get('language');
-    const stats =
+    return HttpResponse.json(
       year && month
         ? getMockMonthlyCategoryStats(Number(year), Number(month))
-        : CUMULATIVE_CATEGORY_STATS;
-
-    return HttpResponse.json({
-      ...stats,
-      categories: stats.categories.map((category) => ({
-        ...category,
-        ...getMockCategory(category.name, language),
-      })),
-    });
+        : CUMULATIVE_CATEGORY_STATS,
+    );
   }),
 
   http.get(`${baseURL}/members/me/rank`, () => {

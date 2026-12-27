@@ -116,15 +116,7 @@ export const Categories = ({ categories }: Pick<Reading, 'categories'>) => {
         {categories.map(({ categoryId, name }, i) => (
           <Line key={categoryId ?? 'other'}>
             <i style={{ background: colors[i] }} />
-            <CategoryLabel>
-              {name.split('/').map((part, index) => (
-                <span key={index}>
-                  {index > 0 && '/'}
-                  {index > 0 && <wbr />}
-                  {part}
-                </span>
-              ))}
-            </CategoryLabel>
+            {name}
             <b>{percentages[i]}%</b>
           </Line>
         ))}
@@ -231,13 +223,6 @@ const Split = styled.div`
 
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
 `;
-
-const CategoryLabel = styled.span`
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  word-break: normal;
-`;
-
 const Ring = styled.div`
   width: min(100%, 13rem);
   border-radius: 50%;

@@ -2,13 +2,10 @@ import { fetcher } from '@bombom/shared/apis';
 import type { Locale } from '@/libs/i18n/locale';
 import type { components, operations } from '@/types/openapi';
 
-export const getCategoryNames = (language: Locale) =>
-  fetcher.get<components['schemas']['CategoryNameResponse'][]>({
-    path: '/newsletters/categories',
-    query: { language },
-  });
-
-export type Category = components['schemas']['CategoryResponse'];
+export type Category = {
+  id: number;
+  name: string;
+};
 
 export type GetNewslettersResponse = {
   categories: Category[];
