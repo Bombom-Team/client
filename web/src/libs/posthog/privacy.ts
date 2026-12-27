@@ -5,7 +5,6 @@ import {
 } from '@bombom/shared/ui-web';
 import { findVisit, getVisit } from './context';
 import { filterEventProperties } from './events';
-import { filterFeatureFlagCalled } from './featureFlags';
 import { activeFlow } from './flow';
 import type { BeforeSendFn } from 'posthog-js';
 
@@ -109,12 +108,6 @@ export const createPostHogFilter = (
       case '$pageview':
       case '$pageleave':
         break;
-      case '$feature_flag_called': {
-        const allowed = filterFeatureFlagCalled(properties);
-        if (!allowed) return null;
-        Object.assign(safeProperties, allowed);
-        break;
-      }
       default: {
         const allowed = filterEventProperties(event, properties);
         if (!allowed) return null;

@@ -34,6 +34,7 @@ export const initPostHog = (
       capture_dead_clicks: false,
       rageclick: false,
       capture_performance: false,
+      advanced_disable_flags: true,
       disable_surveys: true,
       before_send: createPostHogFilter(resolveRoute),
       disable_session_recording: true,
