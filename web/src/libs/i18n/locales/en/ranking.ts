@@ -135,7 +135,7 @@ export const EN_RANKING: Translation<typeof KO_RANKING> = {
     },
     monthlyInfo: 'Updates every 10 minutes',
     streakInfo: 'A streak shield covers one day off',
-    rookieInfo: 'Members who joined in the last 60 days · read since joining',
+    rookieInfo: 'Members who joined in the last 100 days · read since joining',
     yearlyInfo: 'Since January 1, {{year}} · as of {{date}}',
     podiumLabel: 'Top 3',
     rank: '#{{rank}}',
@@ -145,7 +145,7 @@ export const EN_RANKING: Translation<typeof KO_RANKING> = {
     streakDays_other: '{{count}}-day streak',
     joinedDays: 'Day {{count}}',
     rookieNote:
-      'You graduate 60 days after joining. After that, find yourself in the monthly ranking.',
+      'You graduate 100 days after joining. After that, find yourself in the monthly ranking.',
     yearly: {
       title: 'Top readers of {{year}}',
       readers: 'This year, {{count, number}} readers',

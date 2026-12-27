@@ -131,7 +131,7 @@ export const KO_RANKING = {
     },
     monthlyInfo: '10분마다 갱신',
     streakInfo: '하루 쉬어도 보호막이 지켜 줘요',
-    rookieInfo: '가입 60일 이내 회원만 · 가입한 날부터 읽은 수',
+    rookieInfo: '가입 100일 이내 회원만 · 가입한 날부터 읽은 수',
     yearlyInfo: '{{year}}년 1월 1일부터 · {{date}} 기준',
     podiumLabel: '1위부터 3위까지',
     rank: '{{rank}}위',
@@ -141,7 +141,7 @@ export const KO_RANKING = {
     streakDays_other: '{{count}}일 연속',
     joinedDays: '가입 {{count}}일째',
     rookieNote:
-      '가입 60일이 지나면 졸업해요. 졸업 뒤에는 이달의 독서왕에서 만나요.',
+      '가입 100일이 지나면 졸업해요. 졸업 뒤에는 이달의 독서왕에서 만나요.',
     yearly: {
       title: '{{year}} 연간 독서왕',
       readers: '올해 {{count, number}}명이',
