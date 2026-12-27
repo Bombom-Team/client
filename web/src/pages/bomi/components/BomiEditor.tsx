@@ -9,6 +9,7 @@ import {
   BOMI_CATEGORIES,
   BOMI_CATEGORY_ICONS,
   BOMI_FACE_THUMBNAIL_SLOTS,
+  BOMI_PART_THUMBNAIL_SLOTS,
   BOMI_OPTIONAL_SLOTS,
   BOMI_SLOT_KEYS,
 } from '../constants/bomiOptions';
@@ -28,7 +29,7 @@ import type {
   GetMyBomiResponse,
 } from '@/apis/bomi/bomi.api';
 
-const FACE_THUMBNAIL_SIZE = 64;
+const THUMBNAIL_SIZE = 64;
 const FULL_THUMBNAIL_SIZE = 72;
 
 interface BomiEditorProps {
@@ -90,14 +91,20 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
   };
 
   const renderThumbnail = (slot: BomiWornSlot, look: BomiLook) => {
-    const isFaceThumbnail = BOMI_FACE_THUMBNAIL_SLOTS.includes(slot);
+    if (BOMI_FACE_THUMBNAIL_SLOTS.includes(slot)) {
+      return <BomiAvatar {...look} size={THUMBNAIL_SIZE} variant="face" />;
+    }
 
-    return (
+    const partSlot = BOMI_PART_THUMBNAIL_SLOTS.find((part) => part === slot);
+    return partSlot ? (
       <BomiAvatar
         {...look}
-        size={isFaceThumbnail ? FACE_THUMBNAIL_SIZE : FULL_THUMBNAIL_SIZE}
-        variant={isFaceThumbnail ? 'face' : 'full'}
+        size={THUMBNAIL_SIZE}
+        variant="part"
+        partSlot={partSlot}
       />
+    ) : (
+      <BomiAvatar {...look} size={FULL_THUMBNAIL_SIZE} />
     );
   };
 

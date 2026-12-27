@@ -1,5 +1,6 @@
 import { Crown, Footprints, Medal, Scissors, Shirt, Smile } from 'lucide-react';
 import type { BomiItemIds, BomiWornSlot } from '@/apis/bomi/bomi.api';
+import type { BomiPartSlot } from '@/components/BomiAvatar/BomiAvatar';
 import type { ComponentType, SVGProps } from 'react';
 import CapeIcon from '#/assets/svg/cape.svg';
 import PantsIcon from '#/assets/svg/pants.svg';
@@ -39,6 +40,15 @@ export const BOMI_FACE_THUMBNAIL_SLOTS: BomiWornSlot[] = [
   'HAIR',
   'FACE',
   'HEAD',
+];
+
+// 옷·액세서리는 온몸 대신 그 부위만 잘라 보여준다
+export const BOMI_PART_THUMBNAIL_SLOTS: BomiPartSlot[] = [
+  'TOP',
+  'BOTTOM',
+  'SHOES',
+  'NECK',
+  'BACK',
 ];
 
 // 카탈로그의 slot 값과 착용 정보(items)의 key를 잇는다

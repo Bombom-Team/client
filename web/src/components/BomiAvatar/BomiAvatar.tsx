@@ -9,8 +9,26 @@ import type { BomiItem, BomiLook } from '@/apis/bomi/bomi.api';
 const CANVAS_WIDTH = 300;
 const CANVAS_HEIGHT = 410;
 
+interface CropArea {
+  x: number;
+  y: number;
+  side: number;
+}
+
 // face 변형에서 원으로 잘라 보여줄 머리 영역
-const FACE_CROP = { centerX: 150, centerY: 150, radius: 125 };
+const FACE_CROP: CropArea = { x: 25, y: 25, side: 250 };
+
+// part 변형은 그 부위 아이템만(몸·다른 옷 없이) 그려 정사각형으로 자른다. 기본 아이템 레이어의 그려진 범위에 여유를 두었다.
+// 머리 쪽 부위(헤어·표정·머리 액세서리)는 face 변형을 쓴다.
+export type BomiPartSlot = 'TOP' | 'BOTTOM' | 'SHOES' | 'NECK' | 'BACK';
+
+const PART_CROPS: Record<BomiPartSlot, CropArea> = {
+  TOP: { x: 46, y: 180, side: 208 },
+  BOTTOM: { x: 84, y: 279, side: 132 },
+  SHOES: { x: 88, y: 327, side: 124 },
+  NECK: { x: 106, y: 215, side: 88 },
+  BACK: { x: 40, y: 201, side: 220 },
+};
 
 interface BomiLayer {
   imageUrl: string;
@@ -22,6 +40,8 @@ const getLayers = (
   { pose, items }: BomiLook,
   catalogItems: BomiItem[],
   isBlinking: boolean,
+  // 정하면 그 부위 아이템만 그리고 포즈 소품도 빼, 아이템만 따로 보여준다
+  onlySlot?: BomiPartSlot,
 ): { layers: BomiLayer[]; wornItems: BomiItem[] } => {
   const itemIds = Object.values(items).filter(
     (id): id is number => id !== null,
@@ -29,9 +49,13 @@ const getLayers = (
   // 카탈로그에 없는 id는 그리지 않는다(운영 중 아이템이 내려간 경우 등)
   const wornItems = itemIds
     .map((id) => catalogItems.find((item) => item.id === id))
-    .filter((item): item is BomiItem => item !== undefined);
+    .filter((item): item is BomiItem => item !== undefined)
+    .filter((item) => !onlySlot || item.slot === onlySlot);
   // 헤어·옷 이미지에는 얼굴과 손이 없어 맨몸을 항상 밑에 깐다. 카탈로그에 맨몸이 없으면 착용 아이템만 그린다.
-  const bodyItems = catalogItems.filter(({ slot }) => slot === 'BODY');
+  // 한 부위만 보여줄 때는 맨몸도 깔지 않는다.
+  const bodyItems = onlySlot
+    ? []
+    : catalogItems.filter(({ slot }) => slot === 'BODY');
   const bodyItem = bodyItems.find(({ isDefault }) => isDefault) ?? bodyItems[0];
   // 상의처럼 한 포즈에 레이어가 여러 장(몸통·소매)인 아이템이 있어 포즈가 맞는 이미지를 모두 쓴다
   // 깜빡임 레이어(BLINK)는 깜빡이는 곳에서만 넣는다
@@ -50,12 +74,20 @@ const getLayers = (
   };
 };
 
-type BomiAvatarVariant = 'full' | 'face';
+type BomiAvatarVariant = 'full' | 'face' | 'part';
+
+const getCropArea = (variant: BomiAvatarVariant, partSlot: BomiPartSlot) => {
+  if (variant === 'face') return FACE_CROP;
+  if (variant === 'part') return PART_CROPS[partSlot];
+  return null;
+};
 
 interface BomiAvatarProps extends BomiLook {
-  // full은 전신 높이, face는 원의 지름(px)
+  // full은 전신 높이, face는 원의 지름, part는 정사각형 한 변(px)
   size: number;
   variant?: BomiAvatarVariant;
+  // part 변형에서 보여줄 부위. 이 부위 아이템만 그린다.
+  partSlot?: BomiPartSlot;
   // 눈을 깜빡인다. 마이페이지와 꾸미기 미리보기처럼 내 봄이를 크게 보여주는 곳만 켠다.
   isBlinking?: boolean;
 }
@@ -65,6 +97,7 @@ const BomiAvatar = ({
   items,
   size,
   variant = 'full',
+  partSlot = 'TOP',
   isBlinking = false,
 }: BomiAvatarProps) => {
   const { t } = useTranslation();
@@ -75,6 +108,7 @@ const BomiAvatar = ({
     { pose, items },
     catalogItems,
     isBlinking,
+    variant === 'part' ? partSlot : undefined,
   );
   const label = t('bomi.avatarLabel', {
     look: [t(`bomi.pose.${pose}`), ...wornItems.map(({ name }) => name)].join(
@@ -83,24 +117,23 @@ const BomiAvatar = ({
   });
 
   const isFace = variant === 'face';
-  const stageWidth = isFace
-    ? (size * CANVAS_WIDTH) / (FACE_CROP.radius * 2)
-    : (size * CANVAS_WIDTH) / CANVAS_HEIGHT;
-  const scale = stageWidth / CANVAS_WIDTH;
+  const crop = getCropArea(variant, partSlot);
+  const scale = crop ? size / crop.side : size / CANVAS_HEIGHT;
+  const stageWidth = CANVAS_WIDTH * scale;
 
   return (
     <Container
       role="img"
       aria-label={label}
-      width={isFace ? size : stageWidth}
+      width={crop ? size : stageWidth}
       height={size}
       isFace={isFace}
     >
       <Stage
         width={stageWidth}
         height={CANVAS_HEIGHT * scale}
-        left={isFace ? -(FACE_CROP.centerX - FACE_CROP.radius) * scale : 0}
-        top={isFace ? -(FACE_CROP.centerY - FACE_CROP.radius) * scale : 0}
+        left={crop ? -crop.x * scale : 0}
+        top={crop ? -crop.y * scale : 0}
       >
         {layers.map(({ imageUrl, zIndex, isBlink }) => (
           <Layer
