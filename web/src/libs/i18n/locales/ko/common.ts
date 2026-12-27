@@ -12,7 +12,6 @@ import { KO_LANDING } from './landing';
 import { KO_LOGIN } from './login';
 import { KO_META } from './meta';
 import { KO_MY } from './my';
-import { KO_NEWSLETTER_CATEGORY } from './newsletterCategory';
 import { KO_NEWSLETTER_DETAIL } from './newsletterDetail';
 import { KO_NEWSLETTER_REQUEST } from './newsletterRequest';
 import { KO_NOTICE } from './notice';
@@ -44,7 +43,6 @@ export const KO_COMMON = {
   login: KO_LOGIN,
   meta: KO_META,
   my: KO_MY,
-  newsletterCategory: KO_NEWSLETTER_CATEGORY,
   newsletterDetail: KO_NEWSLETTER_DETAIL,
   newsletterRequest: KO_NEWSLETTER_REQUEST,
   notice: KO_NOTICE,

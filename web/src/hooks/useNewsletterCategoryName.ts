@@ -1,22 +1,12 @@
+import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
-import { KO_NEWSLETTER_CATEGORY } from '@/libs/i18n/locales/ko/newsletterCategory';
+import { queries } from '@/apis/queries';
+import { useLocale } from '@/libs/i18n/useLocale';
 
-type NewsletterCategoryName = keyof typeof KO_NEWSLETTER_CATEGORY;
-
-const isNewsletterCategoryName = (
-  name: string,
-): name is NewsletterCategoryName =>
-  Object.hasOwn(KO_NEWSLETTER_CATEGORY, name);
-
-// 서버 카테고리 이름은 필터 비교에 그대로 쓰고, 화면에 보일 때만 화면 언어로 바꾼다
-// 번역에 없는 카테고리는 서버 이름을 그대로 보여준다
+// 한국어 카테고리 이름만 내려주는 API에서 표시할 이름을 찾는다.
 export const useNewsletterCategoryName = () => {
-  const { t } = useTranslation();
+  const language = useLocale();
+  const { data: names } = useQuery(queries.categoryNames(language));
 
-  return useCallback(
-    (name: string) =>
-      isNewsletterCategoryName(name) ? t(`newsletterCategory.${name}`) : name,
-    [t],
-  );
+  return useCallback((name: string) => names?.get(name) ?? name, [names]);
 };
