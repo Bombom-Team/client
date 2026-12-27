@@ -8,12 +8,12 @@ import { useLocale } from '@/libs/i18n/useLocale';
 
 interface SimilarNewslettersSectionProps {
   currentNewsletterId: number;
-  currentCategory: string;
+  currentCategoryId: number;
 }
 
 const SimilarNewslettersSection = ({
   currentNewsletterId,
-  currentCategory,
+  currentCategoryId,
 }: SimilarNewslettersSectionProps) => {
   const { t } = useTranslation();
   const language = useLocale();
@@ -23,10 +23,10 @@ const SimilarNewslettersSection = ({
     if (!data?.newsletters) return [];
     return data.newsletters.filter(
       (newsletter) =>
-        newsletter.category === currentCategory &&
+        newsletter.categoryId === currentCategoryId &&
         newsletter.newsletterId !== currentNewsletterId,
     );
-  }, [data?.newsletters, currentCategory, currentNewsletterId]);
+  }, [data?.newsletters, currentCategoryId, currentNewsletterId]);
 
   if (similarNewsletters.length === 0) return null;
 

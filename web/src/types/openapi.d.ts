@@ -972,6 +972,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/newsletters/categories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 뉴스레터 카테고리 원문과 표시 이름 조회 */
+    get: operations['getCategoryNames'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/newsletter-requests/suggestions': {
     parameters: {
       query?: never;
@@ -2814,6 +2831,8 @@ export interface components {
       name: string;
       description: string;
       imageUrl: string;
+      /** Format: int64 */
+      categoryId: number;
       category: string;
       /** @enum {string} */
       status: 'ACTIVE' | 'SUSPENDED' | 'DISCONTINUED';
@@ -2876,6 +2895,12 @@ export interface components {
        */
       rankedDate?: string;
       data: components['schemas']['NewsletterRankResponse'][];
+    };
+    CategoryNameResponse: {
+      /** Format: int64 */
+      id: number;
+      originalName: string;
+      name: string;
     };
     NewsletterRequestResponse: {
       /** Format: int64 */
@@ -7168,6 +7193,29 @@ export interface operations {
       };
     };
   };
+  getCategoryNames: {
+    parameters: {
+      query?: {
+        /** @description 카테고리 표시 언어 */
+        language?: 'ko' | 'en';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CategoryNameResponse'][];
+        };
+      };
+    };
+  };
   getNewsletterRequestSuggestions: {
     parameters: {
       query?: {
@@ -7298,6 +7346,8 @@ export interface operations {
         startDate: string;
         /** @example 2026-12-26 */
         endDate: string;
+        /** @description 뉴스레터와 카테고리 이름 표시 언어 (ko, en) */
+        language?: string;
       };
       header?: never;
       path?: never;
@@ -7667,6 +7717,8 @@ export interface operations {
         month: number;
         /** @description 자주 읽은 뉴스레터 조회 개수 */
         limit: number;
+        /** @description 뉴스레터 이름을 표시할 언어. 영어 이름이 없으면 원래 이름을 반환합니다. */
+        language?: string;
       };
       header?: never;
       path?: never;
@@ -7683,7 +7735,7 @@ export interface operations {
           'application/json': components['schemas']['ReadingDashboardResponse'];
         };
       };
-      /** @description 잘못된 연·월 파라미터 요청 */
+      /** @description 잘못된 연·월, 조회 개수 또는 언어 */
       400: {
         headers: {
           [name: string]: unknown;
@@ -7957,6 +8009,8 @@ export interface operations {
         year: number;
         /** @description 조회할 월 (1-12) */
         month: number;
+        /** @description 카테고리 표시 언어 */
+        language?: 'ko' | 'en';
       };
       header?: never;
       path?: never;
@@ -7973,7 +8027,7 @@ export interface operations {
           '*/*': components['schemas']['CategoryStatsResponse'];
         };
       };
-      /** @description 잘못된 연·월 파라미터 요청 */
+      /** @description 잘못된 연·월 또는 언어 */
       400: {
         headers: {
           [name: string]: unknown;
