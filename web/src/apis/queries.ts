@@ -16,10 +16,12 @@ import { newslettersQueries } from './newsletters/newsletters.query';
 import { noticeQueries } from './notice/notice.query';
 import { notificationQueries } from './notification/notification.query';
 import { previousArticlesQueries } from './previousArticles/previousArticles.query';
+import { recapQueries } from './recap/recap.query';
 import { signupSourceQueries } from './signupSource/signupSource.query';
 import { subscriptionsQueries } from './subscriptions/subscriptions.query';
 
 export const queries = {
+  ...recapQueries,
   // articles
   ...articlesQueries,
 
