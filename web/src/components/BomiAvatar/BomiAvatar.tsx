@@ -3,7 +3,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
-import type { BomiItem, BomiLook } from '@/apis/bomi/bomi.api';
+import type { BomiItem, BomiLook, BomiPose } from '@/apis/bomi/bomi.api';
 
 // 모든 레이어 이미지는 같은 캔버스(900×1230, 발끝이 맨 아래)에 위치를 맞춰 그렸다. 아래 좌표는 그 1/3 크기 기준이다.
 const CANVAS_WIDTH = 300;
@@ -36,8 +36,11 @@ interface BomiLayer {
   isBlink: boolean;
 }
 
+// 서버 배포 전에는 예전에 BOMBOM으로 저장한 회원의 값이 내려올 수 있어, 포즈 값과 상관없이 서 있기로 그린다
+const DRAWN_POSE: BomiPose = 'STANDING';
+
 const getLayers = (
-  { pose, items }: BomiLook,
+  { items }: BomiLook,
   catalogItems: BomiItem[],
   isBlinking: boolean,
   // 정하면 그 부위 아이템만 그리고 포즈 소품도 빼, 아이템만 따로 보여준다
@@ -60,7 +63,9 @@ const getLayers = (
   // 상의처럼 한 포즈에 레이어가 여러 장(몸통·소매)인 아이템이 있어 포즈가 맞는 이미지를 모두 쓴다
   // 깜빡임 레이어(BLINK)는 깜빡이는 곳에서만 넣는다
   const itemLayers = [...(bodyItem ? [bodyItem] : []), ...wornItems]
-    .flatMap(({ images }) => images.filter((image) => image.pose === pose))
+    .flatMap(({ images }) =>
+      images.filter((image) => image.pose === DRAWN_POSE),
+    )
     .filter(({ role }) => isBlinking || role === 'BASE')
     .map(({ imageUrl, zIndex, role }) => ({
       imageUrl,
@@ -111,9 +116,10 @@ const BomiAvatar = ({
     variant === 'part' ? partSlot : undefined,
   );
   const label = t('bomi.avatarLabel', {
-    look: [t(`bomi.pose.${pose}`), ...wornItems.map(({ name }) => name)].join(
-      ', ',
-    ),
+    look: [
+      t(`bomi.pose.${DRAWN_POSE}`),
+      ...wornItems.map(({ name }) => name),
+    ].join(', '),
   });
 
   const isFace = variant === 'face';
