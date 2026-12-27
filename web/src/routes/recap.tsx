@@ -1,21 +1,26 @@
 import { ApiError } from '@bombom/shared/apis';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import { RecapRefreshError } from '@/apis/recap/recap.query';
 import ReadingInvitation from '@/components/ReadingInvitation/ReadingInvitation';
+import RecapReturnLink from '@/components/RecapReturnLink/RecapReturnLink';
 import { campaign, LAST_STEP } from '@/constants/recapCampaign';
 import { useAuth } from '@/contexts/AuthContext';
 import RequireLogin from '@/hocs/RequireLogin';
 import { useRecapWindowFocus } from '@/hooks/useRecapWindowFocus';
+import { useIsAccountLocaleApplied } from '@/libs/i18n/useIsAccountLocaleApplied';
+import { useLocale } from '@/libs/i18n/useLocale';
 import RecapBook, { Notice } from '@/pages/recap/components/RecapBook';
 import RecapLoading from '@/pages/recap/components/RecapLoading';
 
 export const Route = createFileRoute('/recap')({
   head: () => ({
     meta: [
-      { title: '봄봄 | 리캡' },
+      { title: t('meta.title.recap') },
       { name: 'robots', content: 'noindex, nofollow' },
     ],
   }),
@@ -37,29 +42,30 @@ export const Route = createFileRoute('/recap')({
 });
 
 function RecapPage() {
+  const { t } = useTranslation();
   const { userProfile, isLoading } = useAuth();
+  const language = useLocale();
+  const isLocaleApplied = useIsAccountLocaleApplied();
   const { startDate, endDate, step } = Route.useSearch();
   const navigate = Route.useNavigate();
   const period = { startDate, endDate };
   const { data, error, refetch, fetchStatus } = useQuery({
-    ...queries.recap(userProfile?.id ?? 0, period),
-    enabled: !!userProfile,
+    ...queries.recap(userProfile?.id ?? 0, { ...period, language }),
+    enabled: !!userProfile && isLocaleApplied,
   });
-  useRecapWindowFocus(userProfile ? refetch : undefined);
+  useRecapWindowFocus(userProfile && isLocaleApplied ? refetch : undefined);
 
-  if (isLoading) return <RecapLoading />;
+  if (isLoading || !isLocaleApplied) return <RecapLoading />;
   if (!userProfile) return <RequireLogin />;
   if (error && !(data && error instanceof RecapRefreshError)) {
     const status = error instanceof ApiError ? error.status : 0;
     return (
       <Notice>
-        {status === 400
-          ? '조회 기간을 확인해 주세요.'
-          : '리캡을 불러오지 못했어요.'}
+        {status === 400 ? t('recap.invalid') : t('recap.error')}
         {status !== 400 && (
-          <button onClick={() => void refetch()}>다시 시도</button>
+          <button onClick={() => void refetch()}>{t('recap.retry')}</button>
         )}
-        <Link to="/today">홈으로 돌아가기</Link>
+        <RecapReturnLink label="back" />
       </Notice>
     );
   }
@@ -77,6 +83,7 @@ function RecapPage() {
         go={(next) =>
           void navigate({
             search: { ...period, step: next },
+            state: true,
             replace: true,
             resetScroll: true,
           })
@@ -86,10 +93,10 @@ function RecapPage() {
         <CheckNotice>
           <span role="status">
             {fetchStatus === 'paused'
-              ? '인터넷에 연결되면 리캡을 다시 불러올게요.'
-              : '로그인 계정을 확인하고 있어요.'}
+              ? t('recap.offline')
+              : t('recap.checking')}
           </span>
-          {fetchStatus === 'paused' && <Link to="/today">닫기 ×</Link>}
+          {fetchStatus === 'paused' && <RecapReturnLink />}
         </CheckNotice>
       )}
     </>

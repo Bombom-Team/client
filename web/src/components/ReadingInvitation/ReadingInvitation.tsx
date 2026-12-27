@@ -1,6 +1,8 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import BookStack from '@/components/BookStack/BookStack';
+import RecapReturnLink from '@/components/RecapReturnLink/RecapReturnLink';
 import { articlesPerBook, volumeBasis } from '@/utils/readingVolume';
 
 const ReadingInvitation = ({
@@ -8,11 +10,12 @@ const ReadingInvitation = ({
 }: {
   standalone?: boolean;
 }) => {
+  const { t } = useTranslation();
   const content = (
     <Invitation>
-      <h2>오늘 한 편, 같이 읽어 볼까요?</h2>
-      <p>하루에 한 편씩 {articlesPerBook}일이면 책 한 권 분량이에요.</p>
-      <small>{volumeBasis}</small>
+      <h2>{t('recap.inviteTitle')}</h2>
+      <p>{t('recap.inviteBody', { days: articlesPerBook })}</p>
+      <small>{volumeBasis()}</small>
       <Actions>
         <Link
           to="/storage"
@@ -24,9 +27,9 @@ const ReadingInvitation = ({
             page: undefined,
           }}
         >
-          안 읽은 뉴스레터 보기 →
+          {t('recap.unread')} →
         </Link>
-        <Link to="/">뉴스레터 둘러보기</Link>
+        <Link to="/">{t('recap.browse')}</Link>
       </Actions>
     </Invitation>
   );
@@ -34,7 +37,7 @@ const ReadingInvitation = ({
   if (!standalone) return content;
   return (
     <Page>
-      <Link to="/today">오늘의 뉴스레터로 돌아가기</Link>
+      <RecapReturnLink label="home" />
       <BookStack />
       {content}
     </Page>

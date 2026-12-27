@@ -1,6 +1,7 @@
 // 브라우저 탭 제목. 검색·링크 미리보기용 og·description은 번역하지 않는다
 export const KO_META = {
   title: {
+    recap: '봄봄 | 리캡',
     default: '봄봄',
     home: '봄봄 | 읽고 남기고 쌓는 뉴스레터 리딩 플랫폼',
     login: '봄봄 | 로그인',

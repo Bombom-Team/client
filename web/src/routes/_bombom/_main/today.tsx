@@ -5,6 +5,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useEffect, useMemo } from 'react';
 import { queries } from '@/apis/queries';
+import RecapBanner from '@/components/RecapBanner/RecapBanner';
 import RequireLogin from '@/hocs/RequireLogin';
 import { observeToday } from '@/libs/posthog/today';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
@@ -16,7 +17,6 @@ import StorageHeader from '@/pages/storage/components/StorageHeader/StorageHeade
 import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticlesMutation';
 import ArticleCardList from '@/pages/today/components/ArticleCardList/ArticleCardList';
 import ArticleCardListSkeleton from '@/pages/today/components/ArticleCardList/ArticleCardListSkeleton';
-import RecapBanner from '@/pages/today/components/RecapBanner/RecapBanner';
 import StreakWeekBar from '@/pages/today/components/StreakWeekBar/StreakWeekBar';
 import { formatDate } from '@/utils/date';
 import { createStorage } from '@/utils/localStorage';

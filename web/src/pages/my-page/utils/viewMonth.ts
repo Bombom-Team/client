@@ -1,4 +1,4 @@
-import type { ViewMonth } from '../types/viewMonth';
+import type { MemberViewMonth, ViewMonth } from '../types/viewMonth';
 
 export const getCurrentViewMonth = (): ViewMonth => {
   const today = new Date();
@@ -34,4 +34,34 @@ export const isWithinRecentMonths = (viewMonth: ViewMonth, count: number) => {
   const oldestMonth = shiftViewMonth(getCurrentViewMonth(), -(count - 1));
 
   return toMonthKey(viewMonth) >= toMonthKey(oldestMonth);
+};
+
+export const getRestoredMonth = (
+  saved: MemberViewMonth | undefined,
+  memberId: number | undefined,
+  joinedAt: string | undefined,
+): ViewMonth | undefined => {
+  if (
+    !saved?.viewMonth ||
+    !memberId ||
+    saved.memberId !== memberId ||
+    !joinedAt
+  )
+    return;
+
+  const { year, month } = saved.viewMonth;
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    month < 1 ||
+    month > 12
+  )
+    return;
+
+  const key = toMonthKey(saved.viewMonth);
+  if (
+    key >= toMonthKey(getViewMonthFromDate(joinedAt)) &&
+    key <= toMonthKey(getCurrentViewMonth())
+  )
+    return saved.viewMonth;
 };
