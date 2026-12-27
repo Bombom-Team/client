@@ -7,6 +7,7 @@ import { trackRankingTabClick } from '@/libs/googleAnalytics/rankingAnalytics';
 import LeagueTab from '@/pages/ranking/components/League/LeagueTab';
 import NewsletterTab from '@/pages/ranking/components/Newsletter/NewsletterTab';
 import ReadingKingTab from '@/pages/ranking/components/ReadingKing/ReadingKingTab';
+import ScrollToTopButton from '@/pages/ranking/components/ScrollToTopButton';
 import SegmentedTabs from '@/pages/ranking/components/SegmentedTabs';
 import { parseRankingSearch } from '@/pages/ranking/utils/rankingSearch';
 import type { RankingTabLabel } from '@/libs/googleAnalytics/rankingAnalytics';
@@ -72,6 +73,8 @@ function RankingPage() {
       {selectedTab === 'league' && <LeagueTab />}
       {selectedTab === 'reading-king' && <ReadingKingTab />}
       {selectedTab === 'newsletter' && <NewsletterTab />}
+      {/* 리그는 한 조가 20명이라 더 이어서 볼 순위가 없다. */}
+      {selectedTab !== 'league' && <ScrollToTopButton />}
     </Container>
   );
 }
