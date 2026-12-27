@@ -6,6 +6,7 @@ import {
 } from './datas/trendyNewsLetter';
 import { articleHandlers } from './handlers/articles';
 import { blogHandlers } from './handlers/blog';
+import { bomiHandlers } from './handlers/bomi';
 import { bookmarkHandlers } from './handlers/bookmark';
 import { challengeHandlers } from './handlers/challenge';
 import { inquiryHandlers } from './handlers/inquiry';
@@ -158,6 +159,7 @@ export const handlers = [
   ...bookmarkHandlers,
   ...leagueHandlers,
   ...membersHandlers,
+  ...bomiHandlers,
   ...challengeHandlers,
   ...queueEntryHandlers,
   ...maeilMailHandlers,

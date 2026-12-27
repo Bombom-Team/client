@@ -49,6 +49,7 @@ import { Route as BlogPostPostIdTitleRouteImport } from './routes/blog/post/$pos
 import { Route as BombomArticlesPreviousArticleIdRouteImport } from './routes/_bombom/articles.previous.$articleId';
 import { Route as BombomArticlesGuideGuideIdRouteImport } from './routes/_bombom/articles.guide.$guideId';
 import { Route as BombomMainSupportInquiryRouteImport } from './routes/_bombom/_main/support.inquiry';
+import { Route as BombomMainMyBomiRouteImport } from './routes/_bombom/_main/my_.bomi';
 import { Route as BombomMainMyRewardsRouteImport } from './routes/_bombom/_main/my/rewards';
 import { Route as BombomMainMyReadingActivityRouteImport } from './routes/_bombom/_main/my/reading-activity';
 import { Route as BombomMainMyProfileRouteImport } from './routes/_bombom/_main/my/profile';
@@ -273,6 +274,11 @@ const BombomMainSupportInquiryRoute =
     path: '/inquiry',
     getParentRoute: () => BombomMainSupportRoute,
   } as any);
+const BombomMainMyBomiRoute = BombomMainMyBomiRouteImport.update({
+  id: '/my_/bomi',
+  path: '/my/bomi',
+  getParentRoute: () => BombomMainRoute,
+} as any);
 const BombomMainMyRewardsRoute = BombomMainMyRewardsRouteImport.update({
   id: '/rewards',
   path: '/rewards',
@@ -405,6 +411,7 @@ export interface FileRoutesByFullPath {
   '/my/profile': typeof BombomMainMyProfileRoute;
   '/my/reading-activity': typeof BombomMainMyReadingActivityRoute;
   '/my/rewards': typeof BombomMainMyRewardsRoute;
+  '/my/bomi': typeof BombomMainMyBomiRoute;
   '/support/inquiry': typeof BombomMainSupportInquiryRouteWithChildren;
   '/articles/guide/$guideId': typeof BombomArticlesGuideGuideIdRoute;
   '/articles/previous/$articleId': typeof BombomArticlesPreviousArticleIdRoute;
@@ -456,6 +463,7 @@ export interface FileRoutesByTo {
   '/my/profile': typeof BombomMainMyProfileRoute;
   '/my/reading-activity': typeof BombomMainMyReadingActivityRoute;
   '/my/rewards': typeof BombomMainMyRewardsRoute;
+  '/my/bomi': typeof BombomMainMyBomiRoute;
   '/articles/guide/$guideId': typeof BombomArticlesGuideGuideIdRoute;
   '/articles/previous/$articleId': typeof BombomArticlesPreviousArticleIdRoute;
   '/blog/post/$postId/$title': typeof BlogPostPostIdTitleRoute;
@@ -514,6 +522,7 @@ export interface FileRoutesById {
   '/_bombom/_main/my/profile': typeof BombomMainMyProfileRoute;
   '/_bombom/_main/my/reading-activity': typeof BombomMainMyReadingActivityRoute;
   '/_bombom/_main/my/rewards': typeof BombomMainMyRewardsRoute;
+  '/_bombom/_main/my_/bomi': typeof BombomMainMyBomiRoute;
   '/_bombom/_main/support/inquiry': typeof BombomMainSupportInquiryRouteWithChildren;
   '/_bombom/articles/guide/$guideId': typeof BombomArticlesGuideGuideIdRoute;
   '/_bombom/articles/previous/$articleId': typeof BombomArticlesPreviousArticleIdRoute;
@@ -572,6 +581,7 @@ export interface FileRouteTypes {
     | '/my/profile'
     | '/my/reading-activity'
     | '/my/rewards'
+    | '/my/bomi'
     | '/support/inquiry'
     | '/articles/guide/$guideId'
     | '/articles/previous/$articleId'
@@ -623,6 +633,7 @@ export interface FileRouteTypes {
     | '/my/profile'
     | '/my/reading-activity'
     | '/my/rewards'
+    | '/my/bomi'
     | '/articles/guide/$guideId'
     | '/articles/previous/$articleId'
     | '/blog/post/$postId/$title'
@@ -680,6 +691,7 @@ export interface FileRouteTypes {
     | '/_bombom/_main/my/profile'
     | '/_bombom/_main/my/reading-activity'
     | '/_bombom/_main/my/rewards'
+    | '/_bombom/_main/my_/bomi'
     | '/_bombom/_main/support/inquiry'
     | '/_bombom/articles/guide/$guideId'
     | '/_bombom/articles/previous/$articleId'
@@ -999,6 +1011,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BombomMainSupportInquiryRouteImport;
       parentRoute: typeof BombomMainSupportRoute;
     };
+    '/_bombom/_main/my_/bomi': {
+      id: '/_bombom/_main/my_/bomi';
+      path: '/my/bomi';
+      fullPath: '/my/bomi';
+      preLoaderRoute: typeof BombomMainMyBomiRouteImport;
+      parentRoute: typeof BombomMainRoute;
+    };
     '/_bombom/_main/my/rewards': {
       id: '/_bombom/_main/my/rewards';
       path: '/rewards';
@@ -1226,6 +1245,7 @@ interface BombomMainRouteChildren {
   BombomMainSupportRoute: typeof BombomMainSupportRouteWithChildren;
   BombomMainTodayRoute: typeof BombomMainTodayRoute;
   BombomMainIndexRoute: typeof BombomMainIndexRoute;
+  BombomMainMyBomiRoute: typeof BombomMainMyBomiRoute;
 }
 
 const BombomMainRouteChildren: BombomMainRouteChildren = {
@@ -1241,6 +1261,7 @@ const BombomMainRouteChildren: BombomMainRouteChildren = {
   BombomMainSupportRoute: BombomMainSupportRouteWithChildren,
   BombomMainTodayRoute: BombomMainTodayRoute,
   BombomMainIndexRoute: BombomMainIndexRoute,
+  BombomMainMyBomiRoute: BombomMainMyBomiRoute,
 };
 
 const BombomMainRouteWithChildren = BombomMainRoute._addFileChildren(

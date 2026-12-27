@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import Tab from '@/components/Tab/Tab';
 import Tabs from '@/components/Tabs/Tabs';
 import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
+import BomiCard from '@/pages/my-page/components/BomiCard';
 import MyPageMobileLayout from '@/pages/my-page/components/MyPageMobileLayout';
 import ReadingCompanionCard from '@/pages/my-page/components/ReadingCompanionCard';
 import type { Device } from '@bombom/shared/ui-web';
@@ -135,6 +136,7 @@ function MyPage() {
               ))}
             </Tabs>
           </TabsWrapper>
+          <BomiCard />
           <ReadingCompanionCard />
         </SideColumn>
 

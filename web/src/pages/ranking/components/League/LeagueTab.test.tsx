@@ -41,6 +41,9 @@ jest.mock('@/apis/league/league.api', () => ({
   getMyLeague: jest.fn(),
   postLeagueLastResultCheck: jest.fn(),
 }));
+jest.mock('@/apis/bomi/bomi.api', () => ({
+  getBomiItems: jest.fn().mockResolvedValue([]),
+}));
 jest.mock('@/contexts/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/libs/googleAnalytics/gaEvents', () => ({ trackEvent: jest.fn() }));
 jest.mock('../../utils/leaguePromotionScene', () => ({
