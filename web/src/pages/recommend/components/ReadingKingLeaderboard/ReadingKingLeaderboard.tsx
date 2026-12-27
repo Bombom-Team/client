@@ -16,6 +16,7 @@ import {
 import ReadingKingLeaderboardSkeleton from './ReadingKingLeaderboardSkeleton';
 import StreakRankingContent from './StreakRankingContent';
 import Tooltip from '@/components/Tooltip/Tooltip';
+import { READING_KING_MAX_RANK } from '@/constants/ranking';
 import { useImpressionOnce } from '@/hooks/useImpressionOnce';
 import { useRankingCountdown } from '@/hooks/useRankingCountdown';
 import {
@@ -42,7 +43,9 @@ const ReadingKingLeaderboard = () => {
   const streakInfoRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLElement>(null);
 
-  const { leftTime, isCompleting, isFetching } = useRankingCountdown();
+  const { leftTime, isCompleting, isFetching } = useRankingCountdown(
+    READING_KING_MAX_RANK,
+  );
 
   const openRankExplain = () => setRankExplainOpened(true);
   const closeRankExplain = () => setRankExplainOpened(false);

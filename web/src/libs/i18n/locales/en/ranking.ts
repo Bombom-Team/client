@@ -5,6 +5,8 @@ export const EN_RANKING: Translation<typeof KO_RANKING> = {
   title: 'Ranking',
   dailyUpdate: 'Updated daily',
   me: 'Me',
+  showMore: 'Show {{start}}–{{end}}',
+  scrollToTop: 'Back to top',
   tabs: {
     label: 'Choose a ranking',
     league: 'League',

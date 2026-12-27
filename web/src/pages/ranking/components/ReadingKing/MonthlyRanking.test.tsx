@@ -1,7 +1,7 @@
 import { theme } from '@bombom/shared/theme';
 import { ThemeProvider } from '@emotion/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import MonthlyRanking from './MonthlyRanking';
 import { getMonthlyReadingRank } from '@/apis/members/members.api';
 import { useAuth } from '@/contexts/AuthContext';
@@ -42,6 +42,7 @@ const renderMonthlyRanking = () =>
   );
 
 beforeEach(() => {
+  jest.mocked(getMonthlyReadingRank).mockReset();
   jest.mocked(useAuth).mockReturnValue({
     isLoading: false,
     isLoggedIn: false,
@@ -70,5 +71,37 @@ describe('MonthlyRanking', () => {
 
     expect(await screen.findByText(/아직 순위가 없어요/)).not.toBeNull();
     expect(screen.queryByText('안읽은이')).toBeNull();
+  });
+
+  it('20위까지 먼저 보여 주고 더 보기를 누를 때마다 다음 순위를 이어 붙인다', async () => {
+    mockMonthlyRanking(
+      Array.from({ length: 45 }, (_, index) => ({
+        nickname: `독자${index + 1}`,
+        rank: index + 1,
+        monthlyReadCount: 100 - index,
+      })),
+    );
+    renderMonthlyRanking();
+
+    expect(await screen.findByText('독자20')).not.toBeNull();
+    expect(screen.queryByText('독자21')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: '21~40위 더 보기' }));
+    expect(screen.getByText('독자1')).not.toBeNull();
+    expect(screen.getByText('독자40')).not.toBeNull();
+    expect(screen.queryByText('독자41')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: '41~45위 더 보기' }));
+    expect(screen.getByText('독자45')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: /더 보기/ })).toBeNull();
+  });
+
+  it('순위와 남은 시간을 한 번의 조회로 보여 준다', async () => {
+    mockMonthlyRanking([{ nickname: '독자1', rank: 1, monthlyReadCount: 3 }]);
+    renderMonthlyRanking();
+
+    await screen.findByText('독자1');
+    expect(getMonthlyReadingRank).toHaveBeenCalledTimes(1);
+    expect(getMonthlyReadingRank).toHaveBeenCalledWith({ limit: 60 });
   });
 });

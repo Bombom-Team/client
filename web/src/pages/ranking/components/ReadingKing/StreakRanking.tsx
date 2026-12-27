@@ -2,16 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import ReadingKingRankList from './ReadingKingRankList';
 import ReadingKingSkeleton from './ReadingKingSkeleton';
+import { RANK_LIST_MAX_RANK } from '../../constants/rankList';
 import RankingCaption from '../RankingCaption';
 import RankingLoadError from '../RankingLoadError';
 import { queries } from '@/apis/queries';
-import { READING_KING_MAX_RANK } from '@/constants/ranking';
 import ShieldIcon from '#/assets/svg/shield.svg';
 
 const StreakRanking = () => {
   const { t } = useTranslation();
   const { data, isPending, refetch } = useQuery(
-    queries.streakReadingRank({ limit: READING_KING_MAX_RANK }),
+    queries.streakReadingRank({ limit: RANK_LIST_MAX_RANK }),
   );
   const readers = data?.data.filter((item) => item.dayCount > 0);
 
