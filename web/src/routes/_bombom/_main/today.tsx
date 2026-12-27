@@ -12,11 +12,11 @@ import {
   GUIDE_MAIL_STORAGE_KEY,
   getGuideMails,
 } from '@/pages/guide-detail/constants/guideMail';
-import RecapBanner from '@/pages/recap/RecapBanner';
 import StorageHeader from '@/pages/storage/components/StorageHeader/StorageHeader';
 import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticlesMutation';
 import ArticleCardList from '@/pages/today/components/ArticleCardList/ArticleCardList';
 import ArticleCardListSkeleton from '@/pages/today/components/ArticleCardList/ArticleCardListSkeleton';
+import RecapBanner from '@/pages/today/components/RecapBanner/RecapBanner';
 import StreakWeekBar from '@/pages/today/components/StreakWeekBar/StreakWeekBar';
 import { formatDate } from '@/utils/date';
 import { createStorage } from '@/utils/localStorage';

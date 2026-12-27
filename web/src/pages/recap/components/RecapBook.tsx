@@ -3,9 +3,7 @@ import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { Download } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { campaign, LAST_STEP } from './campaign';
 import { ChallengeCard, challengeCopy } from './ChallengeCard';
-import { metrics, saveCard, stamp } from './postcard';
 import {
   Big,
   Categories,
@@ -14,12 +12,17 @@ import {
   Monthly,
   monthLabel,
 } from './ReadingCharts';
+import { metrics, saveCard } from '../utils/postcard';
+import { verifyRecapMember } from '@/apis/recap/verifyRecapMember';
+import { campaign, LAST_STEP } from '@/constants/recapCampaign';
 import {
   communityReadingVolume,
   readingEncouragement,
   readingVolume,
   volumeBasis,
-} from './readingVolume';
+} from '@/utils/readingVolume';
+import { recapFontSize } from '@/utils/recapFontSize';
+import { stamp } from '@/utils/recapStamp';
 import type { Period, Recap } from '@/apis/recap/recap.api';
 import type { ReactNode } from 'react';
 
@@ -27,6 +30,7 @@ interface Props {
   data: Recap;
   period: Period;
   nickname: string;
+  memberId: number;
   step: number;
   go: (step: number) => void;
 }
@@ -38,7 +42,7 @@ interface Page {
   action?: ReactNode;
 }
 
-const RecapBook = ({ data, period, nickname, step, go }: Props) => {
+const RecapBook = ({ data, period, nickname, memberId, step, go }: Props) => {
   const { reading, bookmarks, highlights, challenge } = data;
   const { articleCount, newsletterCount, monthly, topNewsletters, categories } =
     reading;
@@ -48,6 +52,7 @@ const RecapBook = ({ data, period, nickname, step, go }: Props) => {
   const year = Number(period.endDate.slice(0, 4));
   const dates = `${period.startDate} — ${period.endDate}`;
   const name = nickname ? `${nickname}님` : '';
+  const summarySubject = name ? `${name}의 기록을` : '기록을';
   const favorite = topNewsletters[0]?.name;
   const peak = Math.max(...monthly.map((m) => m.readCount));
   const months = monthly
@@ -68,7 +73,7 @@ const RecapBook = ({ data, period, nickname, step, go }: Props) => {
         <>
           {name && (
             <TitleLine>
-              <FittedName length={nickname.length}>{name},</FittedName>
+              <FittedName length={nickname.length + 2}>{name},</FittedName>
             </TitleLine>
           )}
           {year}년 리캡이
@@ -262,11 +267,15 @@ const RecapBook = ({ data, period, nickname, step, go }: Props) => {
           <TitleLine>
             {nickname.length > 5 ? (
               <>
-                <FittedName length={nickname.length}>{nickname}님의</FittedName>
+                <FittedName length={nickname.length + 2}>
+                  {nickname}님의
+                </FittedName>
                 읽기 기록을
               </>
             ) : (
-              <>{name && `${name}의 `}기록을</>
+              <FittedName length={summarySubject.length}>
+                {summarySubject}
+              </FittedName>
             )}
           </TitleLine>
           한 장에 담았어요
@@ -292,7 +301,9 @@ const RecapBook = ({ data, period, nickname, step, go }: Props) => {
           <Button
             onClick={() => {
               setFailed(false);
-              void saveCard(values, period).catch(() => setFailed(true));
+              void verifyRecapMember(memberId)
+                .then(() => saveCard(values, period))
+                .catch(() => setFailed(true));
             }}
           >
             <Download size={16} aria-hidden /> 이미지 저장
@@ -447,7 +458,7 @@ const Container = styled.main`
 
   small {
     color: #68675f;
-    font-size: 13px;
+    font: ${({ theme }) => theme.fonts.t4Regular};
   }
 
 
@@ -455,9 +466,7 @@ const Container = styled.main`
     padding-left: 18px;
     border-left: 1px solid #bcb8af;
 
-    font:
-      700 11px Arial,
-      sans-serif;
+    font: ${({ theme }) => theme.fonts.t2Bold};
     letter-spacing: 0.16em;
   }
 
@@ -469,7 +478,7 @@ const Container = styled.main`
     display: inline-flex;
     align-items: center;
 
-    font-size: 16px;
+    font: ${({ theme }) => theme.fonts.t6Regular};
   }
 
   em {
@@ -507,17 +516,17 @@ const Container = styled.main`
 
   section > div:first-child > b {
     color: #b94300;
-    font-size: 16px;
+    font: ${({ theme }) => theme.fonts.t6Bold};
   }
 
   h1 {
     margin: 20px 0;
 
-    font:
-      850 clamp(32px, 3.9vw, 56px) / 1.24 -apple-system,
-      BlinkMacSystemFont,
-      'Apple SD Gothic Neo',
-      sans-serif;
+    font: ${({ theme }) => theme.fonts.t16Bold};
+
+    /* 엽서 옆 제목은 가용 폭과 앱의 큰 글자 상한을 함께 적용한다. */
+    font-size: ${recapFontSize(2, 1, '2.8vw', 3.5)};
+    line-height: 1.24;
     letter-spacing: -0.055em;
   }
 
@@ -525,22 +534,25 @@ const Container = styled.main`
     max-width: 380px;
 
     color: #585852;
-    font-size: clamp(16px, 1.4vw, 19px);
-    line-height: 1.65;
+    font: ${({ theme }) => theme.fonts.t7Regular};
+
   }
 
   footer {
+    min-width: 0;
     margin-top: 34px;
+
+    flex-wrap: wrap;
     align-self: start;
   }
 
   footer button {
     width: 54px;
-    height: 54px;
+    min-height: 54px;
     border: 1px solid #bcb8af;
     border-radius: 40px;
 
-    font-size: 18px;
+    font: ${({ theme }) => theme.fonts.t7Bold};
   }
 
   nav button[aria-current],
@@ -552,12 +564,11 @@ const Container = styled.main`
   footer button:last-of-type {
     width: auto;
     min-width: 145px;
-    padding: 0 24px;
+    padding: 4px 20px;
     border: none;
 
     background: #1d282a;
     color: white;
-    font-weight: 700;
   }
 
   footer button:hover {
@@ -567,7 +578,7 @@ const Container = styled.main`
 
   footer small {
     margin-left: 6px;
-    font-family: monospace;
+    white-space: nowrap;
   }
 
   @media (width <=760px) {
@@ -599,11 +610,11 @@ const Container = styled.main`
 
     h1 {
       margin: 10px 0;
-      font-size: clamp(26px, 7.4vw, 36px);
+      font-size: ${recapFontSize(1.625, 1, '3.3vw', 2.25)};
     }
 
     p {
-      font-size: 15px;
+      font: ${({ theme }) => theme.fonts.t6Regular};
     }
 
     footer {
@@ -612,7 +623,7 @@ const Container = styled.main`
     }
 
     footer button {
-      height: 46px;
+      min-height: 46px;
     }
   }
 `;
@@ -686,6 +697,8 @@ const Paper = styled.figure`
     border-bottom: 1px dashed #c9c3b7;
 
     display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
     justify-content: space-between;
   }
 
@@ -695,7 +708,7 @@ const Paper = styled.figure`
 
 
   > div:first-child small {
-    font: 700 12px monospace;
+    font: ${({ theme }) => theme.fonts.t3Bold};
     letter-spacing: 0.1em;
   }
 
@@ -716,7 +729,7 @@ const Ticket = styled.div`
   justify-items: center;
 
   > span {
-    font: 700 12px monospace;
+    font: ${({ theme }) => theme.fonts.t3Bold};
     letter-spacing: 0.2em;
   }
 `;
@@ -734,7 +747,8 @@ const TitleLine = styled.span`
 const FittedName = styled.span<{ length: number }>`
   display: block;
 
-  font-size: min(1em, ${({ length }) => 100 / (length + 2)}cqi);
+  /* 긴 닉네임과 호칭이 한 줄에 들어갈 때까지만 키운다. */
+  font-size: min(1em, ${({ length }) => 100 / length}cqi);
   white-space: nowrap;
 `;
 
@@ -742,14 +756,14 @@ const Grid = styled.div`
   display: grid;
   gap: 20px 12px;
 
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(45%, 7rem)), 1fr));
 
   strong {
     margin-top: 6px;
 
     display: block;
 
-    font-size: clamp(20px, 2.2vw, 30px);
+    font: ${({ theme }) => theme.fonts.t9Bold};
   }
 
   div:first-child {
@@ -763,9 +777,7 @@ const ArticleLink = styled(Link)`
   gap: 12px;
   align-items: baseline;
 
-  font-weight: 700;
-  font-size: clamp(15px, 1.4vw, 19px);
-  line-height: 1.5;
+  font: ${({ theme }) => theme.fonts.t6Bold};
 
   &:hover {
     text-decoration: underline;
@@ -844,7 +856,5 @@ const CommunityNote = styled.span`
     color: #1d282a;
   }
 
-  span strong {
-    white-space: nowrap;
-  }
+
 `;

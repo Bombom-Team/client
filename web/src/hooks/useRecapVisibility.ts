@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
 import { queries } from '@/apis/queries';
+import { campaign } from '@/constants/recapCampaign';
 import { useAuth } from '@/contexts/AuthContext';
-import { campaign } from '@/pages/recap/campaign';
 
 export const useRecapVisibility = () => {
   const { userProfile } = useAuth();

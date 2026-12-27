@@ -1,10 +1,10 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { campaign } from './campaign';
-import { stamp } from './postcard';
-import ReadingInvitation from './ReadingInvitation';
-import RecapBannerLink from './RecapBannerLink';
+import ReadingInvitation from '@/components/ReadingInvitation/ReadingInvitation';
+import RecapBannerLink from '@/components/RecapBannerLink/RecapBannerLink';
+import { campaign } from '@/constants/recapCampaign';
 import { useRecapVisibility } from '@/hooks/useRecapVisibility';
+import { stamp } from '@/utils/recapStamp';
 import type { Link } from '@tanstack/react-router';
 
 const RecapBanner = () => {

@@ -1,9 +1,11 @@
 import { theme } from '@bombom/shared/theme';
 import styled from '@emotion/styled';
 import { useState } from 'react';
-import BookStack from './BookStack';
-import { crossedMilestones } from './readingVolume';
+import BookStack from '@/components/BookStack/BookStack';
+import { scaleByReducedFontScale } from '@/libs/webview/appFontScale';
 import { getRoundedPercents } from '@/pages/my-page/utils/roundedPercents';
+import { crossedMilestones } from '@/utils/readingVolume';
+import { recapFontSize } from '@/utils/recapFontSize';
 import type { Recap } from '@/apis/recap/recap.api';
 
 type Reading = Recap['reading'];
@@ -147,9 +149,11 @@ export const Monthly = ({ monthly }: Reading) => {
 };
 
 export const Big = styled.div`
-  color: ${theme.colors.primaryBomBom};
+  color: ${({ theme }) => theme.colors.primaryBomBom};
+
+  /* 차트의 숫자는 고정된 너비 안에서 앱의 큰 글자 상한을 따른다. */
   font:
-    900 clamp(64px, 8vw, 112px) / 1 Arial,
+    900 ${recapFontSize(4, 2, '5vw', 7)} / 1 Arial,
     sans-serif;
   letter-spacing: -0.07em;
 
@@ -164,7 +168,9 @@ const Bars = styled.div`
   height: clamp(140px, 24vh, 235px);
 
   display: flex;
-  gap: 5px;
+  gap: 4px;
+
+  overflow-x: auto;
 
   button {
     display: flex;
@@ -174,7 +180,12 @@ const Bars = styled.div`
     align-items: center;
     justify-content: end;
 
-    font: ${theme.fonts.t3Bold};
+    font: ${({ theme }) => theme.fonts.t3Bold};
+
+    /* 월별 축의 두 자리 숫자를 같은 높이로 유지한다. */
+    font-size: ${scaleByReducedFontScale('0.75rem')};
+    line-height: 1.3;
+    white-space: nowrap;
   }
 
   span {
@@ -195,15 +206,17 @@ const Split = styled.div`
   min-height: 195px;
 
   display: grid;
-  gap: 6%;
+  gap: 16px 6%;
   align-items: center;
 
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
 `;
 const Ring = styled.div`
+  width: min(100%, 13rem);
   border-radius: 50%;
 
   display: grid;
+  justify-self: center;
 
   aspect-ratio: 1;
   place-items: center;
@@ -215,7 +228,7 @@ const Ring = styled.div`
     display: grid;
 
     background: #fffdf9;
-    font: 800 clamp(20px, 3vw, 40px) Arial, sans-serif;
+    font: 800 ${recapFontSize(1.25, 0.75, '2vw', 2.5)} Arial, sans-serif;
 
     aspect-ratio: 1;
     place-items: center;
@@ -228,7 +241,7 @@ export const Line = styled.div`
   gap: 8px;
   align-items: center;
 
-  font: ${theme.fonts.t5Bold};
+  font: ${({ theme }) => theme.fonts.t5Bold};
 
   i {
     width: 10px;
@@ -249,7 +262,7 @@ export const Line = styled.div`
 `;
 
 const TotalCount = styled(Big)<{ digits: number }>`
-  font-size: min(clamp(64px, 8vw, 112px), ${({ digits }) => 110 / (digits + 1)}cqi);
+  font-size: min(${recapFontSize(4, 2, '5vw', 7)}, ${({ digits }) => 110 / (digits + 1)}cqi);
   white-space: nowrap;
 `;
 
@@ -269,6 +282,6 @@ const Totals = styled.div`
 
     display: block;
 
-    font: ${theme.fonts.t6Bold};
+    font: ${({ theme }) => theme.fonts.t6Bold};
   }
 `;

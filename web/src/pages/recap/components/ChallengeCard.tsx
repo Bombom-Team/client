@@ -111,9 +111,7 @@ const Invite = styled.div`
 
     background: #1d282a;
     color: white;
-    font-family: inherit;
-    font-weight: 700;
-    font-size: 15px;
+    font: ${({ theme }) => theme.fonts.t6Bold};
 
     &:hover {
       background: #b94300;
@@ -127,14 +125,13 @@ const Caption = styled.div`
   text-align: center;
 
   strong {
-    font-size: clamp(22px, 3vw, 28px);
+    font: ${({ theme }) => theme.fonts.t10Bold};
     letter-spacing: -0.045em;
   }
 
   span {
     color: #585852;
-    font-size: 15px;
-    line-height: 1.55;
+    font: ${({ theme }) => theme.fonts.t6Regular};
   }
 `;
 
@@ -146,11 +143,12 @@ const Medals = styled.div`
   padding: 20px 0;
 
   display: flex;
-  gap: 4%;
+  gap: 16px 4%;
+  flex-wrap: wrap;
   justify-content: center;
 
   div {
-    min-width: 0;
+    min-width: min(100%, 4.5rem);
     max-width: 38%;
 
     display: grid;
@@ -173,7 +171,7 @@ const Medals = styled.div`
   }
 
   strong {
-    font-size: clamp(22px, 3vw, 28px);
+    font: ${({ theme }) => theme.fonts.t10Bold};
     letter-spacing: -0.04em;
   }
 `;

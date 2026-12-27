@@ -2,11 +2,11 @@ import { ApiError } from '@bombom/shared/apis';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { queries } from '@/apis/queries';
+import ReadingInvitation from '@/components/ReadingInvitation/ReadingInvitation';
+import { campaign, LAST_STEP } from '@/constants/recapCampaign';
 import { useAuth } from '@/contexts/AuthContext';
 import RequireLogin from '@/hocs/RequireLogin';
-import { campaign, LAST_STEP } from '@/pages/recap/campaign';
-import ReadingInvitation from '@/pages/recap/ReadingInvitation';
-import RecapBook, { Notice } from '@/pages/recap/RecapBook';
+import RecapBook, { Notice } from '@/pages/recap/components/RecapBook';
 
 export const Route = createFileRoute('/recap')({
   head: () => ({
@@ -37,18 +37,13 @@ function RecapPage() {
   const { startDate, endDate, step } = Route.useSearch();
   const navigate = Route.useNavigate();
   const period = { startDate, endDate };
-  const { data, error, refetch } = useQuery({
+  const { data, error, refetch, isFetching } = useQuery({
     ...queries.recap(userProfile?.id ?? 0, period),
     enabled: !!userProfile,
   });
   if (isLoading) return <Notice>로그인을 확인하고 있어요.</Notice>;
   if (!userProfile) return <RequireLogin />;
-  const temporaryError =
-    !(error instanceof ApiError) || error.status >= 500 || error.status === 0;
-  if (error && (!data || !temporaryError)) {
-    if (error instanceof ApiError && error.status === 404) {
-      return <ReadingInvitation standalone />;
-    }
+  if (error) {
     const status = error instanceof ApiError ? error.status : 0;
     return (
       <Notice>
@@ -62,9 +57,12 @@ function RecapPage() {
       </Notice>
     );
   }
-  if (!data) return <Notice>읽기 기록을 모으고 있어요.</Notice>;
+  if (isFetching || data === undefined)
+    return <Notice>읽기 기록을 모으고 있어요.</Notice>;
+  if (data === null) return <ReadingInvitation standalone />;
   return (
     <RecapBook
+      memberId={userProfile.id}
       data={data}
       period={period}
       nickname={userProfile.nickname ?? ''}

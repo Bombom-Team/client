@@ -10,35 +10,49 @@ import CarouselNavButtons from '@/components/Carousel/CarouselNavButtons';
 import { useIsLiteracyQuizAvailable } from '@/hooks/useIsLiteracyQuizAvailable';
 import { useRecapVisibility } from '@/hooks/useRecapVisibility';
 import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
+import type { ProductProperties } from '@/libs/posthog/events';
 import type { Device } from '@bombom/shared/ui-web';
+import type { ReactNode } from 'react';
 
 const SlideCardList = () => {
   const device = useDevice();
   const isLiteracyQuizAvailable = useIsLiteracyQuizAvailable();
 
   const recapVisible = useRecapVisibility();
-  const banners = [
-    ...(recapVisible === undefined
-      ? []
-      : [<RecapMainBanner key="recap" eligible={recapVisible} />]),
-    ...(isLiteracyQuizAvailable ? [<LiteracyQuizBanner key="quiz" />] : []),
-    <BlogOpenBanner key="blog" />,
-    <LandingIntroBanner key="intro" />,
-  ];
+  const banners: {
+    id: NonNullable<ProductProperties['banner_id']>;
+    content: ReactNode;
+  }[] = [];
+  if (recapVisible !== undefined) {
+    banners.push({
+      id: recapVisible ? 'recap' : 'reading_invitation',
+      content: <RecapMainBanner eligible={recapVisible} />,
+    });
+  }
+  if (isLiteracyQuizAvailable)
+    banners.push({ id: 'quiz', content: <LiteracyQuizBanner /> });
+  banners.push(
+    { id: 'blog', content: <BlogOpenBanner /> },
+    { id: 'intro', content: <LandingIntroBanner /> },
+  );
 
   return (
-    <Carousel.Root key={banners[0]?.key} loop autoPlay>
+    <Carousel.Root key={banners[0]?.id} loop autoPlay>
       <Carousel.Slides>
         {banners.map((banner, index) => {
-          const exposure = { section: 'banner', position: index + 1 } as const;
+          const exposure = {
+            section: 'banner',
+            banner_id: banner.id,
+            position: index + 1,
+          } as const;
           return (
-            <Carousel.Slide key={banner.key}>
+            <Carousel.Slide key={banner.id}>
               <BannerWrapper
                 ref={observeExposure('banner_impression', exposure)}
                 onClick={() => trackCardClick('banner_clicked', exposure)}
                 device={device}
               >
-                {banner}
+                {banner.content}
               </BannerWrapper>
             </Carousel.Slide>
           );

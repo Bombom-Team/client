@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
-import BookStack from './BookStack';
-import { articlesPerBook, volumeBasis } from './readingVolume';
+import BookStack from '@/components/BookStack/BookStack';
+import { articlesPerBook, volumeBasis } from '@/utils/readingVolume';
 
 const ReadingInvitation = ({
   standalone = false,

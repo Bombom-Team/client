@@ -15,6 +15,18 @@ describe('화면 방문 기록', () => {
     jest.clearAllMocks();
   });
 
+  it('첫 배너가 바뀌면 새 배너의 노출도 방문당 한 번 센다', () => {
+    const slot = { section: 'banner', position: 1 } as const;
+    trackOnce('banner_impression', { ...slot, banner_id: 'blog' });
+    trackOnce('banner_impression', { ...slot, banner_id: 'recap' });
+    trackOnce('banner_impression', { ...slot, banner_id: 'recap' });
+
+    expect(getEventCalls('banner_impression')).toMatchObject([
+      ['banner_impression', { banner_id: 'blog' }],
+      ['banner_impression', { banner_id: 'recap' }],
+    ]);
+  });
+
   it('같은 주소에서 다시 호출하면 화면 조회를 한 번만 센다', () => {
     trackVisit('/today', '/today');
     trackVisit('/today', '/today');

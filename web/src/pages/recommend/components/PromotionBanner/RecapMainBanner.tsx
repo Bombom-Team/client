@@ -1,9 +1,10 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import BookStack from '@/pages/recap/BookStack';
-import { campaign } from '@/pages/recap/campaign';
-import { stamp } from '@/pages/recap/postcard';
-import RecapBannerLink from '@/pages/recap/RecapBannerLink';
+import BookStack from '@/components/BookStack/BookStack';
+import RecapBannerLink from '@/components/RecapBannerLink/RecapBannerLink';
+import { campaign } from '@/constants/recapCampaign';
+import { recapFontSize } from '@/utils/recapFontSize';
+import { stamp } from '@/utils/recapStamp';
 import type { Link } from '@tanstack/react-router';
 
 interface RecapMainBannerProps {
@@ -14,7 +15,7 @@ const RecapMainBanner = ({ eligible }: RecapMainBannerProps) => {
   const device = useDevice();
   const content = (
     <>
-      <Content>
+      <Content isMobile={device === 'mobile'}>
         <Label>{campaign.period.endDate.slice(0, 4)} 봄봄 리캡</Label>
         <Title isMobile={device === 'mobile'}>
           {eligible ? (
@@ -77,16 +78,25 @@ const Container = styled(RecapBannerLink)`
   }
 ` as typeof Link;
 
-const Content = styled.div`
+const Content = styled.div<{ isMobile: boolean }>`
+  --label-limit: ${({ isMobile }) => (isMobile ? 'min(5cqw, 1.25rem)' : '2.6cqw')};
+  --title-limit: ${({ isMobile }) => (isMobile ? 'min(8cqw, 36px)' : '5.5cqw')};
+
+  max-width: 100%;
+
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   align-items: flex-start;
 `;
 
 const Label = styled.span`
   color: #bb4200;
   font: ${({ theme }) => theme.fonts.t5Bold};
-  font-size: clamp(12px, 2cqw, 20px);
+
+  /* 캐러셀 높이가 고정되어 큰 글자 배율과 배너 폭을 함께 고려한다. */
+  font-size: min(var(--label-limit), ${recapFontSize(0.75, 0.5, '1cqw', 1.25)});
+  line-height: 1.3;
   letter-spacing: 0.06em;
 `;
 
@@ -95,8 +105,10 @@ const Title = styled.strong<{ isMobile: boolean }>`
     isMobile ? '2.5cqw 0 4.5cqw' : '1.6cqw 0 2.5cqw'};
 
   font: ${({ theme }) => theme.fonts.t13Bold};
-  font-size: ${({ isMobile }) =>
-    isMobile ? 'clamp(16px, 5.7cqw, 24px)' : 'clamp(16px, 4.65cqw, 44px)'};
+  font-size: min(var(--title-limit), ${({ isMobile }) =>
+    isMobile
+      ? recapFontSize(1, 0.875, '1.9cqw', 1.5)
+      : recapFontSize(1, 0.875, '3.15cqw', 2.75)});
   line-height: 1.19;
   letter-spacing: -0.055em;
 
@@ -110,14 +122,17 @@ const Action = styled.span`
   background: ${({ theme }) => theme.colors.primaryBomBom};
   color: ${({ theme }) => theme.colors.white};
   font: ${({ theme }) => theme.fonts.t5Bold};
-  font-size: clamp(12px, 1.8cqw, 16px);
+  font-size: min(var(--label-limit), ${recapFontSize(0.75, 0.5, '1cqw', 1)});
+  line-height: 1.3;
 
   word-break: keep-all;
 `;
 
 const Illustration = styled.div`
   width: 35cqw;
-  flex-shrink: 0;
+  min-width: 0;
+
+  flex-shrink: 1;
 
   @container (width <= 560px) {
     width: 41cqw;

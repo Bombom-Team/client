@@ -1,4 +1,4 @@
-import { campaign } from './campaign';
+import { campaign } from '@/constants/recapCampaign';
 import type { Period } from '@/apis/recap/recap.api';
 
 const { charactersPerArticle, charactersPerBook } = campaign;
