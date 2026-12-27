@@ -14,6 +14,7 @@ export const newsletterRankingHandlers = [
 
     return HttpResponse.json(
       getMockNewsletterRanking({
+        language: searchParams.get('language'),
         sort: searchParams.get('sort') as NewsletterRankingSort,
         ageGroup: searchParams.get('ageGroup') as NewsletterRankingAgeGroup,
       }),
