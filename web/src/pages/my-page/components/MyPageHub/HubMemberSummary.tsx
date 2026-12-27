@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import {
   BookOpen,
-  ChartColumn,
+  CircleQuestionMark,
   Flag,
   Gift,
   Newspaper,
@@ -65,7 +65,7 @@ const HubMemberSummary = ({ userProfile }: HubMemberSummaryProps) => {
         <HubMenuItem
           to="/guide"
           section="guide"
-          icon={BookOpen}
+          icon={CircleQuestionMark}
           label={t('my.hub.menu.guide')}
         />
       </HubMenuSection>
@@ -75,7 +75,7 @@ const HubMemberSummary = ({ userProfile }: HubMemberSummaryProps) => {
           <HubMenuItem
             to="/my/reading-activity"
             section="reading_activity"
-            icon={ChartColumn}
+            icon={BookOpen}
             label={t('my.tabs.readingActivity')}
           />
         )}
