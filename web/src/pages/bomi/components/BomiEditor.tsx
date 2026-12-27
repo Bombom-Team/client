@@ -1,0 +1,325 @@
+import { Button, useDevice } from '@bombom/shared/ui-web';
+import styled from '@emotion/styled';
+import { Ban, Lock } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import BomiOptionButton from './BomiOptionButton';
+import BomiStage from './BomiStage';
+import {
+  BOMI_CATEGORIES,
+  BOMI_CATEGORY_ICONS,
+  BOMI_FACE_THUMBNAIL_SLOTS,
+  BOMI_PART_THUMBNAIL_SLOTS,
+  BOMI_OPTIONAL_SLOTS,
+  BOMI_SLOT_KEYS,
+} from '../constants/bomiOptions';
+import { useSaveBomiMutation } from '../hooks/useSaveBomiMutation';
+import {
+  clearUnavailableItems,
+  isSameBomiLook,
+  pickBomiLook,
+} from '../utils/bomiLook';
+import BomiAvatar from '@/components/BomiAvatar/BomiAvatar';
+import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
+import type { BomiCategory } from '../types/bomiCategory';
+import type {
+  BomiItem,
+  BomiLook,
+  BomiWornSlot,
+  GetMyBomiResponse,
+} from '@/apis/bomi/bomi.api';
+
+const THUMBNAIL_SIZE = 64;
+const FULL_THUMBNAIL_SIZE = 72;
+
+interface BomiEditorProps {
+  bomi: GetMyBomiResponse;
+  catalogItems: BomiItem[];
+}
+
+const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
+  const { t } = useTranslation();
+  const device = useDevice();
+  const isPC = device === 'pc';
+  const getInitialDraft = (look: GetMyBomiResponse) =>
+    clearUnavailableItems(pickBomiLook(look), catalogItems, look.ownedItemIds);
+  const [draft, setDraft] = useState<BomiLook>(() => getInitialDraft(bomi));
+  // 편집을 시작한 기준이 되는 서버 값
+  const [baseBomi, setBaseBomi] = useState(bomi);
+  // 저장 요청으로 보낸 모습. 저장이 끝나 다시 조회한 값이 이 모습이면 내가 저장한 것이다.
+  const [sentLook, setSentLook] = useState<BomiLook | null>(null);
+
+  // 서버 값이 바뀌면(저장 후 다시 조회, 다른 기기에서 저장 등) 렌더 중에 기준을 맞춘다.
+  // 내가 보낸 모습이 돌아온 것이면 저장하는 사이 바꾼 편집을 지키려고 그대로 두고,
+  // 다른 곳에서 바뀐 값이면 그 값으로 편집을 새로 시작한다.
+  if (baseBomi !== bomi) {
+    setBaseBomi(bomi);
+    const isMySave = sentLook !== null && isSameBomiLook(sentLook, bomi);
+    if (isMySave) {
+      setSentLook(null);
+    } else if (!isSameBomiLook(draft, bomi)) {
+      setDraft(getInitialDraft(bomi));
+    }
+  }
+
+  const [category, setCategory] = useState<BomiCategory>('HAIR');
+  const { mutate: saveBomi, isPending } = useSaveBomiMutation();
+
+  const isDirty = !isSameBomiLook(draft, bomi);
+
+  const isLocked = (item: BomiItem) =>
+    !item.isBasic && !bomi.ownedItemIds.includes(item.id);
+  // 잠긴 아이템도 미리 입어 볼 수 있다. 입고 있으면 서버가 저장을 거절하므로 저장만 막는다.
+  // 착용 ID를 기준으로 본다. 미리보기 중에 카탈로그가 갱신돼 입은 아이템이 빠지면, 화면에 없는 ID가 저장되지 않게 그것도 막는다.
+  const wornItemIds = Object.values(draft.items).filter(
+    (itemId): itemId is number => itemId !== null,
+  );
+  const isUnavailable = (itemId: number) => {
+    const item = catalogItems.find(({ id }) => id === itemId);
+    return !item || isLocked(item);
+  };
+  const isWearingUnavailableItem = wornItemIds.some(isUnavailable);
+
+  // 선택 슬롯만 null(미착용)이 들어온다
+  const getLookWith = (
+    slot: BomiWornSlot,
+    itemId: number | null,
+  ): BomiLook => ({
+    ...draft,
+    items: { ...draft.items, [BOMI_SLOT_KEYS[slot]]: itemId },
+  });
+
+  const handleItemSelect = (slot: BomiWornSlot, itemId: number | null) => {
+    setDraft(getLookWith(slot, itemId));
+  };
+
+  const handleSaveClick = () => {
+    setSentLook(draft);
+    saveBomi(draft, {
+      onError: () => setSentLook(null),
+    });
+  };
+
+  const renderThumbnail = (slot: BomiWornSlot, look: BomiLook) => {
+    if (BOMI_FACE_THUMBNAIL_SLOTS.includes(slot)) {
+      return <BomiAvatar {...look} size={THUMBNAIL_SIZE} variant="face" />;
+    }
+
+    const partSlot = BOMI_PART_THUMBNAIL_SLOTS.find((part) => part === slot);
+    return partSlot ? (
+      <BomiAvatar
+        {...look}
+        size={THUMBNAIL_SIZE}
+        variant="part"
+        partSlot={partSlot}
+      />
+    ) : (
+      <BomiAvatar {...look} size={FULL_THUMBNAIL_SIZE} />
+    );
+  };
+
+  const renderOptions = () => {
+    const slot = category;
+    const slotItems = catalogItems.filter((item) => item.slot === slot);
+    const hasLockedItem = slotItems.some(isLocked);
+    const isOptional = BOMI_OPTIONAL_SLOTS.includes(slot);
+
+    return (
+      <>
+        {hasLockedItem && (
+          <LockNotice>
+            <Lock size={12} strokeWidth={2.4} aria-hidden />
+            {t('bomi.lockReason')}
+          </LockNotice>
+        )}
+        <OptionGrid>
+          {isOptional && (
+            <BomiOptionButton
+              thumbnail={
+                <NoneIcon>
+                  <Ban size={32} strokeWidth={1.6} />
+                </NoneIcon>
+              }
+              label={t('bomi.none')}
+              isSelected={draft.items[BOMI_SLOT_KEYS[slot]] === null}
+              onSelect={() => handleItemSelect(slot, null)}
+            />
+          )}
+          {slotItems.map((item) => (
+            <BomiOptionButton
+              key={item.id}
+              thumbnail={renderThumbnail(slot, getLookWith(slot, item.id))}
+              label={item.name}
+              isSelected={draft.items[BOMI_SLOT_KEYS[slot]] === item.id}
+              isLocked={isLocked(item)}
+              onSelect={() => handleItemSelect(slot, item.id)}
+            />
+          ))}
+        </OptionGrid>
+      </>
+    );
+  };
+
+  return (
+    <Container isPC={isPC}>
+      <BomiStage look={draft} />
+
+      <Panel isPC={isPC}>
+        <CategoryList role="group" aria-label={t('bomi.title')}>
+          {BOMI_CATEGORIES.map((item) => {
+            const CategoryIcon = BOMI_CATEGORY_ICONS[item];
+
+            return (
+              <CategoryButton
+                key={item}
+                type="button"
+                aria-pressed={category === item}
+                isSelected={category === item}
+                onClick={() => setCategory(item)}
+              >
+                <CategoryIcon width={16} height={16} aria-hidden />
+                {t(`bomi.categories.${item}`)}
+              </CategoryButton>
+            );
+          })}
+        </CategoryList>
+
+        <OptionsWrapper>{renderOptions()}</OptionsWrapper>
+
+        <SaveBar isPC={isPC}>
+          {isWearingUnavailableItem && (
+            <SaveBlockedNotice role="status">
+              <Lock size={12} strokeWidth={2.4} aria-hidden />
+              {t('bomi.unavailableSaveBlocked')}
+            </SaveBlockedNotice>
+          )}
+          <SaveButton
+            onClick={handleSaveClick}
+            disabled={!isDirty || isPending || isWearingUnavailableItem}
+          >
+            {t('bomi.save')}
+          </SaveButton>
+        </SaveBar>
+      </Panel>
+    </Container>
+  );
+};
+
+export default BomiEditor;
+
+const Container = styled.div<{ isPC: boolean }>`
+  width: 100%;
+
+  display: flex;
+  gap: ${({ isPC }) => (isPC ? '32px' : '0')};
+  flex-direction: ${({ isPC }) => (isPC ? 'row' : 'column')};
+  align-items: ${({ isPC }) => (isPC ? 'flex-start' : 'stretch')};
+`;
+
+// 모바일은 둥근 시트가 미리보기 위로 살짝 올라온다
+const Panel = styled.div<{ isPC: boolean }>`
+  position: relative;
+  width: ${({ isPC }) => (isPC ? '400px' : 'auto')};
+  margin: ${({ isPC }) =>
+    isPC ? '0' : `-24px -${MOBILE_HORIZONTAL_PADDING}px 0`};
+  padding: ${({ isPC }) => (isPC ? '0' : `8px ${MOBILE_HORIZONTAL_PADDING}px 0`)};
+  border-radius: ${({ isPC }) => (isPC ? '0' : '24px 24px 0 0')};
+  box-shadow: ${({ isPC }) => (isPC ? 'none' : '0 -4px 12px rgb(0 0 0 / 6%)')};
+
+  display: flex;
+  gap: 16px;
+  flex-direction: column;
+  flex-shrink: 0;
+
+  background-color: ${({ theme }) => theme.colors.white};
+`;
+
+// 탭이 화면 폭보다 많아지면 가로로 넘긴다
+const CategoryList = styled.div`
+  border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
+
+  display: flex;
+  gap: 20px;
+
+  overflow-x: auto;
+
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+`;
+
+const CategoryButton = styled.button<{ isSelected: boolean }>`
+  height: 44px;
+  border-bottom: 2px solid
+    ${({ isSelected, theme }) =>
+      isSelected ? theme.colors.textPrimary : 'transparent'};
+
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  align-items: center;
+
+  color: ${({ isSelected, theme }) =>
+    isSelected ? theme.colors.textPrimary : theme.colors.textTertiary};
+  font: ${({ theme }) => theme.fonts.t6Bold};
+`;
+
+const OptionsWrapper = styled.div`
+  display: flex;
+  gap: 12px;
+  flex-direction: column;
+`;
+
+const LockNotice = styled.p`
+  display: flex;
+  gap: 4px;
+  align-items: center;
+
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t3Regular};
+`;
+
+// 옷이 늘어나도 한눈에 보이도록 옷장처럼 한 줄에 3칸씩 둔다
+const OptionGrid = styled.div`
+  display: grid;
+  gap: 8px;
+
+  grid-template-columns: repeat(3, 1fr);
+`;
+
+const NoneIcon = styled.span`
+  display: flex;
+  color: ${({ theme }) => theme.colors.stroke};
+`;
+
+// 옵션 목록이 길어져도 저장 버튼이 보이도록 화면 아래(모바일은 하단 탭 위)에 붙인다
+const SaveBar = styled.div<{ isPC: boolean }>`
+  position: sticky;
+  bottom: ${({ isPC, theme }) =>
+    isPC ? '0' : `calc(${theme.heights.bottomNav} + ${theme.safeArea.bottom})`};
+  padding: 12px 0;
+
+  background-color: ${({ theme }) => theme.colors.white};
+`;
+
+const SaveBlockedNotice = styled.p`
+  margin-bottom: 8px;
+
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t3Regular};
+`;
+
+const SaveButton = styled(Button)`
+  width: 100%;
+  height: 48px;
+  border-radius: 24px;
+
+  font: ${({ theme }) => theme.fonts.t6Bold};
+`;

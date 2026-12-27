@@ -47,6 +47,7 @@ const getMember = (index: number) => ({
   rank: index + 1,
   leagueTier: getSample(LEAGUE_TIER_SAMPLES, index),
   badges: getSample(BADGE_SAMPLES, index),
+  bomi: null,
 });
 
 const getMovement = (index: number, isNew = false) => ({

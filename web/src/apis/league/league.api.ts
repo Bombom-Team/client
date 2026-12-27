@@ -1,4 +1,5 @@
 import { fetcher } from '@bombom/shared/apis';
+import type { BomiLook } from '@/apis/bomi/bomi.api';
 import type { components } from '@/types/openapi';
 
 // TODO(랭킹 탭): 백엔드 배포 후 OpenAPI 타입으로 교체
@@ -56,6 +57,9 @@ export interface LeagueGroupMember {
   score: number;
   petLevel: number | null;
   badges: components['schemas']['BadgesResponse'] | null;
+  // TODO(BOM-1358): 백엔드 배포 후 OpenAPI 타입으로 교체
+  // 리그 목록에 보여줄 회원의 봄이. 서버 배포 전에는 없고, 카탈로그 데이터 오류로 기본 모습을 만들 수 없으면 null이다.
+  bomi?: BomiLook | null;
 }
 
 // TODO(랭킹 탭): 백엔드 배포 후 OpenAPI 타입으로 교체
