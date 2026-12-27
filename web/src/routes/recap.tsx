@@ -1,4 +1,5 @@
 import { ApiError } from '@bombom/shared/apis';
+import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { queries } from '@/apis/queries';
@@ -39,7 +40,7 @@ function RecapPage() {
   const { startDate, endDate, step } = Route.useSearch();
   const navigate = Route.useNavigate();
   const period = { startDate, endDate };
-  const { data, error, refetch } = useQuery({
+  const { data, error, refetch, fetchStatus } = useQuery({
     ...queries.recap(userProfile?.id ?? 0, period),
     enabled: !!userProfile,
   });
@@ -62,19 +63,40 @@ function RecapPage() {
   if (data === undefined) return <RecapLoading />;
   if (data === null) return <ReadingInvitation standalone />;
   return (
-    <RecapBook
-      memberId={userProfile.id}
-      data={data}
-      period={period}
-      nickname={userProfile.nickname ?? ''}
-      step={step}
-      go={(next) =>
-        void navigate({
-          search: { ...period, step: next },
-          replace: true,
-          resetScroll: true,
-        })
-      }
-    />
+    <>
+      <RecapBook
+        isChecking={fetchStatus !== 'idle'}
+        memberId={userProfile.id}
+        data={data}
+        period={period}
+        nickname={userProfile.nickname ?? ''}
+        step={step}
+        go={(next) =>
+          void navigate({
+            search: { ...period, step: next },
+            replace: true,
+            resetScroll: true,
+          })
+        }
+      />
+      {fetchStatus !== 'idle' && (
+        <CheckNotice role="status">
+          {fetchStatus === 'paused'
+            ? '인터넷에 연결되면 리캡을 다시 불러올게요.'
+            : '로그인 계정을 확인하고 있어요.'}
+        </CheckNotice>
+      )}
+    </>
   );
 }
+
+const CheckNotice = styled.div`
+  position: fixed;
+
+  display: grid;
+
+  color: #1d282a;
+
+  inset: 0;
+  place-items: center;
+`;

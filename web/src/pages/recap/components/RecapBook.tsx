@@ -31,6 +31,7 @@ interface Props {
   period: Period;
   nickname: string;
   memberId: number;
+  isChecking: boolean;
   step: number;
   go: (step: number) => void;
 }
@@ -42,7 +43,15 @@ interface Page {
   action?: ReactNode;
 }
 
-const RecapBook = ({ data, period, nickname, memberId, step, go }: Props) => {
+const RecapBook = ({
+  data,
+  period,
+  nickname,
+  memberId,
+  isChecking,
+  step,
+  go,
+}: Props) => {
   const { reading, bookmarks, highlights, challenge } = data;
   const { articleCount, newsletterCount, monthly, topNewsletters, categories } =
     reading;
@@ -64,7 +73,9 @@ const RecapBook = ({ data, period, nickname, memberId, step, go }: Props) => {
   const [message, encouragement] = readingEncouragement(articleCount);
   const values = metrics(data);
   const [challengeTitle, challengeDesc] = challengeCopy(challenge);
-  const [failed, setFailed] = useState(false);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'failed'>(
+    'idle',
+  );
   const touch = useRef({ x: 0, y: 0 });
   const pages: Page[] = [
     {
@@ -299,16 +310,22 @@ const RecapBook = ({ data, period, nickname, memberId, step, go }: Props) => {
       action: (
         <>
           <Button
-            onClick={() => {
-              setFailed(false);
+            disabled={saveState === 'saving'}
+            onClick={(event) => {
+              if (saveState === 'saving') return;
+              if (event.detail > 1 && saveState === 'idle') return;
+              setSaveState('saving');
               void verifyRecapMember(memberId)
                 .then(() => saveCard(values, period))
-                .catch(() => setFailed(true));
+                .then(() => setSaveState('idle'))
+                .catch(() => setSaveState('failed'));
             }}
           >
             <Download size={16} aria-hidden /> 이미지 저장
           </Button>
-          {failed && <p role="alert">저장하지 못했어요. 다시 시도해 주세요.</p>}
+          {saveState === 'failed' && (
+            <p role="alert">저장하지 못했어요. 다시 시도해 주세요.</p>
+          )}
         </>
       ),
     },
@@ -327,6 +344,7 @@ const RecapBook = ({ data, period, nickname, memberId, step, go }: Props) => {
   ];
   const page = pages[step - 1] ?? pages[0];
   useEffect(() => {
+    if (isChecking) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowRight' && step < LAST_STEP) go(step + 1);
@@ -334,10 +352,11 @@ const RecapBook = ({ data, period, nickname, memberId, step, go }: Props) => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, step]);
+  }, [go, isChecking, step]);
   if (!page) return null;
   return (
     <Container
+      inert={isChecking}
       onTouchStart={(e) => {
         const point = e.touches[0];
         if (point) touch.current = { x: point.clientX, y: point.clientY };
@@ -443,6 +462,10 @@ const Container = styled.main`
 
   overflow-wrap: anywhere;
   word-break: keep-all;
+
+  &[inert] > * {
+    visibility: hidden;
+  }
 
   header,
   footer,
