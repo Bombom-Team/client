@@ -110,7 +110,9 @@ const LeaguePromotionModal = ({
           <SceneCanvas ref={canvasRef} aria-hidden="true" />
         )}
         <TextArea ref={textRef} isVisible={isStill}>
-          <TierTitle aria-hidden="true">{nextTier}</TierTitle>
+          <TierTitle aria-hidden="true">
+            {t(`ranking.league.tier.${nextTier}`, { lng: 'en' })}
+          </TierTitle>
           <RankUp>{RANK_UP_LABEL}</RankUp>
           <LeagueTitle>{getLeagueName(nextTier)}</LeagueTitle>
           <LastRecord>
@@ -190,7 +192,7 @@ const TextArea = styled.div<{ isVisible: boolean }>`
   transform: translateX(-50%);
 `;
 
-/* 금속에 새긴 글자. 은빛 띠가 글자 위를 천천히 지나간다. */
+/* 금속에 새긴 영어 이름. 은빛 띠가 글자 위를 천천히 지나간다. */
 const TierTitle = styled.p`
   background: linear-gradient(
     100deg,
@@ -212,6 +214,7 @@ const TierTitle = styled.p`
   animation: ${shine} 2.6s ease-in-out infinite;
 
   filter: drop-shadow(0 2px 10px rgb(150 180 255 / 35%));
+  text-transform: uppercase;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;

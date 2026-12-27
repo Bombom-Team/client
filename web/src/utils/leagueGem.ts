@@ -18,6 +18,8 @@ interface GemToneFace {
 interface GemColorFace {
   path: string;
   color: string;
+  // 칠해 둔 면 위에 빛을 겹칠 때만 정한다.
+  opacity?: number;
 }
 
 type GemFace = GemToneFace | GemColorFace;
@@ -73,10 +75,11 @@ const createLightFace = (path: string): GemFace => ({
   opacity: 0.55,
 });
 
-const createColorFace = (path: string, color: string): GemFace => ({
-  path,
-  color,
-});
+const createColorFace = (
+  path: string,
+  color: string,
+  opacity?: number,
+): GemFace => ({ path, color, opacity });
 
 // 다이아몬드의 면 색. 빛을 받는 왼쪽 위부터 그늘진 오른쪽 아래 순서
 const DIAMOND_COLORS = {
@@ -91,6 +94,10 @@ const DIAMOND_COLORS = {
   // 면 하나에만 비치는 무지갯빛
   violet: '#CFCBFF',
 } as const;
+
+// 오로라의 가운데 별 면. 바깥 별과 어긋나게 돌려 빛이 갈라져 보인다.
+const AURORA_CORE_PATH =
+  'M70.88 31.74L69.19 48.81L86.26 47.12L73 58L86.26 68.88L69.19 67.19L70.88 84.26L60 71L49.12 84.26L50.81 67.19L33.74 68.88L47 58L33.74 47.12L50.81 48.81L49.12 31.74L60 45Z';
 
 const FEATHER_EDGE_WIDTH = 4.2;
 const DIAMOND_FEATHER_EDGE_WIDTH = 3.6;
@@ -213,9 +220,53 @@ const GEM_SHAPES: Record<LeagueTier, GemShape> = {
     table: 'M60 36L81 48V72L60 84 39 72V48Z',
   },
   VIBRANIUM: {
-    outline: 'M60 8L98 40 86 106H34L22 40Z',
-    faces: [createLightFace('M60 8L22 40 34 106 60 60Z')],
-    table: 'M60 34L78 50 72 86H48L42 50Z',
+    outline:
+      'M60 5L71.1 31.21L89.7 28.3L86.79 46.9L113 58L86.79 69.1L89.7 87.7L71.1 84.79L60 111L48.9 84.79L30.3 87.7L33.21 69.1L7 58L33.21 46.9L30.3 28.3L48.9 31.21Z',
+    edgeWidth: 7,
+    shellColors: { main: '#5A50E2', dark: '#231B78' },
+    isColoredByFace: true,
+    faces: [
+      createColorFace('M60 5L48.9 31.21L60 58Z', '#B5E4FE'),
+      createColorFace('M60 5L71.1 31.21L60 58Z', '#38B3F9'),
+      createColorFace('M89.7 28.3L71.1 31.21L60 58Z', '#B1C5FD'),
+      createColorFace('M89.7 28.3L86.79 46.9L60 58Z', '#567AF1'),
+      createColorFace('M113 58L86.79 46.9L60 58Z', '#BBA2FC'),
+      createColorFace('M113 58L86.79 69.1L60 58Z', '#7A57E8'),
+      createColorFace('M89.7 87.7L86.79 69.1L60 58Z', '#D696F4'),
+      createColorFace('M89.7 87.7L71.1 84.79L60 58Z', '#9D51DA'),
+      createColorFace('M60 111L71.1 84.79L60 58Z', '#F9A4D9'),
+      createColorFace('M60 111L48.9 84.79L60 58Z', '#CA5FB9'),
+      createColorFace('M30.3 87.7L48.9 84.79L60 58Z', '#CDB5FB'),
+      createColorFace('M30.3 87.7L33.21 69.1L60 58Z', '#9067EB'),
+      createColorFace('M7 58L33.21 69.1L60 58Z', '#B1F4E2'),
+      createColorFace('M7 58L33.21 46.9L60 58Z', '#3EDAB6'),
+      createColorFace('M30.3 28.3L33.21 46.9L60 58Z', '#B8EFF4'),
+      createColorFace('M30.3 28.3L48.9 31.21L60 58Z', '#2FD0DE'),
+      // 가운데에서 퍼지는 빛
+      createColorFace(AURORA_CORE_PATH, '#FFFFFF', 0.3),
+      createColorFace(
+        'M60 45L69.19 48.81L73 58L69.19 67.19L60 71L50.81 67.19L47 58L50.81 48.81Z',
+        '#FFFFFF',
+        0.72,
+      ),
+      createColorFace(
+        'M47 58L50.81 48.81L60 45L69.19 48.81L60 58Z',
+        '#FFFFFF',
+        0.7,
+      ),
+    ],
+    lines: [
+      {
+        path: 'M60 5V45M89.7 28.3L69.19 48.81M113 58H73M89.7 87.7L69.19 67.19M60 111V71M30.3 87.7L50.81 67.19M7 58H47M30.3 28.3L50.81 48.81',
+        width: 0.9,
+        opacity: 0.6,
+      },
+      { path: AURORA_CORE_PATH, width: 1, opacity: 0.75 },
+    ],
+    table: AURORA_CORE_PATH,
+    shadow: { center: [60, 115], radius: [24, 3.8] },
+    sparkTop: [101, 9.6],
+    sparkRadius: 6.4,
   },
   DIAMOND: {
     outline: 'M41 36L79 36L93 56L60 111L27 56Z',
@@ -363,7 +414,7 @@ const createShell = (
 // 색을 칠한 면은 맞닿은 면 사이로 바탕이 비치지 않도록 같은 색 테두리를 얇게 두른다.
 const createFace = (face: GemFace, colors: LeagueTierColors) =>
   'color' in face
-    ? `<path d="${face.path}" fill="${face.color}" stroke="${face.color}" stroke-width=".5" stroke-linejoin="round"/>`
+    ? `<path d="${face.path}" fill="${face.color}" stroke="${face.color}" stroke-width=".5" stroke-linejoin="round"${face.opacity === undefined ? '' : ` opacity="${face.opacity}"`}/>`
     : `<path d="${face.path}" fill="${colors[face.tone]}" opacity="${face.opacity}"/>`;
 
 const createLine = ({ path, width, opacity }: GemLine) =>
@@ -431,13 +482,9 @@ export const createLeagueGemSvg = (
   const tableFace = `<path d="${table}" fill="#fff" opacity=".28"/><path d="${table}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>`;
   // 날개 보석은 몸통과 깃의 밝기가 이어지도록 위쪽 밝은 띠를 얹지 않는다.
   const topBand =
-    feathers.length > 0
+    isColoredByFace || feathers.length > 0
       ? ''
       : `<path d="M0 0H120V38Q60 52 0 40Z" fill="#fff" opacity=".12"/>`;
-  const neon =
-    tier === 'VIBRANIUM'
-      ? `<path d="${outline}" fill="none" stroke="${colors.light}" stroke-width="2.2" stroke-opacity=".9"/>`
-      : '';
   const highlight = isColoredByFace
     ? ''
     : createHighlight(gem.highlight ?? DEFAULT_HIGHLIGHT);
@@ -459,12 +506,12 @@ export const createLeagueGemSvg = (
       return `<clipPath id="${clipId}"><path d="${feather.outline}"/></clipPath>${createShell(feather, shellColors)}${createClipped(createFaces(feather, colors), clipId)}`;
     })
     .join('');
-  const whole = `${wings}${shell}${createClipped(`${face}${isColoredByFace ? '' : tableFace}${topBand}`)}${neon}${highlight}${spark}`;
+  const whole = `${wings}${shell}${createClipped(`${face}${isColoredByFace ? '' : tableFace}${topBand}`)}${highlight}${spark}`;
 
   const partContents: Record<LeagueGemPart, string> = {
     icon: `${shadow}${whole}`,
     whole,
-    body: `${wings}${shell}${createClipped(`${face}${topBand}`)}${neon}${highlight}`,
+    body: `${wings}${shell}${createClipped(`${face}${topBand}`)}${highlight}`,
     // 켜질 때 더 밝게 보이도록 흰 면을 한 번 더 얹는다.
     table: createClipped(
       `${tableFace}<path d="${table}" fill="#fff" opacity=".22"/>`,

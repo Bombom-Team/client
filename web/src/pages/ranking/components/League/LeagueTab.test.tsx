@@ -7,6 +7,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import LeagueTab from './LeagueTab';
 import { playLeaguePromotion } from '../../utils/leaguePromotionScene';
@@ -295,6 +296,23 @@ describe('LeagueTab', () => {
       screen.getByRole('heading', { name: '플래티넘 리그' }),
     ).not.toBeNull();
     expect(screen.getByText('골드 2조 3위 · 420 XP')).not.toBeNull();
+  });
+
+  it('오로라로 승급하면 서버 값이 아니라 오로라의 이름을 보여 준다', async () => {
+    mockMyLeague({
+      lastResult: {
+        ...MOCK_LEAGUE_LAST_RESULTS.PROMOTED,
+        tier: 'RUBY',
+        nextTier: 'VIBRANIUM',
+      },
+    });
+    renderLeagueTab();
+
+    const dialog = await screen.findByRole('dialog');
+
+    expect(within(dialog).getByText('오로라 리그')).not.toBeNull();
+    expect(within(dialog).getByText('Aurora')).not.toBeNull();
+    expect(dialog.textContent).not.toMatch(/vibranium/i);
   });
 
   it('연출 준비가 오래 걸리면 결과만 바로 보여 주고 늦게 시작하지 않게 취소한다', async () => {
