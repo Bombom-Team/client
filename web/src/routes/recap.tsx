@@ -8,6 +8,7 @@ import ReadingInvitation from '@/components/ReadingInvitation/ReadingInvitation'
 import { campaign, LAST_STEP } from '@/constants/recapCampaign';
 import { useAuth } from '@/contexts/AuthContext';
 import RequireLogin from '@/hocs/RequireLogin';
+import { useRecapWindowFocus } from '@/hooks/useRecapWindowFocus';
 import RecapBook, { Notice } from '@/pages/recap/components/RecapBook';
 import RecapLoading from '@/pages/recap/components/RecapLoading';
 
@@ -44,6 +45,8 @@ function RecapPage() {
     ...queries.recap(userProfile?.id ?? 0, period),
     enabled: !!userProfile,
   });
+  useRecapWindowFocus(userProfile ? refetch : undefined);
+
   if (isLoading) return <RecapLoading />;
   if (!userProfile) return <RequireLogin />;
   if (error && !(data && error instanceof RecapRefreshError)) {
