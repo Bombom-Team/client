@@ -31,13 +31,19 @@ interface GemLine {
   opacity: number;
 }
 
-// 밑면과 테두리를 따로 가진 한 덩어리. 보석 몸통도 날개의 깃 하나도 같은 방식으로 그린다.
+type GemShellColors = Pick<LeagueTierColors, 'main' | 'dark'>;
+
+// 밑면과 테두리를 따로 가진 한 덩어리. 보석 몸통도 날개의 깃이나 금테도 같은 방식으로 그린다.
 interface GemPiece {
   outline: string;
   // 빛을 받거나 그늘진 면
   faces: GemFace[];
   lines?: GemLine[];
   edgeWidth?: number;
+  // 아래로 드러나는 밑면의 두께
+  depth?: number;
+  // 테두리와 밑면의 색. 몸통에 없으면 단계 색을, 다른 조각에 없으면 몸통의 색을 쓴다.
+  shellColors?: GemShellColors;
 }
 
 interface GemEllipse {
@@ -49,16 +55,14 @@ interface GemHighlight extends GemEllipse {
   angle: number;
 }
 
-type GemShellColors = Pick<LeagueTierColors, 'main' | 'dark'>;
-
 interface GemShape extends GemPiece {
   // 가운데 평평한 면
   table: string;
-  // 보석 뒤에 펼친 깃. 맨 뒤에 있는 깃부터 적는다.
-  feathers?: GemPiece[];
-  // 테두리와 밑면의 색. 없으면 단계 색을 쓴다.
-  shellColors?: GemShellColors;
-  // 면마다 색을 정해 명암이 이미 있으므로 가운데 면·밝은 띠·맺힌 빛을 덧그리지 않는다.
+  // 몸통 뒤에 놓는 조각(날개의 깃, 금테). 맨 뒤에 있는 것부터 적는다.
+  backPieces?: GemPiece[];
+  // 몸통 위에 얹는 조각(금테의 발톱)
+  frontPieces?: GemPiece[];
+  // 면마다 색을 정해 명암이 이미 있으므로 가운데 면과 밝은 띠를 덧그리지 않는다. 맺힌 빛은 따로 정한 것만 그린다.
   isColoredByFace?: boolean;
   // 왼쪽 위에 맺힌 빛
   highlight?: GemHighlight;
@@ -98,6 +102,8 @@ const DIAMOND_COLORS = {
 // 오로라의 가운데 별 면. 바깥 별과 어긋나게 돌려 빛이 갈라져 보인다.
 const AURORA_CORE_PATH =
   'M70.88 31.74L69.19 48.81L86.26 47.12L73 58L86.26 68.88L69.19 67.19L70.88 84.26L60 71L49.12 84.26L50.81 67.19L33.74 68.88L47 58L33.74 47.12L50.81 48.81L49.12 31.74L60 45Z';
+
+const GOLD_SHELL_COLORS: GemShellColors = { main: '#E9A723', dark: '#7A4A08' };
 
 const FEATHER_EDGE_WIDTH = 4.2;
 const DIAMOND_FEATHER_EDGE_WIDTH = 3.6;
@@ -140,7 +146,7 @@ const GEM_SHAPES: Record<LeagueTier, GemShape> = {
       { path: 'M84 46H60V108Z', tone: 'dark', opacity: 0.28 },
     ],
     table: 'M60 30L72 47 60 79 48 47Z',
-    feathers: [
+    backPieces: [
       {
         outline: 'M48 53L31 41 18 27 8 7 13 36 25 57 50 75Z',
         edgeWidth: FEATHER_EDGE_WIDTH,
@@ -210,14 +216,230 @@ const GEM_SHAPES: Record<LeagueTier, GemShape> = {
     sparkTop: [87, 15],
   },
   EMERALD: {
-    outline: 'M42 14H78L94 30V90L78 106H42L26 90V30Z',
-    faces: [createLightFace('M42 14H78L94 30 60 60 26 30Z')],
-    table: 'M48 34H72L78 40V80L72 86H48L42 80V40Z',
+    outline: 'M41 12L79 12L95 28L95 88L79 104L41 104L25 88L25 28Z',
+    edgeWidth: 7,
+    shellColors: { main: '#17AE6C', dark: '#0A6B43' },
+    isColoredByFace: true,
+    faces: [
+      createColorFace('M41 12L79 12L74.02 20.5L45.98 20.5Z', '#E3FEF0'),
+      createColorFace('M79 12L95 28L86.5 32.98L74.02 20.5Z', '#7FECB6'),
+      createColorFace('M95 28L95 88L86.5 83.02L86.5 32.98Z', '#1AB36F'),
+      createColorFace('M95 88L79 104L74.02 95.5L86.5 83.02Z', '#096E43'),
+      createColorFace('M79 104L41 104L45.98 95.5L74.02 95.5Z', '#0D8752'),
+      createColorFace('M41 104L25 88L33.5 83.02L45.98 95.5Z', '#2BC881'),
+      createColorFace('M25 88L25 28L33.5 32.98L33.5 83.02Z', '#96F1C4'),
+      createColorFace('M25 28L41 12L45.98 20.5L33.5 32.98Z', '#C9FAE1'),
+      createColorFace('M45.98 20.5L74.02 20.5L70 29L50 29Z', '#68E4A9'),
+      createColorFace('M74.02 20.5L86.5 32.98L78 37L70 29Z', '#31CC86'),
+      createColorFace('M86.5 32.98L86.5 83.02L78 79L78 37Z', '#4FDC9A'),
+      createColorFace('M86.5 83.02L74.02 95.5L70 87L78 79Z', '#1BB471'),
+      createColorFace('M74.02 95.5L45.98 95.5L50 87L70 87Z', '#31CC86'),
+      createColorFace('M45.98 95.5L33.5 83.02L42 79L50 87Z', '#0F9058'),
+      createColorFace('M33.5 83.02L33.5 32.98L42 37L42 79Z', '#47D995'),
+      createColorFace('M33.5 32.98L45.98 20.5L50 29L42 37Z', '#A2F3CA'),
+      createColorFace(
+        'M50 29L70 29L78 37L78 79L70 87L50 87L42 79L42 37Z',
+        '#1FBF78',
+      ),
+      createColorFace('M50 29L64.32 29L42 58L42 37Z', '#7FECB6', 0.8),
+      createColorFace(
+        'M78 38.28L78 53.36L48.82 85.82L42 79L42 77.72Z',
+        '#43D893',
+        0.7,
+      ),
+      createColorFace('M78 64.96L78 79L70 87L60 87Z', '#12A062', 0.75),
+    ],
+    lines: [
+      {
+        path: 'M45.98 20.5L74.02 20.5L86.5 32.98L86.5 83.02L74.02 95.5L45.98 95.5L33.5 83.02L33.5 32.98Z',
+        width: 1.1,
+        opacity: 0.5,
+      },
+      {
+        path: 'M50 29L70 29L78 37L78 79L70 87L50 87L42 79L42 37Z',
+        width: 1.6,
+        opacity: 0.75,
+      },
+      {
+        path: 'M41 12L45.98 20.5L50 29M79 12L74.02 20.5L70 29M95 28L86.5 32.98L78 37M95 88L86.5 83.02L78 79M79 104L74.02 95.5L70 87M41 104L45.98 95.5L50 87M25 88L33.5 83.02L42 79M25 28L33.5 32.98L42 37',
+        width: 0.9,
+        opacity: 0.42,
+      },
+    ],
+    table: 'M50 29L70 29L78 37L78 79L70 87L50 87L42 79L42 37Z',
+    highlight: { center: [37, 27], radius: [7.4, 3.6], angle: -45 },
+    shadow: { center: [60, 115], radius: [30, 3.8] },
+    sparkTop: [104, 8.4],
+    sparkRadius: 6.6,
   },
   RUBY: {
-    outline: 'M60 10L102 34V86L60 110 18 86V34Z',
-    faces: [createLightFace('M60 10L18 34V86L60 60Z')],
-    table: 'M60 36L81 48V72L60 84 39 72V48Z',
+    outline:
+      'M60 23.5L89.88 40.75L89.88 75.25L60 92.5L30.12 75.25L30.12 40.75Z',
+    edgeWidth: 4,
+    shellColors: { main: '#DE2F4E', dark: '#8A0F2E' },
+    isColoredByFace: true,
+    faces: [
+      createColorFace('M60 23.5L89.88 40.75L72.08 37.09Z', '#FF94A6'),
+      createColorFace('M60 23.5L72.08 37.09L60 40.75L47.92 37.09Z', '#FFDFE4'),
+      createColorFace('M60 40.75L74.94 49.38L72.08 37.09Z', '#F85E77'),
+      createColorFace('M89.88 40.75L89.88 75.25L84.15 58Z', '#D32847'),
+      createColorFace(
+        'M89.88 40.75L84.15 58L74.94 49.38L72.08 37.09Z',
+        '#EF425E',
+      ),
+      createColorFace('M74.94 49.38L74.94 66.63L84.15 58Z', '#EF425E'),
+      createColorFace('M89.88 75.25L60 92.5L72.08 78.91Z', '#A41434'),
+      createColorFace(
+        'M89.88 75.25L72.08 78.91L74.94 66.63L84.15 58Z',
+        '#D12545',
+      ),
+      createColorFace('M74.94 66.63L60 75.25L72.08 78.91Z', '#8B0F2D'),
+      createColorFace('M60 92.5L30.12 75.25L47.93 78.91Z', '#E33553'),
+      createColorFace('M60 92.5L47.93 78.91L60 75.25L72.08 78.91Z', '#AD1737'),
+      createColorFace('M60 75.25L45.06 66.63L47.93 78.91Z', '#F5546E'),
+      createColorFace('M30.12 75.25L30.12 40.75L35.85 58Z', '#FFACBA'),
+      createColorFace(
+        'M30.12 75.25L35.85 58L45.06 66.63L47.93 78.91Z',
+        '#FE8C9F',
+      ),
+      createColorFace('M45.06 66.63L45.06 49.38L35.85 58Z', '#FC7288'),
+      createColorFace('M30.12 40.75L60 23.5L47.92 37.09Z', '#FFDCE2'),
+      createColorFace(
+        'M30.12 40.75L47.92 37.09L45.06 49.38L35.85 58Z',
+        '#FFBCC8',
+      ),
+      createColorFace('M45.06 49.38L60 40.75L47.92 37.09Z', '#FFE7EB'),
+      createColorFace('M60 58L60 40.75L74.94 49.38Z', '#F5546E'),
+      createColorFace('M60 58L74.94 49.38L74.94 66.63Z', '#FF93A5'),
+      createColorFace('M60 58L74.94 66.63L60 75.25Z', '#FFE7EB'),
+      createColorFace('M60 58L60 75.25L45.06 66.63Z', '#FD7E93'),
+      createColorFace('M60 58L45.06 66.63L45.06 49.38Z', '#EF425E'),
+      createColorFace('M60 58L45.06 49.38L60 40.75Z', '#AA1636'),
+    ],
+    lines: [
+      {
+        path: 'M60 40.75L74.94 49.38L74.94 66.63L60 75.25L45.06 66.63L45.06 49.38Z',
+        width: 1.6,
+        opacity: 0.72,
+      },
+      {
+        path: 'M60 40.75L72.08 37.09L74.94 49.38M74.94 49.38L84.15 58L74.94 66.63M74.94 66.63L72.08 78.91L60 75.25M60 75.25L47.93 78.91L45.06 66.63M45.06 66.63L35.85 58L45.06 49.38M45.06 49.38L47.92 37.09L60 40.75',
+        width: 0.8,
+        opacity: 0.4,
+      },
+      {
+        path: 'M60 23.5L72.08 37.09L89.88 40.75M89.88 40.75L84.15 58L89.88 75.25M89.88 75.25L72.08 78.91L60 92.5M60 92.5L47.93 78.91L30.12 75.25M30.12 75.25L35.85 58L30.12 40.75M30.12 40.75L47.92 37.09L60 23.5',
+        width: 0.8,
+        opacity: 0.35,
+      },
+    ],
+    table:
+      'M60 40.75L74.94 49.38L74.94 66.63L60 75.25L45.06 66.63L45.06 49.38Z',
+    backPieces: [
+      {
+        outline: 'M60 8L103.3 33L103.3 83L60 108L16.7 83L16.7 33Z',
+        edgeWidth: 6,
+        shellColors: GOLD_SHELL_COLORS,
+        faces: [
+          createColorFace('M60 8L103.3 33L98.54 35.75L60 13.5Z', '#FCD469'),
+          createColorFace('M60 13.5L98.54 35.75L93.77 38.5L60 19Z', '#D28D18'),
+          createColorFace(
+            'M103.3 33L103.3 83L98.54 80.25L98.54 35.75Z',
+            '#CA8314',
+          ),
+          createColorFace(
+            'M98.54 35.75L98.54 80.25L93.77 77.5L93.77 38.5Z',
+            '#FCD46A',
+          ),
+          createColorFace('M103.3 83L60 108L60 102.5L98.54 80.25Z', '#A0630C'),
+          createColorFace('M98.54 80.25L60 102.5L60 97L93.77 77.5Z', '#FFE89D'),
+          createColorFace('M60 108L16.7 83L21.46 80.25L60 102.5Z', '#D18B17'),
+          createColorFace('M60 102.5L21.46 80.25L26.23 77.5L60 97Z', '#FBCF5E'),
+          createColorFace(
+            'M16.7 83L16.7 33L21.46 35.75L21.46 80.25Z',
+            '#FFE28A',
+          ),
+          createColorFace(
+            'M21.46 80.25L21.46 35.75L26.23 38.5L26.23 77.5Z',
+            '#C17B11',
+          ),
+          createColorFace('M16.7 33L60 8L60 13.5L21.46 35.75Z', '#FFF2C1'),
+          createColorFace('M21.46 35.75L60 13.5L60 19L26.23 38.5Z', '#9C600B'),
+        ],
+      },
+    ],
+    frontPieces: [
+      {
+        outline: 'M60 2L64.8 9L60 17.05L55.2 9Z',
+        edgeWidth: 2.8,
+        depth: 1.8,
+        shellColors: GOLD_SHELL_COLORS,
+        faces: [
+          createColorFace('M60 2L55.2 9L60 17.05Z', '#FFECAD'),
+          createColorFace('M60 2L64.8 9L60 17.05Z', '#F1B736'),
+        ],
+        lines: [{ path: 'M60 2L60 17.05', width: 0.8, opacity: 0.7 }],
+      },
+      {
+        outline: 'M108.5 30L104.84 37.66L95.46 37.52L100.04 29.34Z',
+        edgeWidth: 2.8,
+        depth: 1.8,
+        shellColors: GOLD_SHELL_COLORS,
+        faces: [
+          createColorFace('M108.5 30L100.04 29.34L95.46 37.52Z', '#FEDD7E'),
+          createColorFace('M108.5 30L104.84 37.66L95.46 37.52Z', '#E3A020'),
+        ],
+        lines: [{ path: 'M108.5 30L95.46 37.52', width: 0.8, opacity: 0.7 }],
+      },
+      {
+        outline: 'M108.5 86L100.04 86.66L95.46 78.47L104.84 78.34Z',
+        edgeWidth: 2.8,
+        depth: 1.8,
+        shellColors: GOLD_SHELL_COLORS,
+        faces: [
+          createColorFace('M108.5 86L104.84 78.34L95.46 78.47Z', '#FACC56'),
+          createColorFace('M108.5 86L100.04 86.66L95.46 78.47Z', '#CE8816'),
+        ],
+        lines: [{ path: 'M108.5 86L95.46 78.47', width: 0.8, opacity: 0.7 }],
+      },
+      {
+        outline: 'M60 114L55.2 107L60 98.95L64.8 107Z',
+        edgeWidth: 2.8,
+        depth: 1.8,
+        shellColors: GOLD_SHELL_COLORS,
+        faces: [
+          createColorFace('M60 114L64.8 107L60 98.95Z', '#FBCE5B'),
+          createColorFace('M60 114L55.2 107L60 98.95Z', '#D08B17'),
+        ],
+        lines: [{ path: 'M60 114L60 98.95', width: 0.8, opacity: 0.7 }],
+      },
+      {
+        outline: 'M11.5 86L15.16 78.34L24.54 78.47L19.96 86.66Z',
+        edgeWidth: 2.8,
+        depth: 1.8,
+        shellColors: GOLD_SHELL_COLORS,
+        faces: [
+          createColorFace('M11.5 86L19.96 86.66L24.54 78.47Z', '#FFE189'),
+          createColorFace('M11.5 86L15.16 78.34L24.54 78.47Z', '#E8A623'),
+        ],
+        lines: [{ path: 'M11.5 86L24.54 78.47', width: 0.8, opacity: 0.7 }],
+      },
+      {
+        outline: 'M11.5 30L19.96 29.34L24.54 37.52L15.16 37.66Z',
+        edgeWidth: 2.8,
+        depth: 1.8,
+        shellColors: GOLD_SHELL_COLORS,
+        faces: [
+          createColorFace('M11.5 30L15.16 37.66L24.54 37.52Z', '#FFEEB2'),
+          createColorFace('M11.5 30L19.96 29.34L24.54 37.52Z', '#F2B939'),
+        ],
+        lines: [{ path: 'M11.5 30L24.54 37.52', width: 0.8, opacity: 0.7 }],
+      },
+    ],
+    highlight: { center: [45, 42], radius: [5, 2.6], angle: -50 },
+    shadow: { center: [60, 116], radius: [30, 3.8] },
+    sparkTop: [109, 6],
+    sparkRadius: 6,
   },
   VIBRANIUM: {
     outline:
@@ -301,7 +523,7 @@ const GEM_SHAPES: Record<LeagueTier, GemShape> = {
       { path: 'M45.5 56L60 111L74.5 56', width: 0.9, opacity: 0.55 },
     ],
     table: 'M41 36L79 36L74.5 56L45.5 56Z',
-    feathers: [
+    backPieces: [
       {
         outline: 'M10 69L35.6 78.7L56 96.1L52 101.9L28.4 89.3Z',
         edgeWidth: DIAMOND_FEATHER_EDGE_WIDTH,
@@ -395,6 +617,7 @@ const GEM_SHAPES: Record<LeagueTier, GemShape> = {
 
 const VIEW_BOX_SIZE = 120;
 const DEFAULT_EDGE_WIDTH = 8;
+const DEFAULT_DEPTH = 3;
 const DEFAULT_HIGHLIGHT: GemHighlight = {
   center: [42, 34],
   radius: [9, 5],
@@ -406,10 +629,10 @@ const DEFAULT_SPARK_RADIUS = 4.8;
 const FIRST_SPARKLING_TIER: LeagueTier = 'PLATINUM';
 
 const createShell = (
-  { outline, edgeWidth = DEFAULT_EDGE_WIDTH }: GemPiece,
+  { outline, edgeWidth = DEFAULT_EDGE_WIDTH, depth = DEFAULT_DEPTH }: GemPiece,
   { main, dark }: GemShellColors,
 ) =>
-  `<path d="${outline}" fill="${dark}" stroke="${dark}" stroke-width="${edgeWidth}" stroke-linejoin="round" transform="translate(0 3)"/><path d="${outline}" fill="${main}" stroke="${main}" stroke-width="${edgeWidth}" stroke-linejoin="round"/>`;
+  `<path d="${outline}" fill="${dark}" stroke="${dark}" stroke-width="${edgeWidth}" stroke-linejoin="round" transform="translate(0 ${depth})"/><path d="${outline}" fill="${main}" stroke="${main}" stroke-width="${edgeWidth}" stroke-linejoin="round"/>`;
 
 // 색을 칠한 면은 맞닿은 면 사이로 바탕이 비치지 않도록 같은 색 테두리를 얇게 두른다.
 const createFace = (face: GemFace, colors: LeagueTierColors) =>
@@ -471,7 +694,8 @@ export const createLeagueGemSvg = (
   const {
     outline,
     table,
-    feathers = [],
+    backPieces = [],
+    frontPieces = [],
     shellColors = colors,
     isColoredByFace = false,
   } = gem;
@@ -482,12 +706,12 @@ export const createLeagueGemSvg = (
   const tableFace = `<path d="${table}" fill="#fff" opacity=".28"/><path d="${table}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>`;
   // 날개 보석은 몸통과 깃의 밝기가 이어지도록 위쪽 밝은 띠를 얹지 않는다.
   const topBand =
-    isColoredByFace || feathers.length > 0
+    isColoredByFace || backPieces.length > 0
       ? ''
       : `<path d="M0 0H120V38Q60 52 0 40Z" fill="#fff" opacity=".12"/>`;
-  const highlight = isColoredByFace
-    ? ''
-    : createHighlight(gem.highlight ?? DEFAULT_HIGHLIGHT);
+  const highlightShape =
+    gem.highlight ?? (isColoredByFace ? null : DEFAULT_HIGHLIGHT);
+  const highlight = highlightShape ? createHighlight(highlightShape) : '';
   const spark =
     getLeagueTierLevel(tier) >= getLeagueTierLevel(FIRST_SPARKLING_TIER)
       ? createSpark(
@@ -499,19 +723,22 @@ export const createLeagueGemSvg = (
 
   const createClipped = (content: string, clipId = 'outline') =>
     `<g clip-path="url(#${clipId})">${content}</g>`;
-  const wings = feathers
-    .map((feather, index) => {
-      const clipId = `feather${index}`;
+  const createPieces = (pieces: GemPiece[], clipIdPrefix: string) =>
+    pieces
+      .map((piece, index) => {
+        const clipId = `${clipIdPrefix}${index}`;
 
-      return `<clipPath id="${clipId}"><path d="${feather.outline}"/></clipPath>${createShell(feather, shellColors)}${createClipped(createFaces(feather, colors), clipId)}`;
-    })
-    .join('');
-  const whole = `${wings}${shell}${createClipped(`${face}${isColoredByFace ? '' : tableFace}${topBand}`)}${highlight}${spark}`;
+        return `<clipPath id="${clipId}"><path d="${piece.outline}"/></clipPath>${createShell(piece, piece.shellColors ?? shellColors)}${createClipped(createFaces(piece, colors), clipId)}`;
+      })
+      .join('');
+  const back = createPieces(backPieces, 'back');
+  const front = createPieces(frontPieces, 'front');
+  const whole = `${back}${shell}${createClipped(`${face}${isColoredByFace ? '' : tableFace}${topBand}`)}${highlight}${front}${spark}`;
 
   const partContents: Record<LeagueGemPart, string> = {
     icon: `${shadow}${whole}`,
     whole,
-    body: `${wings}${shell}${createClipped(`${face}${topBand}`)}${highlight}`,
+    body: `${back}${shell}${createClipped(`${face}${topBand}`)}${highlight}${front}`,
     // 켜질 때 더 밝게 보이도록 흰 면을 한 번 더 얹는다.
     table: createClipped(
       `${tableFace}<path d="${table}" fill="#fff" opacity=".22"/>`,
