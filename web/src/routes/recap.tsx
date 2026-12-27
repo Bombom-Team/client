@@ -80,10 +80,13 @@ function RecapPage() {
         }
       />
       {fetchStatus !== 'idle' && (
-        <CheckNotice role="status">
-          {fetchStatus === 'paused'
-            ? '인터넷에 연결되면 리캡을 다시 불러올게요.'
-            : '로그인 계정을 확인하고 있어요.'}
+        <CheckNotice>
+          <span role="status">
+            {fetchStatus === 'paused'
+              ? '인터넷에 연결되면 리캡을 다시 불러올게요.'
+              : '로그인 계정을 확인하고 있어요.'}
+          </span>
+          {fetchStatus === 'paused' && <Link to="/today">닫기 ×</Link>}
         </CheckNotice>
       )}
     </>
@@ -94,9 +97,16 @@ const CheckNotice = styled.div`
   position: fixed;
 
   display: grid;
+  gap: 12px;
+  align-content: center;
 
   color: #1d282a;
 
   inset: 0;
   place-items: center;
+
+  a {
+    padding: 12px 16px;
+    text-decoration: underline;
+  }
 `;
