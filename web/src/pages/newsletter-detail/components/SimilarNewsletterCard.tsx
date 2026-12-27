@@ -2,7 +2,6 @@ import styled from '@emotion/styled';
 import { createLink } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
-import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
 import { createSlug } from '@/utils/url';
@@ -14,7 +13,6 @@ interface SimilarNewsletterCardProps {
 
 const SimilarNewsletterCard = ({ newsletter }: SimilarNewsletterCardProps) => {
   const { t } = useTranslation();
-  const getCategoryName = useNewsletterCategoryName();
   const newsletterId = String(newsletter.newsletterId);
 
   const handleClick = () => {
@@ -48,7 +46,7 @@ const SimilarNewsletterCard = ({ newsletter }: SimilarNewsletterCardProps) => {
       />
       <TextBox>
         <Name>{newsletter.name}</Name>
-        <Meta>{getCategoryName(newsletter.category)}</Meta>
+        <Meta>{newsletter.category}</Meta>
       </TextBox>
     </Container>
   );
