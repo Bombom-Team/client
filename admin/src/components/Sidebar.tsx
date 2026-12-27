@@ -10,6 +10,7 @@ import {
   FiDatabase,
   FiEdit,
   FiFlag,
+  FiGift,
   FiGitPullRequest,
   FiHelpCircle,
   FiHome,
@@ -61,6 +62,10 @@ export const Sidebar = () => {
         <NavItem to="/members" $isActive={currentPath.startsWith('/members')}>
           <FiUsers />
           <span>멤버 관리</span>
+        </NavItem>
+        <NavItem to="/bomi" $isActive={currentPath.startsWith('/bomi')}>
+          <FiGift />
+          <span>봄이 아이템</span>
         </NavItem>
         <NavItem
           to="/challenges"
