@@ -8,12 +8,12 @@ import { useLocale } from '@/libs/i18n/useLocale';
 
 interface SimilarNewslettersSectionProps {
   currentNewsletterId: number;
-  currentCategory: string;
+  currentCategoryId: number;
 }
 
 const SimilarNewslettersSection = ({
   currentNewsletterId,
-  currentCategory,
+  currentCategoryId,
 }: SimilarNewslettersSectionProps) => {
   const { t } = useTranslation();
   const language = useLocale();
@@ -21,12 +21,20 @@ const SimilarNewslettersSection = ({
 
   const similarNewsletters = useMemo(() => {
     if (!data?.newsletters) return [];
+    // 상세 응답에 카테고리 ID가 없는 이전 서버에서는 목록에서 같은 뉴스레터를 찾는다.
+    const categoryId =
+      currentCategoryId ??
+      data.newsletters.find(
+        (newsletter) => newsletter.newsletterId === currentNewsletterId,
+      )?.categoryId;
+    if (categoryId == null) return [];
+
     return data.newsletters.filter(
       (newsletter) =>
-        newsletter.category === currentCategory &&
+        newsletter.categoryId === categoryId &&
         newsletter.newsletterId !== currentNewsletterId,
     );
-  }, [data?.newsletters, currentCategory, currentNewsletterId]);
+  }, [data?.newsletters, currentCategoryId, currentNewsletterId]);
 
   if (similarNewsletters.length === 0) return null;
 

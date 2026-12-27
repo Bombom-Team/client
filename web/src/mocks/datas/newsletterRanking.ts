@@ -1,3 +1,4 @@
+import { getMockCategory } from './newsletterCategories';
 import type {
   GetNewsletterRankingResponse,
   NewsletterRankingAgeGroup,
@@ -24,6 +25,7 @@ const SUBSCRIBED_NAMES = ['뉴닉', '머니네버슬립', '까탈로그'];
 const RANK_CHANGE_SAMPLES = [0, -1, 1, 0, -1, 2, 0, null];
 
 interface GetMockNewsletterRankingParams {
+  language?: string | null;
   sort: NewsletterRankingSort;
   ageGroup: NewsletterRankingAgeGroup;
 }
@@ -32,6 +34,7 @@ interface GetMockNewsletterRankingParams {
 export const getMockNewsletterRanking = ({
   sort,
   ageGroup,
+  language = null,
 }: GetMockNewsletterRankingParams): GetNewsletterRankingResponse => {
   const offset = (sort === 'READ_RATE' ? 5 : 0) + (ageGroup === 'ALL' ? 0 : 2);
   const ordered = NEWSLETTERS.map(
@@ -44,7 +47,7 @@ export const getMockNewsletterRanking = ({
       newsletterId: NEWSLETTERS.findIndex((item) => item.name === name) + 1,
       name,
       imageUrl: `/assets/avif/${image}.avif`,
-      category,
+      category: getMockCategory(category, language).name,
       subscribeUrl: 'https://page.stibee.com/subscriptions/81111',
       source: 'EXTERNAL',
       rank: index + 1,
