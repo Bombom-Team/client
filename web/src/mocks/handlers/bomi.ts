@@ -30,14 +30,6 @@ const createImage = (
 const BOMI_ITEMS: BomiItem[] = [
   {
     id: 1,
-    name: '여자 기본 헤어 1',
-    slot: 'HAIR',
-    isBasic: true,
-    isDefault: true,
-    images: [createImage(50, 'hair-basic-female-1-v2')],
-  },
-  {
-    id: 2,
     name: '남자 기본 헤어 1',
     slot: 'HAIR',
     isBasic: true,
@@ -45,24 +37,12 @@ const BOMI_ITEMS: BomiItem[] = [
     images: [createImage(50, 'hair-basic-male-1-v2')],
   },
   {
-    id: 11,
+    id: 2,
     name: '남자 기본 헤어 2',
     slot: 'HAIR',
     isBasic: true,
     isDefault: false,
     images: [createImage(50, 'hair-basic-male-2-v2')],
-  },
-  {
-    id: 12,
-    name: '여자 기본 헤어 2',
-    slot: 'HAIR',
-    isBasic: true,
-    isDefault: false,
-    // 긴머리는 몸 뒤로 넘어가는 뒷머리를 옷보다 아래(5)에 따로 둔다
-    images: [
-      createImage(50, 'hair-basic-female-2-v2'),
-      createImage(5, 'hair-basic-female-2-back'),
-    ],
   },
   {
     id: 3,
@@ -135,6 +115,26 @@ const BOMI_ITEMS: BomiItem[] = [
     images: [createImage(45, 'accessory-cape-standing')],
   },
   {
+    id: 11,
+    name: '여자 기본 헤어 1',
+    slot: 'HAIR',
+    isBasic: true,
+    isDefault: true,
+    images: [createImage(50, 'hair-basic-female-1-v2')],
+  },
+  {
+    id: 12,
+    name: '여자 기본 헤어 2',
+    slot: 'HAIR',
+    isBasic: true,
+    isDefault: false,
+    // 긴머리는 몸 뒤로 넘어가는 뒷머리를 옷보다 아래(5)에 따로 둔다
+    images: [
+      createImage(50, 'hair-basic-female-2-v3'),
+      createImage(5, 'hair-basic-female-2-back'),
+    ],
+  },
+  {
     id: 13,
     name: '기본 맨몸',
     slot: 'BODY',
@@ -149,7 +149,7 @@ const BOMI_ITEMS: BomiItem[] = [
 let myBomi: GetMyBomiResponse = {
   pose: 'STANDING',
   items: {
-    hair: 1,
+    hair: 11,
     face: 3,
     top: 5,
     bottom: 6,

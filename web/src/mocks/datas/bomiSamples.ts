@@ -5,7 +5,7 @@ export const BOMI_SAMPLES: (BomiLook | null)[] = [
   {
     pose: 'STANDING',
     items: {
-      hair: 1,
+      hair: 11,
       face: 4,
       top: 5,
       bottom: 6,
@@ -18,7 +18,7 @@ export const BOMI_SAMPLES: (BomiLook | null)[] = [
   {
     pose: 'STANDING',
     items: {
-      hair: 2,
+      hair: 1,
       face: 4,
       top: 5,
       bottom: 6,
@@ -31,7 +31,7 @@ export const BOMI_SAMPLES: (BomiLook | null)[] = [
   {
     pose: 'STANDING',
     items: {
-      hair: 1,
+      hair: 11,
       face: 3,
       top: 5,
       bottom: 6,
@@ -44,7 +44,7 @@ export const BOMI_SAMPLES: (BomiLook | null)[] = [
   {
     pose: 'STANDING',
     items: {
-      hair: 1,
+      hair: 11,
       face: 4,
       top: 5,
       bottom: 6,
@@ -58,7 +58,7 @@ export const BOMI_SAMPLES: (BomiLook | null)[] = [
   {
     pose: 'STANDING',
     items: {
-      hair: 2,
+      hair: 1,
       face: 3,
       top: 5,
       bottom: 6,
