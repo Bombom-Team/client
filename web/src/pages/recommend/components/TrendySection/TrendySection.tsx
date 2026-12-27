@@ -26,6 +26,7 @@ import TrendingUpIcon from '#/assets/svg/trending-up.svg';
 const TrendySection = () => {
   const { t } = useTranslation();
   const device = useDevice();
+  const isMobile = device !== 'pc';
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
     null,
   );
@@ -124,7 +125,7 @@ const TrendySection = () => {
           </CloseButton>
         </ExpandableSearchContainer>
       </SectionHeader>
-      <TagContainer>
+      <TagContainer isMobile={isMobile}>
         <Chip
           key="all"
           text={t('recommend.trendy.all')}
@@ -315,16 +316,29 @@ const CloseButton = styled.button`
   }
 `;
 
-const TagContainer = styled.div`
+const TagContainer = styled.div<{ isMobile: boolean }>`
   margin-bottom: 16px;
 
   display: flex;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: ${({ isMobile }) => (isMobile ? 'nowrap' : 'wrap')};
+
+  overflow-x: ${({ isMobile }) => (isMobile ? 'auto' : 'visible')};
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  & > button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
 `;
 
 const TrendyGrid = styled.div<{ device: Device; hasContent: boolean }>`
-  height: ${({ device }) => (device === 'mobile' ? '400px' : '600px')};
+  height: ${({ device }) => (device === 'mobile' ? 'auto' : '600px')};
+  min-height: 400px;
 
   display: grid;
   gap: 12px;
@@ -334,7 +348,7 @@ const TrendyGrid = styled.div<{ device: Device; hasContent: boolean }>`
 
   grid-template-columns: ${({ device, hasContent }) =>
     device === 'mobile' || !hasContent ? '1fr' : 'repeat(2, 1fr)'};
-  overflow-y: auto;
+  overflow-y: ${({ device }) => (device === 'mobile' ? 'visible' : 'auto')};
 
   &::-webkit-scrollbar {
     width: 8px;
