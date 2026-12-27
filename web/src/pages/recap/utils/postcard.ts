@@ -1,4 +1,4 @@
-import { isAndroid } from '@bombom/shared/ui-web';
+import { isAndroid, isIOS } from '@bombom/shared/ui-web';
 import { t } from 'i18next';
 import { getCurrentLocale } from '@/libs/i18n/currentLocale';
 import { isChallengeAvailable } from '@/utils/challengeAvailability';
@@ -52,9 +52,10 @@ export const saveCard = async (
   ctx.scale(3, 3);
   const ink = '#182426',
     orange = '#fe5e04';
-  const fontFamily = isAndroid()
-    ? '"Nanum Gothic", system-ui, sans-serif'
-    : '-apple-system, Arial, sans-serif';
+  const fontFamily =
+    isAndroid() || isIOS()
+      ? '"Nanum Gothic", system-ui, sans-serif'
+      : '-apple-system, Arial, sans-serif';
   const text = (
     value: string,
     x: number,
