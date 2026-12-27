@@ -16,7 +16,8 @@ const RankerBomi = ({ bomi, size, variant = 'full' }: RankerBomiProps) => {
   // 서버 배포 전이나 서버가 기본 모습을 만들지 못한 경우(카탈로그 데이터 오류) bomi가 null이라 기본 모습으로 대신한다
   const look = bomi ?? getDefaultBomiLook(catalogItems);
 
-  if (!look) return null;
+  // 카탈로그가 없으면 몸 없이 포즈 소품(핸드폰)만 그려지므로, 받을 때까지 그리지 않는다
+  if (!look || catalogItems.length === 0) return null;
 
   return <BomiAvatar {...look} size={size} variant={variant} />;
 };

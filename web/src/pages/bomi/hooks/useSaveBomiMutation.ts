@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { putMyBomi } from '@/apis/bomi/bomi.api';
 import { queries } from '@/apis/queries';
 import { trackAction } from '@/libs/posthog/actions';
+import type { GetMyBomiResponse } from '@/apis/bomi/bomi.api';
 
 export const useSaveBomiMutation = () => {
   const { t } = useTranslation();
@@ -12,11 +13,14 @@ export const useSaveBomiMutation = () => {
   return useMutation({
     meta: trackAction('bomi_saved'),
     mutationFn: putMyBomi,
-    // 다시 조회가 끝날 때까지 pending으로 두어, 저장 직후 이전 값으로 비교되지 않게 한다
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: queries.myBomi().queryKey,
-      });
+    // 다시 조회가 실패해도 편집기가 저장한 모습과 비교하도록 보낸 값으로 캐시를 먼저 바꾼다
+    onSuccess: async (_, { pose, items }) => {
+      const { queryKey } = queries.myBomi();
+      queryClient.setQueryData<GetMyBomiResponse>(
+        queryKey,
+        (prev) => prev && { ...prev, pose, items: { ...items } },
+      );
+      await queryClient.invalidateQueries({ queryKey });
       toast.success(t('bomi.saved'));
     },
     onError: () => {
