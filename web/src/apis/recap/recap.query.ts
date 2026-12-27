@@ -1,16 +1,21 @@
 import { ApiError } from '@bombom/shared/apis';
 import { queryOptions } from '@tanstack/react-query';
-import { getRecap, getRecapVisibility, type Period } from './recap.api';
+import {
+  getRecap,
+  getRecapVisibility,
+  type GetRecapParams,
+  type Period,
+} from './recap.api';
 import { verifyRecapMember } from './verifyRecapMember';
 
 export class RecapRefreshError extends Error {}
 
 export const recapQueries = {
-  recap: (memberId: number, period: Period) =>
+  recap: (memberId: number, params: GetRecapParams) =>
     queryOptions({
-      queryKey: ['members', 'me', 'recaps', memberId, period],
+      queryKey: ['members', 'me', 'recaps', memberId, params],
       queryFn: async ({ client, queryKey }) => {
-        const recap = await getRecap(period).catch(async (error: unknown) => {
+        const recap = await getRecap(params).catch(async (error: unknown) => {
           const temporary =
             error instanceof ApiError
               ? error.status >= 500 || error.status === 0

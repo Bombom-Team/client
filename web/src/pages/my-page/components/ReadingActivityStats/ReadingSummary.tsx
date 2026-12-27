@@ -6,11 +6,9 @@ import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import RankHistoryNotice from './RankHistoryNotice';
 import StreakRuleHelp from './StreakRuleHelp';
-import {
-  FREQUENT_NEWSLETTER_LIMIT,
-  TREND_MONTH_COUNT,
-} from '../../constants/readingActivity';
+import { TREND_MONTH_COUNT } from '../../constants/readingActivity';
 import { useRankByMonth } from '../../hooks/useRankByMonth';
+import { useReadingDashboard } from '../../hooks/useReadingDashboard';
 import {
   getCurrentViewMonth,
   getViewMonthFromDate,
@@ -75,18 +73,12 @@ const ReadingSummary = ({ viewMonth }: ReadingSummaryProps) => {
   const locale = useLocale();
   const device = useDevice();
   const isMobile = device !== 'pc';
-  const { year, month } = viewMonth;
   const monthKey = toMonthKey(viewMonth);
   const isCurrentMonth = monthKey === toMonthKey(getCurrentViewMonth());
   const previousMonth = shiftViewMonth(viewMonth, -1);
 
-  const { data: dashboard, isError: isDashboardError } = useQuery(
-    monthlyReportQueries.getReadingDashboard({
-      year,
-      month,
-      limit: FREQUENT_NEWSLETTER_LIMIT,
-    }),
-  );
+  const { data: dashboard, isError: isDashboardError } =
+    useReadingDashboard(viewMonth);
   const { data: previousCalendar } = useQuery(
     monthlyReportQueries.getReadingCalendar(previousMonth),
   );

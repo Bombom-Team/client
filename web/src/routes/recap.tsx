@@ -13,6 +13,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import RequireLogin from '@/hocs/RequireLogin';
 import { useRecapWindowFocus } from '@/hooks/useRecapWindowFocus';
 import { useIsAccountLocaleApplied } from '@/libs/i18n/useIsAccountLocaleApplied';
+import { useLocale } from '@/libs/i18n/useLocale';
 import RecapBook, { Notice } from '@/pages/recap/components/RecapBook';
 import RecapLoading from '@/pages/recap/components/RecapLoading';
 
@@ -43,15 +44,16 @@ export const Route = createFileRoute('/recap')({
 function RecapPage() {
   const { t } = useTranslation();
   const { userProfile, isLoading } = useAuth();
+  const language = useLocale();
   const isLocaleApplied = useIsAccountLocaleApplied();
   const { startDate, endDate, step } = Route.useSearch();
   const navigate = Route.useNavigate();
   const period = { startDate, endDate };
   const { data, error, refetch, fetchStatus } = useQuery({
-    ...queries.recap(userProfile?.id ?? 0, period),
-    enabled: !!userProfile,
+    ...queries.recap(userProfile?.id ?? 0, { ...period, language }),
+    enabled: !!userProfile && isLocaleApplied,
   });
-  useRecapWindowFocus(userProfile ? refetch : undefined);
+  useRecapWindowFocus(userProfile && isLocaleApplied ? refetch : undefined);
 
   if (isLoading || !isLocaleApplied) return <RecapLoading />;
   if (!userProfile) return <RequireLogin />;

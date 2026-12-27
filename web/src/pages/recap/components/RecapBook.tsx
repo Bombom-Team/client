@@ -164,7 +164,10 @@ const RecapBook = ({
     {
       label: t('recap.top'),
       title:
-        favorite && favorite !== '뉴스레터' && favorite.length <= 12 ? (
+        favorite &&
+        favorite !== '뉴스레터' &&
+        favorite !== 'Newsletter' &&
+        favorite.length <= 12 ? (
           <Trans
             i18nKey="recap.favorite"
             values={{ name: favorite }}
