@@ -2,6 +2,7 @@ import { ApiError } from '@bombom/shared/apis';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { queries } from '@/apis/queries';
+import { RecapRefreshError } from '@/apis/recap/recap.query';
 import ReadingInvitation from '@/components/ReadingInvitation/ReadingInvitation';
 import { campaign, LAST_STEP } from '@/constants/recapCampaign';
 import { useAuth } from '@/contexts/AuthContext';
@@ -37,13 +38,13 @@ function RecapPage() {
   const { startDate, endDate, step } = Route.useSearch();
   const navigate = Route.useNavigate();
   const period = { startDate, endDate };
-  const { data, error, refetch, isFetching } = useQuery({
+  const { data, error, refetch } = useQuery({
     ...queries.recap(userProfile?.id ?? 0, period),
     enabled: !!userProfile,
   });
   if (isLoading) return <Notice>로그인을 확인하고 있어요.</Notice>;
   if (!userProfile) return <RequireLogin />;
-  if (error) {
+  if (error && !(data && error instanceof RecapRefreshError)) {
     const status = error instanceof ApiError ? error.status : 0;
     return (
       <Notice>
@@ -57,8 +58,7 @@ function RecapPage() {
       </Notice>
     );
   }
-  if (isFetching || data === undefined)
-    return <Notice>읽기 기록을 모으고 있어요.</Notice>;
+  if (data === undefined) return <Notice>읽기 기록을 모으고 있어요.</Notice>;
   if (data === null) return <ReadingInvitation standalone />;
   return (
     <RecapBook

@@ -1,7 +1,7 @@
 import { ApiError, fetcher } from '@bombom/shared/apis';
 import { QueryClient } from '@tanstack/react-query';
 import { getRecap } from './recap.api';
-import { recapQueries } from './recap.query';
+import { recapQueries, RecapRefreshError } from './recap.query';
 import { verifyRecapMember } from './verifyRecapMember';
 
 jest.mock('@bombom/shared/apis', () => ({
@@ -51,3 +51,42 @@ it.each(['M003', 'OTHER'])(
     }
   },
 );
+
+describe('리캡 재조회', () => {
+  const query = recapQueries.recap(1, period);
+  const client = new QueryClient();
+  const unavailable = Object.assign(new ApiError(503, ''), { status: 503 });
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    jest
+      .mocked(fetcher.get)
+      .mockResolvedValueOnce({ reading: { articleCount: 20 } });
+    await client.fetchQuery(query);
+    jest.mocked(verifyRecapMember).mockClear();
+  });
+
+  afterEach(() => client.clear());
+
+  it('같은 회원의 기록이 있으면 일시적인 서버 오류를 구분한다', async () => {
+    jest.mocked(fetcher.get).mockRejectedValueOnce(unavailable);
+    await expect(client.fetchQuery(query)).rejects.toBeInstanceOf(
+      RecapRefreshError,
+    );
+    expect(verifyRecapMember).toHaveBeenCalledWith(1);
+  });
+
+  it('재조회 중 회원을 확인하지 못하면 이전 기록을 표시하지 않는다', async () => {
+    jest.mocked(fetcher.get).mockRejectedValueOnce(unavailable);
+    const changed = new Error('계정 변경');
+    jest.mocked(verifyRecapMember).mockRejectedValueOnce(changed);
+    await expect(client.fetchQuery(query)).rejects.toBe(changed);
+  });
+
+  it('권한 오류는 일시적인 재조회 실패로 처리하지 않는다', async () => {
+    const forbidden = Object.assign(new ApiError(403, ''), { status: 403 });
+    jest.mocked(fetcher.get).mockRejectedValueOnce(forbidden);
+    await expect(client.fetchQuery(query)).rejects.toBe(forbidden);
+    expect(verifyRecapMember).not.toHaveBeenCalled();
+  });
+});
