@@ -8,10 +8,7 @@ export const getCategoryNames = (language: Locale) =>
     query: { language },
   });
 
-export type Category = {
-  id: number;
-  name: string;
-};
+export type Category = components['schemas']['CategoryResponse'];
 
 export type GetNewslettersResponse = {
   categories: Category[];

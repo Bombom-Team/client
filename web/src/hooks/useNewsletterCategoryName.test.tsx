@@ -15,11 +15,13 @@ jest.mock('@/apis/queries', () => ({
 jest.mock('@/libs/i18n/useLocale', () => ({ useLocale: jest.fn() }));
 
 const renderNames = () => {
-  const client = new QueryClient();
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   const wrapper = ({ children }: PropsWithChildren) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  return renderHook(useNewsletterCategoryName, { wrapper });
+  return { ...renderHook(useNewsletterCategoryName, { wrapper }), client };
 };
 
 it('한국어에서는 번역을 요청하지 않고, 영어에서만 서버 이름을 사용한다', async () => {
@@ -41,4 +43,16 @@ it('한국어에서는 번역을 요청하지 않고, 영어에서만 서버 이
   rerender();
   expect(result.current('과학')).toBe('과학');
   expect(getCategoryNames).toHaveBeenCalledTimes(1);
+});
+
+it('영문 번역을 불러오지 못하면 원래 이름을 유지한다', async () => {
+  jest.mocked(useLocale).mockReturnValue('en');
+  jest
+    .mocked(getCategoryNames)
+    .mockRejectedValueOnce(new Error('Network error'));
+  const { result, client } = renderNames();
+  expect(result.current('경제')).toBe('경제');
+  await waitFor(() => expect(client.isFetching()).toBe(0));
+  expect(getCategoryNames).toHaveBeenCalledWith('en');
+  expect(result.current('경제')).toBe('경제');
 });

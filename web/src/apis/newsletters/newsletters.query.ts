@@ -14,7 +14,12 @@ export const newslettersQueries = {
   categoryNames: (language: Locale) =>
     queryOptions({
       queryKey: ['newsletters', 'categories', language],
-      queryFn: () => getCategoryNames(language),
+      queryFn: async () => {
+        const categories = await getCategoryNames(language);
+        return new Map(
+          categories.map(({ originalName, name }) => [originalName, name]),
+        );
+      },
       staleTime: 1000 * 60 * 60,
       enabled: language !== 'ko',
     }),

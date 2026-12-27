@@ -1,7 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import NewsletterList from './NewsletterList';
 import { queries } from '@/apis/queries';
@@ -23,14 +23,12 @@ import CloseIcon from '#/assets/svg/close.svg';
 import ReadingGlassesIcon from '#/assets/svg/reading-glasses.svg';
 import TrendingUpIcon from '#/assets/svg/trending-up.svg';
 
-const ALL_NEWSLETTERS = '전체';
-
 const TrendySection = () => {
   const { t } = useTranslation();
   const device = useDevice();
-  const [selectedCategoryId, setSelectedCategoryId] = useState<
-    number | typeof ALL_NEWSLETTERS
-  >(ALL_NEWSLETTERS);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
+    null,
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -38,26 +36,19 @@ const TrendySection = () => {
   const language = useLocale();
   const { data, isLoading } = useQuery(queries.newsletters({ language }));
 
-  const categories = useMemo(() => data?.categories ?? [], [data?.categories]);
-  const newsletters = useMemo(
-    () => data?.newsletters ?? [],
-    [data?.newsletters],
+  const { categories = [], newsletters = [] } = data ?? {};
+  const selectedCategory = categories.find(
+    ({ id }) => id === selectedCategoryId,
+  );
+  const normalizedSearch = searchQuery.toLowerCase();
+  const filteredNewsletters = newsletters.filter(
+    (newsletter) =>
+      (!selectedCategory || newsletter.categoryId === selectedCategory.id) &&
+      newsletter.name.toLowerCase().includes(normalizedSearch),
   );
 
-  const filteredNewsletters = newsletters
-    ?.filter(
-      (newsletter) =>
-        selectedCategoryId === ALL_NEWSLETTERS ||
-        newsletter.categoryId === selectedCategoryId,
-    )
-    .filter(
-      (newsletter) =>
-        searchQuery === '' ||
-        newsletter.name.toLowerCase().includes(searchQuery.toLowerCase()),
-    );
-
   const settled = useDebouncedValue(searchQuery, 500);
-  const listId = useListId([selectedCategoryId, searchQuery]);
+  const listId = useListId([selectedCategory?.id, searchQuery]);
   useTrackedView(
     'newsletter_search_performed',
     {
@@ -68,8 +59,7 @@ const TrendySection = () => {
     !!data && !!settled && settled === searchQuery,
   );
   const handleSearchInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    if (selectedCategoryId !== ALL_NEWSLETTERS)
-      setSelectedCategoryId(ALL_NEWSLETTERS);
+    setSelectedCategoryId(null);
 
     setSearchQuery(e.target.value);
   };
@@ -138,13 +128,14 @@ const TrendySection = () => {
         <Chip
           key="all"
           text={t('recommend.trendy.all')}
-          selected={selectedCategoryId === ALL_NEWSLETTERS}
+          selected={!selectedCategory}
+          aria-pressed={!selectedCategory}
           onSelect={() => {
-            if (selectedCategoryId !== ALL_NEWSLETTERS)
+            if (selectedCategory)
               trackPostHogEvent('newsletter_category_selected', {
                 is_all: true,
               });
-            setSelectedCategoryId(ALL_NEWSLETTERS);
+            setSelectedCategoryId(null);
           }}
           aria-label={t('recommend.trendy.allCategoryLabel')}
         />
@@ -153,10 +144,11 @@ const TrendySection = () => {
             key={id}
             text={name}
             selected={selectedCategoryId === id}
+            aria-pressed={selectedCategoryId === id}
             onSelect={() => {
               if (selectedCategoryId !== id)
                 trackPostHogEvent('newsletter_category_selected', {
-                  category_index: Number(id),
+                  category_index: id,
                 });
               setSelectedCategoryId(id);
             }}
@@ -170,13 +162,9 @@ const TrendySection = () => {
         device={device}
         aria-live="polite"
         aria-label={t('recommend.trendy.listLabel', {
-          category:
-            selectedCategoryId === ALL_NEWSLETTERS
-              ? t('recommend.trendy.all')
-              : (categories.find(({ id }) => id === selectedCategoryId)?.name ??
-                ''),
+          category: selectedCategory?.name ?? t('recommend.trendy.all'),
         })}
-        hasContent={!!(filteredNewsletters && filteredNewsletters.length > 0)}
+        hasContent={filteredNewsletters.length > 0}
       >
         {isLoading ? (
           Array.from({
@@ -190,8 +178,8 @@ const TrendySection = () => {
         ) : (
           <NewsletterList
             listId={listId}
-            key={selectedCategoryId}
-            newsletters={filteredNewsletters ?? []}
+            key={selectedCategory?.id ?? 'all'}
+            newsletters={filteredNewsletters}
             handleCardClick={handleCardClick}
           />
         )}
