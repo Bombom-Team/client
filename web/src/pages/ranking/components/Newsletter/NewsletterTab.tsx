@@ -4,8 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import AgeGateModal from './AgeGateModal';
 import AgeGroupChips from './AgeGroupChips';
-import NewsletterRankingItem from './NewsletterRankingItem';
 import NewsletterRankingSkeleton from './NewsletterRankingSkeleton';
+import NewsletterRankList from './NewsletterRankList';
+import { RANK_LIST_MAX_RANK } from '../../constants/rankList';
 import { useNewsletterAgeAccess } from '../../hooks/useNewsletterAgeAccess';
 import { useNewsletterSubscribe } from '../../hooks/useNewsletterSubscribe';
 import RankingCaption from '../RankingCaption';
@@ -14,7 +15,6 @@ import RankingLoadError from '../RankingLoadError';
 import RankingNote from '../RankingNote';
 import UnderlineTabs from '../UnderlineTabs';
 import { queries } from '@/apis/queries';
-import { NEWSLETTER_RANKING_MAX_RANK } from '@/constants/ranking';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
 import { trackRankingTabClick } from '@/libs/googleAnalytics/rankingAnalytics';
@@ -72,7 +72,7 @@ const NewsletterTab = () => {
       sort,
       ageGroup,
       language,
-      limit: NEWSLETTER_RANKING_MAX_RANK,
+      limit: RANK_LIST_MAX_RANK,
     }),
     enabled: !isWaitingForAccess,
   });
@@ -136,15 +136,12 @@ const NewsletterTab = () => {
         <RankingEmpty message={t('ranking.status.emptyNewsletter')} />
       )}
       {data && data.data.length > 0 && (
-        <RankList>
-          {data.data.map((newsletter) => (
-            <NewsletterRankingItem
-              key={newsletter.newsletterId}
-              newsletter={newsletter}
-              onSubscribe={subscribeNewsletter}
-            />
-          ))}
-        </RankList>
+        // 정렬이나 연령대를 바꾸면 펼친 순위를 접고 1위부터 다시 보여 준다.
+        <NewsletterRankList
+          key={`${sort}-${ageGroup}`}
+          newsletters={data.data}
+          onSubscribe={subscribeNewsletter}
+        />
       )}
       {sort === 'READ_RATE' && (
         <RankingNote>{t('ranking.newsletter.readRateNote')}</RankingNote>
@@ -166,10 +163,5 @@ export default NewsletterTab;
 const Container = styled.div`
   display: flex;
   gap: 12px;
-  flex-direction: column;
-`;
-
-const RankList = styled.ol`
-  display: flex;
   flex-direction: column;
 `;

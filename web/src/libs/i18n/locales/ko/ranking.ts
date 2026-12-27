@@ -2,6 +2,8 @@ export const KO_RANKING = {
   title: '랭킹',
   dailyUpdate: '매일 갱신',
   me: '나',
+  showMore: '{{start}}~{{end}}위 더 보기',
+  scrollToTop: '맨 위로',
   tabs: {
     label: '랭킹 종류 선택',
     league: '리그',
