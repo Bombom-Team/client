@@ -45,7 +45,8 @@ export const saveCard = async (
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1350;
-  const ctx = canvas.getContext('2d');
+  // Android WebView에서 PNG로 변환할 때 가장자리가 잘리는 현상을 방지한다.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('캔버스 생성 실패');
   ctx.scale(3, 3);
   const ink = '#182426',
