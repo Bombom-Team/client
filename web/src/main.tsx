@@ -37,7 +37,7 @@ import NotFound from './pages/system/components/NotFound';
 import { routeTree } from './routeTree.gen';
 import reset from './styles/reset';
 import { isDevelopment, isProduction } from './utils/environment';
-import type { ViewMonth } from './pages/my-page/types/viewMonth';
+import type { MemberViewMonth } from './pages/my-page/types/viewMonth';
 
 if (isProduction) Clarity.init(ENV.clarityProjectId);
 
@@ -150,7 +150,7 @@ declare module '@tanstack/react-router' {
   }
   interface HistoryState {
     subscribeUrl: string;
-    recapMonth?: ViewMonth;
+    recapMonth?: MemberViewMonth;
   }
 }
 

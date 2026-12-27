@@ -14,14 +14,16 @@ import ReadingTrend from './ReadingActivityStats/ReadingTrend';
 import { trackReadingActivityInteraction } from '../utils/trackReadingActivity';
 import {
   getCurrentViewMonth,
+  getRestoredMonth,
   getViewMonthFromDate,
   shiftViewMonth,
   toMonthKey,
 } from '../utils/viewMonth';
 import RecapBanner from '@/components/RecapBanner/RecapBanner';
+import { useAuth } from '@/contexts/AuthContext';
 import { observeExposure } from '@/libs/posthog/exposure';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
-import type { ViewMonth } from '../types/viewMonth';
+import type { MemberViewMonth } from '../types/viewMonth';
 
 const ReadingActivitySection = () => {
   const { t } = useTranslation();
@@ -30,10 +32,15 @@ const ReadingActivitySection = () => {
   const recapMonth = useLocation({
     select: (location) => location.state.recapMonth,
   });
-  const [viewMonth, setViewMonth] = useState<ViewMonth>(
-    () => recapMonth ?? getCurrentViewMonth(),
-  );
+  const { userProfile } = useAuth();
   const { data: joinDays } = useQuery(myPageQueries.getMemberJoinDays());
+  const [selectedMonth, setSelectedMonth] = useState<MemberViewMonth>();
+  const viewMonth =
+    getRestoredMonth(
+      selectedMonth ?? recapMonth,
+      userProfile?.id,
+      joinDays?.joinedAt,
+    ) ?? getCurrentViewMonth();
 
   const monthKey = toMonthKey(viewMonth);
   const canMoveNext = monthKey < toMonthKey(getCurrentViewMonth());
@@ -43,11 +50,13 @@ const ReadingActivitySection = () => {
     monthKey > toMonthKey(getViewMonthFromDate(joinDays.joinedAt));
 
   const moveMonth = (offset: number) => {
+    if (!userProfile) return;
+    const nextMonth = shiftViewMonth(viewMonth, offset);
     trackPostHogEvent('reading_activity_month_changed', {
-      ...shiftViewMonth(viewMonth, offset),
+      ...nextMonth,
       direction: offset < 0 ? 'previous' : 'next',
     });
-    setViewMonth((previous) => shiftViewMonth(previous, offset));
+    setSelectedMonth({ memberId: userProfile.id, viewMonth: nextMonth });
   };
 
   return (
@@ -87,7 +96,11 @@ const ReadingActivitySection = () => {
         />
       </Header>
 
-      <RecapBanner activityMonth={viewMonth} />
+      <RecapBanner
+        activityMonth={
+          userProfile ? { memberId: userProfile.id, viewMonth } : undefined
+        }
+      />
       <ReadingSummary viewMonth={viewMonth} />
 
       <BlockGrid isPC={isPC}>

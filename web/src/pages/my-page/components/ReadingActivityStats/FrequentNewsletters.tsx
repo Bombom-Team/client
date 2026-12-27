@@ -13,7 +13,7 @@ const FrequentNewsletters = ({ viewMonth }: FrequentNewslettersProps) => {
   const { t } = useTranslation();
   const {
     data: dashboard,
-    isLoading,
+    isPending,
     isError,
   } = useReadingDashboard(viewMonth);
   // 이미 받은 데이터가 있으면 다시 받기에 실패해도 그 데이터를 보여 준다.
@@ -42,7 +42,7 @@ const FrequentNewsletters = ({ viewMonth }: FrequentNewslettersProps) => {
         {isFailed && (
           <EmptyMessage>{t('my.activity.frequent.failed')}</EmptyMessage>
         )}
-        {!isLoading && !isFailed && newsletters.length === 0 && (
+        {!isPending && !isFailed && newsletters.length === 0 && (
           <EmptyMessage>{t('my.activity.frequent.empty')}</EmptyMessage>
         )}
         {newsletters.map(({ newsletterId, rank, name, readCount }) => (

@@ -6,11 +6,11 @@ import RecapBannerLink from '@/components/RecapBannerLink/RecapBannerLink';
 import { campaign } from '@/constants/recapCampaign';
 import { useRecapVisibility } from '@/hooks/useRecapVisibility';
 import { stamp } from '@/utils/recapStamp';
-import type { ViewMonth } from '@/pages/my-page/types/viewMonth';
+import type { MemberViewMonth } from '@/pages/my-page/types/viewMonth';
 import type { Link } from '@tanstack/react-router';
 
 interface RecapBannerProps {
-  activityMonth?: ViewMonth;
+  activityMonth?: MemberViewMonth;
 }
 
 const RecapBanner = ({ activityMonth }: RecapBannerProps) => {
