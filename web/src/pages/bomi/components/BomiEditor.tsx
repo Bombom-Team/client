@@ -69,6 +69,11 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
 
   const isLocked = (item: BomiItem) =>
     !item.isBasic && !bomi.ownedItemIds.includes(item.id);
+  // 잠긴 아이템도 미리 입어 볼 수 있다. 입고 있으면 서버가 저장을 거절하므로 저장만 막는다.
+  const wornItemIds = Object.values(draft.items);
+  const isWearingLockedItem = catalogItems.some(
+    (item) => isLocked(item) && wornItemIds.includes(item.id),
+  );
 
   // 선택 슬롯만 null(미착용)이 들어온다
   const getLookWith = (
@@ -177,9 +182,15 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
         <OptionsWrapper>{renderOptions()}</OptionsWrapper>
 
         <SaveBar isPC={isPC}>
+          {isWearingLockedItem && (
+            <SaveBlockedNotice role="status">
+              <Lock size={12} strokeWidth={2.4} aria-hidden />
+              {t('bomi.lockedSaveBlocked')}
+            </SaveBlockedNotice>
+          )}
           <SaveButton
             onClick={handleSaveClick}
-            disabled={!isDirty || isPending}
+            disabled={!isDirty || isPending || isWearingLockedItem}
           >
             {t('bomi.save')}
           </SaveButton>
@@ -286,6 +297,18 @@ const SaveBar = styled.div<{ isPC: boolean }>`
   padding: 12px 0;
 
   background-color: ${({ theme }) => theme.colors.white};
+`;
+
+const SaveBlockedNotice = styled.p`
+  margin-bottom: 8px;
+
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t3Regular};
 `;
 
 const SaveButton = styled(Button)`
