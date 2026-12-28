@@ -50,7 +50,7 @@ interface RankedMemberBomi {
 
 export type MonthlyReadingRankItem = Omit<
   components['schemas']['MonthlyReadingRankResponse'],
-  'rankChange' | 'leagueTier'
+  'rankChange' | 'leagueTier' | 'bomi'
 > &
   RankMovement &
   RankedMemberLeague &
@@ -84,7 +84,7 @@ export const getMyMonthlyReadingRank = async () => {
 
 export type StreakReadingRankItem = Omit<
   components['schemas']['ContinueReadingRankResponse'],
-  'rankChange' | 'leagueTier'
+  'rankChange' | 'leagueTier' | 'bomi'
 > &
   RankMovement &
   RankedMemberLeague &
