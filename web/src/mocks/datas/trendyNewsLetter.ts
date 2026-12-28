@@ -1,12 +1,10 @@
-export const NEWSLETTER_CATEGORIES = [
-  { id: 1, name: 'IT/테크' },
-  { id: 2, name: '비즈/재테크' },
-  { id: 3, name: '문화/예술' },
-];
+import { getMockCategory } from './newsletterCategories';
+import type { GetNewslettersResponse } from '@/apis/newsletters/newsletters.api';
 
 export const TRENDY_NEWSLETTERS = [
   {
     newsletterId: 1,
+    publicationCountry: 'KR',
     name: 'AI뉴스',
     imageUrl: 'https://picsum.photos/200/200?random=1',
     description:
@@ -18,6 +16,7 @@ export const TRENDY_NEWSLETTERS = [
   },
   {
     newsletterId: 2,
+    publicationCountry: 'US',
     name: 'Tech Weekly',
     imageUrl: 'https://picsum.photos/200/200?random=2',
     description:
@@ -29,6 +28,7 @@ export const TRENDY_NEWSLETTERS = [
   },
   {
     newsletterId: 3,
+    publicationCountry: 'GB',
     name: 'Startup Insider',
     imageUrl: 'https://picsum.photos/200/200?random=3',
     description:
@@ -40,6 +40,7 @@ export const TRENDY_NEWSLETTERS = [
   },
   {
     newsletterId: 4,
+    publicationCountry: 'KR',
     name: 'Design Trends',
     imageUrl: 'https://picsum.photos/200/200?random=4',
     description:
@@ -51,6 +52,7 @@ export const TRENDY_NEWSLETTERS = [
   },
   {
     newsletterId: 5,
+    publicationCountry: 'KR',
     name: 'Finance Daily',
     imageUrl: 'https://picsum.photos/200/200?random=5',
     description:
@@ -62,6 +64,7 @@ export const TRENDY_NEWSLETTERS = [
   },
   {
     newsletterId: 6,
+    publicationCountry: 'US',
     name: 'Marketing Insights',
     imageUrl: 'https://picsum.photos/200/200?random=6',
     description: '마케팅 전문가들을 위한 실무 중심의 뉴스레터입니다.',
@@ -72,6 +75,7 @@ export const TRENDY_NEWSLETTERS = [
   },
   {
     newsletterId: 7,
+    publicationCountry: 'GB',
     name: 'Developer Focus',
     imageUrl: 'https://picsum.photos/200/200?random=7',
     description: '개발자를 위한 기술 뉴스레터입니다.',
@@ -82,6 +86,7 @@ export const TRENDY_NEWSLETTERS = [
   },
   {
     newsletterId: 8,
+    publicationCountry: 'KR',
     name: 'E-commerce Weekly',
     imageUrl: 'https://picsum.photos/200/200?random=8',
     description:
@@ -91,4 +96,28 @@ export const TRENDY_NEWSLETTERS = [
     status: 'SUSPENDED' as const,
     isSubscribed: false,
   },
-];
+].map((newsletter) => ({
+  ...newsletter,
+  categoryId: getMockCategory(newsletter.category, 'ko').id,
+  source: 'EXTERNAL' as const,
+}));
+
+export const getMockNewsletters = (
+  language: string | null,
+  publicationCountry?: string | null,
+): GetNewslettersResponse => {
+  const newsletters = TRENDY_NEWSLETTERS.filter(
+    ({ publicationCountry: country }) =>
+      publicationCountry == null || country === publicationCountry,
+  ).map((newsletter) => ({
+    ...newsletter,
+    category: getMockCategory(newsletter.category, language).name,
+  }));
+  const categories = new Map(
+    newsletters.map(({ categoryId, category }) => [
+      categoryId,
+      { id: categoryId, name: category },
+    ]),
+  );
+  return { categories: [...categories.values()], newsletters };
+};

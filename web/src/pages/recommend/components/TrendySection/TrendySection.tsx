@@ -4,13 +4,15 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import NewsletterList from './NewsletterList';
+import { getPublicationCountries } from './publicationCountries';
+import PublicationCountryFilter from './PublicationCountryFilter';
 import { queries } from '@/apis/queries';
 import Chip from '@/components/Chip/Chip';
 import ImageInfoCardSkeleton from '@/components/ImageInfoCard/ImageInfoCardSkeleton';
 import SearchInput from '@/components/SearchInput/SearchInput';
 import { NEWSLETTER_COUNT } from '@/constants/newsletter';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
+import { useSessionStorageState } from '@/hooks/useSessionStorageState';
 import { trackEvent } from '@/libs/googleAnalytics/gaEvents';
 import { useLocale } from '@/libs/i18n/useLocale';
 import { observeExposure } from '@/libs/posthog/exposure';
@@ -24,14 +26,16 @@ import CloseIcon from '#/assets/svg/close.svg';
 import ReadingGlassesIcon from '#/assets/svg/reading-glasses.svg';
 import TrendingUpIcon from '#/assets/svg/trending-up.svg';
 
-const ALL_NEWSLETTERS = '전체';
-
 const TrendySection = () => {
   const { t } = useTranslation();
-  const getCategoryName = useNewsletterCategoryName();
   const device = useDevice();
-  const [selectedCategory, setSelectedCategory] =
-    useState<string>(ALL_NEWSLETTERS);
+  const isMobile = device !== 'pc';
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
+    null,
+  );
+  const [selectedCountry, setSelectedCountry] = useSessionStorageState<
+    string | null
+  >('trendy-publication-country');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -39,26 +43,51 @@ const TrendySection = () => {
   const language = useLocale();
   const { data, isLoading } = useQuery(queries.newsletters({ language }));
 
-  const categories = useMemo(() => data?.categories ?? [], [data?.categories]);
-  const newsletters = useMemo(
-    () => data?.newsletters ?? [],
-    [data?.newsletters],
+  const { categories: allCategories = [], newsletters: allNewsletters = [] } =
+    data ?? {};
+  const countries = useMemo(
+    () => getPublicationCountries(allNewsletters),
+    [allNewsletters],
+  );
+  const hasCountryFilter = countries.length > 1;
+  const publicationCountry =
+    hasCountryFilter && selectedCountry && countries.includes(selectedCountry)
+      ? selectedCountry
+      : undefined;
+  useEffect(() => {
+    if (data && selectedCountry && !countries.includes(selectedCountry)) {
+      setSelectedCountry(null);
+    }
+  }, [data, selectedCountry, countries, setSelectedCountry]);
+
+  const { newsletters, categories } = useMemo(() => {
+    if (!publicationCountry)
+      return { newsletters: allNewsletters, categories: allCategories };
+    const matches = allNewsletters.filter(
+      (item) => item.publicationCountry === publicationCountry,
+    );
+    const categoryIds = new Set(matches.map((item) => item.categoryId));
+    return {
+      newsletters: matches,
+      categories: allCategories.filter(({ id }) => categoryIds.has(id)),
+    };
+  }, [allNewsletters, allCategories, publicationCountry]);
+  const selectedCategory = categories.find(
+    ({ id }) => id === selectedCategoryId,
+  );
+  const normalizedSearch = searchQuery.toLowerCase();
+  const filteredNewsletters = newsletters.filter(
+    (newsletter) =>
+      (!selectedCategory || newsletter.categoryId === selectedCategory.id) &&
+      newsletter.name.toLowerCase().includes(normalizedSearch),
   );
 
-  const filteredNewsletters = newsletters
-    ?.filter(
-      (newsletter) =>
-        selectedCategory === ALL_NEWSLETTERS ||
-        newsletter.category === selectedCategory,
-    )
-    .filter(
-      (newsletter) =>
-        searchQuery === '' ||
-        newsletter.name.toLowerCase().includes(searchQuery.toLowerCase()),
-    );
-
   const settled = useDebouncedValue(searchQuery, 500);
-  const listId = useListId([selectedCategory, searchQuery]);
+  const listId = useListId([
+    selectedCategory?.id,
+    searchQuery,
+    publicationCountry,
+  ]);
   useTrackedView(
     'newsletter_search_performed',
     {
@@ -69,9 +98,7 @@ const TrendySection = () => {
     !!data && !!settled && settled === searchQuery,
   );
   const handleSearchInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    if (selectedCategory !== ALL_NEWSLETTERS)
-      setSelectedCategory(ALL_NEWSLETTERS);
-
+    setSelectedCategoryId(null);
     setSearchQuery(e.target.value);
   };
 
@@ -93,6 +120,7 @@ const TrendySection = () => {
 
   return (
     <Container
+      isMobile={isMobile}
       ref={observeExposure('recommend_section_viewed', { section: 'trending' })}
     >
       <SectionHeader>
@@ -102,67 +130,81 @@ const TrendySection = () => {
           </SectionIconBox>
           <SectionTitle>{t('recommend.trendy.title')}</SectionTitle>
         </HeaderLeft>
+        {hasCountryFilter && (
+          <PublicationCountryFilter
+            countries={countries}
+            value={publicationCountry}
+            onChange={(country) => {
+              if (country !== publicationCountry) setSelectedCategoryId(null);
+              setSelectedCountry(country ?? null);
+            }}
+          />
+        )}
         <SearchIconButton
+          type="button"
+          aria-expanded={isSearchExpanded}
+          aria-label={
+            isSearchExpanded
+              ? t('recommend.trendy.closeSearch')
+              : t('recommend.trendy.openSearch')
+          }
           onClick={() => {
-            trackPostHogEvent('newsletter_search_opened', {});
-            setIsSearchExpanded(true);
+            if (isSearchExpanded) {
+              setSearchQuery('');
+            } else {
+              trackPostHogEvent('newsletter_search_opened', {});
+            }
+            setIsSearchExpanded(!isSearchExpanded);
           }}
-          aria-label={t('recommend.trendy.openSearch')}
         >
-          <ReadingGlassesIcon width={20} height={20} />
+          {isSearchExpanded ? (
+            <CloseIcon width={20} height={20} fill="currentColor" />
+          ) : (
+            <ReadingGlassesIcon width={20} height={20} />
+          )}
         </SearchIconButton>
-        <ExpandableSearchContainer isExpanded={isSearchExpanded}>
+      </SectionHeader>
+      {isSearchExpanded && (
+        <SearchRow>
           <SearchInput
             ref={searchInputRef}
             placeholder={t('recommend.trendy.searchPlaceholder')}
             value={searchQuery}
             onChange={handleSearchInputChange}
-            onBlur={() => {
-              if (searchQuery !== '') return;
-
-              setIsSearchExpanded(false);
-            }}
             aria-label={t('recommend.trendy.searchLabel')}
           />
-          <CloseButton
-            onClick={() => {
-              setIsSearchExpanded(false);
-              setSearchQuery('');
-            }}
-            aria-label={t('recommend.trendy.closeSearch')}
-          >
-            <CloseIcon width={20} height={20} />
-          </CloseButton>
-        </ExpandableSearchContainer>
-      </SectionHeader>
-      <TagContainer>
+        </SearchRow>
+      )}
+      <TagContainer isMobile={isMobile}>
         <Chip
           key="all"
           text={t('recommend.trendy.all')}
-          selected={selectedCategory === ALL_NEWSLETTERS}
+          selected={!selectedCategory}
+          aria-pressed={!selectedCategory}
           onSelect={() => {
-            if (selectedCategory !== ALL_NEWSLETTERS)
+            if (selectedCategory)
               trackPostHogEvent('newsletter_category_selected', {
                 is_all: true,
               });
-            setSelectedCategory(ALL_NEWSLETTERS);
+            setSelectedCategoryId(null);
           }}
           aria-label={t('recommend.trendy.allCategoryLabel')}
         />
         {categories.map(({ id, name }) => (
           <Chip
             key={id}
-            text={getCategoryName(name)}
-            selected={selectedCategory === name}
+            text={name}
+            selected={selectedCategoryId === id}
+            aria-pressed={selectedCategoryId === id}
             onSelect={() => {
-              if (selectedCategory !== name)
+              if (selectedCategoryId !== id)
                 trackPostHogEvent('newsletter_category_selected', {
-                  category_index: Number(id),
+                  category_index: id,
                 });
-              setSelectedCategory(name);
+              setSelectedCategoryId(id);
             }}
             aria-label={t('recommend.trendy.categoryFilterLabel', {
-              name: getCategoryName(name),
+              name,
             })}
           />
         ))}
@@ -171,12 +213,9 @@ const TrendySection = () => {
         device={device}
         aria-live="polite"
         aria-label={t('recommend.trendy.listLabel', {
-          category:
-            selectedCategory === ALL_NEWSLETTERS
-              ? t('recommend.trendy.all')
-              : getCategoryName(selectedCategory),
+          category: selectedCategory?.name ?? t('recommend.trendy.all'),
         })}
-        hasContent={!!(filteredNewsletters && filteredNewsletters.length > 0)}
+        hasContent={filteredNewsletters.length > 0}
       >
         {isLoading ? (
           Array.from({
@@ -190,8 +229,19 @@ const TrendySection = () => {
         ) : (
           <NewsletterList
             listId={listId}
-            key={selectedCategory}
-            newsletters={filteredNewsletters ?? []}
+            key={listId}
+            showCountry={hasCountryFilter && !publicationCountry}
+            onReset={
+              publicationCountry
+                ? () => {
+                    setSelectedCountry(null);
+                    setSelectedCategoryId(null);
+                    setSearchQuery('');
+                    setIsSearchExpanded(false);
+                  }
+                : undefined
+            }
+            newsletters={filteredNewsletters}
             handleCardClick={handleCardClick}
           />
         )}
@@ -202,9 +252,9 @@ const TrendySection = () => {
 
 export default TrendySection;
 
-const Container = styled.section`
+const Container = styled.section<{ isMobile: boolean }>`
   width: 100%;
-  padding: 24px;
+  padding: ${({ isMobile }) => (isMobile ? '16px' : '24px')};
   border: 1px solid ${({ theme }) => theme.colors.stroke};
   border-radius: 20px;
   box-shadow:
@@ -214,21 +264,32 @@ const Container = styled.section`
   background: ${({ theme }) => theme.colors.white};
 
   backdrop-filter: blur(10px);
+
+  container-type: inline-size;
+
+  @media (width <= 350px) {
+    padding-inline: 8px;
+  }
 `;
 
 const SectionHeader = styled.div`
   position: relative;
+  z-index: ${({ theme }) => theme.zIndex.elevated};
   margin-bottom: 16px;
 
   display: flex;
   gap: 8px;
   align-items: center;
   justify-content: space-between;
+
+  @container (width < 14rem) or (width <= 307px) {
+    gap: 4px;
+  }
 `;
 
 const HeaderLeft = styled.div`
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
 `;
 
@@ -238,11 +299,18 @@ const SectionIconBox = styled.span`
   border-radius: 12px;
 
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
 
   background: ${({ theme }) => theme.colors.primaryBomBom};
   font: ${({ theme }) => theme.fonts.t6Regular};
+
+  @container (max-width: 375px) {
+    width: 24px;
+    height: 24px;
+    border-radius: 10px;
+  }
 `;
 
 const SectionTitle = styled.h2`
@@ -250,6 +318,24 @@ const SectionTitle = styled.h2`
 
   color: ${({ theme }) => theme.colors.black};
   font: ${({ theme }) => theme.fonts.t7Bold};
+
+  overflow-wrap: anywhere;
+
+  word-break: keep-all;
+
+  @container (max-width: 400px) {
+    font: ${({ theme }) => theme.fonts.t5Bold};
+  }
+
+  @container (width < 11rem) {
+    font: ${({ theme }) => theme.fonts.t4Bold};
+  }
+
+  @container (max-width: 375px) {
+    &:lang(en) {
+      max-width: 6em;
+    }
+  }
 `;
 
 const SearchIconButton = styled.button`
@@ -260,6 +346,7 @@ const SearchIconButton = styled.button`
   border-radius: 8px;
 
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
 
@@ -279,64 +366,33 @@ const SearchIconButton = styled.button`
   }
 `;
 
-const ExpandableSearchContainer = styled.div<{ isExpanded: boolean }>`
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: ${({ theme }) => theme.zIndex.elevated};
-
-  display: flex;
-  gap: 8px;
-  align-items: center;
-
-  background: ${({ theme }) => theme.colors.white};
-
-  opacity: ${({ isExpanded }) => (isExpanded ? 1 : 0)};
-  pointer-events: ${({ isExpanded }) => (isExpanded ? 'auto' : 'none')};
-
-  transform: translateX(${({ isExpanded }) => (isExpanded ? '0' : '20px')});
-
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+const SearchRow = styled.div`
+  margin-bottom: 16px;
 `;
 
-const CloseButton = styled.button`
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: 8px;
-
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-
-  background: ${({ theme }) => theme.colors.dividers};
-  color: ${({ theme }) => theme.colors.textPrimary};
-
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
-
-  &:hover {
-    background: ${({ theme }) => theme.colors.stroke};
-  }
-
-  &:active {
-    transform: scale(0.95);
-  }
-`;
-
-const TagContainer = styled.div`
+const TagContainer = styled.div<{ isMobile: boolean }>`
   margin-bottom: 16px;
 
   display: flex;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: ${({ isMobile }) => (isMobile ? 'nowrap' : 'wrap')};
+
+  overflow-x: ${({ isMobile }) => (isMobile ? 'auto' : 'visible')};
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  & > button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
 `;
 
 const TrendyGrid = styled.div<{ device: Device; hasContent: boolean }>`
-  height: ${({ device }) => (device === 'mobile' ? '400px' : '600px')};
+  height: ${({ device }) => (device === 'mobile' ? 'auto' : '600px')};
+  min-height: 400px;
 
   display: grid;
   gap: 12px;
@@ -346,7 +402,7 @@ const TrendyGrid = styled.div<{ device: Device; hasContent: boolean }>`
 
   grid-template-columns: ${({ device, hasContent }) =>
     device === 'mobile' || !hasContent ? '1fr' : 'repeat(2, 1fr)'};
-  overflow-y: auto;
+  overflow-y: ${({ device }) => (device === 'mobile' ? 'visible' : 'auto')};
 
   &::-webkit-scrollbar {
     width: 8px;

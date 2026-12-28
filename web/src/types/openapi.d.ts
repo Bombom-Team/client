@@ -56,6 +56,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/members/me/bomi': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 내 봄이 조회
+     * @description 포즈, 슬롯별 착용 아이템 id, 부여받은 아이템 id 목록을 조회합니다. 저장한 적이 없으면 기본 모습을 반환합니다.
+     */
+    get: operations['getBomi'];
+    /**
+     * 내 봄이 저장
+     * @description 포즈와 슬롯별 착용 아이템을 저장합니다. 처음이면 생성하고 있으면 수정합니다. 기본 아이템이 아니면 부여받은 아이템만 착용할 수 있습니다.
+     */
+    put: operations['updateBomi'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/literacy-quiz/attempts/{attemptCode}/nickname': {
     parameters: {
       query?: never;
@@ -892,7 +916,9 @@ export interface paths {
      * @description         카테고리 목록과 뉴스레터 목록을 함께 반환합니다.
      *             - categories: 조회 조건에 부합하는 뉴스레터가 존재하는 카테고리 목록
      *             - newsletters: 필터링된 뉴스레터 목록
-     *             - categoryId: 특정 카테고리로 필터링합니다. 미입력 시 전체 카테고리를 반환합니다.
+     *             - language는 이름과 설명의 표시 언어이며 발행 국가를 제한하지 않습니다.
+     *             - publicationCountry를 생략하면 모든 발행 국가의 뉴스레터를 조회합니다.
+     *             - categoryId는 뉴스레터 목록에만 적용합니다.
      *             - includeSuspended=false: 발행중(ACTIVE) 뉴스레터만 반환합니다.
      *             - includeSuspended=true: 발행중(ACTIVE) 및 6개월 이내 휴재(SUSPENDED) 뉴스레터를 포함합니다.
      *             - 6개월 초과 휴재(SUSPENDED)와 폐간(DISCONTINUED)은 항상 제외됩니다.
@@ -964,6 +990,23 @@ export interface paths {
      *
      */
     get: operations['getNewsletterRanking'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/newsletters/categories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 뉴스레터 카테고리 원문과 표시 이름 조회 */
+    get: operations['getCategoryNames'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2103,6 +2146,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/bomi/items': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 봄이 아이템 카탈로그 조회
+     * @description 전체 아이템과 포즈별 레이어 이미지를 조회합니다. 로그인하지 않아도 조회할 수 있습니다. 착용 아이템들의 현재 포즈 이미지를 zIndex 오름차순으로 겹쳐 봄이를 그립니다.
+     */
+    get: operations['getItems'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/blog/posts': {
     parameters: {
       query?: never;
@@ -2405,6 +2468,57 @@ export interface components {
     NewsletterRequestLikeResponse: {
       /** Format: int32 */
       likeCount?: number;
+    };
+    BomiItemsRequest: {
+      /**
+       * Format: int64
+       * @description 헤어 아이템 id
+       */
+      hair: number;
+      /**
+       * Format: int64
+       * @description 표정 아이템 id
+       */
+      face: number;
+      /**
+       * Format: int64
+       * @description 상의 아이템 id
+       */
+      top: number;
+      /**
+       * Format: int64
+       * @description 하의 아이템 id
+       */
+      bottom: number;
+      /**
+       * Format: int64
+       * @description 신발 아이템 id
+       */
+      shoes: number;
+      /**
+       * Format: int64
+       * @description 머리 악세서리 아이템 id. null이면 미착용
+       */
+      head?: number;
+      /**
+       * Format: int64
+       * @description 목 악세서리 아이템 id. null이면 미착용
+       */
+      neck?: number;
+      /**
+       * Format: int64
+       * @description 등 악세서리 아이템 id. null이면 미착용
+       */
+      back?: number;
+    };
+    UpdateBomiRequest: {
+      /**
+       * @description 포즈
+       * @enum {string}
+       */
+      pose: 'STANDING';
+      /** @description 슬롯별 착용 아이템 id */
+      items: components['schemas']['BomiItemsRequest'];
     };
     RegisterLiteracyQuizNicknameRequest: {
       /** @description 시도를 시작할 때 보낸 방문자 식별값. 다르면 404 */
@@ -2804,6 +2918,7 @@ export interface components {
       status: 'ACTIVE' | 'SUSPENDED' | 'DISCONTINUED';
       /** @enum {string} */
       source: 'EXTERNAL' | 'MAEIL_MAIL';
+      publicationCountry: string;
       isSubscribed: boolean;
     };
     NewslettersResponse: {
@@ -2814,11 +2929,14 @@ export interface components {
       name: string;
       description: string;
       imageUrl: string;
+      /** Format: int64 */
+      categoryId: number;
       category: string;
       /** @enum {string} */
       status: 'ACTIVE' | 'SUSPENDED' | 'DISCONTINUED';
       /** @enum {string} */
       source: 'EXTERNAL' | 'MAEIL_MAIL';
+      publicationCountry: string;
       mainPageUrl: string;
       subscribeUrl: string;
       issueCycle: string;
@@ -2876,6 +2994,12 @@ export interface components {
        */
       rankedDate?: string;
       data: components['schemas']['NewsletterRankResponse'][];
+    };
+    CategoryNameResponse: {
+      /** Format: int64 */
+      id: number;
+      originalName: string;
+      name: string;
     };
     NewsletterRequestResponse: {
       /** Format: int64 */
@@ -3041,6 +3165,57 @@ export interface components {
        */
       months: number[];
     };
+    BomiItemsResponse: {
+      /**
+       * Format: int64
+       * @description 헤어 아이템 id
+       */
+      hair: number;
+      /**
+       * Format: int64
+       * @description 표정 아이템 id
+       */
+      face: number;
+      /**
+       * Format: int64
+       * @description 상의 아이템 id
+       */
+      top: number;
+      /**
+       * Format: int64
+       * @description 하의 아이템 id
+       */
+      bottom: number;
+      /**
+       * Format: int64
+       * @description 신발 아이템 id
+       */
+      shoes: number;
+      /**
+       * Format: int64
+       * @description 머리 악세서리 아이템 id. null이면 미착용
+       */
+      head: number;
+      /**
+       * Format: int64
+       * @description 목 악세서리 아이템 id. null이면 미착용
+       */
+      neck: number;
+      /**
+       * Format: int64
+       * @description 등 악세서리 아이템 id. null이면 미착용
+       */
+      back: number;
+    };
+    BomiLookResponse: {
+      /**
+       * @description 포즈
+       * @enum {string}
+       */
+      pose: 'STANDING';
+      /** @description 슬롯별 착용 아이템 id */
+      items: components['schemas']['BomiItemsResponse'];
+    };
     ChallengeBadgeResponse: {
       /** @enum {string} */
       grade: 'GOLD' | 'SILVER' | 'BRONZE';
@@ -3094,6 +3269,8 @@ export interface components {
         | 'VIBRANIUM'
         | 'DIAMOND';
       badges?: components['schemas']['BadgesResponse'];
+      /** @description 봄이 모습. 저장한 적 없는 회원은 기본 모습이다. 봄이 카탈로그 데이터 오류로 기본 모습을 만들 수 없으면 null이다 */
+      bomi: components['schemas']['BomiLookResponse'];
     };
     YearlyReadingRankingResponse: {
       /** Format: int32 */
@@ -3190,6 +3367,8 @@ export interface components {
         | 'VIBRANIUM'
         | 'DIAMOND';
       badges?: components['schemas']['BadgesResponse'];
+      /** @description 봄이 모습. 저장한 적 없는 회원은 기본 모습이다. 봄이 카탈로그 데이터 오류로 기본 모습을 만들 수 없으면 null이다 */
+      bomi: components['schemas']['BomiLookResponse'];
     };
     ContinueReadingRankingResponse: {
       /** Format: date-time */
@@ -3257,6 +3436,8 @@ export interface components {
         | 'VIBRANIUM'
         | 'DIAMOND';
       badges?: components['schemas']['BadgesResponse'];
+      /** @description 봄이 모습. 저장한 적 없는 회원은 기본 모습이다. 봄이 카탈로그 데이터 오류로 기본 모습을 만들 수 없으면 null이다 */
+      bomi: components['schemas']['BomiLookResponse'];
     };
     RookieReadingRankingResponse: {
       data: components['schemas']['RookieReadingRankResponse'][];
@@ -3292,6 +3473,8 @@ export interface components {
         | 'VIBRANIUM'
         | 'DIAMOND';
       badges?: components['schemas']['BadgesResponse'];
+      /** @description 봄이 모습. 저장한 적 없는 회원은 기본 모습이다. 봄이 카탈로그 데이터 오류로 기본 모습을 만들 수 없으면 null이다 */
+      bomi: components['schemas']['BomiLookResponse'];
     };
     MonthlyReadingRankingResponse: {
       /** Format: date-time */
@@ -3683,6 +3866,17 @@ export interface components {
       total: number;
       categories: components['schemas']['CategoryStatsItemResponse'][];
     };
+    BomiResponse: {
+      /**
+       * @description 포즈
+       * @enum {string}
+       */
+      pose: 'STANDING';
+      /** @description 슬롯별 착용 아이템 id */
+      items: components['schemas']['BomiItemsResponse'];
+      /** @description 부여받은 아이템 id 목록(오름차순). 기본 아이템은 카탈로그의 isBasic으로 판단한다 */
+      ownedItemIds: number[];
+    };
     MaeilMailIdealAnswerResponse: {
       title: string;
       answer: string;
@@ -3804,10 +3998,13 @@ export interface components {
       score: number;
       /**
        * Format: int32
-       * @description 봄이 캐릭터 단계. 없으면 null
+       * @deprecated
+       * @description 옛 봄이 키우기 단계. 없으면 null. bomi로 대체되어 클라이언트 배포 후 제거한다
        */
       petLevel?: number;
       badges?: components['schemas']['BadgesResponse'];
+      /** @description 봄이 모습. 저장한 적 없는 회원은 기본 모습이다. 봄이 카탈로그 데이터 오류로 기본 모습을 만들 수 없으면 null이다 */
+      bomi: components['schemas']['BomiLookResponse'];
     };
     LeagueGroupResponse: {
       /** @enum {string} */
@@ -4487,6 +4684,54 @@ export interface components {
       totalCount: number;
       newsletters: components['schemas']['BookmarkCountPerNewsletterResponse'][];
     };
+    BomiItemImageResponse: {
+      /**
+       * @description 포즈
+       * @enum {string}
+       */
+      pose: 'STANDING';
+      /**
+       * @description BASE는 항상 겹치고, BLINK는 눈을 깜빡이는 순간에만 잠깐 보인다
+       * @enum {string}
+       */
+      role: 'BASE' | 'BLINK';
+      /** @description 900x1230 투명 AVIF 레이어 이미지 URL */
+      imageUrl: string;
+      /**
+       * Format: int32
+       * @description 겹치는 순서. 작은 값부터 아래에 그린다
+       */
+      zIndex: number;
+    };
+    BomiItemResponse: {
+      /**
+       * Format: int64
+       * @description 아이템 id
+       */
+      id: number;
+      /** @description 아이템 이름 */
+      name: string;
+      /**
+       * @description 착용 슬롯
+       * @enum {string}
+       */
+      slot:
+        | 'HAIR'
+        | 'FACE'
+        | 'TOP'
+        | 'BOTTOM'
+        | 'SHOES'
+        | 'HEAD'
+        | 'NECK'
+        | 'BACK'
+        | 'BODY';
+      /** @description 모든 회원이 가진 아이템인지. 아니면 ownedItemIds에 있어야 착용할 수 있다 */
+      isBasic: boolean;
+      /** @description 꾸민 적 없는 회원에게 보여 주는 아이템인지 */
+      isDefault: boolean;
+      /** @description 포즈별 레이어 이미지 */
+      images: components['schemas']['BomiItemImageResponse'][];
+    };
     BlogPostResponse: {
       /** Format: int64 */
       postId: number;
@@ -4868,6 +5113,78 @@ export interface operations {
         content: {
           '*/*': components['schemas']['NewsletterRequestLikeResponse'];
         };
+      };
+    };
+  };
+  getBomi: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 내 봄이 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['BomiResponse'];
+        };
+      };
+      /** @description 인증 실패 */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['BomiResponse'];
+        };
+      };
+    };
+  };
+  updateBomi: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateBomiRequest'];
+      };
+    };
+    responses: {
+      /** @description 내 봄이 저장 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 필수값 누락, 잘못된 값, 없는 아이템, 슬롯 불일치 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 부여받지 않은 아이템 착용 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
@@ -7025,6 +7342,11 @@ export interface operations {
         categoryId?: number;
         /** @description 응답 언어 */
         language?: 'ko' | 'en';
+        /**
+         * @description 발행 국가 코드 (ISO 3166-1 alpha-2 대문자, 생략 시 전체)
+         * @example GB
+         */
+        publicationCountry?: string;
       };
       header?: never;
       path?: never;
@@ -7041,7 +7363,7 @@ export interface operations {
           '*/*': components['schemas']['NewslettersResponse'];
         };
       };
-      /** @description 지원하지 않는 언어 코드 */
+      /** @description 지원하지 않는 언어 또는 국가 코드 */
       400: {
         headers: {
           [name: string]: unknown;
@@ -7165,6 +7487,29 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  getCategoryNames: {
+    parameters: {
+      query?: {
+        /** @description 카테고리 표시 언어 */
+        language?: 'ko' | 'en';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CategoryNameResponse'][];
+        };
       };
     };
   };
@@ -7298,6 +7643,8 @@ export interface operations {
         startDate: string;
         /** @example 2026-12-26 */
         endDate: string;
+        /** @description 뉴스레터와 카테고리 이름 표시 언어 (ko, en) */
+        language?: string;
       };
       header?: never;
       path?: never;
@@ -7667,6 +8014,8 @@ export interface operations {
         month: number;
         /** @description 자주 읽은 뉴스레터 조회 개수 */
         limit: number;
+        /** @description 뉴스레터 이름을 표시할 언어. 영어 이름이 없으면 원래 이름을 반환합니다. */
+        language?: string;
       };
       header?: never;
       path?: never;
@@ -7683,7 +8032,7 @@ export interface operations {
           'application/json': components['schemas']['ReadingDashboardResponse'];
         };
       };
-      /** @description 잘못된 연·월 파라미터 요청 */
+      /** @description 잘못된 연·월, 조회 개수 또는 언어 */
       400: {
         headers: {
           [name: string]: unknown;
@@ -7957,6 +8306,8 @@ export interface operations {
         year: number;
         /** @description 조회할 월 (1-12) */
         month: number;
+        /** @description 카테고리 표시 언어 */
+        language?: 'ko' | 'en';
       };
       header?: never;
       path?: never;
@@ -7973,7 +8324,7 @@ export interface operations {
           '*/*': components['schemas']['CategoryStatsResponse'];
         };
       };
-      /** @description 잘못된 연·월 파라미터 요청 */
+      /** @description 잘못된 연·월 또는 언어 */
       400: {
         headers: {
           [name: string]: unknown;
@@ -9047,6 +9398,26 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['BookmarkNewsletterStatisticsResponse'];
+        };
+      };
+    };
+  };
+  getItems: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 카탈로그 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['BomiItemResponse'][];
         };
       };
     };

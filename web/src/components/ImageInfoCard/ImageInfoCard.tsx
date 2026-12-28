@@ -2,12 +2,13 @@ import { theme } from '@bombom/shared/theme';
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '../ImageWithFallback/ImageWithFallback';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import CheckIcon from '#/assets/svg/check-circle.svg';
 
 interface ImageInfoCardProps extends ComponentProps<'div'> {
   imageUrl: string;
   title: string;
+  badge?: ReactNode;
   description: string;
   isSubscribed: boolean;
   as?: React.ElementType;
@@ -16,6 +17,7 @@ interface ImageInfoCardProps extends ComponentProps<'div'> {
 function ImageInfoCard({
   imageUrl,
   title,
+  badge,
   description,
   isSubscribed,
   as = 'div',
@@ -31,6 +33,7 @@ function ImageInfoCard({
       <InfoBox>
         <TitleBox>
           <Title>{title}</Title>
+          {badge}
           {isSubscribed && (
             <CheckIcon
               width={20}

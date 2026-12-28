@@ -4,6 +4,23 @@ import type { KO_RECOMMEND } from '../ko/recommend';
 export const EN_RECOMMEND: Translation<typeof KO_RECOMMEND> = {
   trendy: {
     title: 'Trending newsletters',
+    country: 'Country',
+    countryTitle: 'Country of publication',
+    countries: {
+      all: 'All countries',
+      KR: 'South Korea',
+      US: 'United States',
+      GB: 'United Kingdom',
+      JP: 'Japan',
+      CN: 'China',
+      CA: 'Canada',
+      AU: 'Australia',
+      DE: 'Germany',
+      FR: 'France',
+    },
+    resetFilters: 'Reset filters',
+    countryEmpty: 'No newsletters match these filters',
+    countryHint: 'Try another country or reset your filters.',
     openSearch: 'Open search',
     searchPlaceholder: 'Search by newsletter name',
     searchLabel: 'Search newsletters',
