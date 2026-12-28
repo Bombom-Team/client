@@ -51,6 +51,7 @@ import { Route as AdminFaqsFaqIdRouteImport } from './routes/_admin/faqs/$faqId'
 import { Route as AdminEventsEventIdRouteImport } from './routes/_admin/events/$eventId';
 import { Route as AdminChallengesDailyGuidesRouteImport } from './routes/_admin/challenges/daily-guides';
 import { Route as AdminChallengesChallengeIdRouteImport } from './routes/_admin/challenges/$challengeId';
+import { Route as AdminBomiNewRouteImport } from './routes/_admin/bomi/new';
 import { Route as AdminBomiItemIdRouteImport } from './routes/_admin/bomi/$itemId';
 import { Route as AdminBlogPostIdRouteImport } from './routes/_admin/blog/$postId';
 import { Route as AdminResourcesUnsubscribeLambdaIndexRouteImport } from './routes/_admin/resources/unsubscribe-lambda/index';
@@ -287,6 +288,11 @@ const AdminChallengesChallengeIdRoute =
     path: '/$challengeId',
     getParentRoute: () => AdminChallengesRoute,
   } as any);
+const AdminBomiNewRoute = AdminBomiNewRouteImport.update({
+  id: '/bomi/new',
+  path: '/bomi/new',
+  getParentRoute: () => AdminRoute,
+} as any);
 const AdminBomiItemIdRoute = AdminBomiItemIdRouteImport.update({
   id: '/bomi/$itemId',
   path: '/bomi/$itemId',
@@ -400,6 +406,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AdminIndexRoute;
   '/blog/$postId': typeof AdminBlogPostIdRoute;
   '/bomi/$itemId': typeof AdminBomiItemIdRouteWithChildren;
+  '/bomi/new': typeof AdminBomiNewRoute;
   '/challenges/$challengeId': typeof AdminChallengesChallengeIdRouteWithChildren;
   '/challenges/daily-guides': typeof AdminChallengesDailyGuidesRoute;
   '/events/$eventId': typeof AdminEventsEventIdRoute;
@@ -452,6 +459,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof AdminNotificationsRoute;
   '/': typeof AdminIndexRoute;
   '/blog/$postId': typeof AdminBlogPostIdRoute;
+  '/bomi/new': typeof AdminBomiNewRoute;
   '/challenges/daily-guides': typeof AdminChallengesDailyGuidesRoute;
   '/events/$eventId': typeof AdminEventsEventIdRoute;
   '/faqs/new': typeof AdminFaqsNewRoute;
@@ -508,6 +516,7 @@ export interface FileRoutesById {
   '/_admin/': typeof AdminIndexRoute;
   '/_admin/blog/$postId': typeof AdminBlogPostIdRoute;
   '/_admin/bomi/$itemId': typeof AdminBomiItemIdRouteWithChildren;
+  '/_admin/bomi/new': typeof AdminBomiNewRoute;
   '/_admin/challenges/$challengeId': typeof AdminChallengesChallengeIdRouteWithChildren;
   '/_admin/challenges/daily-guides': typeof AdminChallengesDailyGuidesRoute;
   '/_admin/events/$eventId': typeof AdminEventsEventIdRoute;
@@ -570,6 +579,7 @@ export interface FileRouteTypes {
     | '/'
     | '/blog/$postId'
     | '/bomi/$itemId'
+    | '/bomi/new'
     | '/challenges/$challengeId'
     | '/challenges/daily-guides'
     | '/events/$eventId'
@@ -622,6 +632,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/'
     | '/blog/$postId'
+    | '/bomi/new'
     | '/challenges/daily-guides'
     | '/events/$eventId'
     | '/faqs/new'
@@ -677,6 +688,7 @@ export interface FileRouteTypes {
     | '/_admin/'
     | '/_admin/blog/$postId'
     | '/_admin/bomi/$itemId'
+    | '/_admin/bomi/new'
     | '/_admin/challenges/$challengeId'
     | '/_admin/challenges/daily-guides'
     | '/_admin/events/$eventId'
@@ -1022,6 +1034,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/challenges/$challengeId';
       preLoaderRoute: typeof AdminChallengesChallengeIdRouteImport;
       parentRoute: typeof AdminChallengesRoute;
+    };
+    '/_admin/bomi/new': {
+      id: '/_admin/bomi/new';
+      path: '/bomi/new';
+      fullPath: '/bomi/new';
+      preLoaderRoute: typeof AdminBomiNewRouteImport;
+      parentRoute: typeof AdminRoute;
     };
     '/_admin/bomi/$itemId': {
       id: '/_admin/bomi/$itemId';
@@ -1385,6 +1404,7 @@ interface AdminRouteChildren {
   AdminResourcesRoute: typeof AdminResourcesRouteWithChildren;
   AdminIndexRoute: typeof AdminIndexRoute;
   AdminBomiItemIdRoute: typeof AdminBomiItemIdRouteWithChildren;
+  AdminBomiNewRoute: typeof AdminBomiNewRoute;
   AdminNewsletterRequestsRequestIdRoute: typeof AdminNewsletterRequestsRequestIdRoute;
   AdminNewslettersNewsletterIdRoute: typeof AdminNewslettersNewsletterIdRouteWithChildren;
   AdminNewslettersCategoriesRoute: typeof AdminNewslettersCategoriesRoute;
@@ -1410,6 +1430,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminResourcesRoute: AdminResourcesRouteWithChildren,
   AdminIndexRoute: AdminIndexRoute,
   AdminBomiItemIdRoute: AdminBomiItemIdRouteWithChildren,
+  AdminBomiNewRoute: AdminBomiNewRoute,
   AdminNewsletterRequestsRequestIdRoute: AdminNewsletterRequestsRequestIdRoute,
   AdminNewslettersNewsletterIdRoute:
     AdminNewslettersNewsletterIdRouteWithChildren,

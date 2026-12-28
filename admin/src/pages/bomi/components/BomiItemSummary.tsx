@@ -18,7 +18,8 @@ const BomiItemSummary = ({ item }: BomiItemSummaryProps) => {
       <Info>
         <Name>{item.name}</Name>
         <Meta>
-          {BOMI_SLOT_LABELS[item.slot]} · 보유자 {item.ownerCount}명
+          {BOMI_SLOT_LABELS[item.slot]} ·{' '}
+          {item.isBasic ? '기본 아이템' : `보유자 ${item.ownerCount}명`}
         </Meta>
       </Info>
     </Container>
