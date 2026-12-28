@@ -19,6 +19,8 @@ export const KO_BOMI = {
   pose: {
     STANDING: '서 있기',
   },
+  scrollCategoriesLeft: '탭 왼쪽으로 넘기기',
+  scrollCategoriesRight: '탭 오른쪽으로 넘기기',
   none: '없음',
   locked: '잠김',
   lockReason: '봄봄이 특별한 분께 드리는 아이템이에요. 입어 볼 수는 있어요',
