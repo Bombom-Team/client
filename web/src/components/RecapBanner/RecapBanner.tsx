@@ -15,7 +15,7 @@ interface RecapBannerProps {
 
 const RecapBanner = ({ activityMonth }: RecapBannerProps) => {
   const { t } = useTranslation();
-  const visible = useRecapVisibility();
+  const { visible } = useRecapVisibility();
   const device = useDevice();
 
   if (visible === false) return <ReadingInvitation />;
