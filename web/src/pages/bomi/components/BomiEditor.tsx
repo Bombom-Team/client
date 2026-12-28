@@ -200,28 +200,24 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
 
           {canScrollLeft && (
             <EdgeHint side="left">
-              {isPC && (
-                <ScrollButton
-                  type="button"
-                  aria-label={t('bomi.scrollCategoriesLeft')}
-                  onClick={() => scrollCategories('left')}
-                >
-                  <ChevronLeft size={20} strokeWidth={2.4} aria-hidden />
-                </ScrollButton>
-              )}
+              <ScrollButton
+                type="button"
+                aria-label={t('bomi.scrollCategoriesLeft')}
+                onClick={() => scrollCategories('left')}
+              >
+                <ChevronLeft size={20} strokeWidth={2.4} aria-hidden />
+              </ScrollButton>
             </EdgeHint>
           )}
           {canScrollRight && (
             <EdgeHint side="right">
-              {isPC && (
-                <ScrollButton
-                  type="button"
-                  aria-label={t('bomi.scrollCategoriesRight')}
-                  onClick={() => scrollCategories('right')}
-                >
-                  <ChevronRight size={20} strokeWidth={2.4} aria-hidden />
-                </ScrollButton>
-              )}
+              <ScrollButton
+                type="button"
+                aria-label={t('bomi.scrollCategoriesRight')}
+                onClick={() => scrollCategories('right')}
+              >
+                <ChevronRight size={20} strokeWidth={2.4} aria-hidden />
+              </ScrollButton>
             </EdgeHint>
           )}
         </CategoryBar>
@@ -327,7 +323,8 @@ const EdgeHint = styled.div<{ side: 'left' | 'right' }>`
     ${({ theme }) => `${theme.colors.white}00`}
   );
 
-  inset: ${({ side }) => (side === 'left' ? '0 auto 0 0' : '0 0 0 auto')};
+  /* 탭 아래 2px은 선택 밑줄 자리라, 그 위 영역의 가운데에 화살표를 맞춘다 */
+  inset: ${({ side }) => (side === 'left' ? '0 auto 2px 0' : '0 0 2px auto')};
 
   pointer-events: none;
 `;
