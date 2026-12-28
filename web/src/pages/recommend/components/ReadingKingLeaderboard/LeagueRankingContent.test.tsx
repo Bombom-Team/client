@@ -39,6 +39,7 @@ jest.mock('@/libs/googleAnalytics/gaEvents', () => ({ trackEvent: jest.fn() }));
 const mockLogin = (isLoggedIn: boolean) => {
   jest.mocked(useAuth).mockReturnValue({
     isLoading: false,
+    isProfilePending: false,
     isLoggedIn,
     userProfile: isLoggedIn
       ? {

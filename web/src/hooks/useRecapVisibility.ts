@@ -5,7 +5,7 @@ import { campaign } from '@/constants/recapCampaign';
 import { useAuth } from '@/contexts/AuthContext';
 
 export const useRecapVisibility = () => {
-  const { userProfile, isLoading: isProfileLoading } = useAuth();
+  const { userProfile, isProfilePending } = useAuth();
   const [now, setNow] = useState(Date.now);
   const active = now >= campaign.from && now < campaign.until;
   useEffect(() => {
@@ -29,6 +29,6 @@ export const useRecapVisibility = () => {
   // 리캡 대상인지 아직 모르는 동안. 이때 배너를 먼저 그리면 리캡 없이 그렸다가 리캡이 끼어들며 바뀐다.
   // 쿼리는 로그인 전에는 꺼져 있어 isPending이 계속 true이므로 프로필이 있을 때만 본다.
   const isPending =
-    active && (isProfileLoading || (!!userProfile && isQueryPending));
+    active && (isProfilePending || (!!userProfile && isQueryPending));
   return useMemo(() => ({ visible, isPending }), [visible, isPending]);
 };
