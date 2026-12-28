@@ -1,6 +1,6 @@
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { Ban, Check, Lock } from 'lucide-react';
+import { Ban, Check, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BomiOptionButton from './BomiOptionButton';
@@ -13,6 +13,7 @@ import {
   BOMI_OPTIONAL_SLOTS,
   BOMI_SLOT_KEYS,
 } from '../constants/bomiOptions';
+import { useCategoryScroll } from '../hooks/useCategoryScroll';
 import { useSaveBomiMutation } from '../hooks/useSaveBomiMutation';
 import {
   clearUnavailableItems,
@@ -31,6 +32,8 @@ import type {
 
 const THUMBNAIL_SIZE = 64;
 const FULL_THUMBNAIL_SIZE = 72;
+// 탭 줄 양끝에서 더 넘길 탭이 있다고 알려 주는 페이드 폭
+const CATEGORY_EDGE_WIDTH = 40;
 // 저장 직후 버튼에 저장 완료를 보여 주는 시간
 const SAVED_FEEDBACK_MS = 2000;
 
@@ -65,6 +68,18 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
   }
 
   const [category, setCategory] = useState<BomiCategory>('HAIR');
+  const {
+    scrollRef,
+    canScrollLeft,
+    canScrollRight,
+    scrollCategories,
+    revealCategory,
+  } = useCategoryScroll({ edgeInset: CATEGORY_EDGE_WIDTH });
+
+  const handleCategoryClick = (item: BomiCategory) => {
+    setCategory(item);
+    revealCategory(item);
+  };
   const { mutate: saveBomi, isPending } = useSaveBomiMutation();
   // 저장 결과는 토스트 대신 저장 버튼에서 보여 준다. 모바일에서 토스트가 저장 바와 하단 탭 위를 덮기 때문이다.
   const [isJustSaved, setIsJustSaved] = useState(false);
@@ -184,24 +199,54 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
       <BomiStage look={draft} />
 
       <Panel isPC={isPC}>
-        <CategoryList role="group" aria-label={t('bomi.title')}>
-          {BOMI_CATEGORIES.map((item) => {
-            const CategoryIcon = BOMI_CATEGORY_ICONS[item];
+        <CategoryBar>
+          <CategoryList
+            ref={scrollRef}
+            role="group"
+            aria-label={t('bomi.title')}
+          >
+            {BOMI_CATEGORIES.map((item) => {
+              const CategoryIcon = BOMI_CATEGORY_ICONS[item];
 
-            return (
-              <CategoryButton
-                key={item}
+              return (
+                <CategoryButton
+                  key={item}
+                  type="button"
+                  data-category={item}
+                  aria-pressed={category === item}
+                  isSelected={category === item}
+                  onClick={() => handleCategoryClick(item)}
+                >
+                  <CategoryIcon width={16} height={16} aria-hidden />
+                  {t(`bomi.categories.${item}`)}
+                </CategoryButton>
+              );
+            })}
+          </CategoryList>
+
+          {canScrollLeft && (
+            <EdgeHint side="left">
+              <ScrollButton
                 type="button"
-                aria-pressed={category === item}
-                isSelected={category === item}
-                onClick={() => setCategory(item)}
+                aria-label={t('bomi.scrollCategoriesLeft')}
+                onClick={() => scrollCategories('left')}
               >
-                <CategoryIcon width={16} height={16} aria-hidden />
-                {t(`bomi.categories.${item}`)}
-              </CategoryButton>
-            );
-          })}
-        </CategoryList>
+                <ChevronLeft size={20} strokeWidth={2.4} aria-hidden />
+              </ScrollButton>
+            </EdgeHint>
+          )}
+          {canScrollRight && (
+            <EdgeHint side="right">
+              <ScrollButton
+                type="button"
+                aria-label={t('bomi.scrollCategoriesRight')}
+                onClick={() => scrollCategories('right')}
+              >
+                <ChevronRight size={20} strokeWidth={2.4} aria-hidden />
+              </ScrollButton>
+            </EdgeHint>
+          )}
+        </CategoryBar>
 
         <OptionsWrapper>{renderOptions()}</OptionsWrapper>
 
@@ -265,10 +310,13 @@ const Panel = styled.div<{ isPC: boolean }>`
   background-color: ${({ theme }) => theme.colors.white};
 `;
 
+const CategoryBar = styled.div`
+  position: relative;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
+`;
+
 // 탭이 화면 폭보다 많아지면 가로로 넘긴다
 const CategoryList = styled.div`
-  border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
-
   display: flex;
   gap: 20px;
 
@@ -295,6 +343,41 @@ const CategoryButton = styled.button<{ isSelected: boolean }>`
   color: ${({ isSelected, theme }) =>
     isSelected ? theme.colors.textPrimary : theme.colors.textTertiary};
   font: ${({ theme }) => theme.fonts.t6Bold};
+`;
+
+// 넘길 탭이 남은 쪽 끝을 흐리게 덮어, 탭이 더 있다는 것을 보여 준다
+const EdgeHint = styled.div<{ side: 'left' | 'right' }>`
+  position: absolute;
+  width: ${CATEGORY_EDGE_WIDTH}px;
+
+  display: flex;
+  align-items: center;
+  justify-content: ${({ side }) =>
+    side === 'left' ? 'flex-start' : 'flex-end'};
+
+  background: linear-gradient(
+    to ${({ side }) => (side === 'left' ? 'right' : 'left')},
+    ${({ theme }) => theme.colors.white} 40%,
+    ${({ theme }) => `${theme.colors.white}00`}
+  );
+
+  /* 탭 아래 2px은 선택 밑줄 자리라, 그 위 영역의 가운데에 화살표를 맞춘다 */
+  inset: ${({ side }) => (side === 'left' ? '0 auto 2px 0' : '0 0 2px auto')};
+
+  pointer-events: none;
+`;
+
+const ScrollButton = styled.button`
+  width: 24px;
+  height: 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: ${({ theme }) => theme.colors.textSecondary};
+
+  pointer-events: auto;
 `;
 
 const OptionsWrapper = styled.div`
