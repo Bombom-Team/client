@@ -20,6 +20,10 @@ const READING_KING_TYPES = [
 
 const DEFAULT_TYPE: ReadingKingType = 'monthly';
 
+// 시상대 닉네임에 쓰는 둥근 글꼴. 순위를 받는 동안 미리 불러오려고 탭에서 넣는다.
+const NICKNAME_FONT_STYLESHEET_URL =
+  'https://fonts.googleapis.com/css2?family=Jua&display=swap';
+
 const ReadingKingTab = () => {
   const { t } = useTranslation();
   const [typeParam, setTypeParam] =
@@ -38,6 +42,7 @@ const ReadingKingTab = () => {
 
   return (
     <Container>
+      <link rel="stylesheet" href={NICKNAME_FONT_STYLESHEET_URL} />
       <UnderlineTabs
         label={t('ranking.readingKing.tabsLabel')}
         options={READING_KING_TYPES.map((type) => ({
