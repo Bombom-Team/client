@@ -22,7 +22,7 @@ interface TodayBannerItem {
 
 // 투데이 위쪽 띠 배너. 리캡과 봄이 꾸미기 안내를 번갈아 보여 준다.
 const TodayBanner = () => {
-  const isRecapVisible = useRecapVisibility();
+  const { visible: isRecapVisible } = useRecapVisibility();
   // 배너를 가리키거나 키보드로 고른 동안에는 넘기지 않는다. 넘기면 고른 배너가 inert가 되어 포커스를 잃는다.
   const [isAutoPlayPaused, setIsAutoPlayPaused] = useState(false);
   const { data: bomi } = useQuery(queries.myBomi());
