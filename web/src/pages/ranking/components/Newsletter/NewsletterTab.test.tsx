@@ -45,6 +45,7 @@ const mockMember = (birthDate?: string) => {
   };
   jest.mocked(useAuth).mockReturnValue({
     isLoading: false,
+    isProfilePending: false,
     isLoggedIn: true,
     userProfile: member,
   });
@@ -54,6 +55,7 @@ const mockMember = (birthDate?: string) => {
 const mockGuest = () => {
   jest.mocked(useAuth).mockReturnValue({
     isLoading: false,
+    isProfilePending: false,
     isLoggedIn: false,
     userProfile: undefined,
   });

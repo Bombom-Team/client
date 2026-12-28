@@ -20,6 +20,7 @@ const CLAIMED_KEY = 'bombom-literacy-claimed';
 const mockLoggedIn = (memberId?: number) => {
   jest.mocked(useAuth).mockReturnValue({
     isLoading: false,
+    isProfilePending: false,
     isLoggedIn: memberId !== undefined,
     userProfile:
       memberId === undefined
