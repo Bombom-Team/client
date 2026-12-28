@@ -1,3 +1,4 @@
+import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -7,6 +8,7 @@ import { queries } from '@/apis/queries';
 import { Carousel } from '@/components/Carousel/Carousel';
 import ReadingInvitation from '@/components/ReadingInvitation/ReadingInvitation';
 import RecapBanner from '@/components/RecapBanner/RecapBanner';
+import Skeleton from '@/components/Skeleton/Skeleton';
 import { useRecapVisibility } from '@/hooks/useRecapVisibility';
 import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
 import type { ProductProperties } from '@/libs/posthog/events';
@@ -22,11 +24,15 @@ interface TodayBannerItem {
 
 // 투데이 위쪽 띠 배너. 리캡과 봄이 꾸미기 안내를 번갈아 보여 준다.
 const TodayBanner = () => {
-  const { visible: isRecapVisible } = useRecapVisibility();
+  const device = useDevice();
+  const { visible: isRecapVisible, isPending: isRecapPending } =
+    useRecapVisibility();
   // 배너를 가리키거나 키보드로 고른 동안에는 넘기지 않는다. 넘기면 고른 배너가 inert가 되어 포커스를 잃는다.
   const [isAutoPlayPaused, setIsAutoPlayPaused] = useState(false);
-  const { data: bomi } = useQuery(queries.myBomi());
-  const { data: catalogItems } = useQuery(queries.bomiItems());
+  const { data: bomi, isPending: isBomiPending } = useQuery(queries.myBomi());
+  const { data: catalogItems, isPending: isCatalogPending } = useQuery(
+    queries.bomiItems(),
+  );
 
   const banners: TodayBannerItem[] = [];
   if (isRecapVisible === true) {
@@ -53,6 +59,18 @@ const TodayBanner = () => {
       </BannerWrapper>
     );
   };
+
+  // 배너 구성을 정하는 조회가 끝나기 전에 그리면 먼저 그린 배너에 다른 배너가 끼어들며 바뀌므로, 배너 높이만큼 자리만 잡아 둔다
+  // 높이와 모서리는 리캡·봄이 배너의 min-height, border-radius와 같다
+  if (isRecapPending || isBomiPending || isCatalogPending) {
+    return (
+      <Skeleton
+        width="100%"
+        height={device === 'mobile' ? '56px' : '64px'}
+        borderRadius="16px"
+      />
+    );
+  }
 
   return (
     <>
