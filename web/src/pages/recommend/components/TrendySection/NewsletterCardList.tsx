@@ -12,6 +12,7 @@ const MAEIL_MAIL_URL = 'https://maeilmail.bombom.news';
 
 interface NewsletterCardListProps {
   newsletters: Newsletter[];
+  showCountry: boolean;
   listId?: string;
   offset?: number;
   handleCardClick: (newsletter: Newsletter) => void;
@@ -20,6 +21,7 @@ interface NewsletterCardListProps {
 
 const NewsletterCardList = ({
   newsletters,
+  showCountry,
   listId,
   offset = 0,
   handleCardClick,
@@ -40,6 +42,12 @@ const NewsletterCardList = ({
           <NewsletterCard
             imageUrl={newsletter.imageUrl ?? ''}
             title={newsletter.name}
+            badge={
+              showCountry &&
+              newsletter.publicationCountry && (
+                <CountryBadge>{newsletter.publicationCountry}</CountryBadge>
+              )
+            }
             description={newsletter.description}
             isSubscribed={newsletter.isSubscribed}
           />
@@ -113,4 +121,13 @@ const NewsletterCard = styled(ImageInfoCard)`
   &:active {
     transform: translateY(-1px);
   }
+`;
+
+const CountryBadge = styled.span`
+  padding: 0 4px;
+  border-radius: 4px;
+
+  background: ${({ theme }) => theme.colors.dividers};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t2Bold};
 `;

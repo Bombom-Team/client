@@ -37,3 +37,23 @@ it.each([
     );
   },
 );
+
+it.each(['ko', 'en'])(
+  '화면 언어와 관계없이 발행 국가별로 목록과 카테고리를 조회한다 (%s)',
+  (language) => {
+    const { newsletters, categories } = getMockNewsletters(language, 'GB');
+    expect(newsletters.map(({ newsletterId }) => newsletterId)).toEqual([3, 7]);
+    expect(categories.map(({ id }) => id)).toEqual([
+      ...new Set(newsletters.map(({ categoryId }) => categoryId)),
+    ]);
+    for (const { newsletterId } of newsletters) {
+      expect(
+        getMockNewsletterDetail(newsletterId, language)?.publicationCountry,
+      ).toBe('GB');
+    }
+    expect(getMockNewsletters(language, 'CA')).toEqual({
+      newsletters: [],
+      categories: [],
+    });
+  },
+);

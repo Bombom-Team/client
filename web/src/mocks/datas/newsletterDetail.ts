@@ -115,6 +115,7 @@ export const getMockNewsletterDetail = (
     ...detail,
     categoryId: newsletter.categoryId,
     category: getMockCategory(newsletter.category, language).name,
+    publicationCountry: newsletter.publicationCountry,
     source: newsletter.source,
     status: newsletter.status,
     isSubscribed: newsletter.isSubscribed,

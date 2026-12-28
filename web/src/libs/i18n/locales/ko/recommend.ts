@@ -1,6 +1,23 @@
 export const KO_RECOMMEND = {
   trendy: {
     title: '트렌디한 뉴스레터',
+    country: '발행 국가',
+    countryTitle: '발행 국가',
+    countries: {
+      all: '전체',
+      KR: '대한민국',
+      US: '미국',
+      GB: '영국',
+      JP: '일본',
+      CN: '중국',
+      CA: '캐나다',
+      AU: '오스트레일리아',
+      DE: '독일',
+      FR: '프랑스',
+    },
+    resetFilters: '필터 초기화',
+    countryEmpty: '조건에 맞는 뉴스레터가 없어요',
+    countryHint: '다른 국가를 선택하거나 필터를 초기화해 보세요.',
     openSearch: '검색 열기',
     searchPlaceholder: '뉴스레터 이름으로 검색',
     searchLabel: '뉴스레터 검색',
