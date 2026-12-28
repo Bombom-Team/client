@@ -13,6 +13,7 @@ import { categoriesQueries } from '@/apis/categories/categories.query';
 import { newslettersQueries } from '@/apis/newsletters/newsletters.query';
 import { Button } from '@/components/Button';
 import { Layout } from '@/components/Layout';
+import { getPublicationCountryName } from '@/pages/newsletters/publicationCountries';
 import {
   NEWSLETTER_DETAIL_STATUS_LABELS,
   type NewsletterDetailStatusType,
@@ -67,7 +68,7 @@ function NewslettersPage() {
 function NewsletterContent({ search }: { search: Record<string, unknown> }) {
   const navigate = useNavigate();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data } = useSuspenseQuery(newslettersQueries.list(search));
+  const { data: content } = useSuspenseQuery(newslettersQueries.list(search));
   const { data: categories = [] } = useQuery(categoriesQueries.list());
   const [keyword, setKeyword] = useState((search.keyword as string) || '');
   const [selectedCategory, setSelectedCategory] = useState(
@@ -75,7 +76,7 @@ function NewsletterContent({ search }: { search: Record<string, unknown> }) {
   );
   const [isBusinessRuleOpen, setIsBusinessRuleOpen] = useState(false);
 
-  if (!data) return null;
+  if (!content) return null;
 
   const STATUS_LABELS: Record<
     NewsletterStatusType | NewsletterDetailStatusType,
@@ -107,8 +108,6 @@ function NewsletterContent({ search }: { search: Record<string, unknown> }) {
     return 'unknown';
   };
 
-  // Normalize data: Handle both PageableResponse and flat array
-  const content = Array.isArray(data) ? data : data.content || [];
   const categoryBadgeColors = new Map(
     categories.map((category, index) => {
       const hue = CATEGORY_BADGE_HUES[index % CATEGORY_BADGE_HUES.length];
@@ -292,6 +291,11 @@ function NewsletterContent({ search }: { search: Record<string, unknown> }) {
                       >
                         {newsletter.categoryName}
                       </Category>
+                      <IssueCycleBadge>
+                        {getPublicationCountryName(
+                          newsletter.publicationCountry,
+                        )}
+                      </IssueCycleBadge>
                       <StatusBadge $tone={getStatusTone(newsletter.status)}>
                         {getStatusLabel(newsletter.status)}
                       </StatusBadge>

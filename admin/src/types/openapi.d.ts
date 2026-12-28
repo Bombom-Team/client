@@ -4,6 +4,30 @@
  */
 
 export interface paths {
+  '/admin/api/v1/permissions/{permission}/members/{memberId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * 권한 부여
+     * @description 해당 권한을 가진 어드민만 다른 어드민에게 권한을 부여할 수 있습니다. 이미 가진 경우에도 성공합니다.
+     */
+    put: operations['grantPermission'];
+    post?: never;
+    /**
+     * 권한 회수
+     * @description 해당 권한을 가진 어드민만 회수할 수 있고, 자기 자신의 권한은 회수할 수 없습니다. 대상이 권한을 가지고 있지 않으면 아무 일도 하지 않고 성공합니다.
+     */
+    delete: operations['revokePermission'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/api/v1/lambda-playwright/source': {
     parameters: {
       query?: never;
@@ -138,10 +162,30 @@ export interface paths {
     get: operations['getNotices'];
     put?: never;
     /**
-     * 공지사항 생성
-     * @description 새로운 공지사항 또는 이벤트를 등록합니다.
+     * 공지사항 초안 생성
+     * @description 빈 공지사항 초안(비공개)을 생성하고 공지 id를 반환합니다. 실제 내용 등록은 수정 API가 담당합니다.
      */
     post: operations['createNotice'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/api/v1/notices/{noticeId}/images': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 공지사항 이미지 업로드
+     * @description 공지사항 본문에 사용할 이미지를 업로드하고 이미지 id와 URL을 반환합니다. 반환된 이미지 id는 공지사항 수정 API의 referencedImageIds로 전달해야 참조 상태로 확정됩니다.
+     */
+    post: operations['uploadNoticeImage'];
     delete?: never;
     options?: never;
     head?: never;
@@ -163,7 +207,7 @@ export interface paths {
     put?: never;
     /**
      * 뉴스레터 생성
-     * @description 새로운 뉴스레터를 등록합니다.
+     * @description 새로운 뉴스레터를 등록합니다. publicationCountry를 생략하면 발행 국가를 대한민국(KR)으로 등록합니다.
      */
     post: operations['createNewsletter'];
     delete?: never;
@@ -198,6 +242,66 @@ export interface paths {
      *     - `expectedReadTime`: 단어 수 / 200 (최소 1분)
      */
     post: operations['createPreviousArticle'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/api/v1/newsletter-requests/{id}/reject': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 뉴스레터 신청 반려
+     * @description 반려 사유를 남기고 신청을 반려합니다.
+     */
+    post: operations['reject'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/api/v1/newsletter-requests/{id}/recollect': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 뉴스레터 신청 재수집
+     * @description 초안을 수집 대기 상태로 되돌려 다음 주기에 다시 수집합니다.
+     */
+    post: operations['recollect'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/api/v1/newsletter-requests/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 뉴스레터 신청 승인
+     * @description 초안 값으로 뉴스레터를 등록하고 신청을 등록 완료로 바꿉니다. 요청 본문이나 publicationCountry를 생략하면 발행 국가를 대한민국(KR)으로 등록합니다.
+     */
+    post: operations['approve'];
     delete?: never;
     options?: never;
     head?: never;
@@ -263,6 +367,52 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/api/v1/holidays': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 공휴일 목록 조회
+     * @description 공휴일 목록을 날짜 오름차순으로 조회합니다. year를 지정하지 않으면 전체를 조회합니다.
+     */
+    get: operations['getHolidays'];
+    put?: never;
+    /**
+     * 공휴일 등록
+     * @description 공휴일을 등록합니다. 이미 등록된 날짜는 등록할 수 없습니다.
+     */
+    post: operations['createHoliday'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/api/v1/holidays/batch': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 공휴일 일괄 등록
+     * @description 공휴일을 한 번에 등록합니다. (최대 100건)
+     *     요청 내에 중복된 날짜가 있거나 이미 등록된 날짜가 하나라도 포함되면 전체가 등록되지 않습니다.
+     *
+     */
+    post: operations['createHolidays'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/api/v1/flyway/wip': {
     parameters: {
       query?: never;
@@ -277,26 +427,6 @@ export interface paths {
      * @description flyway-wip 라벨 이슈를 생성한다 (GITHUB_ISSUE_TOKEN 필요)
      */
     post: operations['createWipIssue'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/api/v1/files': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * 파일 업로드
-     * @description 파일을 업로드하고 URL을 반환합니다.
-     */
-    post: operations['upload'];
     delete?: never;
     options?: never;
     head?: never;
@@ -634,6 +764,33 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/api/v1/bomi/items/{itemId}/owners': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 아이템 보유자 목록 조회
+     * @description 아이템을 부여받은 회원을 부여일 최신순으로 조회합니다.
+     */
+    get: operations['getItemOwners'];
+    put?: never;
+    /**
+     * 아이템 부여
+     * @description 여러 회원에게 아이템을 한 번에 부여합니다. (최대 100명)
+     *     이미 가진 회원은 건너뛰고, 존재하지 않거나 탈퇴한 회원이 섞이면 아무에게도 부여하지 않습니다.
+     *     모든 회원이 가진 기본 아이템은 부여할 수 없습니다.
+     *
+     */
+    post: operations['grantItem'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/api/v1/blog/posts/{postId}/images': {
     parameters: {
       query?: never;
@@ -745,7 +902,7 @@ export interface paths {
     head?: never;
     /**
      * 공지사항 수정
-     * @description 기존 공지사항을 수정합니다.
+     * @description 공지사항 초안의 내용을 채우고 공개 여부/대표 지정을 변경합니다. 대표 공지는 전체에서 1건만 유지됩니다.
      */
     patch: operations['updateNotice'];
     trace?: never;
@@ -804,7 +961,7 @@ export interface paths {
     head?: never;
     /**
      * 뉴스레터 수정
-     * @description 뉴스레터 정보를 수정합니다.
+     * @description 뉴스레터 정보를 수정합니다. publicationCountry를 생략하면 기존 값을 유지합니다.
      */
     patch: operations['updateNewsletter'];
     trace?: never;
@@ -829,6 +986,26 @@ export interface paths {
     patch: operations['updateStatus'];
     trace?: never;
   };
+  '/admin/api/v1/newsletter-requests/{id}/draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * 뉴스레터 신청 초안 수정
+     * @description 보낸 필드만 수정합니다. 발신 이메일(email)은 여기서 입력합니다.
+     */
+    patch: operations['updateDraft'];
+    trace?: never;
+  };
   '/admin/api/v1/members/{id}/role': {
     parameters: {
       query?: never;
@@ -847,6 +1024,30 @@ export interface paths {
      * @description 특정 회원의 권한(Role)을 수정합니다.
      */
     patch: operations['updateRole'];
+    trace?: never;
+  };
+  '/admin/api/v1/inquiries/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 문의 설정 조회
+     * @description 고객에게 노출할 문의 기간(개월)을 조회합니다.
+     */
+    get: operations['getSetting'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * 문의 설정 변경
+     * @description 고객에게 노출할 문의 기간(개월)을 변경합니다. 모든 어드민이 변경할 수 있습니다.
+     */
+    patch: operations['updateSetting'];
     trace?: never;
   };
   '/admin/api/v1/inquiries/rooms/{roomId}/status': {
@@ -917,7 +1118,11 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    delete?: never;
+    /**
+     * 담당자 해제
+     * @description 채팅방의 담당자를 '미정'으로 되돌립니다. 화면에 표시된 현재 담당자를 currentAssigneeId로 보내야 합니다.
+     */
+    delete: operations['unassignRoom'];
     options?: never;
     head?: never;
     /** 담당자 지정/변경 */
@@ -940,6 +1145,30 @@ export interface paths {
     head?: never;
     /** 문의 카테고리 수정 */
     patch: operations['updateCategory'];
+    trace?: never;
+  };
+  '/admin/api/v1/holidays/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * 공휴일 삭제
+     * @description 등록된 공휴일을 삭제합니다.
+     */
+    delete: operations['deleteHoliday'];
+    options?: never;
+    head?: never;
+    /**
+     * 공휴일 수정
+     * @description 등록된 공휴일의 날짜와 이름을 수정합니다. null인 필드는 수정하지 않습니다.
+     */
+    patch: operations['updateHoliday'];
     trace?: never;
   };
   '/admin/api/v1/faqs/{id}': {
@@ -1235,6 +1464,23 @@ export interface paths {
     patch: operations['updatePostVisibility'];
     trace?: never;
   };
+  '/admin/api/v1/translation-languages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 뉴스레터와 공지에서 지원하는 번역 언어 조회 */
+    get: operations['getTranslationLanguages'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/api/v1/ping': {
     parameters: {
       query?: never;
@@ -1247,6 +1493,89 @@ export interface paths {
      * @description 현재 연결된 DB URL을 반환하여 라우팅이 정상 작동하는지 확인합니다.
      */
     get: operations['ping'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/api/v1/permissions/{permission}/members': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 권한 보유자 목록 조회
+     * @description 해당 권한을 가진 어드민 목록을 조회합니다. 모든 어드민이 조회할 수 있습니다.
+     */
+    get: operations['getPermissionMembers'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/api/v1/notifications/stats': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 알림 지표 조회
+     * @description fcm-server의 알림 지표 집계를 그대로 전달합니다.
+     *     기간은 서울 날짜 기준 from, to를 모두 포함하며 최대 90일입니다.
+     *     열림률은 기간에 보낸 알림 중 열린 비율(발송일 기준)이고, 이벤트는 발송 시점 수신 동의 회원 수로 나눈 근사치입니다.
+     *
+     */
+    get: operations['getStats'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/api/v1/newsletter-requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 뉴스레터 신청 목록 조회
+     * @description 상태로 거를 수 있습니다. 최신 신청부터 보여줍니다.
+     */
+    get: operations['getNewsletterRequests'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/api/v1/newsletter-requests/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 뉴스레터 신청 상세 조회
+     * @description 신청, 자동 수집 초안, 추천 이유를 함께 조회합니다.
+     */
+    get: operations['getNewsletterRequest'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1295,6 +1624,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/api/v1/members/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 로그인한 어드민 정보 조회
+     * @description 현재 로그인한 어드민 본인의 id, 닉네임, 이메일과 보유한 권한 목록(permissions)을 조회합니다.
+     */
+    get: operations['getMyInfo'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/api/v1/inquiries/rooms': {
     parameters: {
       query?: never;
@@ -1304,7 +1653,7 @@ export interface paths {
     };
     /**
      * 문의 채팅방 목록 조회
-     * @description 상태/담당자/카테고리로 필터링하여 조회합니다. 목록은 최신 메시지 시각(없으면 방 생성 시각) 기준 내림차순으로 정렬되며, 각 방에는 문의자 정보(회원/게스트)와 담당자 닉네임, 최근 메시지 미리보기가 함께 내려갑니다.
+     * @description 상태 목록(statuses)/담당자/카테고리로 필터링하여 조회합니다. statuses는 여러 개 지정할 수 있습니다(예: ?statuses=UNCONFIRMED,IN_PROGRESS 또는 ?statuses=UNCONFIRMED&statuses=IN_PROGRESS). 비우면 전체 상태를 조회합니다. 목록은 최신 메시지 시각(없으면 방 생성 시각) 기준 내림차순으로 정렬되며, 각 방에는 문의자 정보(회원/게스트)와 담당자 닉네임, 최근 메시지 미리보기가 함께 내려갑니다.
      */
     get: operations['getRooms'];
     put?: never;
@@ -1324,6 +1673,30 @@ export interface paths {
     };
     /** 문의 채팅방 상세 조회 */
     get: operations['getRoom'];
+    put?: never;
+    post?: never;
+    /**
+     * 문의 채팅방 삭제
+     * @description INQUIRY_SUPER_PERMISSION 권한을 가진 어드민만 삭제할 수 있습니다. 방과 메시지, 메시지 이미지, 메시지 도착 알림을 함께 삭제합니다. 이미지 S3 객체는 삭제 태그만 붙이고, 실제 삭제는 S3 Lifecycle 규칙이 처리합니다.
+     */
+    delete: operations['deleteRoom'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/api/v1/inquiries/rooms/{roomId}/member-history': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 문의 회원 이력 조회
+     * @description 채팅방을 연 회원의 가입 정보, 구독 중인 뉴스레터(전체), 최근 받은 아티클(10개), 이전 문의(현재 방 제외 5개)를 조회합니다. 비회원 방이거나 회원 정보가 없으면 member는 null, 나머지는 빈 배열입니다.
+     */
+    get: operations['getMemberHistory'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1389,7 +1762,7 @@ export interface paths {
      *     오늘 활동은 기존 유효 세션 기준 집계이며 회원 연결이 없는 세션은 기존대로 포함합니다.
      *
      */
-    get: operations['getStats'];
+    get: operations['getStats_1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1527,6 +1900,49 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/api/v1/bomi/members': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 부여 대상 회원 목록 조회
+     * @description 회원마다 가입일, 월간 랭킹 메달 수, 최고 연속읽기 배지, 올해 읽은 수를 함께 보여 줍니다.
+     *     sort로 고른 지표의 내림차순(JOINED_AT은 가입일 오래된 순, 같으면 회원 id 순)으로 정렬하고, name으로 닉네임을 검색합니다.
+     *     itemId를 주면 그 아이템의 보유 여부(owned)를 함께 줍니다. 페이지 크기는 최대 100입니다.
+     *
+     */
+    get: operations['getMembers_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/api/v1/bomi/items': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 봄이 아이템 목록 조회
+     * @description 전체 아이템과 STANDING 대표 이미지, 보유자 수를 id 순으로 조회합니다.
+     */
+    get: operations['getItems'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/api/v1/blog/posts': {
     parameters: {
       query?: never;
@@ -1611,6 +2027,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/api/v1/bomi/items/{itemId}/owners/{memberId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * 아이템 회수
+     * @description 회원에게서 아이템을 회수합니다. 착용 중이면 그 슬롯을 비웁니다.
+     *     보유하지 않은 회원이어도 성공합니다. 기본 아이템은 회수할 수 없습니다.
+     *
+     */
+    delete: operations['revokeItem'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1636,10 +2074,21 @@ export interface components {
       patternValue: string;
     };
     CreateNoticeRequest: {
-      title: string;
-      content: string;
-      /** @enum {string} */
-      noticeCategory: 'NOTICE' | 'UPDATE' | 'EVENT' | 'CHECK';
+      translations?: components['schemas']['NoticeTranslationItem'][];
+    };
+    NoticeTranslationItem: {
+      language?: string;
+      title?: string;
+      content?: string;
+    };
+    CreateNoticeResponse: {
+      /** Format: int64 */
+      noticeId?: number;
+    };
+    UploadNoticeImageResponse: {
+      /** Format: int64 */
+      imageId?: number;
+      imageUrl?: string;
     };
     CreateNewsletterRequest: {
       name: string;
@@ -1665,6 +2114,14 @@ export interface components {
       previousRecentCount?: number;
       /** Format: int32 */
       previousExposureRatio?: number;
+      translations?: components['schemas']['NewsletterTranslationItem'][];
+      verificationEmails?: string[];
+      publicationCountry?: string;
+    };
+    NewsletterTranslationItem: {
+      language?: string;
+      name?: string;
+      description?: string;
     };
     CreatePreviousArticleRequest: {
       title: string;
@@ -1672,6 +2129,16 @@ export interface components {
       /** Format: date-time */
       arrivedDateTime: string;
       isFixed: boolean;
+    };
+    RejectNewsletterRequestRequest: {
+      reason: string;
+    };
+    ApproveNewsletterRequest: {
+      publicationCountry?: string;
+    };
+    ApproveNewsletterRequestResponse: {
+      /** Format: int64 */
+      newsletterId?: number;
     };
     SendAdminInquiryMessageRequest: {
       content: string;
@@ -1697,6 +2164,14 @@ export interface components {
     CreateInquiryCategoryRequest: {
       name: string;
     };
+    CreateHolidayRequest: {
+      /** Format: date */
+      date: string;
+      name: string;
+    };
+    CreateHolidaysRequest: {
+      holidays: components['schemas']['CreateHolidayRequest'][];
+    };
     CreateWipIssueRequest: {
       /** @enum {string} */
       workKind: 'NEW_TABLE' | 'EXISTING_TABLE';
@@ -1709,9 +2184,6 @@ export interface components {
       /** Format: int32 */
       issueNumber?: number;
       issueUrl?: string;
-    };
-    UploadFileResponse: {
-      url?: string;
     };
     CreateFaqRequest: {
       question: string;
@@ -1779,6 +2251,22 @@ export interface components {
     CreateCategoryRequest: {
       name: string;
     };
+    GrantBomiItemRequest: {
+      /** @description 부여할 회원 id 목록(1~100명). 이미 가진 회원은 건너뛴다 */
+      memberIds: number[];
+    };
+    GrantBomiItemResponse: {
+      /**
+       * Format: int32
+       * @description 새로 부여한 회원 수
+       */
+      grantedCount: number;
+      /**
+       * Format: int32
+       * @description 이미 가지고 있어 건너뛴 회원 수
+       */
+      skippedCount: number;
+    };
     UploadBlogDraftImageResponse: {
       /** Format: int64 */
       imageId?: number;
@@ -1791,11 +2279,21 @@ export interface components {
     UnsubscribePatternUpdateRequest: {
       patternValue: string;
     };
+    NoticeTranslationPatch: {
+      language?: string;
+      title?: string;
+      content?: string;
+    };
     UpdateNoticeRequest: {
       title?: string;
       content?: string;
       /** @enum {string} */
       noticeCategory?: 'NOTICE' | 'UPDATE' | 'EVENT' | 'CHECK';
+      /** @enum {string} */
+      visibility?: 'PRIVATE' | 'PUBLIC';
+      isRepresentative?: boolean;
+      referencedImageIds?: number[];
+      translations?: components['schemas']['NoticeTranslationPatch'][];
     };
     UpdatePreviousArticleRequest: {
       title?: string;
@@ -1803,6 +2301,11 @@ export interface components {
       /** Format: date-time */
       arrivedDateTime?: string;
       isFixed?: boolean;
+    };
+    NewsletterTranslationPatch: {
+      language?: string;
+      name?: string;
+      description?: string;
     };
     UpdateNewsletterRequest: {
       name?: string;
@@ -1829,6 +2332,9 @@ export interface components {
       previousRecentCount?: number;
       /** Format: int32 */
       previousExposureRatio?: number;
+      translations?: components['schemas']['NewsletterTranslationPatch'][];
+      verificationEmails?: string[];
+      publicationCountry?: string;
     };
     UpdateNewsletterStatusRequest: {
       /** @enum {string} */
@@ -1836,8 +2342,26 @@ export interface components {
       /** Format: date */
       suspendedAt?: string;
     };
+    UpdateNewsletterRequestDraftRequest: {
+      name?: string;
+      description?: string;
+      imageUrl?: string;
+      email?: string;
+      /** Format: int64 */
+      categoryId?: number;
+      mainPageUrl?: string;
+      subscribeUrl?: string;
+      issueCycle?: string;
+      sender?: string;
+      subscribeMethod?: string;
+      previousNewsletterUrl?: string;
+    };
     UpdateRoleRequest: {
       authority: string;
+    };
+    UpdateInquirySettingRequest: {
+      /** Format: int32 */
+      visibleMonths: number;
     };
     UpdateInquiryRoomStatusRequest: {
       /** @enum {string} */
@@ -1853,9 +2377,16 @@ export interface components {
     AssignInquiryRoomRequest: {
       /** Format: int64 */
       assigneeId: number;
+      /** Format: int64 */
+      currentAssigneeId?: number;
     };
     UpdateInquiryCategoryRequest: {
       name: string;
+    };
+    UpdateHolidayRequest: {
+      /** Format: date */
+      date?: string;
+      name?: string;
     };
     UpdateFaqRequest: {
       question?: string;
@@ -1920,12 +2451,105 @@ export interface components {
       patternKey?: string;
       patternValue?: string;
     };
+    SupportedTranslationLanguage: {
+      code?: string;
+      label?: string;
+    };
+    AdminPermissionMemberResponse: {
+      /** Format: int64 */
+      memberId?: number;
+      nickname?: string;
+      email?: string;
+    };
+    CategoryStatsResponse: {
+      category?: string;
+      deliveryMode?: string;
+      statusCounts?: {
+        [key: string]: number;
+      };
+      failureReasons?: components['schemas']['FailureReasonResponse'][];
+      deviceSends?: components['schemas']['DeviceSendsResponse'];
+      opens?: components['schemas']['OpensResponse'];
+      /** Format: int64 */
+      openedOfSent?: number;
+      /** Format: double */
+      openRate?: number;
+      /** Format: int64 */
+      medianSecondsToOpen?: number;
+      /** Format: int64 */
+      consentingMembers?: number;
+      /** Format: int64 */
+      estimatedRecipients?: number;
+    };
+    DailyStatsResponse: {
+      /** Format: date */
+      date?: string;
+      category?: string;
+      /** Format: int64 */
+      sent?: number;
+      /** Format: int64 */
+      opened?: number;
+      /** Format: int64 */
+      estimatedRecipients?: number;
+    };
+    DeviceSendsResponse: {
+      /** Format: int64 */
+      success?: number;
+      /** Format: int64 */
+      failure?: number;
+    };
+    FailureReasonResponse: {
+      reason?: string;
+      /** Format: int64 */
+      count?: number;
+    };
+    NotificationStatsResponse: {
+      /** Format: date-time */
+      aggregatedAt?: string;
+      /** Format: date */
+      from?: string;
+      /** Format: date */
+      to?: string;
+      categories?: components['schemas']['CategoryStatsResponse'][];
+      reach?: components['schemas']['ReachResponse'];
+      opensByPlatform?: components['schemas']['PlatformOpenCountResponse'][];
+      daily?: components['schemas']['DailyStatsResponse'][];
+    };
+    OpensResponse: {
+      /** Format: int64 */
+      linked?: number;
+      /** Format: int64 */
+      uniqueLinked?: number;
+      /** Format: int64 */
+      unlinked?: number;
+    };
+    PlatformOpenCountResponse: {
+      platform?: string;
+      /** Format: int64 */
+      count?: number;
+    };
+    ReachResponse: {
+      /** Format: int64 */
+      membersWithToken?: number;
+      /** Format: int64 */
+      devicesWithToken?: number;
+      /** Format: int64 */
+      devicesOsPermissionGranted?: number;
+      /** Format: int64 */
+      devicesOsPermissionDenied?: number;
+      /** Format: int64 */
+      devicesOsPermissionUnknown?: number;
+    };
     GetNoticeResponse: {
       /** Format: int64 */
       id?: number;
       title?: string;
-      noticeCategory?: string;
-      /** Format: date */
+      /** @enum {string} */
+      noticeCategory?: 'NOTICE' | 'UPDATE' | 'EVENT' | 'CHECK';
+      /** @enum {string} */
+      visibility?: 'PRIVATE' | 'PUBLIC';
+      isRepresentative?: boolean;
+      /** Format: date-time */
       createdAt?: string;
     };
     PageGetNoticeResponse: {
@@ -1933,42 +2557,43 @@ export interface components {
       totalElements?: number;
       /** Format: int32 */
       totalPages?: number;
+      pageable?: components['schemas']['PageableObject'];
+      last?: boolean;
+      /** Format: int32 */
+      numberOfElements?: number;
+      first?: boolean;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['GetNoticeResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      /** Format: int32 */
-      numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
-      first?: boolean;
-      last?: boolean;
       empty?: boolean;
     };
     PageableObject: {
-      /** Format: int64 */
-      offset?: number;
-      sort?: components['schemas']['SortObject'];
-      paged?: boolean;
       /** Format: int32 */
       pageNumber?: number;
       /** Format: int32 */
       pageSize?: number;
+      paged?: boolean;
       unpaged?: boolean;
+      /** Format: int64 */
+      offset?: number;
+      sort?: components['schemas']['SortObject'];
     };
     SortObject: {
-      empty?: boolean;
       sorted?: boolean;
       unsorted?: boolean;
+      empty?: boolean;
     };
     GetNoticeDetailResponse: {
       title?: string;
       /** @enum {string} */
       noticeCategory?: 'NOTICE' | 'UPDATE' | 'EVENT' | 'CHECK';
       content?: string;
-      /** Format: date */
+      /** Format: date-time */
       createdAt?: string;
+      translations?: components['schemas']['NoticeTranslationItem'][];
     };
     GetNewsletterSummaryResponse: {
       /** Format: int64 */
@@ -1983,6 +2608,7 @@ export interface components {
       status?: string;
       /** Format: date */
       suspendedAt?: string;
+      publicationCountry?: string;
     };
     GetPreviousArticleResponse: {
       /** Format: int64 */
@@ -2025,6 +2651,66 @@ export interface components {
       status?: string;
       /** Format: date */
       suspendedAt?: string;
+      publicationCountry?: string;
+      translations?: components['schemas']['NewsletterTranslationItem'][];
+      verificationEmails?: string[];
+    };
+    NewsletterRequestSummaryResponse: {
+      /** Format: int64 */
+      id?: number;
+      requestedName?: string;
+      requestedUrl?: string;
+      /** @enum {string} */
+      status?: 'RECEIVED' | 'REVIEWING' | 'APPROVED' | 'REJECTED';
+      /** Format: int32 */
+      likeCount?: number;
+      /** @enum {string} */
+      collectStatus?: 'PENDING' | 'COLLECTING' | 'SUCCESS' | 'FAILED';
+      draftName?: string;
+      imageUrl?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    NewsletterRequestDetailResponse: {
+      /** Format: int64 */
+      id?: number;
+      requestedName?: string;
+      requestedUrl?: string;
+      /** Format: int64 */
+      requesterMemberId?: number;
+      /** @enum {string} */
+      status?: 'RECEIVED' | 'REVIEWING' | 'APPROVED' | 'REJECTED';
+      reason?: string;
+      /** Format: int32 */
+      likeCount?: number;
+      /** Format: int64 */
+      newsletterId?: number;
+      rejectReason?: string;
+      /** Format: date-time */
+      createdAt?: string;
+      draft?: components['schemas']['NewsletterRequestDraftResponse'];
+    };
+    NewsletterRequestDraftResponse: {
+      /** @enum {string} */
+      collectStatus?: 'PENDING' | 'COLLECTING' | 'SUCCESS' | 'FAILED';
+      /** Format: int32 */
+      collectAttemptCount?: number;
+      /** Format: date-time */
+      collectStartedAt?: string;
+      failureReason?: string;
+      name?: string;
+      description?: string;
+      imageUrl?: string;
+      email?: string;
+      /** Format: int64 */
+      categoryId?: number;
+      mainPageUrl?: string;
+      subscribeUrl?: string;
+      issueCycle?: string;
+      sender?: string;
+      subscribeMethod?: string;
+      previousNewsletterUrl?: string;
+      missingFields?: string[];
     };
     GetNewsletterGroupResponse: {
       /** Format: int64 */
@@ -2054,21 +2740,32 @@ export interface components {
       totalElements?: number;
       /** Format: int32 */
       totalPages?: number;
+      pageable?: components['schemas']['PageableObject'];
+      last?: boolean;
+      /** Format: int32 */
+      numberOfElements?: number;
+      first?: boolean;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['GetMemberResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      /** Format: int32 */
-      numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
-      first?: boolean;
-      last?: boolean;
       empty?: boolean;
+    };
+    MyInfoResponse: {
+      /** Format: int64 */
+      id?: number;
+      nickname?: string;
+      email?: string;
+      permissions?: 'INQUIRY_SUPER_PERMISSION'[];
     };
     LambdaPlaywrightSourceResponse: {
       content?: string;
+    };
+    InquirySettingResponse: {
+      /** Format: int32 */
+      visibleMonths?: number;
     };
     InquiryRoomResponse: {
       /** Format: int64 */
@@ -2104,17 +2801,17 @@ export interface components {
       totalElements?: number;
       /** Format: int32 */
       totalPages?: number;
+      pageable?: components['schemas']['PageableObject'];
+      last?: boolean;
+      /** Format: int32 */
+      numberOfElements?: number;
+      first?: boolean;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['InquiryRoomResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      /** Format: int32 */
-      numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
-      first?: boolean;
-      last?: boolean;
       empty?: boolean;
     };
     InquiryRoomDetailResponse: {
@@ -2138,9 +2835,55 @@ export interface components {
       messages?: components['schemas']['InquiryMessageResponse'][];
       hasNext?: boolean;
     };
+    HistoryArticleResponse: {
+      /** Format: int64 */
+      articleId?: number;
+      newsletterName?: string;
+      title?: string;
+      /** Format: date-time */
+      arrivedAt?: string;
+    };
+    HistoryInquiryResponse: {
+      /** Format: int64 */
+      roomId?: number;
+      categoryName?: string;
+      /** @enum {string} */
+      status?: 'UNCONFIRMED' | 'IN_PROGRESS' | 'DONE' | 'ON_HOLD';
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    HistoryMemberResponse: {
+      /** Format: int64 */
+      memberId?: number;
+      nickname?: string;
+      email?: string;
+      provider?: string;
+      /** Format: date-time */
+      createdAt?: string;
+    };
+    HistorySubscriptionResponse: {
+      /** Format: int64 */
+      newsletterId?: number;
+      newsletterName?: string;
+      /** Format: date-time */
+      subscribedAt?: string;
+    };
+    InquiryMemberHistoryResponse: {
+      member?: components['schemas']['HistoryMemberResponse'];
+      subscriptions?: components['schemas']['HistorySubscriptionResponse'][];
+      recentArticles?: components['schemas']['HistoryArticleResponse'][];
+      previousInquiries?: components['schemas']['HistoryInquiryResponse'][];
+    };
     InquiryCategoryResponse: {
       /** Format: int64 */
       id?: number;
+      name?: string;
+    };
+    GetHolidayResponse: {
+      /** Format: int64 */
+      id?: number;
+      /** Format: date */
+      date?: string;
       name?: string;
     };
     MigrationScriptResponse: {
@@ -2197,17 +2940,17 @@ export interface components {
       totalElements?: number;
       /** Format: int32 */
       totalPages?: number;
+      pageable?: components['schemas']['PageableObject'];
+      last?: boolean;
+      /** Format: int32 */
+      numberOfElements?: number;
+      first?: boolean;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['GetFaqResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      /** Format: int32 */
-      numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
-      first?: boolean;
-      last?: boolean;
       empty?: boolean;
     };
     GetFaqDetailResponse: {
@@ -2237,17 +2980,17 @@ export interface components {
       totalElements?: number;
       /** Format: int32 */
       totalPages?: number;
+      pageable?: components['schemas']['PageableObject'];
+      last?: boolean;
+      /** Format: int32 */
+      numberOfElements?: number;
+      first?: boolean;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['GetEventResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      /** Format: int32 */
-      numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
-      first?: boolean;
-      last?: boolean;
       empty?: boolean;
     };
     GetEventDetailResponse: {
@@ -2315,17 +3058,17 @@ export interface components {
       totalElements?: number;
       /** Format: int32 */
       totalPages?: number;
+      pageable?: components['schemas']['PageableObject'];
+      last?: boolean;
+      /** Format: int32 */
+      numberOfElements?: number;
+      first?: boolean;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['GetChallengeResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      /** Format: int32 */
-      numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
-      first?: boolean;
-      last?: boolean;
       empty?: boolean;
     };
     GetChallengeDetailResponse: {
@@ -2384,17 +3127,17 @@ export interface components {
       totalElements?: number;
       /** Format: int32 */
       totalPages?: number;
+      pageable?: components['schemas']['PageableObject'];
+      last?: boolean;
+      /** Format: int32 */
+      numberOfElements?: number;
+      first?: boolean;
       /** Format: int32 */
       size?: number;
       content?: components['schemas']['GetChallengeParticipantResponse'][];
       /** Format: int32 */
       number?: number;
       sort?: components['schemas']['SortObject'];
-      /** Format: int32 */
-      numberOfElements?: number;
-      pageable?: components['schemas']['PageableObject'];
-      first?: boolean;
-      last?: boolean;
       empty?: boolean;
     };
     GetDailyGuideResponse: {
@@ -2414,6 +3157,142 @@ export interface components {
       /** Format: int64 */
       id?: number;
       name?: string;
+    };
+    BomiMemberMetricResponse: {
+      /**
+       * Format: int64
+       * @description 회원 id
+       */
+      memberId: number;
+      /** @description 닉네임 */
+      nickname: string;
+      /** @description 이메일 */
+      email: string;
+      /**
+       * Format: date-time
+       * @description 가입일시
+       */
+      joinedAt: string;
+      /**
+       * Format: int64
+       * @description 월간 랭킹 메달(금·은·동) 수
+       */
+      medalCount: number;
+      /**
+       * Format: int64
+       * @description 금메달 수
+       */
+      goldMedalCount: number;
+      /**
+       * Format: int64
+       * @description 은메달 수
+       */
+      silverMedalCount: number;
+      /**
+       * Format: int64
+       * @description 동메달 수
+       */
+      bronzeMedalCount: number;
+      /**
+       * Format: int32
+       * @description 받은 연속읽기 배지 중 최고 단계(7·15·30·50·100…500). 없으면 0
+       */
+      bestStreakDays: number;
+      /**
+       * Format: int64
+       * @description 올해 읽은 수
+       */
+      yearlyReadCount: number;
+      /** @description itemId 아이템을 보유했는지. itemId가 없으면 null */
+      owned?: boolean;
+    };
+    PageBomiMemberMetricResponse: {
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+      pageable?: components['schemas']['PageableObject'];
+      last?: boolean;
+      /** Format: int32 */
+      numberOfElements?: number;
+      first?: boolean;
+      /** Format: int32 */
+      size?: number;
+      content?: components['schemas']['BomiMemberMetricResponse'][];
+      /** Format: int32 */
+      number?: number;
+      sort?: components['schemas']['SortObject'];
+      empty?: boolean;
+    };
+    BomiItemResponse: {
+      /**
+       * Format: int64
+       * @description 아이템 id
+       */
+      id: number;
+      /** @description 아이템 이름 */
+      name: string;
+      /**
+       * @description 착용 슬롯
+       * @enum {string}
+       */
+      slot:
+        | 'HAIR'
+        | 'FACE'
+        | 'TOP'
+        | 'BOTTOM'
+        | 'SHOES'
+        | 'HEAD'
+        | 'NECK'
+        | 'BACK'
+        | 'BODY';
+      /** @description 모든 회원이 가진 기본 아이템인지. 기본 아이템은 부여·회수할 수 없다 */
+      isBasic: boolean;
+      /** @description 꾸민 적 없는 회원에게 보여 주는 아이템인지 */
+      isDefault: boolean;
+      /** @description STANDING 포즈의 기본 레이어 이미지(겹치는 순서) */
+      previewImageUrls: string[];
+      /**
+       * Format: int64
+       * @description 부여받은 회원 수. 기본 아이템은 0
+       */
+      ownerCount: number;
+    };
+    BomiItemOwnerResponse: {
+      /**
+       * Format: int64
+       * @description 회원 id
+       */
+      memberId: number;
+      /** @description 닉네임 */
+      nickname: string;
+      /** @description 이메일 */
+      email: string;
+      /**
+       * Format: date-time
+       * @description 부여한 시각
+       */
+      grantedAt: string;
+      /** @description 지금 착용 중인지 */
+      isEquipped: boolean;
+    };
+    PageBomiItemOwnerResponse: {
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+      pageable?: components['schemas']['PageableObject'];
+      last?: boolean;
+      /** Format: int32 */
+      numberOfElements?: number;
+      first?: boolean;
+      /** Format: int32 */
+      size?: number;
+      content?: components['schemas']['BomiItemOwnerResponse'][];
+      /** Format: int32 */
+      number?: number;
+      sort?: components['schemas']['SortObject'];
+      empty?: boolean;
     };
     BlogPostListItemResponse: {
       /** Format: int64 */
@@ -2495,6 +3374,107 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  grantPermission: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /**
+         * @description 권한 코드
+         * @example INQUIRY_SUPER_PERMISSION
+         */
+        permission: 'INQUIRY_SUPER_PERMISSION';
+        /** @description 권한을 받을 어드민의 회원 ID */
+        memberId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 부여 성공 */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 존재하지 않는 권한 코드 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 존재하지 않는 회원이거나 어드민(role_id=2)이 아님 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  revokePermission: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /**
+         * @description 권한 코드
+         * @example INQUIRY_SUPER_PERMISSION
+         */
+        permission: 'INQUIRY_SUPER_PERMISSION';
+        /** @description 권한을 회수할 어드민의 회원 ID */
+        memberId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 회수 성공 */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 존재하지 않는 권한 코드 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   getSource: {
     parameters: {
       query?: never;
@@ -2884,21 +3864,69 @@ export interface operations {
       path?: never;
       cookie?: never;
     };
-    /** @description noticeCategory: [NOTICE, UPDATE, EVENT, CHECK] 중 하나 선택 */
-    requestBody: {
+    requestBody?: {
       content: {
         'application/json': components['schemas']['CreateNoticeRequest'];
       };
     };
     responses: {
-      /** @description 공지사항 생성 성공 */
+      /** @description 공지사항 초안 생성 성공 */
       201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['CreateNoticeResponse'];
+        };
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
         headers: {
           [name: string]: unknown;
         };
         content?: never;
       };
-      /** @description 잘못된 요청 값 */
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  uploadNoticeImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description 이미지를 업로드할 공지사항 ID */
+        noticeId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'multipart/form-data': {
+          /**
+           * Format: binary
+           * @description 업로드할 이미지 파일
+           */
+          imageFile?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description 이미지 업로드 성공 */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['UploadNoticeImageResponse'];
+        };
+      };
+      /** @description 잘못된 요청 (파일 없음 등) */
       400: {
         headers: {
           [name: string]: unknown;
@@ -2914,6 +3942,13 @@ export interface operations {
       };
       /** @description 권한 없음 */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 존재하지 않는 공지사항 */
+      404: {
         headers: {
           [name: string]: unknown;
         };
@@ -3088,6 +4123,132 @@ export interface operations {
       };
       /** @description 뉴스레터를 찾을 수 없음 */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  reject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RejectNewsletterRequestRequest'];
+      };
+    };
+    responses: {
+      /** @description 반려 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 반려 사유 누락 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 이미 처리된 신청 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  recollect: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 재수집 예약 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 이미 처리된 신청 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  approve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['ApproveNewsletterRequest'];
+      };
+    };
+    responses: {
+      /** @description 승인 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApproveNewsletterRequestResponse'];
+        };
+      };
+      /** @description 초안 필수 값 누락 또는 지원하지 않는 발행 국가 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 이미 처리된 신청 */
+      409: {
         headers: {
           [name: string]: unknown;
         };
@@ -3316,6 +4477,128 @@ export interface operations {
       };
     };
   };
+  getHolidays: {
+    parameters: {
+      query?: {
+        year?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 목록 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['GetHolidayResponse'][];
+        };
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  createHoliday: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateHolidayRequest'];
+      };
+    };
+    responses: {
+      /** @description 공휴일 등록 성공 */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 잘못된 요청 값 또는 이미 등록된 날짜 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  createHolidays: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateHolidaysRequest'];
+      };
+    };
+    responses: {
+      /** @description 공휴일 일괄 등록 성공 */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 잘못된 요청 값, 요청 내 중복 날짜 또는 이미 등록된 날짜 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   createWipIssue: {
     parameters: {
       query?: never;
@@ -3355,64 +4638,6 @@ export interface operations {
         content: {
           '*/*': components['schemas']['CreateWipIssueResponse'];
         };
-      };
-    };
-  };
-  upload: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'multipart/form-data': {
-          /**
-           * Format: binary
-           * @description 업로드할 파일
-           */
-          file: string;
-        };
-      };
-    };
-    responses: {
-      /** @description 업로드 성공 */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['UploadFileResponse'];
-        };
-      };
-      /** @description 잘못된 요청 (파일 없음 등) */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description 인증 실패 (로그인 필요) */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description 권한 없음 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description 업로드 실패 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
       };
     };
   };
@@ -4120,6 +5345,108 @@ export interface operations {
       };
     };
   };
+  getItemOwners: {
+    parameters: {
+      query?: {
+        /** @description 페이지 번호(0부터) */
+        page?: number;
+        /** @description 페이지 크기 */
+        size?: number;
+      };
+      header?: never;
+      path: {
+        itemId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 보유자 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PageBomiItemOwnerResponse'];
+        };
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 존재하지 않는 아이템 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  grantItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        itemId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GrantBomiItemRequest'];
+      };
+    };
+    responses: {
+      /** @description 부여 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['GrantBomiItemResponse'];
+        };
+      };
+      /** @description 잘못된 요청 값, 기본 아이템, 존재하지 않는 회원 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 존재하지 않는 아이템 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   uploadPostImage: {
     parameters: {
       query?: never;
@@ -4779,6 +6106,51 @@ export interface operations {
       };
     };
   };
+  updateDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateNewsletterRequestDraftRequest'];
+      };
+    };
+    responses: {
+      /** @description 수정 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 잘못된 요청 값 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 신청 또는 카테고리를 찾을 수 없음 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   updateRole: {
     parameters: {
       query?: never;
@@ -4828,6 +6200,97 @@ export interface operations {
         content?: never;
       };
       /** @description 회원을 찾을 수 없음 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getSetting: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['InquirySettingResponse'];
+        };
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 설정 행이 없음 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  updateSetting: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateInquirySettingRequest'];
+      };
+    };
+    responses: {
+      /** @description 변경 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description visibleMonths 누락 또는 1 미만 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 설정 행이 없음 */
       404: {
         headers: {
           [name: string]: unknown;
@@ -5022,6 +6485,65 @@ export interface operations {
       };
     };
   };
+  unassignRoom: {
+    parameters: {
+      query: {
+        /** @description 화면에 표시된 현재 담당자 ID */
+        currentAssigneeId: number;
+      };
+      header?: never;
+      path: {
+        /** @description 채팅방 ID */
+        roomId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 해제 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description currentAssigneeId 누락 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 존재하지 않는 채팅방 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description currentAssigneeId가 실제 담당자와 다름(이미 미정인 경우 포함). 다시 조회 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   assignRoom: {
     parameters: {
       query?: never;
@@ -5059,8 +6581,15 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description 존재하지 않는 채팅방 또는 어드민 */
+      /** @description 존재하지 않는 채팅방 또는 어드민(role_id=2)이 아닌 담당자 */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description currentAssigneeId가 실제 담당자와 다름. 다른 운영자가 먼저 바꿨으므로 다시 조회 */
+      409: {
         headers: {
           [name: string]: unknown;
         };
@@ -5155,6 +6684,101 @@ export interface operations {
         content?: never;
       };
       /** @description 존재하지 않는 카테고리 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  deleteHoliday: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description 삭제할 공휴일 ID */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 공휴일 삭제 성공 */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 존재하지 않는 공휴일 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  updateHoliday: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description 수정할 공휴일 ID */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateHolidayRequest'];
+      };
+    };
+    responses: {
+      /** @description 공휴일 수정 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 잘못된 요청 값 또는 이미 등록된 날짜 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 존재하지 않는 공휴일 */
       404: {
         headers: {
           [name: string]: unknown;
@@ -6043,6 +7667,26 @@ export interface operations {
       };
     };
   };
+  getTranslationLanguages: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['SupportedTranslationLanguage'][];
+        };
+      };
+    };
+  };
   ping: {
     parameters: {
       query?: never;
@@ -6060,6 +7704,169 @@ export interface operations {
         content: {
           '*/*': string;
         };
+      };
+    };
+  };
+  getPermissionMembers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /**
+         * @description 권한 코드
+         * @example INQUIRY_SUPER_PERMISSION
+         */
+        permission: 'INQUIRY_SUPER_PERMISSION';
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminPermissionMemberResponse'][];
+        };
+      };
+      /** @description 존재하지 않는 권한 코드 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getStats: {
+    parameters: {
+      query?: {
+        from?: string;
+        to?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['NotificationStatsResponse'];
+        };
+      };
+      /** @description 기간이 없거나 잘못됨 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description fcm-server 연동 실패 */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getNewsletterRequests: {
+    parameters: {
+      query?: {
+        status?: 'RECEIVED' | 'REVIEWING' | 'APPROVED' | 'REJECTED';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['NewsletterRequestSummaryResponse'][];
+        };
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getNewsletterRequest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['NewsletterRequestDetailResponse'];
+        };
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 신청을 찾을 수 없음 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
@@ -6136,10 +7943,44 @@ export interface operations {
       };
     };
   };
+  getMyInfo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['MyInfoResponse'];
+        };
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   getRooms: {
     parameters: {
       query?: {
-        status?: 'UNCONFIRMED' | 'IN_PROGRESS' | 'DONE' | 'ON_HOLD';
+        statuses?: ('UNCONFIRMED' | 'IN_PROGRESS' | 'DONE' | 'ON_HOLD')[];
         assigneeId?: number;
         categoryId?: number;
         /** @description Zero-based page index (0..N) */
@@ -6224,6 +8065,92 @@ export interface operations {
       };
     };
   };
+  deleteRoom: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description 채팅방 ID */
+        roomId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 삭제 성공 */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 존재하지 않는 채팅방 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getMemberHistory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description 채팅방 ID */
+        roomId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['InquiryMemberHistoryResponse'];
+        };
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 채팅방이 없음 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   getScript: {
     parameters: {
       query: {
@@ -6284,7 +8211,7 @@ export interface operations {
       };
     };
   };
-  getStats: {
+  getStats_1: {
     parameters: {
       query?: never;
       header?: never;
@@ -6496,6 +8423,96 @@ export interface operations {
       };
     };
   };
+  getMembers_1: {
+    parameters: {
+      query?: {
+        /** @description 정렬 지표. JOINED_AT은 가입일 오래된 순, 나머지는 내림차순. 없으면 MEDAL_COUNT */
+        sort?:
+          | 'MEDAL_COUNT'
+          | 'BEST_STREAK'
+          | 'YEARLY_READ_COUNT'
+          | 'JOINED_AT';
+        /** @description 닉네임 부분 일치 검색 */
+        name?: string;
+        /** @description 보유 여부를 함께 볼 아이템 id. 없으면 owned는 null */
+        itemId?: number;
+        /** @description 페이지 번호(0부터) */
+        page?: number;
+        /** @description 페이지 크기(최대 100) */
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 회원 목록 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['PageBomiMemberMetricResponse'];
+        };
+      };
+      /** @description 잘못된 정렬 값 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getItems: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 목록 조회 성공 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['BomiItemResponse'][];
+        };
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   getPosts: {
     parameters: {
       query?: {
@@ -6636,6 +8653,55 @@ export interface operations {
         content?: never;
       };
       /** @description 존재하지 않는 챌린지/팀 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  revokeItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        itemId: number;
+        memberId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 회수 성공 */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 기본 아이템 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 인증 실패 (로그인 필요) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 권한 없음 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 존재하지 않는 아이템 */
       404: {
         headers: {
           [name: string]: unknown;

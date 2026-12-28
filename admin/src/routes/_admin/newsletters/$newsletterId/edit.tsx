@@ -8,7 +8,7 @@ import {
   useNavigate,
   useParams,
 } from '@tanstack/react-router';
-import { type ChangeEvent, type FormEvent, useEffect, useState } from 'react';
+import { type ChangeEvent, type FormEvent, useState } from 'react';
 import {
   Container,
   Divider,
@@ -30,10 +30,8 @@ import {
 import { Button } from '@/components/Button';
 import { Layout } from '@/components/Layout';
 import TranslationEditor from '@/components/TranslationEditor';
-import {
-  type NewsletterCategoryType,
-  PREVIOUS_STRATEGY_LABELS,
-} from '@/types/newsletter';
+import PublicationCountryField from '@/pages/newsletters/PublicationCountryField';
+import { PREVIOUS_STRATEGY_LABELS } from '@/types/newsletter';
 import { newsletterFields, translationChanges } from '@/types/translation';
 
 export const Route = createFileRoute('/_admin/newsletters/$newsletterId/edit')({
@@ -56,47 +54,26 @@ function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
 
   const [original] = useState(() => newsletter.translations ?? []);
   const [rows, setRows] = useState(original);
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    imageUrl: '',
-    email: '',
-    verificationEmails: '',
-    category: '' as NewsletterCategoryType | '',
-    mainPageUrl: '',
-    subscribeUrl: '',
-    issueCycle: '',
-    sender: '',
-    previousNewsletterUrl: '',
-    subscribeMethod: '',
-    previousStrategy: 'INACTIVE',
-    previousFixedCount: 0,
-    previousRecentCount: 0,
-    previousExposureRatio: 0,
-  });
-
-  useEffect(() => {
-    if (newsletter) {
-      setFormData({
-        name: newsletter.name,
-        description: newsletter.description,
-        imageUrl: newsletter.imageUrl,
-        email: newsletter.email,
-        verificationEmails: newsletter.verificationEmails?.join(', ') ?? '',
-        category: newsletter.categoryName || '',
-        mainPageUrl: newsletter.mainPageUrl,
-        subscribeUrl: newsletter.subscribeUrl,
-        issueCycle: newsletter.issueCycle,
-        sender: newsletter.sender,
-        previousNewsletterUrl: newsletter.previousNewsletterUrl || '',
-        subscribeMethod: newsletter.subscribeMethod,
-        previousStrategy: newsletter.previousStrategy || 'INACTIVE',
-        previousFixedCount: newsletter.previousFixedCount || 0,
-        previousRecentCount: newsletter.previousRecentCount || 0,
-        previousExposureRatio: newsletter.previousExposureRatio || 0,
-      });
-    }
-  }, [newsletter]);
+  const [initialCountry] = useState(newsletter.publicationCountry);
+  const [formData, setFormData] = useState(() => ({
+    name: newsletter.name,
+    description: newsletter.description,
+    imageUrl: newsletter.imageUrl,
+    email: newsletter.email,
+    verificationEmails: newsletter.verificationEmails?.join(', ') ?? '',
+    category: newsletter.categoryName || '',
+    mainPageUrl: newsletter.mainPageUrl,
+    subscribeUrl: newsletter.subscribeUrl,
+    publicationCountry: initialCountry ?? '',
+    issueCycle: newsletter.issueCycle,
+    sender: newsletter.sender,
+    previousNewsletterUrl: newsletter.previousNewsletterUrl || '',
+    subscribeMethod: newsletter.subscribeMethod,
+    previousStrategy: newsletter.previousStrategy || 'INACTIVE',
+    previousFixedCount: newsletter.previousFixedCount || 0,
+    previousRecentCount: newsletter.previousRecentCount || 0,
+    previousExposureRatio: newsletter.previousExposureRatio || 0,
+  }));
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
@@ -119,6 +96,10 @@ function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
       {
         id: Number(newsletterId),
         ...formData,
+        publicationCountry:
+          formData.publicationCountry === initialCountry
+            ? undefined
+            : formData.publicationCountry,
         translations: translationChanges(original, rows, newsletterFields),
         verificationEmails: Array.isArray(newsletter?.verificationEmails)
           ? formData.verificationEmails
@@ -189,6 +170,10 @@ function NewsletterEditForm({ newsletterId }: { newsletterId: string }) {
                 ))}
               </Select>
             </FormGroup>
+            <PublicationCountryField
+              value={formData.publicationCountry}
+              onChange={handleChange}
+            />
             <FormGroup>
               <Label required>썸네일 이미지 URL</Label>
               <Input

@@ -17,6 +17,8 @@ import {
   DRAFT_FIELD_LABELS,
   NEWSLETTER_REQUEST_STATUS_LABELS,
 } from '@/pages/newsletter-requests/newsletterRequestLabels';
+import { getPublicationCountryName } from '@/pages/newsletters/publicationCountries';
+import PublicationCountryField from '@/pages/newsletters/PublicationCountryField';
 import {
   Container,
   Divider,
@@ -115,6 +117,7 @@ function NewsletterRequestReviewPage() {
   } = useQuery(newsletterRequestsQueries.detail(id));
   const { data: categories = [] } = useQuery(categoriesQueries.list());
   const [form, setForm] = useState<DraftForm | null>(null);
+  const [publicationCountry, setPublicationCountry] = useState('KR');
   const [rejectReason, setRejectReason] = useState('');
   // 저장부터 재조회, 승인 응답까지 승인 버튼을 잠근다. 재조회 구간에는 isSaving·isApproving이 모두 false다.
   const [isApproveFlowPending, setIsApproveFlowPending] = useState(false);
@@ -135,6 +138,7 @@ function NewsletterRequestReviewPage() {
     if (!request) return;
     const isSameRequest = formRequestIdRef.current === request.id;
     if (isSameRequest && hasUnsavedEditRef.current) return;
+    if (!isSameRequest) setPublicationCountry('KR');
     formRequestIdRef.current = request.id;
     hasUnsavedEditRef.current = false;
     setForm(toForm(request.draft));
@@ -220,7 +224,12 @@ function NewsletterRequestReviewPage() {
       alert(`비어 있는 필수 값: ${missingFields.join(', ')}`);
       return;
     }
-    if (!confirm('이 초안으로 뉴스레터를 등록할까요?')) return;
+    if (
+      !confirm(
+        `뉴스레터를 등록할까요?\n발행 국가: ${getPublicationCountryName(publicationCountry)}`,
+      )
+    )
+      return;
     setIsApproveFlowPending(true);
     try {
       await saveDraft();
@@ -229,22 +238,25 @@ function NewsletterRequestReviewPage() {
       alert(`저장 실패: ${(error as Error).message}`);
       return;
     }
-    approve(id, {
-      onSuccess: ({ newsletterId }) => {
-        alert('뉴스레터를 등록했습니다.');
-        void refresh();
-        void queryClient.invalidateQueries({ queryKey: ['newsletters'] });
-        void navigate({
-          to: '/newsletters/$newsletterId',
-          params: { newsletterId: String(newsletterId) },
-        });
+    approve(
+      { id, publicationCountry },
+      {
+        onSuccess: ({ newsletterId }) => {
+          alert('뉴스레터를 등록했습니다.');
+          void refresh();
+          void queryClient.invalidateQueries({ queryKey: ['newsletters'] });
+          void navigate({
+            to: '/newsletters/$newsletterId',
+            params: { newsletterId: String(newsletterId) },
+          });
+        },
+        // 성공하면 상세 화면으로 이동하므로 잠금을 풀지 않는다. 이동이 끝나기 전에 다시 눌리지 않게 한다.
+        onError: (error) => {
+          setIsApproveFlowPending(false);
+          alert(`승인 실패: ${error.message}`);
+        },
       },
-      // 성공하면 상세 화면으로 이동하므로 잠금을 풀지 않는다. 이동이 끝나기 전에 다시 눌리지 않게 한다.
-      onError: (error) => {
-        setIsApproveFlowPending(false);
-        alert(`승인 실패: ${error.message}`);
-      },
-    });
+    );
   };
 
   const handleReject = () => {
@@ -339,6 +351,14 @@ function NewsletterRequestReviewPage() {
               ))}
             </Select>
           </FormGroup>
+          {!isClosed && (
+            <PublicationCountryField
+              value={publicationCountry}
+              onChange={(event) => setPublicationCountry(event.target.value)}
+              disabled={isFormLocked}
+              isApproval
+            />
+          )}
           {TEXT_FIELDS.map((field) => (
             <FormGroup key={field.name}>
               <Label required={field.required}>{field.label}</Label>
@@ -410,6 +430,7 @@ function NewsletterRequestReviewPage() {
 const InfoGrid = styled.dl`
   display: grid;
   gap: 8px 16px;
+
   grid-template-columns: 120px 1fr;
 
   dt {
