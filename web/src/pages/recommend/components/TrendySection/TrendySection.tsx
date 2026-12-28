@@ -124,7 +124,7 @@ const TrendySection = () => {
       ref={observeExposure('recommend_section_viewed', { section: 'trending' })}
     >
       <SectionHeader>
-        <HeaderLeft>
+        <HeaderLeft hasCountryFilter={hasCountryFilter}>
           <SectionIconBox>
             <TrendingUpIcon width={16} height={16} />
           </SectionIconBox>
@@ -265,6 +265,8 @@ const Container = styled.section<{ isMobile: boolean }>`
 
   backdrop-filter: blur(10px);
 
+  container-type: inline-size;
+
   @media (width <= 350px) {
     padding-inline: 8px;
   }
@@ -280,17 +282,23 @@ const SectionHeader = styled.div`
   align-items: center;
   justify-content: space-between;
 
-  container-type: inline-size;
+  @container (width < 14rem) {
+    flex-wrap: wrap;
+  }
 
   @media (width <= 365px) {
     gap: 4px;
   }
 `;
 
-const HeaderLeft = styled.div`
+const HeaderLeft = styled.div<{ hasCountryFilter: boolean }>`
   display: flex;
   gap: 6px;
   align-items: center;
+
+  @container (width < 14rem) {
+    flex-basis: ${({ hasCountryFilter }) => (hasCountryFilter ? '100%' : 'auto')};
+  }
 `;
 
 const SectionIconBox = styled.span`

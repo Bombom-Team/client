@@ -36,14 +36,26 @@ const PublicationCountryFilter = ({
     triggerRef.current?.focus();
   };
 
-  const renderCountry = (country?: string) => (
+  const getCountryName = (country?: string) => {
+    if (!country) return t('recommend.trendy.countries.all');
+    return (
+      regionNames?.of(country) ??
+      (hasFlag(country) ? t(`recommend.trendy.countries.${country}`) : country)
+    );
+  };
+
+  const renderCountry = (country?: string, isTrigger = false) => (
     <CountryName>
-      {country
-        ? (regionNames?.of(country) ??
-          (hasFlag(country)
-            ? t(`recommend.trendy.countries.${country}`)
-            : country))
-        : t('recommend.trendy.countries.all')}
+      {isTrigger ? (
+        <>
+          <FullName>{getCountryName(country)}</FullName>
+          <ShortName>
+            {country === 'GB' ? 'UK' : (country ?? t('recommend.trendy.all'))}
+          </ShortName>
+        </>
+      ) : (
+        getCountryName(country)
+      )}
       {country && hasFlag(country) && (
         <Flag src={`/assets/svg/flags/${country.toLowerCase()}.svg`} alt="" />
       )}
@@ -68,11 +80,12 @@ const PublicationCountryFilter = ({
         type="button"
         ref={triggerRef}
         aria-expanded={isOpen}
+        aria-label={`${t('recommend.trendy.country')} ${getCountryName(value)}`}
         onClick={() => setIsOpen(!isOpen)}
       >
         <Label isMobile={isMobile}>
           {t('recommend.trendy.country')}
-          {renderCountry(value)}
+          {renderCountry(value, true)}
         </Label>
         <ChevronDown size={14} aria-hidden />
       </Trigger>
@@ -171,6 +184,20 @@ const Label = styled.span<{ isMobile: boolean }>`
         height: 13.5px;
       }
     }
+  }
+`;
+
+const FullName = styled.span`
+  @container (width < 19.75rem) {
+    display: none;
+  }
+`;
+
+const ShortName = styled.span`
+  display: none;
+
+  @container (width < 19.75rem) {
+    display: inline;
   }
 `;
 
