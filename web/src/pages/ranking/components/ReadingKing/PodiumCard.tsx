@@ -249,7 +249,7 @@ const Nickname = styled.p<{ nicknameFont: FontToken }>`
   overflow: hidden;
   max-width: 100%;
 
-  color: #4b3626;
+  color: ${({ theme }) => theme.colors.podiumText};
   font: ${({ nicknameFont, theme }) => theme.fonts[nicknameFont]};
   font-family: Jua, 'Nanum Gothic', sans-serif;
   white-space: nowrap;
@@ -266,7 +266,7 @@ const ValueText = styled.p<{ valueBackground: string }>`
   border-radius: 12px;
 
   background: ${({ valueBackground }) => valueBackground};
-  color: #5a4028;
+  color: ${({ theme }) => theme.colors.podiumText};
   font: ${({ theme }) => theme.fonts.t5Bold};
   white-space: nowrap;
 
