@@ -66,11 +66,18 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
   }
 
   const [category, setCategory] = useState<BomiCategory>('HAIR');
-  const { scrollRef, canScrollLeft, canScrollRight, scrollCategories } =
-    useCategoryScroll({
-      selectedCategory: category,
-      edgeInset: CATEGORY_EDGE_WIDTH,
-    });
+  const {
+    scrollRef,
+    canScrollLeft,
+    canScrollRight,
+    scrollCategories,
+    revealCategory,
+  } = useCategoryScroll({ edgeInset: CATEGORY_EDGE_WIDTH });
+
+  const handleCategoryClick = (item: BomiCategory) => {
+    setCategory(item);
+    revealCategory(item);
+  };
   const { mutate: saveBomi, isPending } = useSaveBomiMutation();
 
   const isDirty = !isSameBomiLook(draft, bomi);
@@ -189,7 +196,7 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
                   data-category={item}
                   aria-pressed={category === item}
                   isSelected={category === item}
-                  onClick={() => setCategory(item)}
+                  onClick={() => handleCategoryClick(item)}
                 >
                   <CategoryIcon width={16} height={16} aria-hidden />
                   {t(`bomi.categories.${item}`)}

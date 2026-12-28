@@ -8,15 +8,11 @@ const SCROLL_END_TOLERANCE = 1;
 const SCROLL_STEP_RATIO = 0.6;
 
 interface UseCategoryScrollParams {
-  selectedCategory: BomiCategory;
   // 탭 줄 양끝에서 페이드·화살표가 덮는 폭(px). 고른 탭이 그 아래에 가리지 않게 한다.
   edgeInset: number;
 }
 
-export const useCategoryScroll = ({
-  selectedCategory,
-  edgeInset,
-}: UseCategoryScrollParams) => {
+export const useCategoryScroll = ({ edgeInset }: UseCategoryScrollParams) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -61,26 +57,30 @@ export const useCategoryScroll = ({
     };
   }, []);
 
-  // 고른 탭이 잘려 있거나 끝 페이드에 가려 있으면 보이는 곳까지 탭 줄만 가로로 스크롤한다.
+  // 누른 탭이 잘려 있거나 끝 페이드에 가려 있으면 보이는 곳까지 탭 줄만 가로로 스크롤한다.
+  // 이미 고른 탭을 다시 눌러도 보이게 하려고 선택값 변화가 아니라 탭을 누를 때마다 부른다.
   // scrollIntoView는 탭 줄이 화면 밖에 있을 때 페이지까지 세로로 움직여서 쓰지 않는다.
-  useEffect(() => {
-    const list = scrollRef.current;
-    const selectedTab = list?.querySelector<HTMLElement>(
-      `[data-category="${selectedCategory}"]`,
-    );
-    if (!list || !selectedTab) return;
+  const revealCategory = useCallback(
+    (category: BomiCategory) => {
+      const list = scrollRef.current;
+      const tab = list?.querySelector<HTMLElement>(
+        `[data-category="${category}"]`,
+      );
+      if (!list || !tab) return;
 
-    const listRect = list.getBoundingClientRect();
-    const tabRect = selectedTab.getBoundingClientRect();
-    const hiddenOnLeft = listRect.left + edgeInset - tabRect.left;
-    const hiddenOnRight = tabRect.right - (listRect.right - edgeInset);
+      const listRect = list.getBoundingClientRect();
+      const tabRect = tab.getBoundingClientRect();
+      const hiddenOnLeft = listRect.left + edgeInset - tabRect.left;
+      const hiddenOnRight = tabRect.right - (listRect.right - edgeInset);
 
-    if (hiddenOnLeft > 0) {
-      list.scrollBy({ left: -hiddenOnLeft, behavior: 'smooth' });
-    } else if (hiddenOnRight > 0) {
-      list.scrollBy({ left: hiddenOnRight, behavior: 'smooth' });
-    }
-  }, [selectedCategory, edgeInset]);
+      if (hiddenOnLeft > 0) {
+        list.scrollBy({ left: -hiddenOnLeft, behavior: 'smooth' });
+      } else if (hiddenOnRight > 0) {
+        list.scrollBy({ left: hiddenOnRight, behavior: 'smooth' });
+      }
+    },
+    [edgeInset],
+  );
 
   const scrollCategories = useCallback((direction: ScrollDirection) => {
     const list = scrollRef.current;
@@ -94,7 +94,13 @@ export const useCategoryScroll = ({
   }, []);
 
   return useMemo(
-    () => ({ scrollRef, canScrollLeft, canScrollRight, scrollCategories }),
-    [canScrollLeft, canScrollRight, scrollCategories],
+    () => ({
+      scrollRef,
+      canScrollLeft,
+      canScrollRight,
+      scrollCategories,
+      revealCategory,
+    }),
+    [canScrollLeft, canScrollRight, scrollCategories, revealCategory],
   );
 };
