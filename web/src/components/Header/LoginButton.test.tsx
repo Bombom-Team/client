@@ -18,6 +18,7 @@ describe('로그인 버튼', () => {
   it('프로필 조회와 재시도가 진행 중이면 비로그인 표시를 보류한다', () => {
     jest.mocked(useAuth).mockReturnValue({
       isLoading: true,
+      isProfilePending: true,
       isLoggedIn: false,
       userProfile: undefined,
     });
@@ -30,6 +31,7 @@ describe('로그인 버튼', () => {
   it('프로필 조회가 끝나면 로그인 버튼을 표시한다', () => {
     jest.mocked(useAuth).mockReturnValue({
       isLoading: false,
+      isProfilePending: false,
       isLoggedIn: false,
       userProfile: undefined,
     });

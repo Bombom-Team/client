@@ -12,6 +12,8 @@ import type { PropsWithChildren } from 'react';
 export interface AuthContextType {
   userProfile: UserProfile | undefined;
   isLoading: boolean;
+  // 프로필 조회가 아직 끝나지 않음. 오프라인으로 멈춘 조회(isLoading은 false)도 포함하고, 성공·실패·조회 안 함이면 false다
+  isProfilePending: boolean;
   isLoggedIn: boolean;
 }
 
@@ -26,6 +28,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   const {
     data: userProfile,
     isLoading,
+    isPending,
     error,
   } = useQuery({
     ...queries.userProfile(),
@@ -33,6 +36,8 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   });
 
   const isLoggedIn = useMemo(() => Boolean(userProfile), [userProfile]);
+  // 회원가입 화면은 조회를 끄므로 isPending이 계속 true다. 조회하지 않는 것이니 대기로 보지 않는다.
+  const isProfilePending = !isSignupPage && isPending;
 
   useEffect(() => {
     if (isSignupPage) finishLogin('signup');
@@ -51,6 +56,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
       value={{
         userProfile,
         isLoading,
+        isProfilePending,
         isLoggedIn,
       }}
     >
