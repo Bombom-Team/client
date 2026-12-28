@@ -22,6 +22,8 @@ export const EN_BOMI: Translation<typeof KO_BOMI> = {
   pose: {
     STANDING: 'Standing',
   },
+  scrollCategoriesLeft: 'Scroll tabs left',
+  scrollCategoriesRight: 'Scroll tabs right',
   none: 'None',
   locked: 'Locked',
   lockReason: 'A special item given by BomBom. You can still try it on',
