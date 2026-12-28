@@ -4,6 +4,7 @@ import type { KO_BOMI } from '../ko/bomi';
 export const EN_BOMI: Translation<typeof KO_BOMI> = {
   title: 'Customize Bomi',
   cardDescription: 'Change how your Bomi looks',
+  bannerTitle: 'Dress up your own Bomi!',
   customize: 'Customize',
   poke: 'Pat Bomi',
   greeting: 'Hello!',

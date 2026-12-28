@@ -1,0 +1,113 @@
+import styled from '@emotion/styled';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import BomiBanner from './BomiBanner';
+import TodayBannerNavButtons from './TodayBannerNavButtons';
+import { queries } from '@/apis/queries';
+import { Carousel } from '@/components/Carousel/Carousel';
+import ReadingInvitation from '@/components/ReadingInvitation/ReadingInvitation';
+import RecapBanner from '@/components/RecapBanner/RecapBanner';
+import { useRecapVisibility } from '@/hooks/useRecapVisibility';
+import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
+import type { ProductProperties } from '@/libs/posthog/events';
+import type { ReactNode } from 'react';
+
+// 배너가 둘 이상이면 이 간격으로 다음 배너로 넘긴다
+const BANNER_ROTATION_DELAY_MS = 5000;
+
+interface TodayBannerItem {
+  id: NonNullable<ProductProperties['banner_id']>;
+  content: ReactNode;
+}
+
+// 투데이 위쪽 띠 배너. 리캡과 봄이 꾸미기 안내를 번갈아 보여 준다.
+const TodayBanner = () => {
+  const isRecapVisible = useRecapVisibility();
+  // 배너를 가리키거나 키보드로 고른 동안에는 넘기지 않는다. 넘기면 고른 배너가 inert가 되어 포커스를 잃는다.
+  const [isAutoPlayPaused, setIsAutoPlayPaused] = useState(false);
+  const { data: bomi } = useQuery(queries.myBomi());
+  const { data: catalogItems } = useQuery(queries.bomiItems());
+
+  const banners: TodayBannerItem[] = [];
+  if (isRecapVisible === true) {
+    banners.push({ id: 'recap', content: <RecapBanner /> });
+  }
+  // 아이템 카탈로그가 없으면 봄이를 그릴 수 없어 봄이 배너를 뺀다
+  if (bomi && catalogItems && catalogItems.length > 0) {
+    banners.push({ id: 'bomi', content: <BomiBanner bomi={bomi} /> });
+  }
+
+  const renderBanner = (banner: TodayBannerItem, index: number) => {
+    const exposure = {
+      section: 'today',
+      banner_id: banner.id,
+      position: index + 1,
+    } as const;
+
+    return (
+      <BannerWrapper
+        ref={observeExposure('banner_impression', exposure)}
+        onClick={() => trackCardClick('banner_clicked', exposure)}
+      >
+        {banner.content}
+      </BannerWrapper>
+    );
+  };
+
+  return (
+    <>
+      {/* 리캡 대상이 아니면 기존처럼 읽기 권유 카드를 따로 보여 준다 */}
+      {isRecapVisible === false && <ReadingInvitation />}
+      {/* loop 캐러셀은 배너가 하나여도 스와이프하면 같은 배너가 밀려 들어오므로, 하나일 때는 그냥 그린다 */}
+      {banners.length === 1 && banners[0] && renderBanner(banners[0], 0)}
+      {banners.length > 1 && (
+        // 배너 구성이 바뀌면 처음 배너부터 다시 보여 준다
+        <CarouselArea
+          onMouseEnter={() => setIsAutoPlayPaused(true)}
+          onMouseLeave={() => setIsAutoPlayPaused(false)}
+          onFocus={() => setIsAutoPlayPaused(true)}
+          onBlur={() => setIsAutoPlayPaused(false)}
+        >
+          <Carousel.Root
+            key={banners.map(({ id }) => id).join()}
+            loop
+            autoPlay={
+              isAutoPlayPaused ? false : { delay: BANNER_ROTATION_DELAY_MS }
+            }
+          >
+            <Carousel.Slides>
+              {banners.map((banner, index) => (
+                <Carousel.Slide key={banner.id}>
+                  {renderBanner(banner, index)}
+                </Carousel.Slide>
+              ))}
+            </Carousel.Slides>
+            <TodayBannerNavButtons />
+          </Carousel.Root>
+        </CarouselArea>
+      )}
+    </>
+  );
+};
+
+export default TodayBanner;
+
+// 배너마다 내용 길이가 달라도 가장 높은 배너에 맞춰 같은 높이로 보이게 늘린다
+// 캐러셀 루트가 overflow: hidden이라 배너 바깥에 그려지는 포커스 테두리는 안쪽으로 당긴다
+const BannerWrapper = styled.div`
+  height: 100%;
+  display: flex;
+
+  > * {
+    flex: 1;
+  }
+
+  > *:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primaryBomBom};
+    outline-offset: -2px;
+  }
+`;
+
+const CarouselArea = styled.div`
+  width: 100%;
+`;
