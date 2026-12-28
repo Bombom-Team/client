@@ -1,7 +1,9 @@
 import styled from '@emotion/styled';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
+import { FiPlus } from 'react-icons/fi';
+import { Button } from '@/components/Button';
 import { Layout } from '@/components/Layout';
 import BomiItemTable from '@/pages/bomi/components/BomiItemTable';
 import { BOMI_SLOTS } from '@/pages/bomi/constants/bomi';
@@ -26,10 +28,19 @@ function BomiItemsPage() {
     <Layout title="봄이 아이템">
       <Container>
         <Header>
-          <Title>봄이 아이템</Title>
+          <TitleRow>
+            <Title>봄이 아이템</Title>
+            <Link to="/bomi/new">
+              <Button as="span">
+                <FiPlus aria-hidden />
+                아이템 추가
+              </Button>
+            </Link>
+          </TitleRow>
           <Description>
-            특별 아이템을 눌러 보유자를 보고, 회원에게 부여하거나 회수합니다.
-            기본 아이템은 모든 회원이 가지고 있어 부여 대상이 아닙니다.
+            아이템을 눌러 이름과 공개 여부를 바꾸고, 특별 아이템은 보유자를
+            관리합니다. 기본 아이템은 모든 회원이 가지고 있어 부여 대상이
+            아닙니다. 슬롯별 순서는 꾸미기 화면에 보이는 순서입니다.
           </Description>
         </Header>
         <ErrorBoundary
@@ -60,6 +71,12 @@ const Header = styled.div`
   display: flex;
   gap: ${({ theme }) => theme.spacing.sm};
   flex-direction: column;
+`;
+
+const TitleRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 `;
 
 const Title = styled.h3`

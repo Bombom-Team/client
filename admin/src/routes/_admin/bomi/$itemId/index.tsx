@@ -26,7 +26,7 @@ function BomiItemOwnersPage() {
   );
 
   return (
-    <Layout title="봄이 아이템 보유자">
+    <Layout title="봄이 아이템 상세">
       <Container>
         <BackLink to="/bomi">
           <FiArrowLeft aria-hidden />
