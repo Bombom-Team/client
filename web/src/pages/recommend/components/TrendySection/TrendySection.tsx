@@ -98,6 +98,7 @@ const TrendySection = () => {
     !!data && !!settled && settled === searchQuery,
   );
   const handleSearchInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setSelectedCategoryId(null);
     setSearchQuery(e.target.value);
   };
 
@@ -140,41 +141,40 @@ const TrendySection = () => {
           />
         )}
         <SearchIconButton
+          type="button"
+          aria-expanded={isSearchExpanded}
+          aria-label={
+            isSearchExpanded
+              ? t('recommend.trendy.closeSearch')
+              : t('recommend.trendy.openSearch')
+          }
           onClick={() => {
-            trackPostHogEvent('newsletter_search_opened', {});
-            setIsSearchExpanded(true);
+            if (isSearchExpanded) {
+              setSearchQuery('');
+            } else {
+              trackPostHogEvent('newsletter_search_opened', {});
+            }
+            setIsSearchExpanded(!isSearchExpanded);
           }}
-          aria-label={t('recommend.trendy.openSearch')}
         >
-          <ReadingGlassesIcon width={20} height={20} />
+          {isSearchExpanded ? (
+            <CloseIcon width={20} height={20} fill="currentColor" />
+          ) : (
+            <ReadingGlassesIcon width={20} height={20} />
+          )}
         </SearchIconButton>
-        <ExpandableSearchContainer
-          inert={!isSearchExpanded}
-          isExpanded={isSearchExpanded}
-        >
+      </SectionHeader>
+      {isSearchExpanded && (
+        <SearchRow>
           <SearchInput
             ref={searchInputRef}
             placeholder={t('recommend.trendy.searchPlaceholder')}
             value={searchQuery}
             onChange={handleSearchInputChange}
-            onBlur={() => {
-              if (searchQuery !== '') return;
-
-              setIsSearchExpanded(false);
-            }}
             aria-label={t('recommend.trendy.searchLabel')}
           />
-          <CloseButton
-            onClick={() => {
-              setIsSearchExpanded(false);
-              setSearchQuery('');
-            }}
-            aria-label={t('recommend.trendy.closeSearch')}
-          >
-            <CloseIcon width={20} height={20} />
-          </CloseButton>
-        </ExpandableSearchContainer>
-      </SectionHeader>
+        </SearchRow>
+      )}
       <TagContainer isMobile={isMobile}>
         <Chip
           key="all"
@@ -360,51 +360,8 @@ const SearchIconButton = styled.button`
   }
 `;
 
-const ExpandableSearchContainer = styled.div<{ isExpanded: boolean }>`
-  position: absolute;
-  z-index: ${({ theme }) => theme.zIndex.elevated};
-
-  display: flex;
-  gap: 8px;
-  align-items: center;
-
-  background: ${({ theme }) => theme.colors.white};
-
-  inset: 0;
-
-  opacity: ${({ isExpanded }) => (isExpanded ? 1 : 0)};
-  pointer-events: ${({ isExpanded }) => (isExpanded ? 'auto' : 'none')};
-
-  transform: translateX(${({ isExpanded }) => (isExpanded ? '0' : '20px')});
-
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-`;
-
-const CloseButton = styled.button`
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: 8px;
-
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-
-  background: ${({ theme }) => theme.colors.dividers};
-  color: ${({ theme }) => theme.colors.textPrimary};
-
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
-
-  &:hover {
-    background: ${({ theme }) => theme.colors.stroke};
-  }
-
-  &:active {
-    transform: scale(0.95);
-  }
+const SearchRow = styled.div`
+  margin-bottom: 16px;
 `;
 
 const TagContainer = styled.div<{ isMobile: boolean }>`
