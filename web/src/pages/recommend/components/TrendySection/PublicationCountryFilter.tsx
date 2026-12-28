@@ -173,7 +173,7 @@ const Label = styled.span<{ isMobile: boolean }>`
   display: flex;
   gap: ${({ isMobile }) => (isMobile ? '4px' : '8px')};
   flex-direction: ${({ isMobile }) => (isMobile ? 'column' : 'row')};
-  align-items: ${({ isMobile }) => (isMobile ? 'flex-start' : 'center')};
+  align-items: ${({ isMobile }) => (isMobile ? 'flex-start' : 'baseline')};
 
   color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t3Bold};
