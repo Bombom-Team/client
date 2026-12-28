@@ -53,6 +53,7 @@ jest.mock('../../utils/leaguePromotionScene', () => ({
 const mockLogin = (isLoggedIn: boolean) => {
   jest.mocked(useAuth).mockReturnValue({
     isLoading: false,
+    isProfilePending: false,
     isLoggedIn,
     userProfile: isLoggedIn
       ? {

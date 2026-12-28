@@ -60,6 +60,7 @@ describe('봄봄 첫 화면', () => {
     ROUTER_STATE.mockReturnValue('/');
     jest.mocked(useAuth).mockReturnValue({
       isLoading: true,
+      isProfilePending: true,
       isLoggedIn: false,
       userProfile: undefined,
     });
@@ -88,6 +89,7 @@ describe('봄봄 첫 화면', () => {
     ROUTER_STATE.mockReturnValue('/ranking');
     jest.mocked(useAuth).mockReturnValue({
       isLoading: false,
+      isProfilePending: false,
       isLoggedIn: false,
       userProfile: undefined,
     });
@@ -109,6 +111,7 @@ describe('봄봄 첫 화면', () => {
 
     jest.mocked(useAuth).mockReturnValue({
       isLoading: false,
+      isProfilePending: false,
       isLoggedIn: true,
       userProfile: {
         id: 1,
@@ -128,6 +131,7 @@ describe('봄봄 첫 화면', () => {
     const { rerender } = render(<Component />);
     jest.mocked(useAuth).mockReturnValue({
       isLoading: false,
+      isProfilePending: false,
       isLoggedIn: false,
       userProfile: undefined,
     });

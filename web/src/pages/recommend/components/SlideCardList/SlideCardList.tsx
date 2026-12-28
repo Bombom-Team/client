@@ -7,6 +7,7 @@ import BlogOpenBanner from '../PromotionBanner/BlogOpenBanner';
 import RecapMainBanner from '../PromotionBanner/RecapMainBanner';
 import { Carousel } from '@/components/Carousel/Carousel';
 import CarouselNavButtons from '@/components/Carousel/CarouselNavButtons';
+import Skeleton from '@/components/Skeleton/Skeleton';
 import { useIsLiteracyQuizAvailable } from '@/hooks/useIsLiteracyQuizAvailable';
 import { useRecapVisibility } from '@/hooks/useRecapVisibility';
 import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
@@ -18,7 +19,8 @@ const SlideCardList = () => {
   const device = useDevice();
   const isLiteracyQuizAvailable = useIsLiteracyQuizAvailable();
 
-  const recapVisible = useRecapVisibility();
+  const { visible: recapVisible, isPending: isRecapPending } =
+    useRecapVisibility();
   const banners: {
     id: NonNullable<ProductProperties['banner_id']>;
     content: ReactNode;
@@ -35,6 +37,15 @@ const SlideCardList = () => {
     { id: 'blog', content: <BlogOpenBanner /> },
     { id: 'intro', content: <LandingIntroBanner /> },
   );
+
+  // 리캡 대상인지 확인하는 동안 배너를 그리면 다른 배너가 먼저 보였다가 리캡으로 바뀌므로, 같은 크기의 자리만 잡아 둔다
+  if (isRecapPending) {
+    return (
+      <BannerWrapper device={device}>
+        <Skeleton borderRadius="24px" />
+      </BannerWrapper>
+    );
+  }
 
   return (
     <Carousel.Root key={banners[0]?.id} loop autoPlay>

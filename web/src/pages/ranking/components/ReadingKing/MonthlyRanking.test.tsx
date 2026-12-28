@@ -48,6 +48,7 @@ beforeEach(() => {
   jest.mocked(getMonthlyReadingRank).mockReset();
   jest.mocked(useAuth).mockReturnValue({
     isLoading: false,
+    isProfilePending: false,
     isLoggedIn: false,
     userProfile: undefined,
   });
