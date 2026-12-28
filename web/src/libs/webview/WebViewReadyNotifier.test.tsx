@@ -12,6 +12,7 @@ jest.mock('@/contexts/AuthContext', () => ({ useAuth: jest.fn() }));
 const mockAuth = (isLoading: boolean) => {
   jest.mocked(useAuth).mockReturnValue({
     isLoading,
+    isProfilePending: isLoading,
     isLoggedIn: false,
     userProfile: undefined,
   });
