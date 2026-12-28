@@ -1,8 +1,10 @@
+import type { components } from './openapi';
 import type { NewsletterTranslation } from './translation';
 
 export type NewsletterCategoryType = string;
 
 export interface Newsletter {
+  publicationCountry?: components['schemas']['GetNewsletterSummaryResponse']['publicationCountry'];
   id: number;
   name: string;
   imageUrl: string;
@@ -58,6 +60,7 @@ export const NEWSLETTER_DETAIL_STATUS_LABELS: Record<
 };
 
 export interface NewsletterDetail {
+  publicationCountry?: components['schemas']['GetNewsletterResponse']['publicationCountry'];
   translations?: NewsletterTranslation[];
   id: number;
   name: string;
@@ -82,6 +85,7 @@ export interface NewsletterDetail {
 }
 
 export interface CreateNewsletterRequest {
+  publicationCountry?: components['schemas']['CreateNewsletterRequest']['publicationCountry'];
   translations?: NewsletterTranslation[];
   name: string;
   description: string;

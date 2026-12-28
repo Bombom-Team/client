@@ -1,4 +1,5 @@
 import { fetcher } from '@bombom/shared/apis';
+import type { components } from '@/types/openapi';
 
 // TODO(BOM-1245): 백엔드 배포 후 OpenAPI 타입으로 교체
 export type NewsletterRequestStatus =
@@ -122,14 +123,19 @@ export const recollectNewsletterRequest = async (id: number) => {
   });
 };
 
-// TODO(BOM-1245): 백엔드 배포 후 OpenAPI 타입으로 교체
-export interface ApproveNewsletterRequestResponse {
-  newsletterId: number;
-}
+export type ApproveNewsletterRequestResponse = Required<
+  components['schemas']['ApproveNewsletterRequestResponse']
+>;
 
-export const approveNewsletterRequest = async (id: number) => {
-  return fetcher.post<Record<string, never>, ApproveNewsletterRequestResponse>({
+type ApprovalBody = components['schemas']['ApproveNewsletterRequest'];
+
+export const approveNewsletterRequest = async ({
+  id,
+  publicationCountry,
+}: { id: number } & Required<ApprovalBody>) => {
+  return fetcher.post<ApprovalBody, ApproveNewsletterRequestResponse>({
     path: `/newsletter-requests/${id}/approve`,
+    body: { publicationCountry },
   });
 };
 
