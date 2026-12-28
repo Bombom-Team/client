@@ -21,7 +21,6 @@ export const useSaveBomiMutation = () => {
         (prev) => prev && { ...prev, pose, items: { ...items } },
       );
       await queryClient.invalidateQueries({ queryKey });
-      toast.success(t('bomi.saved'));
     },
     onError: () => {
       toast.error(t('bomi.saveFailed'));

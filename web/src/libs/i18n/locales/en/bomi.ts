@@ -28,7 +28,7 @@ export const EN_BOMI: Translation<typeof KO_BOMI> = {
   unavailableSaveBlocked:
     "Locked or removed items can't be saved. Switch to another item",
   save: 'Save',
-  saved: 'Your Bomi has been saved',
+  saved: 'Saved',
   saveFailed: "Couldn't save your Bomi. Please try again.",
   loadFailed: "Couldn't load your Bomi.",
   retry: 'Try again',

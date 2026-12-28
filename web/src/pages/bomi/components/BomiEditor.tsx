@@ -1,7 +1,7 @@
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { Ban, Lock } from 'lucide-react';
-import { useState } from 'react';
+import { Ban, Check, Lock } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BomiOptionButton from './BomiOptionButton';
 import BomiStage from './BomiStage';
@@ -31,6 +31,8 @@ import type {
 
 const THUMBNAIL_SIZE = 64;
 const FULL_THUMBNAIL_SIZE = 72;
+// 저장 직후 버튼에 저장 완료를 보여 주는 시간
+const SAVED_FEEDBACK_MS = 2000;
 
 interface BomiEditorProps {
   bomi: GetMyBomiResponse;
@@ -64,8 +66,22 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
 
   const [category, setCategory] = useState<BomiCategory>('HAIR');
   const { mutate: saveBomi, isPending } = useSaveBomiMutation();
+  // 저장 결과는 토스트 대신 저장 버튼에서 보여 준다. 모바일에서 토스트가 저장 바와 하단 탭 위를 덮기 때문이다.
+  const [isJustSaved, setIsJustSaved] = useState(false);
+
+  useEffect(() => {
+    if (!isJustSaved) return;
+
+    const timerId = window.setTimeout(
+      () => setIsJustSaved(false),
+      SAVED_FEEDBACK_MS,
+    );
+    return () => window.clearTimeout(timerId);
+  }, [isJustSaved]);
 
   const isDirty = !isSameBomiLook(draft, bomi);
+  // 저장 뒤 다시 바꾸면 바로 저장하기 버튼으로 돌아간다
+  const isShowingSaved = isJustSaved && !isDirty;
 
   const isLocked = (item: BomiItem) =>
     !item.isBasic && !bomi.ownedItemIds.includes(item.id);
@@ -95,7 +111,10 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
 
   const handleSaveClick = () => {
     setSentLook(draft);
+    // 앞선 저장의 완료 표시가 남아 있어도 끄고 시작해, 이번 성공에서 2초를 새로 센다
+    setIsJustSaved(false);
     saveBomi(draft, {
+      onSuccess: () => setIsJustSaved(true),
       onError: () => setSentLook(null),
     });
   };
@@ -196,9 +215,21 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
           <SaveButton
             onClick={handleSaveClick}
             disabled={!isDirty || isPending || isWearingUnavailableItem}
+            isSaved={isShowingSaved}
           >
-            {t('bomi.save')}
+            {isShowingSaved ? (
+              <>
+                <Check size={18} strokeWidth={2.4} aria-hidden />
+                {t('bomi.saved')}
+              </>
+            ) : (
+              t('bomi.save')
+            )}
           </SaveButton>
+          {/* 버튼 문구 변화는 스크린리더가 놓치므로, 저장 성공만 따로 읽어 준다 */}
+          <SaveStatus role="status">
+            {isShowingSaved && t('bomi.saved')}
+          </SaveStatus>
         </SaveBar>
       </Panel>
     </Container>
@@ -316,10 +347,38 @@ const SaveBlockedNotice = styled.p`
   font: ${({ theme }) => theme.fonts.t3Regular};
 `;
 
-const SaveButton = styled(Button)`
+const SaveButton = styled(Button)<{ isSaved: boolean }>`
   width: 100%;
   height: 48px;
   border-radius: 24px;
 
+  gap: 4px;
+
   font: ${({ theme }) => theme.fonts.t6Bold};
+
+  /* 저장 직후에는 바꾼 것이 없어 비활성이지만, 흐리게 두지 않고 저장 완료를 또렷하게 보여 준다 */
+  &:disabled {
+    ${({ isSaved, theme }) =>
+      isSaved &&
+      `
+        background-color: ${theme.colors.primaryInfo};
+        color: ${theme.colors.primaryBomBom};
+        cursor: default;
+        opacity: 1;
+      `}
+  }
+`;
+
+const SaveStatus = styled.p`
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+
+  white-space: nowrap;
+
+  clip-path: inset(50%);
 `;
