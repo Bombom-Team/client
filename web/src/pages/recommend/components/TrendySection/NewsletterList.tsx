@@ -7,23 +7,28 @@ import type { Newsletter } from '@/types/newsletter';
 
 interface NewsletterListProps {
   newsletters: Newsletter[];
+  onReset?: () => void;
+  showCountry: boolean;
   listId?: string;
   handleCardClick: (newsletter: Newsletter) => void;
 }
 
 const NewsletterList = ({
   newsletters,
+  showCountry,
+  onReset,
   listId,
   handleCardClick,
 }: NewsletterListProps) => {
   const device = useDevice();
 
   if (newsletters.length === 0) {
-    return <EmptyNewsletter />;
+    return <EmptyNewsletter onReset={onReset} />;
   }
 
   return device === 'mobile' ? (
     <NewsletterCarousel
+      showCountry={showCountry}
       listId={listId}
       newsletters={newsletters}
       handleCardClick={handleCardClick}
@@ -31,6 +36,7 @@ const NewsletterList = ({
     />
   ) : (
     <NewsletterCardList
+      showCountry={showCountry}
       listId={listId}
       newsletters={newsletters}
       handleCardClick={handleCardClick}
