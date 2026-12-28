@@ -6,6 +6,7 @@ import { useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { postWithdraw } from '@/apis/auth/auth.api';
 import { patchMemberInfo } from '@/apis/members/members.api';
+import { clearRecapVisibility } from '@/apis/recap/recap.query';
 import Divider from '@/components/Divider/Divider';
 import InputField from '@/components/InputField/InputField';
 import { useUserInfoValidation } from '@/hooks/useUserInfoValidation';
@@ -53,6 +54,7 @@ const ProfileSection = ({ userInfo }: ProfileSectionProps) => {
       syncPostHogMember(null);
       // 로그아웃한 기기에는 계정 언어를 남기지 않는다
       accountLocaleStorage.remove();
+      clearRecapVisibility(queryClient);
       window.location.reload();
     },
     onError: () => {
