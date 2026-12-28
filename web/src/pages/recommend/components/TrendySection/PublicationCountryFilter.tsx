@@ -84,7 +84,7 @@ const PublicationCountryFilter = ({
         onClick={() => setIsOpen(!isOpen)}
       >
         <Label isMobile={isMobile}>
-          {t('recommend.trendy.country')}
+          <CountryLabel>{t('recommend.trendy.country')}</CountryLabel>
           {renderCountry(value, true)}
         </Label>
         <ChevronDown size={14} aria-hidden />
@@ -147,6 +147,13 @@ const Trigger = styled.button`
     gap: 4px;
   }
 
+  @container (width < 14rem) {
+    min-height: 44px;
+    padding-inline: 6px;
+
+    gap: 4px;
+  }
+
   & > svg {
     flex-shrink: 0;
     color: ${({ theme }) => theme.colors.textSecondary};
@@ -171,7 +178,7 @@ const Label = styled.span<{ isMobile: boolean }>`
   color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t3Bold};
 
-  & > span {
+  & > span:last-child {
     color: ${({ theme }) => theme.colors.textPrimary};
     font: ${({ theme }) => theme.fonts.t5Bold};
 
@@ -184,6 +191,12 @@ const Label = styled.span<{ isMobile: boolean }>`
         height: 13.5px;
       }
     }
+  }
+`;
+
+const CountryLabel = styled.span`
+  @container (width < 14rem) {
+    display: none;
   }
 `;
 

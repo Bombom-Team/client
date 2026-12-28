@@ -124,7 +124,7 @@ const TrendySection = () => {
       ref={observeExposure('recommend_section_viewed', { section: 'trending' })}
     >
       <SectionHeader>
-        <HeaderLeft hasCountryFilter={hasCountryFilter}>
+        <HeaderLeft>
           <SectionIconBox>
             <TrendingUpIcon width={16} height={16} />
           </SectionIconBox>
@@ -282,23 +282,15 @@ const SectionHeader = styled.div`
   align-items: center;
   justify-content: space-between;
 
-  @container (width < 14rem) {
-    flex-wrap: wrap;
-  }
-
-  @media (width <= 365px) {
+  @container (width < 14rem) or (width <= 307px) {
     gap: 4px;
   }
 `;
 
-const HeaderLeft = styled.div<{ hasCountryFilter: boolean }>`
+const HeaderLeft = styled.div`
   display: flex;
   gap: 6px;
   align-items: center;
-
-  @container (width < 14rem) {
-    flex-basis: ${({ hasCountryFilter }) => (hasCountryFilter ? '100%' : 'auto')};
-  }
 `;
 
 const SectionIconBox = styled.span`
@@ -327,10 +319,16 @@ const SectionTitle = styled.h2`
   color: ${({ theme }) => theme.colors.black};
   font: ${({ theme }) => theme.fonts.t7Bold};
 
+  overflow-wrap: anywhere;
+
   word-break: keep-all;
 
   @container (max-width: 400px) {
     font: ${({ theme }) => theme.fonts.t5Bold};
+  }
+
+  @container (width < 11rem) {
+    font: ${({ theme }) => theme.fonts.t4Bold};
   }
 
   @container (max-width: 375px) {
