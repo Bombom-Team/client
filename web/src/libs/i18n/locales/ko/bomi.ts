@@ -25,7 +25,7 @@ export const KO_BOMI = {
   unavailableSaveBlocked:
     '잠겼거나 사라진 아이템은 저장할 수 없어요. 다른 아이템으로 바꿔 주세요',
   save: '저장하기',
-  saved: '봄이의 모습을 저장했어요',
+  saved: '저장했어요',
   saveFailed: '봄이를 저장하지 못했어요. 다시 시도해 주세요.',
   loadFailed: '봄이를 불러오지 못했어요.',
   retry: '다시 시도',
