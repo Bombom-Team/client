@@ -35,8 +35,13 @@ export const handlers = [
   }),
 
   http.get(`${baseURL}/newsletters`, ({ request }) => {
-    const language = new URL(request.url).searchParams.get('language');
-    return HttpResponse.json(getMockNewsletters(language));
+    const { searchParams } = new URL(request.url);
+    return HttpResponse.json(
+      getMockNewsletters(
+        searchParams.get('language'),
+        searchParams.get('publicationCountry'),
+      ),
+    );
   }),
 
   // ------------------ 하이라이트 CRUD ------------------
