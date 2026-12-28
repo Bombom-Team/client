@@ -53,6 +53,7 @@ export const useRecapVisibilityCache = (
 
     // 다른 탭에서 계정이 바뀐 경우에만 프로필을 다시 확인한다.
     const channel = new BroadcastChannel('bombom-recap-member');
+    let closed = false;
     channel.onmessage = async ({ data }) => {
       if (
         data === memberId ||
@@ -61,10 +62,6 @@ export const useRecapVisibilityCache = (
       ) {
         return;
       }
-      // 프로필만 교체하면 이전 계정의 다른 캐시가 새 계정에 남는다.
-      client.removeQueries({
-        queryKey: queries.recapVisibility(memberId, campaign.period).queryKey,
-      });
       try {
         await verifyRecapMember(memberId);
       } catch (error) {
@@ -72,9 +69,21 @@ export const useRecapVisibilityCache = (
         if (error instanceof ApiError && error.status === 401) {
           window.location.reload();
         }
+        return;
       }
+      if (closed || Date.now() >= campaign.until) return;
+
+      // 오래된 알림으로 첫 조회를 끊지 않고 현재 화면의 배너만 갱신한다.
+      await client.invalidateQueries({
+        queryKey: queries.recapVisibility(memberId, campaign.period).queryKey,
+        type: 'active',
+        exact: true,
+      });
     };
     channel.postMessage(memberId);
-    return () => channel.close();
+    return () => {
+      closed = true;
+      channel.close();
+    };
   }, [client, memberId]);
 };

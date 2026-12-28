@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  QueryClient,
+  QueryClientProvider,
+  QueryObserver,
+} from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { useRecapVisibilityCache } from './useRecapVisibilityCache';
 import { queries } from '@/apis/queries';
@@ -12,7 +16,7 @@ jest.mock('@/apis/queries', () => ({
     ...jest.requireActual('@/apis/recap/recap.query').recapQueries,
   },
 }));
-jest.mock('@bombom/shared/apis', () => ({}));
+jest.mock('@bombom/shared/apis', () => ({ ApiError: class extends Error {} }));
 jest.mock('@/apis/recap/verifyRecapMember', () => ({
   verifyRecapMember: jest.fn(),
 }));
@@ -79,11 +83,50 @@ it.each([2, null])(
     expect(client.getQueryData(query.queryKey)).toBe(true);
     await channel.onmessage({ data: id });
     expect(verifyRecapMember).toHaveBeenCalledWith(1);
-    expect(client.getQueryData(query.queryKey)).toBeUndefined();
+    expect(client.getQueryData(query.queryKey)).toBe(true);
     unmount();
     expect(channel.close).toHaveBeenCalledTimes(1);
   },
 );
+
+it('다른 탭의 오래된 알림이 와도 진행 중인 첫 조회가 완료된다', async () => {
+  recapVisibilityStorage.remove();
+  const query = queries.recapVisibility(1, campaign.period);
+  const queryFn = jest.fn(async () => true);
+  const observer = new QueryObserver(client, { ...query, queryFn });
+  renderHook(() => useRecapVisibilityCache(1), { wrapper });
+  const unsubscribe = observer.subscribe(jest.fn());
+  try {
+    expect(observer.getCurrentResult().isPending).toBe(true);
+    await channel.onmessage({ data: 2 });
+    expect(observer.getCurrentResult().data).toBe(true);
+    expect(observer.getCurrentResult().isPending).toBe(false);
+    expect(queryFn).toHaveBeenCalledTimes(1);
+  } finally {
+    unsubscribe();
+  }
+});
+
+it('세션 확인에 성공한 뒤에만 화면에서 사용하는 노출 여부를 갱신한다', async () => {
+  const query = queries.recapVisibility(1, campaign.period);
+  const queryFn = jest.fn(async () => true);
+  const observer = new QueryObserver(client, { ...query, queryFn });
+  renderHook(() => useRecapVisibilityCache(1), { wrapper });
+  const unsubscribe = observer.subscribe(jest.fn());
+  try {
+    jest.mocked(verifyRecapMember).mockRejectedValueOnce(new Error('오프라인'));
+    await channel.onmessage({ data: null });
+    expect(queryFn).not.toHaveBeenCalled();
+    expect(observer.getCurrentResult().data).toBe(false);
+    const checking = channel.onmessage({ data: 2 });
+    expect(queryFn).not.toHaveBeenCalled();
+    await checking;
+    expect(queryFn).toHaveBeenCalledTimes(1);
+    expect(observer.getCurrentResult().data).toBe(true);
+  } finally {
+    unsubscribe();
+  }
+});
 
 it('탭을 열어 둔 채 캠페인이 끝나면 저장한 결과를 지운다', () => {
   const query = queries.recapVisibility(1, campaign.period);
