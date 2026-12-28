@@ -36,9 +36,10 @@ const Container = styled.div`
   flex-direction: column;
 `;
 
-// 시상대(Podium)와 같은 높이라 순위를 받은 뒤 목록이 밀리지 않는다
+// 시상대(Podium)와 같은 높이라 순위를 받은 뒤 목록이 밀리지 않는다.
+// 봄이와 책은 px, 닉네임(2rem)과 읽은 수(1.1875rem)는 글자 크기를 따른다.
 const PodiumArea = styled.div`
-  height: 316px;
+  height: calc(272px + 2rem + 1.1875rem);
   margin-bottom: 8px;
 
   display: grid;
