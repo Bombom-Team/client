@@ -22,6 +22,13 @@ export default defineConfig({
       '@bombom/shared/env': path.resolve(__dirname, 'src/apis/env.ts'),
     },
   },
+  optimizeDeps: {
+    exclude: ['@jsquash/avif'],
+  },
+  // @jsquash/avif 멀티스레드 인코더의 worker는 iife로 묶을 수 없다
+  worker: {
+    format: 'es',
+  },
   server: {
     port: 3000,
     open: true,
