@@ -186,6 +186,9 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
               label={item.name}
               isSelected={draft.items[BOMI_SLOT_KEYS[slot]] === item.id}
               isLocked={isLocked(item)}
+              isUnlocked={
+                !item.isBasic && bomi.ownedItemIds.includes(item.id)
+              }
               onSelect={() => handleItemSelect(slot, item.id)}
             />
           ))}
