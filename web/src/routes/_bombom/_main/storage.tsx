@@ -16,6 +16,7 @@ import NewsletterFilterSkeleton from '@/pages/storage/components/NewsletterFilte
 import PCStorageContent from '@/pages/storage/components/PCStorageContent/PCStorageContent';
 import QuickMenu from '@/pages/storage/components/QuickMenu/QuickMenu';
 import StorageHeader from '@/pages/storage/components/StorageHeader/StorageHeader';
+import { STORAGE_WARNING_COUNT } from '@/pages/storage/constants/storage';
 import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticlesMutation';
 import { useStorageArticleFreshness } from '@/pages/storage/hooks/useStorageArticleFreshness';
 import { useStorageFilters } from '@/pages/storage/hooks/useStorageFilters';
@@ -24,8 +25,6 @@ import useWarningVisibleMutation from '@/pages/storage/hooks/useWarningVisibleMu
 import { isValidKeyword } from '@/pages/storage/utils/isValidKeyword';
 import type { GetArticlesStatisticsNewslettersResponse } from '@/apis/articles/articles.api';
 import type { Sort } from '@/pages/storage/components/ArticleListControls/ArticleListControls.types';
-
-const MIN_WARNING_LIMIT = 450;
 
 export const Route = createFileRoute('/_bombom/_main/storage')({
   head: () => ({
@@ -104,7 +103,7 @@ function Storage() {
     !isMobileSelecting &&
     !isWarningClosed &&
     warningVisibleStatus?.isVisible &&
-    (newsletterFilters?.totalCount ?? 0) >= MIN_WARNING_LIMIT;
+    totalStorageCount >= STORAGE_WARNING_COUNT;
   const { mutate: postWarningVisible } = useWarningVisibleMutation();
 
   useTrackedView('storage_warning_viewed', {}, !!isWarningVisible);
