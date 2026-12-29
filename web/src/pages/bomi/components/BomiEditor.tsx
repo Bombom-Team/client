@@ -40,6 +40,10 @@ const FULL_THUMBNAIL_SIZE = 72;
 const CATEGORY_EDGE_WIDTH = 40;
 // 저장 바 높이를 재기 전의 기본값(PC 기준: 버튼 48px + 위아래 여백 12px). 실제 높이는 ResizeObserver로 잰다.
 const DEFAULT_SAVE_BAR_HEIGHT = 72;
+// 저장 바 위아래 여백(SaveBar padding)
+const SAVE_BAR_PADDING = 12;
+// 모바일에서 목록을 끝까지 내렸을 때 마지막 아이템과 떠 있는 저장 버튼 사이 간격
+const SAVE_BUTTON_GAP = 8;
 // 저장 직후 버튼에 저장 완료를 보여 주는 시간
 const SAVED_FEEDBACK_MS = 2000;
 
@@ -115,6 +119,18 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
     resizeObserver.observe(saveBar);
     return () => resizeObserver.disconnect();
   }, []);
+
+  // 목록 끝이 떠 있는 저장 버튼에 가리지 않을 만큼만 아래를 비운다.
+  // 저장 바 아래 여백과 페이지 아래 여백은 이미 버튼 밑에 있어 빼고, 버튼 위에 SAVE_BUTTON_GAP만 남긴다.
+  const optionsBottomSpace = isFloatingSaveBar
+    ? Math.max(
+        saveBarHeight -
+          SAVE_BAR_PADDING -
+          MOBILE_HORIZONTAL_PADDING +
+          SAVE_BUTTON_GAP,
+        0,
+      )
+    : 0;
 
   const { mutate: saveBomi, isPending } = useSaveBomiMutation();
   // 저장 결과는 토스트 대신 저장 버튼에서 보여 준다. 모바일에서 토스트가 저장 바와 하단 탭 위를 덮기 때문이다.
@@ -307,7 +323,7 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
       <Panel isPC={isPC}>
         {isPC && categoryBar}
 
-        <OptionsWrapper bottomSpace={isFloatingSaveBar ? saveBarHeight : 0}>
+        <OptionsWrapper bottomSpace={optionsBottomSpace}>
           {renderOptions()}
         </OptionsWrapper>
 
@@ -475,7 +491,7 @@ const ScrollButton = styled.button`
   pointer-events: auto;
 `;
 
-// 모바일·태블릿은 저장 버튼이 화면에 고정돼 떠 있어, 목록 끝이 버튼에 가리지 않게 그 높이만큼 아래를 비운다
+// 모바일·태블릿은 저장 버튼이 화면에 고정돼 떠 있어, 목록 끝이 버튼에 가리지 않게 아래를 비운다(optionsBottomSpace)
 const OptionsWrapper = styled.div<{ bottomSpace: number }>`
   padding-bottom: ${({ bottomSpace }) => bottomSpace}px;
 
@@ -531,7 +547,7 @@ const SaveBar = styled.div<{ isPC: boolean; isFloating: boolean }>`
     isPC ? '0' : `calc(${theme.heights.bottomNav} + ${theme.safeArea.bottom})`};
   z-index: ${({ isFloating, theme }) =>
     isFloating ? theme.zIndex.content : 'auto'};
-  padding: 12px 0;
+  padding: ${SAVE_BAR_PADDING}px 0;
 
   display: flex;
   flex-direction: column;
