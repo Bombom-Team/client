@@ -307,7 +307,9 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
       <Panel isPC={isPC}>
         {isPC && categoryBar}
 
-        <OptionsWrapper>{renderOptions()}</OptionsWrapper>
+        <OptionsWrapper bottomSpace={isFloatingSaveBar ? saveBarHeight : 0}>
+          {renderOptions()}
+        </OptionsWrapper>
 
         <SaveBar ref={saveBarRef} isPC={isPC} isFloating={isFloatingSaveBar}>
           {isWearingUnavailableItem && (
@@ -473,7 +475,10 @@ const ScrollButton = styled.button`
   pointer-events: auto;
 `;
 
-const OptionsWrapper = styled.div`
+// 모바일·태블릿은 저장 버튼이 화면에 고정돼 떠 있어, 목록 끝이 버튼에 가리지 않게 그 높이만큼 아래를 비운다
+const OptionsWrapper = styled.div<{ bottomSpace: number }>`
+  padding-bottom: ${({ bottomSpace }) => bottomSpace}px;
+
   display: flex;
   gap: 12px;
   flex-direction: column;
@@ -516,10 +521,16 @@ const NoneIcon = styled.span`
 `;
 
 // 옵션 목록이 길어져도 저장 버튼이 보이도록 화면 아래(모바일은 하단 탭 위)에 붙인다
+// 모바일·태블릿은 페이지 길이와 상관없이 하단 탭 바로 위 오른쪽에 고정한다. 목록이 짧아도 위로 올라가지 않는다.
+// PC는 목록 아래에 붙어 있다가 화면 아래에 닿으면 붙는다(sticky).
 const SaveBar = styled.div<{ isPC: boolean; isFloating: boolean }>`
-  position: sticky;
+  position: ${({ isFloating }) => (isFloating ? 'fixed' : 'sticky')};
+  right: ${({ isFloating }) =>
+    isFloating ? `${MOBILE_HORIZONTAL_PADDING}px` : 'auto'};
   bottom: ${({ isPC, theme }) =>
     isPC ? '0' : `calc(${theme.heights.bottomNav} + ${theme.safeArea.bottom})`};
+  z-index: ${({ isFloating, theme }) =>
+    isFloating ? theme.zIndex.content : 'auto'};
   padding: 12px 0;
 
   display: flex;
@@ -529,7 +540,7 @@ const SaveBar = styled.div<{ isPC: boolean; isFloating: boolean }>`
   background: ${({ isFloating, theme }) =>
     isFloating ? 'transparent' : theme.colors.white};
 
-  /* 버튼만 터치를 받는다(SaveButton). 저장 불가 말풍선 아래의 아이템도 누를 수 있다. */
+  /* 버튼만 터치를 받는다(SaveButton). */
   pointer-events: ${({ isFloating }) => (isFloating ? 'none' : 'auto')};
 `;
 
