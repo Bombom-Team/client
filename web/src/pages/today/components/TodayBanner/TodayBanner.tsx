@@ -66,22 +66,25 @@ const TodayBanner = () => {
     );
   };
 
-  // 배너 구성을 정하는 조회가 끝나기 전에 그리면 먼저 그린 배너에 다른 배너가 끼어들며 바뀌므로, 배너 높이만큼 자리만 잡아 둔다
-  // 높이와 모서리는 리캡·봄이 배너의 min-height, border-radius와 같다
-  if (isRecapPending || isBomiPending) {
-    return (
-      <Skeleton
-        width="100%"
-        height={device === 'mobile' ? '56px' : '64px'}
-        borderRadius="16px"
-      />
-    );
-  }
+  // 배너 높이만큼 자리만 잡아 둔다. 높이와 모서리는 리캡·봄이 배너의 min-height, border-radius와 같다.
+  const skeleton = (
+    <Skeleton
+      width="100%"
+      height={device === 'mobile' ? '56px' : '64px'}
+      borderRadius="16px"
+    />
+  );
+
+  // 리캡 대상인지 알기 전에 그리면 봄이 배너가 먼저 보였다가 리캡이 앞에 끼어들므로 기다린다.
+  // 봄이 조회는 기다리지 않는다. 리캡이 첫 배너라 봄이가 늦게 와도 뒤에 붙고, 봄이 조회가 멈춰도 리캡과 읽기 권유는 보인다.
+  if (isRecapPending) return skeleton;
 
   return (
     <>
       {/* 리캡 대상이 아니면 기존처럼 읽기 권유 카드를 따로 보여 준다 */}
       {isRecapVisible === false && <ReadingInvitation />}
+      {/* 띠 배너가 봄이 하나뿐일 자리는 봄이 조회를 기다리는 동안 비워 두지 않는다 */}
+      {banners.length === 0 && isBomiPending && skeleton}
       {/* loop 캐러셀은 배너가 하나여도 스와이프하면 같은 배너가 밀려 들어오므로, 하나일 때는 그냥 그린다 */}
       {banners.length === 1 && banners[0] && renderBanner(banners[0], 0)}
       {banners.length > 1 && (
