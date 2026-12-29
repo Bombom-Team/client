@@ -1,7 +1,7 @@
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Ban, Check, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BomiOptionButton from './BomiOptionButton';
 import BomiStage from './BomiStage';
@@ -38,8 +38,8 @@ const THUMBNAIL_SIZE = 64;
 const FULL_THUMBNAIL_SIZE = 72;
 // 탭 줄 양끝에서 더 넘길 탭이 있다고 알려 주는 페이드 폭
 const CATEGORY_EDGE_WIDTH = 40;
-// 저장 바 높이(버튼 48px + 위아래 여백 12px). 잠금 안내가 붙으면 더 높아진다.
-const SAVE_BAR_HEIGHT = 72;
+// 저장 바 높이를 재기 전의 기본값(버튼 48px + 위아래 여백 12px)
+const DEFAULT_SAVE_BAR_HEIGHT = 72;
 // 저장 직후 버튼에 저장 완료를 보여 주는 시간
 const SAVED_FEEDBACK_MS = 2000;
 
@@ -90,6 +90,30 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
       window.scrollTo({ top: 0 });
     }
   };
+  // 기기 폭이 PC와 모바일 사이로 바뀌면 탭 줄이 새로 그려져 가로 스크롤이 처음으로 돌아간다. 고른 탭을 다시 보이게 한다.
+  // revealCategory는 새 탭 줄이 연결되면 바뀐다(useCategoryScroll).
+  // 탭을 누를 때는 handleCategoryClick이 이미 보이게 하므로, 고른 탭은 ref로 읽어 탭 줄이 바뀔 때만 실행한다
+  const categoryRef = useRef(category);
+  categoryRef.current = category;
+  useEffect(() => {
+    revealCategory(categoryRef.current);
+  }, [revealCategory]);
+
+  // 저장 불가 안내가 붙으면 저장 바가 높아지므로, 실제 높이를 재서 아이템 칸의 스크롤 여백에 쓴다
+  const saveBarRef = useRef<HTMLDivElement>(null);
+  const [saveBarHeight, setSaveBarHeight] = useState(DEFAULT_SAVE_BAR_HEIGHT);
+
+  useEffect(() => {
+    const saveBar = saveBarRef.current;
+    if (!saveBar) return;
+
+    const resizeObserver = new ResizeObserver(() => {
+      setSaveBarHeight(saveBar.offsetHeight);
+    });
+    resizeObserver.observe(saveBar);
+    return () => resizeObserver.disconnect();
+  }, []);
+
   const { mutate: saveBomi, isPending } = useSaveBomiMutation();
   // 저장 결과는 토스트 대신 저장 버튼에서 보여 준다. 모바일에서 토스트가 저장 바와 하단 탭 위를 덮기 때문이다.
   const [isJustSaved, setIsJustSaved] = useState(false);
@@ -176,7 +200,7 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
             {t('bomi.lockReason')}
           </LockNotice>
         )}
-        <OptionGrid isPC={isPC}>
+        <OptionGrid isPC={isPC} saveBarHeight={saveBarHeight}>
           {isOptional && (
             <BomiOptionButton
               thumbnail={
@@ -265,7 +289,7 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
 
         <OptionsWrapper>{renderOptions()}</OptionsWrapper>
 
-        <SaveBar isPC={isPC}>
+        <SaveBar ref={saveBarRef} isPC={isPC}>
           {isWearingUnavailableItem && (
             <SaveBlockedNotice role="status">
               <Lock size={12} strokeWidth={2.4} aria-hidden />
@@ -436,7 +460,7 @@ const LockNotice = styled.p`
 `;
 
 // 옷이 늘어나도 한눈에 보이도록 옷장처럼 한 줄에 3칸씩 둔다
-const OptionGrid = styled.div<{ isPC: boolean }>`
+const OptionGrid = styled.div<{ isPC: boolean; saveBarHeight: number }>`
   display: grid;
   gap: 8px;
 
@@ -445,10 +469,10 @@ const OptionGrid = styled.div<{ isPC: boolean }>`
   /* 미리보기·탭이 위에, 저장 바·하단 탭이 아래에 붙어 있어 키보드로 옮긴 칸이 그 밑에 가리지 않게 한다 */
   @media (height >= 640px) {
     > * {
-      scroll-margin-bottom: ${({ isPC, theme }) =>
+      scroll-margin-bottom: ${({ isPC, saveBarHeight, theme }) =>
         isPC
           ? '0'
-          : `calc(${theme.heights.bottomNav} + ${theme.safeArea.bottom} + ${SAVE_BAR_HEIGHT}px)`};
+          : `calc(${theme.heights.bottomNav} + ${theme.safeArea.bottom} + ${saveBarHeight}px)`};
       scroll-margin-top: ${({ isPC, theme }) =>
         isPC
           ? '0'
