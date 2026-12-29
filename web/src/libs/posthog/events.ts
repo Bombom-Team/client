@@ -549,6 +549,7 @@ const DIMENSIONS = {
     'maeil_mail_setting',
     'newsletter_filter',
     'profile',
+    'ranker_bomi',
     'ranking_age_gate',
     'request_duplicate',
     'signup_source',

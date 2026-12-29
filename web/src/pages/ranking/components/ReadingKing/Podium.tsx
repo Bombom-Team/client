@@ -11,9 +11,10 @@ import type { ReadingKingRank } from '../../types/readingKing';
 interface PodiumProps {
   // 앞에서부터 1~3위. 세 명이 안 될 수도 있다.
   ranks: ReadingKingRank[];
+  onBomiClick: (item: ReadingKingRank) => void;
 }
 
-const Podium = ({ ranks }: PodiumProps) => {
+const Podium = ({ ranks, onBomiClick }: PodiumProps) => {
   const { t } = useTranslation();
   const nicknames = ranks.map(({ nickname }) => getPodiumNickname(nickname));
   const centerNicknameLength = getNicknameLength(nicknames.slice(0, 1));
@@ -30,6 +31,7 @@ const Podium = ({ ranks }: PodiumProps) => {
           nicknameLength={
             index === 0 ? centerNicknameLength : sideNicknameLength
           }
+          onBomiClick={() => onBomiClick(item)}
         />
       ))}
     </Container>

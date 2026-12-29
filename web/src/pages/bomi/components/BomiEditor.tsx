@@ -1,10 +1,14 @@
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Ban, Check, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BomiOptionButton from './BomiOptionButton';
 import BomiStage from './BomiStage';
+import {
+  STICKY_PREVIEW_HEIGHT,
+  STICKY_PREVIEW_MEDIA_QUERY,
+} from '../constants/bomiLayout';
 import {
   BOMI_CATEGORIES,
   BOMI_CATEGORY_ICONS,
@@ -34,6 +38,8 @@ const THUMBNAIL_SIZE = 64;
 const FULL_THUMBNAIL_SIZE = 72;
 // 탭 줄 양끝에서 더 넘길 탭이 있다고 알려 주는 페이드 폭
 const CATEGORY_EDGE_WIDTH = 40;
+// 저장 바 높이를 재기 전의 기본값(버튼 48px + 위아래 여백 12px)
+const DEFAULT_SAVE_BAR_HEIGHT = 72;
 // 저장 직후 버튼에 저장 완료를 보여 주는 시간
 const SAVED_FEEDBACK_MS = 2000;
 
@@ -79,7 +85,35 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
   const handleCategoryClick = (item: BomiCategory) => {
     setCategory(item);
     revealCategory(item);
+    // 모바일은 미리보기와 탭이 위에 붙어 있어, 목록을 내린 채 탭을 바꾸면 새 목록이 중간부터 보인다. 목록 처음으로 올린다.
+    if (!isPC && window.matchMedia(STICKY_PREVIEW_MEDIA_QUERY).matches) {
+      window.scrollTo({ top: 0 });
+    }
   };
+  // 기기 폭이 PC와 모바일 사이로 바뀌면 탭 줄이 새로 그려져 가로 스크롤이 처음으로 돌아간다. 고른 탭을 다시 보이게 한다.
+  // revealCategory는 새 탭 줄이 연결되면 바뀐다(useCategoryScroll).
+  // 탭을 누를 때는 handleCategoryClick이 이미 보이게 하므로, 고른 탭은 ref로 읽어 탭 줄이 바뀔 때만 실행한다
+  const categoryRef = useRef(category);
+  categoryRef.current = category;
+  useEffect(() => {
+    revealCategory(categoryRef.current);
+  }, [revealCategory]);
+
+  // 저장 불가 안내가 붙으면 저장 바가 높아지므로, 실제 높이를 재서 아이템 칸의 스크롤 여백에 쓴다
+  const saveBarRef = useRef<HTMLDivElement>(null);
+  const [saveBarHeight, setSaveBarHeight] = useState(DEFAULT_SAVE_BAR_HEIGHT);
+
+  useEffect(() => {
+    const saveBar = saveBarRef.current;
+    if (!saveBar) return;
+
+    const resizeObserver = new ResizeObserver(() => {
+      setSaveBarHeight(saveBar.offsetHeight);
+    });
+    resizeObserver.observe(saveBar);
+    return () => resizeObserver.disconnect();
+  }, []);
+
   const { mutate: saveBomi, isPending } = useSaveBomiMutation();
   // 저장 결과는 토스트 대신 저장 버튼에서 보여 준다. 모바일에서 토스트가 저장 바와 하단 탭 위를 덮기 때문이다.
   const [isJustSaved, setIsJustSaved] = useState(false);
@@ -166,7 +200,7 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
             {t('bomi.lockReason')}
           </LockNotice>
         )}
-        <OptionGrid>
+        <OptionGrid isPC={isPC} saveBarHeight={saveBarHeight}>
           {isOptional && (
             <BomiOptionButton
               thumbnail={
@@ -186,6 +220,7 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
               label={item.name}
               isSelected={draft.items[BOMI_SLOT_KEYS[slot]] === item.id}
               isLocked={isLocked(item)}
+              isUnlocked={!item.isBasic && bomi.ownedItemIds.includes(item.id)}
               onSelect={() => handleItemSelect(slot, item.id)}
             />
           ))}
@@ -194,63 +229,67 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
     );
   };
 
+  const categoryBar = (
+    <CategoryBar>
+      <CategoryList ref={scrollRef} role="group" aria-label={t('bomi.title')}>
+        {BOMI_CATEGORIES.map((item) => {
+          const CategoryIcon = BOMI_CATEGORY_ICONS[item];
+
+          return (
+            <CategoryButton
+              key={item}
+              type="button"
+              data-category={item}
+              aria-pressed={category === item}
+              isSelected={category === item}
+              onClick={() => handleCategoryClick(item)}
+            >
+              <CategoryIcon width={16} height={16} aria-hidden />
+              {t(`bomi.categories.${item}`)}
+            </CategoryButton>
+          );
+        })}
+      </CategoryList>
+
+      {canScrollLeft && (
+        <EdgeHint side="left">
+          <ScrollButton
+            type="button"
+            aria-label={t('bomi.scrollCategoriesLeft')}
+            onClick={() => scrollCategories('left')}
+          >
+            <ChevronLeft size={20} strokeWidth={2.4} aria-hidden />
+          </ScrollButton>
+        </EdgeHint>
+      )}
+      {canScrollRight && (
+        <EdgeHint side="right">
+          <ScrollButton
+            type="button"
+            aria-label={t('bomi.scrollCategoriesRight')}
+            onClick={() => scrollCategories('right')}
+          >
+            <ChevronRight size={20} strokeWidth={2.4} aria-hidden />
+          </ScrollButton>
+        </EdgeHint>
+      )}
+    </CategoryBar>
+  );
+
   return (
     <Container isPC={isPC}>
-      <BomiStage look={draft} />
+      {/* 모바일은 미리보기와 카테고리 탭을 화면 위에 붙여, 아이템 목록을 내려도 입힌 모습을 보며 고를 수 있게 한다 */}
+      <PreviewArea isPC={isPC}>
+        <BomiStage look={draft} />
+        {!isPC && <SheetTop>{categoryBar}</SheetTop>}
+      </PreviewArea>
 
       <Panel isPC={isPC}>
-        <CategoryBar>
-          <CategoryList
-            ref={scrollRef}
-            role="group"
-            aria-label={t('bomi.title')}
-          >
-            {BOMI_CATEGORIES.map((item) => {
-              const CategoryIcon = BOMI_CATEGORY_ICONS[item];
-
-              return (
-                <CategoryButton
-                  key={item}
-                  type="button"
-                  data-category={item}
-                  aria-pressed={category === item}
-                  isSelected={category === item}
-                  onClick={() => handleCategoryClick(item)}
-                >
-                  <CategoryIcon width={16} height={16} aria-hidden />
-                  {t(`bomi.categories.${item}`)}
-                </CategoryButton>
-              );
-            })}
-          </CategoryList>
-
-          {canScrollLeft && (
-            <EdgeHint side="left">
-              <ScrollButton
-                type="button"
-                aria-label={t('bomi.scrollCategoriesLeft')}
-                onClick={() => scrollCategories('left')}
-              >
-                <ChevronLeft size={20} strokeWidth={2.4} aria-hidden />
-              </ScrollButton>
-            </EdgeHint>
-          )}
-          {canScrollRight && (
-            <EdgeHint side="right">
-              <ScrollButton
-                type="button"
-                aria-label={t('bomi.scrollCategoriesRight')}
-                onClick={() => scrollCategories('right')}
-              >
-                <ChevronRight size={20} strokeWidth={2.4} aria-hidden />
-              </ScrollButton>
-            </EdgeHint>
-          )}
-        </CategoryBar>
+        {isPC && categoryBar}
 
         <OptionsWrapper>{renderOptions()}</OptionsWrapper>
 
-        <SaveBar isPC={isPC}>
+        <SaveBar ref={saveBarRef} isPC={isPC}>
           {isWearingUnavailableItem && (
             <SaveBlockedNotice role="status">
               <Lock size={12} strokeWidth={2.4} aria-hidden />
@@ -292,15 +331,40 @@ const Container = styled.div<{ isPC: boolean }>`
   align-items: ${({ isPC }) => (isPC ? 'flex-start' : 'stretch')};
 `;
 
-// 모바일은 둥근 시트가 미리보기 위로 살짝 올라온다
+// 모바일은 화면 높이가 충분할 때만 고정 헤더 아래에 붙는다. 아이템 목록이 이 아래로 지나가도록 배경을 채운다.
+// 미리보기가 페이지 위 여백만큼 위로 올라가 있어(BomiStage), 그만큼 내려 붙여야 헤더에 가려지지 않는다.
+// 화면 높이는 useDevice로 알 수 없어 @media로 나눈다.
+const PreviewArea = styled.div<{ isPC: boolean }>`
+  top: ${({ theme }) =>
+    `calc(${theme.heights.headerMobile} + ${theme.safeArea.top} + ${MOBILE_HORIZONTAL_PADDING}px)`};
+  z-index: ${({ isPC, theme }) => (isPC ? 'auto' : theme.zIndex.content)};
+
+  display: flex;
+  flex: ${({ isPC }) => (isPC ? '1' : 'none')};
+  flex-direction: column;
+
+  background-color: ${({ theme }) => theme.colors.white};
+
+  @media (height >= 640px) {
+    position: ${({ isPC }) => (isPC ? 'static' : 'sticky')};
+  }
+`;
+
+// 모바일은 탭이 담긴 둥근 시트 윗부분이 미리보기 위로 살짝 올라온다
+const SheetTop = styled.div`
+  position: relative;
+  margin: -24px -${MOBILE_HORIZONTAL_PADDING}px 0;
+  padding: 8px ${MOBILE_HORIZONTAL_PADDING}px 0;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -4px 12px rgb(0 0 0 / 6%);
+
+  background-color: ${({ theme }) => theme.colors.white};
+`;
+
 const Panel = styled.div<{ isPC: boolean }>`
   position: relative;
   width: ${({ isPC }) => (isPC ? '400px' : 'auto')};
-  margin: ${({ isPC }) =>
-    isPC ? '0' : `-24px -${MOBILE_HORIZONTAL_PADDING}px 0`};
-  padding: ${({ isPC }) => (isPC ? '0' : `8px ${MOBILE_HORIZONTAL_PADDING}px 0`)};
-  border-radius: ${({ isPC }) => (isPC ? '0' : '24px 24px 0 0')};
-  box-shadow: ${({ isPC }) => (isPC ? 'none' : '0 -4px 12px rgb(0 0 0 / 6%)')};
+  padding-top: ${({ isPC }) => (isPC ? '0' : '16px')};
 
   display: flex;
   gap: 16px;
@@ -396,11 +460,25 @@ const LockNotice = styled.p`
 `;
 
 // 옷이 늘어나도 한눈에 보이도록 옷장처럼 한 줄에 3칸씩 둔다
-const OptionGrid = styled.div`
+const OptionGrid = styled.div<{ isPC: boolean; saveBarHeight: number }>`
   display: grid;
   gap: 8px;
 
   grid-template-columns: repeat(3, 1fr);
+
+  /* 미리보기·탭이 위에, 저장 바·하단 탭이 아래에 붙어 있어 키보드로 옮긴 칸이 그 밑에 가리지 않게 한다 */
+  @media (height >= 640px) {
+    > * {
+      scroll-margin-bottom: ${({ isPC, saveBarHeight, theme }) =>
+        isPC
+          ? '0'
+          : `calc(${theme.heights.bottomNav} + ${theme.safeArea.bottom} + ${saveBarHeight}px)`};
+      scroll-margin-top: ${({ isPC, theme }) =>
+        isPC
+          ? '0'
+          : `calc(${theme.heights.headerMobile} + ${theme.safeArea.top} + ${MOBILE_HORIZONTAL_PADDING + STICKY_PREVIEW_HEIGHT}px)`};
+    }
+  }
 `;
 
 const NoneIcon = styled.span`
