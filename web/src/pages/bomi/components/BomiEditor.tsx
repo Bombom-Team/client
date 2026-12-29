@@ -6,6 +6,10 @@ import { useTranslation } from 'react-i18next';
 import BomiOptionButton from './BomiOptionButton';
 import BomiStage from './BomiStage';
 import {
+  STICKY_PREVIEW_HEIGHT,
+  STICKY_PREVIEW_MEDIA_QUERY,
+} from '../constants/bomiLayout';
+import {
   BOMI_CATEGORIES,
   BOMI_CATEGORY_ICONS,
   BOMI_FACE_THUMBNAIL_SLOTS,
@@ -34,6 +38,8 @@ const THUMBNAIL_SIZE = 64;
 const FULL_THUMBNAIL_SIZE = 72;
 // 탭 줄 양끝에서 더 넘길 탭이 있다고 알려 주는 페이드 폭
 const CATEGORY_EDGE_WIDTH = 40;
+// 저장 바 높이(버튼 48px + 위아래 여백 12px). 잠금 안내가 붙으면 더 높아진다.
+const SAVE_BAR_HEIGHT = 72;
 // 저장 직후 버튼에 저장 완료를 보여 주는 시간
 const SAVED_FEEDBACK_MS = 2000;
 
@@ -79,6 +85,10 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
   const handleCategoryClick = (item: BomiCategory) => {
     setCategory(item);
     revealCategory(item);
+    // 모바일은 미리보기와 탭이 위에 붙어 있어, 목록을 내린 채 탭을 바꾸면 새 목록이 중간부터 보인다. 목록 처음으로 올린다.
+    if (!isPC && window.matchMedia(STICKY_PREVIEW_MEDIA_QUERY).matches) {
+      window.scrollTo({ top: 0 });
+    }
   };
   const { mutate: saveBomi, isPending } = useSaveBomiMutation();
   // 저장 결과는 토스트 대신 저장 버튼에서 보여 준다. 모바일에서 토스트가 저장 바와 하단 탭 위를 덮기 때문이다.
@@ -166,7 +176,7 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
             {t('bomi.lockReason')}
           </LockNotice>
         )}
-        <OptionGrid>
+        <OptionGrid isPC={isPC}>
           {isOptional && (
             <BomiOptionButton
               thumbnail={
@@ -186,9 +196,7 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
               label={item.name}
               isSelected={draft.items[BOMI_SLOT_KEYS[slot]] === item.id}
               isLocked={isLocked(item)}
-              isUnlocked={
-                !item.isBasic && bomi.ownedItemIds.includes(item.id)
-              }
+              isUnlocked={!item.isBasic && bomi.ownedItemIds.includes(item.id)}
               onSelect={() => handleItemSelect(slot, item.id)}
             />
           ))}
@@ -197,59 +205,63 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
     );
   };
 
+  const categoryBar = (
+    <CategoryBar>
+      <CategoryList ref={scrollRef} role="group" aria-label={t('bomi.title')}>
+        {BOMI_CATEGORIES.map((item) => {
+          const CategoryIcon = BOMI_CATEGORY_ICONS[item];
+
+          return (
+            <CategoryButton
+              key={item}
+              type="button"
+              data-category={item}
+              aria-pressed={category === item}
+              isSelected={category === item}
+              onClick={() => handleCategoryClick(item)}
+            >
+              <CategoryIcon width={16} height={16} aria-hidden />
+              {t(`bomi.categories.${item}`)}
+            </CategoryButton>
+          );
+        })}
+      </CategoryList>
+
+      {canScrollLeft && (
+        <EdgeHint side="left">
+          <ScrollButton
+            type="button"
+            aria-label={t('bomi.scrollCategoriesLeft')}
+            onClick={() => scrollCategories('left')}
+          >
+            <ChevronLeft size={20} strokeWidth={2.4} aria-hidden />
+          </ScrollButton>
+        </EdgeHint>
+      )}
+      {canScrollRight && (
+        <EdgeHint side="right">
+          <ScrollButton
+            type="button"
+            aria-label={t('bomi.scrollCategoriesRight')}
+            onClick={() => scrollCategories('right')}
+          >
+            <ChevronRight size={20} strokeWidth={2.4} aria-hidden />
+          </ScrollButton>
+        </EdgeHint>
+      )}
+    </CategoryBar>
+  );
+
   return (
     <Container isPC={isPC}>
-      <BomiStage look={draft} />
+      {/* 모바일은 미리보기와 카테고리 탭을 화면 위에 붙여, 아이템 목록을 내려도 입힌 모습을 보며 고를 수 있게 한다 */}
+      <PreviewArea isPC={isPC}>
+        <BomiStage look={draft} />
+        {!isPC && <SheetTop>{categoryBar}</SheetTop>}
+      </PreviewArea>
 
       <Panel isPC={isPC}>
-        <CategoryBar>
-          <CategoryList
-            ref={scrollRef}
-            role="group"
-            aria-label={t('bomi.title')}
-          >
-            {BOMI_CATEGORIES.map((item) => {
-              const CategoryIcon = BOMI_CATEGORY_ICONS[item];
-
-              return (
-                <CategoryButton
-                  key={item}
-                  type="button"
-                  data-category={item}
-                  aria-pressed={category === item}
-                  isSelected={category === item}
-                  onClick={() => handleCategoryClick(item)}
-                >
-                  <CategoryIcon width={16} height={16} aria-hidden />
-                  {t(`bomi.categories.${item}`)}
-                </CategoryButton>
-              );
-            })}
-          </CategoryList>
-
-          {canScrollLeft && (
-            <EdgeHint side="left">
-              <ScrollButton
-                type="button"
-                aria-label={t('bomi.scrollCategoriesLeft')}
-                onClick={() => scrollCategories('left')}
-              >
-                <ChevronLeft size={20} strokeWidth={2.4} aria-hidden />
-              </ScrollButton>
-            </EdgeHint>
-          )}
-          {canScrollRight && (
-            <EdgeHint side="right">
-              <ScrollButton
-                type="button"
-                aria-label={t('bomi.scrollCategoriesRight')}
-                onClick={() => scrollCategories('right')}
-              >
-                <ChevronRight size={20} strokeWidth={2.4} aria-hidden />
-              </ScrollButton>
-            </EdgeHint>
-          )}
-        </CategoryBar>
+        {isPC && categoryBar}
 
         <OptionsWrapper>{renderOptions()}</OptionsWrapper>
 
@@ -295,15 +307,40 @@ const Container = styled.div<{ isPC: boolean }>`
   align-items: ${({ isPC }) => (isPC ? 'flex-start' : 'stretch')};
 `;
 
-// 모바일은 둥근 시트가 미리보기 위로 살짝 올라온다
+// 모바일은 화면 높이가 충분할 때만 고정 헤더 아래에 붙는다. 아이템 목록이 이 아래로 지나가도록 배경을 채운다.
+// 미리보기가 페이지 위 여백만큼 위로 올라가 있어(BomiStage), 그만큼 내려 붙여야 헤더에 가려지지 않는다.
+// 화면 높이는 useDevice로 알 수 없어 @media로 나눈다.
+const PreviewArea = styled.div<{ isPC: boolean }>`
+  top: ${({ theme }) =>
+    `calc(${theme.heights.headerMobile} + ${theme.safeArea.top} + ${MOBILE_HORIZONTAL_PADDING}px)`};
+  z-index: ${({ isPC, theme }) => (isPC ? 'auto' : theme.zIndex.content)};
+
+  display: flex;
+  flex: ${({ isPC }) => (isPC ? '1' : 'none')};
+  flex-direction: column;
+
+  background-color: ${({ theme }) => theme.colors.white};
+
+  @media (height >= 640px) {
+    position: ${({ isPC }) => (isPC ? 'static' : 'sticky')};
+  }
+`;
+
+// 모바일은 탭이 담긴 둥근 시트 윗부분이 미리보기 위로 살짝 올라온다
+const SheetTop = styled.div`
+  position: relative;
+  margin: -24px -${MOBILE_HORIZONTAL_PADDING}px 0;
+  padding: 8px ${MOBILE_HORIZONTAL_PADDING}px 0;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -4px 12px rgb(0 0 0 / 6%);
+
+  background-color: ${({ theme }) => theme.colors.white};
+`;
+
 const Panel = styled.div<{ isPC: boolean }>`
   position: relative;
   width: ${({ isPC }) => (isPC ? '400px' : 'auto')};
-  margin: ${({ isPC }) =>
-    isPC ? '0' : `-24px -${MOBILE_HORIZONTAL_PADDING}px 0`};
-  padding: ${({ isPC }) => (isPC ? '0' : `8px ${MOBILE_HORIZONTAL_PADDING}px 0`)};
-  border-radius: ${({ isPC }) => (isPC ? '0' : '24px 24px 0 0')};
-  box-shadow: ${({ isPC }) => (isPC ? 'none' : '0 -4px 12px rgb(0 0 0 / 6%)')};
+  padding-top: ${({ isPC }) => (isPC ? '0' : '16px')};
 
   display: flex;
   gap: 16px;
@@ -399,11 +436,25 @@ const LockNotice = styled.p`
 `;
 
 // 옷이 늘어나도 한눈에 보이도록 옷장처럼 한 줄에 3칸씩 둔다
-const OptionGrid = styled.div`
+const OptionGrid = styled.div<{ isPC: boolean }>`
   display: grid;
   gap: 8px;
 
   grid-template-columns: repeat(3, 1fr);
+
+  /* 미리보기·탭이 위에, 저장 바·하단 탭이 아래에 붙어 있어 키보드로 옮긴 칸이 그 밑에 가리지 않게 한다 */
+  @media (height >= 640px) {
+    > * {
+      scroll-margin-bottom: ${({ isPC, theme }) =>
+        isPC
+          ? '0'
+          : `calc(${theme.heights.bottomNav} + ${theme.safeArea.bottom} + ${SAVE_BAR_HEIGHT}px)`};
+      scroll-margin-top: ${({ isPC, theme }) =>
+        isPC
+          ? '0'
+          : `calc(${theme.heights.headerMobile} + ${theme.safeArea.top} + ${MOBILE_HORIZONTAL_PADDING + STICKY_PREVIEW_HEIGHT}px)`};
+    }
+  }
 `;
 
 const NoneIcon = styled.span`
