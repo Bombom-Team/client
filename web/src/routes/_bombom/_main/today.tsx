@@ -5,7 +5,6 @@ import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useEffect, useMemo } from 'react';
 import { queries } from '@/apis/queries';
-import RecapBanner from '@/components/RecapBanner/RecapBanner';
 import RequireLogin from '@/hocs/RequireLogin';
 import { observeToday } from '@/libs/posthog/today';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
@@ -18,6 +17,7 @@ import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticl
 import ArticleCardList from '@/pages/today/components/ArticleCardList/ArticleCardList';
 import ArticleCardListSkeleton from '@/pages/today/components/ArticleCardList/ArticleCardListSkeleton';
 import StreakWeekBar from '@/pages/today/components/StreakWeekBar/StreakWeekBar';
+import TodayBanner from '@/pages/today/components/TodayBanner/TodayBanner';
 import { formatDate } from '@/utils/date';
 import { createStorage } from '@/utils/localStorage';
 import type { LocalGuideMail } from '@/types/guide';
@@ -93,7 +93,7 @@ function Index() {
       <StorageHeader activeTab="today" />
 
       <Content isPC={device === 'pc'}>
-        <RecapBanner />
+        <TodayBanner />
         <StreakWeekBar />
 
         <ListSection isEmpty={isEmpty}>

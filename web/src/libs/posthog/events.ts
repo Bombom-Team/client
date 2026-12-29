@@ -292,7 +292,7 @@ const BOOLEAN_FIELDS = [
   'is_success',
 ] as const;
 const DIMENSIONS = {
-  banner_id: ['recap', 'reading_invitation', 'quiz', 'blog', 'intro'],
+  banner_id: ['recap', 'reading_invitation', 'quiz', 'blog', 'intro', 'bomi'],
   section: [
     'today',
     'unread',
