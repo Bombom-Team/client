@@ -104,6 +104,8 @@ const colors = {
   leaguePromotionLight: '#7ED67A',
   leagueDemotion: '#D2502E',
   leagueDemotionLight: '#FFB3A0',
+  // 독서왕 시상대의 닉네임과 읽은 수. 책 더미와 어울리는 짙은 갈색
+  podiumText: '#4B3626',
 };
 
 const heights = {
