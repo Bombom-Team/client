@@ -1,11 +1,17 @@
 import { theme } from '@bombom/shared/theme';
 import { ThemeProvider } from '@emotion/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import TodayBanner from './TodayBanner';
 import type { BomiLook } from '@/apis/bomi/bomi.api';
 
 let resolveBomi: (bomi: BomiLook) => void = () => {};
+// 테스트마다 바꾸는 리캡 노출 여부와 봄이 조회
+let mockRecapVisible = true;
+let mockFetchBomi: () => Promise<BomiLook> = () =>
+  new Promise((resolve) => {
+    resolveBomi = resolve;
+  });
 
 jest.mock('@bombom/shared/ui-web', () => ({ useDevice: () => 'pc' }));
 jest.mock('@/utils/environment', () => ({ isProduction: false }));
@@ -17,16 +23,17 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 jest.mock('@/hooks/useRecapVisibility', () => ({
-  useRecapVisibility: () => ({ visible: true, isPending: false }),
+  useRecapVisibility: () => ({ visible: mockRecapVisible, isPending: false }),
 }));
 jest.mock('@/apis/queries', () => ({
   queries: {
+    bomiItems: () => ({
+      queryKey: ['bomi', 'items'],
+      queryFn: async () => [{ id: 1, slot: 'HAIR' }],
+    }),
     myBomi: () => ({
       queryKey: ['members', 'me', 'bomi'],
-      queryFn: () =>
-        new Promise((resolve) => {
-          resolveBomi = resolve;
-        }),
+      queryFn: () => mockFetchBomi(),
     }),
   },
 }));
@@ -65,9 +72,11 @@ const BOMI: BomiLook = {
   },
 };
 
-const renderTodayBanner = () =>
+const renderTodayBanner = (
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) =>
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <ThemeProvider theme={theme}>
         <TodayBanner />
       </ThemeProvider>
@@ -84,6 +93,14 @@ const getActiveLink = (name: string) => {
 };
 
 describe('TodayBanner', () => {
+  beforeEach(() => {
+    mockRecapVisible = true;
+    mockFetchBomi = () =>
+      new Promise((resolve) => {
+        resolveBomi = resolve;
+      });
+  });
+
   it('봄이 조회 중이면 리캡 배너를 먼저 보여 준다', () => {
     renderTodayBanner();
 
@@ -112,5 +129,29 @@ describe('TodayBanner', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it('봄이 조회가 실패한 뒤 다시 조회하면 배너 자리에 Skeleton을 다시 띄우지 않는다', async () => {
+    mockRecapVisible = false;
+    mockFetchBomi = () => Promise.reject(new Error('404'));
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    renderTodayBanner(client);
+    expect(screen.queryByText('불러오는 중')).not.toBeNull();
+
+    // 첫 조회가 실패하면 봄이 배너 없이 자리를 비운다
+    await waitFor(() => expect(screen.queryByText('불러오는 중')).toBeNull());
+
+    // 탭 복귀처럼 다시 조회하는 동안에도 비어 있던 자리를 다시 가리지 않는다
+    mockFetchBomi = () => new Promise(() => {});
+    await act(async () => {
+      client.refetchQueries({ queryKey: ['members', 'me', 'bomi'] });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(client.getQueryState(['members', 'me', 'bomi'])?.fetchStatus).toBe(
+      'fetching',
+    );
+    expect(screen.queryByText('불러오는 중')).toBeNull();
   });
 });

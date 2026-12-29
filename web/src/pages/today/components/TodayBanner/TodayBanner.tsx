@@ -35,14 +35,21 @@ const TodayBanner = () => {
   const bannerAreaRef = useRef<HTMLDivElement>(null);
   // 포커스가 있는 배너. 배너 구성이 바뀌어 링크가 새로 그려져도 같은 배너로 포커스를 되돌린다.
   const focusedBannerIdRef = useRef<string | null>(null);
-  const { data: bomi, isPending: isBomiPending } = useQuery(queries.myBomi());
+  const bomiQuery = useQuery(queries.myBomi());
+  const catalogQuery = useQuery(queries.bomiItems());
+  const bomi = bomiQuery.data;
+  const catalogItems = catalogQuery.data;
+  // 첫 조회가 끝나기 전만 기다린다. 데이터 없이 실패한 뒤 다시 조회하면 isPending이 다시 true가 되어 Skeleton이 다시 생기기 때문이다.
+  const isBomiPending =
+    (bomiQuery.isPending && !bomiQuery.isFetched) ||
+    (catalogQuery.isPending && !catalogQuery.isFetched);
 
   const banners: TodayBannerItem[] = [];
   if (isRecapVisible === true) {
     banners.push({ id: 'recap', content: <RecapBanner /> });
   }
-  // 봄이가 있는 회원에게만 꾸미기 안내를 보여 준다
-  if (bomi) {
+  // 봄이와 아이템 카탈로그를 모두 불러와야 꾸미기 화면이 열리므로, 다른 봄이 진입점(BomiCard)처럼 둘 다 있을 때만 넣는다
+  if (bomi && catalogItems && catalogItems.length > 0) {
     banners.push({ id: 'bomi', content: <BomiBanner /> });
   }
 

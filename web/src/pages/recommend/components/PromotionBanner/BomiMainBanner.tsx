@@ -26,9 +26,9 @@ const BomiMainBanner = () => {
         </Action>
       </Content>
       <Illustration isPhone={isPhone} aria-hidden>
-        <SideBomi src={bomiCoatImage} alt="" side="left" />
-        <SideBomi src={bomiBearImage} alt="" side="right" />
-        <FrontBomi src={bomiPajamaImage} alt="" />
+        <SideBomi src={bomiCoatImage} alt="" side="left" isPhone={isPhone} />
+        <SideBomi src={bomiBearImage} alt="" side="right" isPhone={isPhone} />
+        <FrontBomi src={bomiPajamaImage} alt="" isPhone={isPhone} />
       </Illustration>
     </Container>
   );
@@ -112,29 +112,30 @@ const Action = styled.span`
   white-space: nowrap;
 `;
 
-// 봄이 이미지(300×410)를 겹쳐 놓는 자리. 앞 봄이가 가운데, 옆 봄이 둘이 뒤로 절반쯤 숨는다.
+// 봄이 이미지(300×410)를 겹쳐 놓는 자리. 배너 높이를 채우고, 봄이 아래쪽은 배너 밖으로 넘겨 잘리게 한다.
+// 앞 봄이가 가운데, 옆 봄이 둘이 뒤로 절반쯤 숨는다. 휴대폰 배너는 세로가 길어 봄이를 더 크게 그린다.
 const Illustration = styled.div<{ isPhone: boolean }>`
   position: relative;
-  width: ${({ isPhone }) => (isPhone ? '44cqw' : '32cqw')};
+  width: ${({ isPhone }) => (isPhone ? '48cqw' : '40cqw')};
 
   flex-shrink: 0;
-  align-self: flex-end;
-
-  aspect-ratio: 4 / 3;
+  align-self: stretch;
 `;
 
-const SideBomi = styled.img<{ side: 'left' | 'right' }>`
+const SideBomi = styled.img<{ side: 'left' | 'right'; isPhone: boolean }>`
   position: absolute;
-  top: 12%;
-  right: ${({ side }) => (side === 'right' ? '0' : 'auto')};
-  left: ${({ side }) => (side === 'left' ? '0' : 'auto')};
-  width: 38%;
+  right: ${({ side, isPhone }) =>
+    side === 'right' ? (isPhone ? '-8%' : '0') : 'auto'};
+  bottom: ${({ isPhone }) => (isPhone ? '-12%' : '-20%')};
+  left: ${({ side, isPhone }) =>
+    side === 'left' ? (isPhone ? '-8%' : '0') : 'auto'};
+  width: ${({ isPhone }) => (isPhone ? '60%' : '50%')};
 `;
 
-const FrontBomi = styled.img`
+const FrontBomi = styled.img<{ isPhone: boolean }>`
   position: absolute;
-  top: 0;
-  left: 27%;
+  bottom: ${({ isPhone }) => (isPhone ? '-8%' : '-16%')};
+  left: ${({ isPhone }) => (isPhone ? '12%' : '18%')};
   z-index: ${({ theme }) => theme.zIndex.content};
-  width: 46%;
+  width: ${({ isPhone }) => (isPhone ? '76%' : '64%')};
 `;
