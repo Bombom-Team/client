@@ -30,9 +30,9 @@ export const EN_BOMI: Translation<typeof KO_BOMI> = {
   locked: 'Locked',
   unlocked: 'Special item you received',
   lockReason: 'A special item given by BomBom. You can still try it on',
-  unavailableSaveBlocked:
-    "Locked or removed items can't be saved. Switch to another item",
+  unavailableSaveBlocked: "Locked items can't be saved. Switch to another item",
   save: 'Save',
+  lockedItemWorn: 'Locked item selected',
   saved: 'Saved',
   saveFailed: "Couldn't save your Bomi. Please try again.",
   loadFailed: "Couldn't load your Bomi.",
