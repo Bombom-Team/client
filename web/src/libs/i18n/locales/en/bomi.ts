@@ -28,6 +28,7 @@ export const EN_BOMI: Translation<typeof KO_BOMI> = {
   scrollCategoriesRight: 'Scroll tabs right',
   none: 'None',
   locked: 'Locked',
+  unlocked: 'Special item you received',
   lockReason: 'A special item given by BomBom. You can still try it on',
   unavailableSaveBlocked:
     "Locked or removed items can't be saved. Switch to another item",
