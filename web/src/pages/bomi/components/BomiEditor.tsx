@@ -169,6 +169,8 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
   });
 
   const handleItemSelect = (slot: BomiWornSlot, itemId: number | null) => {
+    // 저장 완료 표시 중에 바꿨다가 되돌려도 "저장했어요"로 돌아가지 않게 완료 표시를 끝낸다
+    setIsJustSaved(false);
     setIsLastActionSave(false);
     setDraft(getLookWith(slot, itemId));
   };
@@ -309,6 +311,7 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
 
         <SaveBar ref={saveBarRef} isPC={isPC} isFloating={isFloatingSaveBar}>
           {isWearingUnavailableItem && (
+            // 떠 있는 버튼은 버튼 글자로 대신 알리고, 자세한 안내는 스크린리더에만 읽힌다
             <SaveBlockedNotice role="status" isFloating={isFloatingSaveBar}>
               <Lock size={12} strokeWidth={2.4} aria-hidden />
               {t('bomi.unavailableSaveBlocked')}
@@ -322,10 +325,19 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
             isHidden={isSaveButtonHidden}
             aria-hidden={isSaveButtonHidden || undefined}
           >
-            {(isFloatingSaveBar || isSaveButtonSaved) && (
-              <Check size={18} strokeWidth={2.4} aria-hidden />
+            {isFloatingSaveBar && isWearingUnavailableItem ? (
+              <>
+                <Lock size={16} strokeWidth={2.4} aria-hidden />
+                {t('bomi.lockedItemWorn')}
+              </>
+            ) : (
+              <>
+                {(isFloatingSaveBar || isSaveButtonSaved) && (
+                  <Check size={18} strokeWidth={2.4} aria-hidden />
+                )}
+                {t(isSaveButtonSaved ? 'bomi.saved' : 'bomi.save')}
+              </>
             )}
-            {t(isSaveButtonSaved ? 'bomi.saved' : 'bomi.save')}
           </SaveButton>
           {/* 버튼 문구 변화는 스크린리더가 놓치므로, 저장 성공만 따로 읽어 준다 */}
           <SaveStatus role="status">
@@ -517,30 +529,33 @@ const SaveBar = styled.div<{ isPC: boolean; isFloating: boolean }>`
   background: ${({ isFloating, theme }) =>
     isFloating ? 'transparent' : theme.colors.white};
 
+  /* 버튼만 터치를 받는다(SaveButton). 저장 불가 말풍선 아래의 아이템도 누를 수 있다. */
   pointer-events: ${({ isFloating }) => (isFloating ? 'none' : 'auto')};
-
-  > * {
-    pointer-events: auto;
-  }
 `;
 
-// 떠 있는 버튼 위에서는 아래 목록과 겹쳐 읽기 어렵지 않게 흰 말풍선에 담는다
+// PC는 버튼 위에 안내를 보여 주고, 떠 있는 버튼(모바일·태블릿)은 화면에서 감추고 스크린리더에만 읽힌다
 const SaveBlockedNotice = styled.p<{ isFloating: boolean }>`
   margin-bottom: 8px;
-  padding: ${({ isFloating }) => (isFloating ? '4px 12px' : '0')};
-  border-radius: 12px;
-  box-shadow: ${({ isFloating }) =>
-    isFloating ? '0 4px 12px rgb(0 0 0 / 10%)' : 'none'};
 
   display: flex;
   gap: 4px;
   align-items: center;
   justify-content: center;
 
-  background-color: ${({ isFloating, theme }) =>
-    isFloating ? theme.colors.white : 'transparent'};
   color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t3Regular};
+
+  ${({ isFloating }) =>
+    isFloating &&
+    `
+      overflow: hidden;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      white-space: nowrap;
+      clip-path: inset(50%);
+    `}
 `;
 
 // 모바일·태블릿은 오른쪽 아래에 작게 떠 있다가, 바꾼 것이 없으면 아래로 천천히 내려가며 사라진다.
@@ -565,7 +580,7 @@ const SaveButton = styled(Button)<{
 
   opacity: ${({ isHidden }) => (isHidden ? 0 : 1)};
 
-  pointer-events: ${({ isHidden }) => (isHidden ? 'none !important' : 'auto')};
+  pointer-events: ${({ isHidden }) => (isHidden ? 'none' : 'auto')};
   transform: ${({ isHidden }) => (isHidden ? 'translateY(24px)' : 'none')};
 
   transition:
