@@ -8,4 +8,6 @@ export const BOMI_BAD_REQUEST_MESSAGES = {
   rename: '이름은 앞뒤 공백을 빼고 1~50자여야 해요.',
   visibility: '디폴트 착용 아이템과 맨몸은 비공개로 바꿀 수 없어요.',
   order: '목록이 바뀌었어요. 새로고침 후 다시 시도해 주세요.',
+  deleteItem: '디폴트 착용 아이템과 맨몸은 삭제할 수 없어요.',
+  basic: '디폴트 착용 아이템과 맨몸은 특별 아이템으로 바꿀 수 없어요.',
 };
