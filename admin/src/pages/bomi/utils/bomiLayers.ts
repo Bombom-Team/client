@@ -1,7 +1,6 @@
 import {
   BOMI_LAYER_TEMPLATES,
   BOMI_REQUIRED_SLOTS,
-  BOMI_SPECIAL_SLOTS,
   MAX_BOMI_ITEM_LAYER_COUNT,
   MAX_BOMI_ITEM_NAME_LENGTH,
 } from '../constants/bomiLayers';
@@ -26,13 +25,9 @@ export const createBomiLayerDrafts = (
 export const isBomiRequiredSlot = (slot: BomiSlot) =>
   BOMI_REQUIRED_SLOTS.includes(slot);
 
-export const canBeSpecialBomiSlot = (slot: BomiSlot) =>
-  BOMI_SPECIAL_SLOTS.includes(slot);
-
 interface GetBomiItemFormBlockerParams {
   name: string;
   slot: BomiSlot;
-  isBasic: boolean;
   layers: BomiLayerDraft[];
 }
 
@@ -40,7 +35,6 @@ interface GetBomiItemFormBlockerParams {
 export const getBomiItemFormBlocker = ({
   name,
   slot,
-  isBasic,
   layers,
 }: GetBomiItemFormBlockerParams) => {
   const trimmedName = name.trim();
@@ -49,9 +43,6 @@ export const getBomiItemFormBlocker = ({
     return `이름은 ${MAX_BOMI_ITEM_NAME_LENGTH}자 이하로 입력해 주세요.`;
   }
   if (slot === 'BODY') return '맨몸에는 아이템을 추가할 수 없습니다.';
-  if (!isBasic && !canBeSpecialBomiSlot(slot)) {
-    return '특별 아이템은 머리·목·등 슬롯만 만들 수 있습니다.';
-  }
 
   const enabledLayers = layers.filter(({ isEnabled }) => isEnabled);
   if (
