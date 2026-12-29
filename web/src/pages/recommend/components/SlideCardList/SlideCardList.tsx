@@ -20,7 +20,7 @@ import type { ReactNode } from 'react';
 const SlideCardList = () => {
   const device = useDevice();
   const isLiteracyQuizAvailable = useIsLiteracyQuizAvailable();
-  const { userProfile } = useAuth();
+  const { userProfile, isProfilePending } = useAuth();
 
   const { visible: recapVisible, isPending: isRecapPending } =
     useRecapVisibility();
@@ -43,8 +43,9 @@ const SlideCardList = () => {
     { id: 'intro', content: <LandingIntroBanner /> },
   );
 
-  // 리캡 대상인지 확인하는 동안 배너를 그리면 다른 배너가 먼저 보였다가 리캡으로 바뀌므로, 같은 크기의 자리만 잡아 둔다
-  if (isRecapPending) {
+  // 리캡 대상이나 로그인 여부를 확인하는 동안 배너를 그리면 다른 배너가 먼저 보였다가 리캡·봄이 배너가 끼어드므로, 같은 크기의 자리만 잡아 둔다.
+  // 리캡 기간이 끝나면 isRecapPending이 프로필을 기다리지 않아 프로필 대기를 따로 본다. 오프라인으로 멈춘 조회도 리캡과 같이 기다린다.
+  if (isRecapPending || isProfilePending) {
     return (
       <BannerWrapper device={device}>
         <Skeleton borderRadius="24px" />
@@ -53,13 +54,7 @@ const SlideCardList = () => {
   }
 
   return (
-    // 첫 배너나 봄이 배너 유무가 바뀌면 처음 배너부터 다시 보여 준다.
-    // 리캡 기간이 끝나면 프로필을 기다리지 않고 그리므로, 넘겨 보던 중에 봄이가 끼어들어도 보던 자리에 다른 배너가 들어오지 않게 한다.
-    <Carousel.Root
-      key={`${banners[0]?.id}-${userProfile ? 'bomi' : ''}`}
-      loop
-      autoPlay
-    >
+    <Carousel.Root key={banners[0]?.id} loop autoPlay>
       <Carousel.Slides>
         {banners.map((banner, index) => {
           const exposure = {
