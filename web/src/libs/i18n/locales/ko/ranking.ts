@@ -19,6 +19,9 @@ export const KO_RANKING = {
   bomi: {
     view: '{{nickname}}님의 봄이 보기',
     title: '{{nickname}}님의 봄이',
+    leagueCaption: '{{rank}}위 · {{score}} XP',
+    readingKingCaption: '{{rank}}위 · {{detail}}',
+    close: '닫기',
   },
   movement: {
     up: '어제보다 {{count}}계단 오름',

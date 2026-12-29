@@ -58,6 +58,10 @@ const LeagueMemberList = ({
               setSelectedRanker({
                 nickname: member.nickname,
                 bomi: member.bomi ?? null,
+                caption: t('ranking.bomi.leagueCaption', {
+                  rank: member.rank,
+                  score: member.score,
+                }),
               });
               openModal();
             }}

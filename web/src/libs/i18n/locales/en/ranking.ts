@@ -22,6 +22,9 @@ export const EN_RANKING: Translation<typeof KO_RANKING> = {
   bomi: {
     view: "See {{nickname}}'s Bomi",
     title: "{{nickname}}'s Bomi",
+    leagueCaption: '#{{rank}} · {{score}} XP',
+    readingKingCaption: '#{{rank}} · {{detail}}',
+    close: 'Close',
   },
   movement: {
     up: 'Up {{count}} since yesterday',

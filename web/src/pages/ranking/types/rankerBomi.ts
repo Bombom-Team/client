@@ -4,4 +4,6 @@ import type { BomiLook } from '@/apis/bomi/bomi.api';
 export interface RankerBomiTarget {
   nickname: string;
   bomi: BomiLook | null;
+  // 이름 아래에 보여 줄 순위 정보. 예: '2위 · 130 XP'
+  caption: string;
 }

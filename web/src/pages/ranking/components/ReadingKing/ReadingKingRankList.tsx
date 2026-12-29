@@ -29,8 +29,17 @@ const ReadingKingRankList = ({ ranks }: ReadingKingRankListProps) => {
   );
   const { modalRef, isOpen, openModal, closeModal } = useModal();
 
-  const handleBomiClick = ({ nickname, bomi }: ReadingKingRank) => {
-    setSelectedRanker({ nickname, bomi });
+  const handleBomiClick = ({
+    nickname,
+    bomi,
+    rank,
+    rowText,
+  }: ReadingKingRank) => {
+    setSelectedRanker({
+      nickname,
+      bomi,
+      caption: t('ranking.bomi.readingKingCaption', { rank, detail: rowText }),
+    });
     openModal();
   };
 
