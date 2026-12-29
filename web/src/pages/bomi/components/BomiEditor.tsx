@@ -120,18 +120,6 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
     return () => resizeObserver.disconnect();
   }, []);
 
-  // 목록 끝이 떠 있는 저장 버튼에 가리지 않을 만큼만 아래를 비운다.
-  // 저장 바 아래 여백과 페이지 아래 여백은 이미 버튼 밑에 있어 빼고, 버튼 위에 SAVE_BUTTON_GAP만 남긴다.
-  const optionsBottomSpace = isFloatingSaveBar
-    ? Math.max(
-        saveBarHeight -
-          SAVE_BAR_PADDING -
-          MOBILE_HORIZONTAL_PADDING +
-          SAVE_BUTTON_GAP,
-        0,
-      )
-    : 0;
-
   const { mutate: saveBomi, isPending } = useSaveBomiMutation();
   // 저장 결과는 토스트 대신 저장 버튼에서 보여 준다. 모바일에서 토스트가 저장 바와 하단 탭 위를 덮기 때문이다.
   const [isJustSaved, setIsJustSaved] = useState(false);
@@ -171,6 +159,18 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
     !isDirty &&
     !isShowingSaved &&
     !isWearingUnavailableItem;
+  // 떠 있는 저장 버튼이 보일 때만, 목록 끝이 버튼에 가리지 않을 만큼 아래를 비운다. 숨어 있으면 비우지 않는다.
+  // 저장 바 아래 여백과 페이지 아래 여백은 이미 버튼 밑에 있어 빼고, 버튼 위에 SAVE_BUTTON_GAP만 남긴다.
+  const optionsBottomSpace =
+    isFloatingSaveBar && !isSaveButtonHidden
+      ? Math.max(
+          saveBarHeight -
+            SAVE_BAR_PADDING -
+            MOBILE_HORIZONTAL_PADDING +
+            SAVE_BUTTON_GAP,
+          0,
+        )
+      : 0;
   // 저장 완료 뒤 내려가며 사라지는 동안에도 "저장했어요" 모습을 유지한다
   const isSaveButtonSaved =
     isShowingSaved || (isSaveButtonHidden && isLastActionSave);
