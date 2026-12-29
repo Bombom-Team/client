@@ -3,6 +3,7 @@ import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MOBILE_STAGE_HEIGHT } from '../constants/bomiLayout';
 import BomiAvatar from '@/components/BomiAvatar/BomiAvatar';
 import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
 import type { BomiLook } from '@/apis/bomi/bomi.api';
@@ -45,7 +46,7 @@ const BomiStage = ({ look }: BomiStageProps) => {
         {/* 같은 애니메이션을 다시 재생하려고 누를 때마다 이름이 다른 두 keyframes를 번갈아 쓴다 */}
         <Bounce pokeCount={pokeCount}>
           <Breathing>
-            <BomiAvatar {...look} size={isPC ? 380 : 260} isBlinking />
+            <BomiAvatar {...look} size={isPC ? 380 : 200} isBlinking />
           </Breathing>
         </Bounce>
       </PokeButton>
@@ -62,11 +63,11 @@ const BomiStage = ({ look }: BomiStageProps) => {
 export default BomiStage;
 
 // 봄이의 발끝이 캔버스 맨 아래에 있어 바닥(아래쪽 띠)에 서 있게 보인다.
-// 모바일은 페이지 여백을 넘어 화면 끝까지 채운다.
+// 모바일은 페이지 여백을 넘어 화면 끝까지 채운다. 아이템 목록 위에 붙어 있어 목록 자리를 남기려고 낮게 둔다.
 const Container = styled.div<{ isPC: boolean }>`
   overflow: hidden;
   position: relative;
-  height: ${({ isPC }) => (isPC ? '440px' : '340px')};
+  height: ${({ isPC }) => (isPC ? '440px' : `${MOBILE_STAGE_HEIGHT}px`)};
   margin: ${({ isPC }) =>
     isPC
       ? '0'

@@ -25,6 +25,7 @@ export const KO_BOMI = {
   scrollCategoriesRight: '탭 오른쪽으로 넘기기',
   none: '없음',
   locked: '잠김',
+  unlocked: '받은 특별 아이템',
   lockReason: '봄봄이 특별한 분께 드리는 아이템이에요. 입어 볼 수는 있어요',
   unavailableSaveBlocked:
     '잠겼거나 사라진 아이템은 저장할 수 없어요. 다른 아이템으로 바꿔 주세요',
