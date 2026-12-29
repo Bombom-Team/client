@@ -7,6 +7,7 @@ interface ProgressBarProps {
   caption?: string;
   transition?: boolean | number;
   variant?: Variant;
+  gaugeColor?: string;
 }
 
 /**
@@ -16,12 +17,14 @@ interface ProgressBarProps {
  * @param caption - 진행률 설명 텍스트 (선택사항)
  * @param transition - 애니메이션 전환 시간 (false: 애니메이션 비활성화, true: 기본값, number: 해당 시간(초), 기본값: 0.5)
  * @param variant - 진행바 스타일 ('rounded' | 'rectangular', 기본값: 'rounded')
+ * @param gaugeColor - 채워진 부분의 색 (선택사항, 기본값: primaryBomBom)
  */
 const ProgressBar = ({
   rate,
   caption,
   transition = 0.5,
   variant = 'rounded',
+  gaugeColor,
   ...props
 }: ProgressBarProps) => {
   const hasCaption = Boolean(caption);
@@ -33,6 +36,7 @@ const ProgressBar = ({
           rate={rate}
           transitionDuration={transition === true ? 0.5 : transition}
           variant={variant}
+          gaugeColor={gaugeColor}
         />
       </ProgressOverlay>
       {caption && <ProgressCaption>{caption}</ProgressCaption>}
@@ -62,6 +66,7 @@ const ProgressGauge = styled.div<{
   rate: number;
   transitionDuration: false | number;
   variant: 'rounded' | 'rectangular';
+  gaugeColor?: string;
 }>`
   overflow: hidden;
   width: ${({ rate }) => `${rate}%`};
@@ -72,7 +77,8 @@ const ProgressGauge = styled.div<{
     return rate >= 100 ? '10px' : '10px 0 0 10px';
   }};
 
-  background-color: ${({ theme }) => theme.colors.primaryBomBom};
+  background-color: ${({ theme, gaugeColor }) =>
+    gaugeColor ?? theme.colors.primaryBomBom};
 
   ${({ transitionDuration }) =>
     transitionDuration &&
