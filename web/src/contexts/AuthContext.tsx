@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
 import { useEffect, createContext, useContext, useMemo } from 'react';
 import { queries } from '@/apis/queries';
+import { useRecapVisibilityCache } from '@/hooks/useRecapVisibilityCache';
 import { useAccountLocale } from '@/libs/i18n/useAccountLocale';
 import { finishLogin } from '@/libs/posthog/login';
 import { useSentryUser } from '@/libs/sentry/useSentryUser';
@@ -43,12 +44,13 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     if (isSignupPage) finishLogin('signup');
     else if (isLoggedIn) finishLogin('success');
   }, [isSignupPage, isLoggedIn]);
+  const isUnauthorized = error instanceof ApiError && error.status === 401;
+  useRecapVisibilityCache(isUnauthorized ? null : userProfile?.id);
   useSentryUser(userProfile);
   useAccountLocale({
     userProfile,
     isLoading,
-    isLoggedOut:
-      isSignupPage || (error instanceof ApiError && error.status === 401),
+    isLoggedOut: isSignupPage || isUnauthorized,
   });
 
   return (
