@@ -1,9 +1,13 @@
 import styled from '@emotion/styled';
+import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import BomiVisibilityConfirmModal from './BomiVisibilityConfirmModal';
+import BomiWearerConfirmModal from './BomiWearerConfirmModal';
 import { MAX_BOMI_ITEM_NAME_LENGTH } from '../constants/bomiLayers';
+import { useDeleteBomiItemMutation } from '../hooks/useDeleteBomiItemMutation';
+import { useUpdateBomiItemBasicMutation } from '../hooks/useUpdateBomiItemBasicMutation';
 import { useUpdateBomiItemNameMutation } from '../hooks/useUpdateBomiItemNameMutation';
 import { useUpdateBomiItemVisibilityMutation } from '../hooks/useUpdateBomiItemVisibilityMutation';
+import { isBomiRequiredSlot } from '../utils/bomiLayers';
 import { Button } from '@/components/Button';
 import type { BomiItem } from '@/apis/bomi/bomi.api';
 import type { FormEvent } from 'react';
@@ -22,18 +26,42 @@ const getVisibilityLockReason = ({ slot, isDefault }: BomiItem) => {
   return null;
 };
 
+type ConfirmTarget = 'visibility' | 'basic' | 'delete';
+
 const BomiItemSettings = ({ item }: BomiItemSettingsProps) => {
   const [nameInput, setNameInput] = useState(item.name);
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget | null>(
+    null,
+  );
+  const navigate = useNavigate();
+  const closeConfirm = () => setConfirmTarget(null);
   const { mutate: updateName, isPending: isUpdatingName } =
     useUpdateBomiItemNameMutation();
   const { mutate: updateVisibility, isPending: isUpdatingVisibility } =
-    useUpdateBomiItemVisibilityMutation({ slot: item.slot });
+    useUpdateBomiItemVisibilityMutation({
+      slot: item.slot,
+      onSuccess: closeConfirm,
+    });
+  const { mutate: updateBasic, isPending: isUpdatingBasic } =
+    useUpdateBomiItemBasicMutation({
+      slot: item.slot,
+      onSuccess: closeConfirm,
+    });
+  const { mutate: deleteItem, isPending: isDeleting } =
+    useDeleteBomiItemMutation({
+      slot: item.slot,
+      onSuccess: () => navigate({ to: '/bomi', search: { slot: item.slot } }),
+    });
 
   const trimmedName = nameInput.trim();
   const isNameValid =
     trimmedName.length > 0 && trimmedName.length <= MAX_BOMI_ITEM_NAME_LENGTH;
   const lockReason = getVisibilityLockReason(item);
+  // 디폴트 착용 아이템과 맨몸은 갈아입힐 기준이라 지급 방식 변경과 삭제를 보여 주지 않는다
+  const isManageable = !item.isDefault && item.slot !== 'BODY';
+  const redressText = isBomiRequiredSlot(item.slot)
+    ? '기본 아이템으로 갈아입혀요'
+    : '이 아이템을 벗겨요';
 
   const handleNameSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -47,7 +75,22 @@ const BomiItemSettings = ({ item }: BomiItemSettingsProps) => {
       updateVisibility({ itemId: item.id, isVisible: true });
       return;
     }
-    setIsConfirmOpen(true);
+    setConfirmTarget('visibility');
+  };
+
+  const handleBasicClick = () => {
+    if (!item.isBasic) {
+      if (
+        !confirm(
+          `${item.name}을(를) 기본 아이템으로 바꿀까요?\n모든 회원이 가지게 되고, 기존 보유 기록은 남습니다.`,
+        )
+      ) {
+        return;
+      }
+      updateBasic({ itemId: item.id, isBasic: true });
+      return;
+    }
+    setConfirmTarget('basic');
   };
 
   return (
@@ -89,10 +132,78 @@ const BomiItemSettings = ({ item }: BomiItemSettingsProps) => {
         </Row>
         {lockReason && <Hint>{lockReason}</Hint>}
       </Field>
-      {isConfirmOpen && (
-        <BomiVisibilityConfirmModal
-          item={item}
-          onClose={() => setIsConfirmOpen(false)}
+      {isManageable && (
+        <>
+          <Field as="div">
+            <Label as="span">지급 방식</Label>
+            <Row>
+              <StatusText>
+                {item.isBasic ? '기본 (모든 회원)' : '특별 (부여한 회원만)'}
+              </StatusText>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={isUpdatingBasic}
+                onClick={handleBasicClick}
+              >
+                {item.isBasic ? '특별로 바꾸기' : '기본으로 바꾸기'}
+              </Button>
+            </Row>
+          </Field>
+          <Field as="div">
+            <Label as="span">삭제</Label>
+            <Row>
+              <Button
+                size="sm"
+                variant="danger"
+                disabled={isDeleting}
+                onClick={() => setConfirmTarget('delete')}
+              >
+                아이템 삭제
+              </Button>
+            </Row>
+          </Field>
+        </>
+      )}
+      {confirmTarget === 'visibility' && (
+        <BomiWearerConfirmModal
+          itemId={item.id}
+          title={`${item.name}을(를) 비공개로 바꿀까요?`}
+          wearerNotice={`비공개로 바꾸면 ${redressText}`}
+          description="비공개 아이템은 꾸미기 화면에 보이지 않고 새로 입을 수 없습니다."
+          confirmLabel="비공개로 바꾸기"
+          pendingLabel="바꾸는 중..."
+          isPending={isUpdatingVisibility}
+          onConfirm={() =>
+            updateVisibility({ itemId: item.id, isVisible: false })
+          }
+          onClose={closeConfirm}
+        />
+      )}
+      {confirmTarget === 'basic' && (
+        <BomiWearerConfirmModal
+          itemId={item.id}
+          title={`${item.name}을(를) 특별 아이템으로 바꿀까요?`}
+          wearerNotice={`그중 보유 기록이 없는 회원은 ${redressText}`}
+          description="특별 아이템은 부여한 회원만 가집니다. 예전에 부여받아 보유 기록이 남은 회원은 그대로 입습니다."
+          confirmLabel="특별로 바꾸기"
+          pendingLabel="바꾸는 중..."
+          isPending={isUpdatingBasic}
+          onConfirm={() => updateBasic({ itemId: item.id, isBasic: false })}
+          onClose={closeConfirm}
+        />
+      )}
+      {confirmTarget === 'delete' && (
+        <BomiWearerConfirmModal
+          itemId={item.id}
+          title={`${item.name}을(를) 삭제할까요?`}
+          wearerNotice={`삭제하면 ${redressText}`}
+          description={`${item.ownerCount > 0 ? `보유자 ${item.ownerCount}명의 보유 기록도 지워요.\n` : ''}이미지와 아이템이 함께 지워지고 되돌릴 수 없습니다.`}
+          confirmLabel="삭제하기"
+          pendingLabel="삭제하는 중..."
+          isPending={isDeleting}
+          onConfirm={() => deleteItem(item.id)}
+          onClose={closeConfirm}
         />
       )}
     </Container>
@@ -145,6 +256,12 @@ const NameInput = styled.input`
 const VisibilityText = styled.span<{ isVisible: boolean }>`
   color: ${({ isVisible, theme }) =>
     isVisible ? theme.colors.success : theme.colors.gray500};
+  font-weight: ${({ theme }) => theme.fontWeight.semibold};
+  font-size: ${({ theme }) => theme.fontSize.sm};
+`;
+
+const StatusText = styled.span`
+  color: ${({ theme }) => theme.colors.gray700};
   font-weight: ${({ theme }) => theme.fontWeight.semibold};
   font-size: ${({ theme }) => theme.fontSize.sm};
 `;

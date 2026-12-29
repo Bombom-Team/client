@@ -1,31 +1,39 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { useUpdateBomiItemVisibilityMutation } from '../hooks/useUpdateBomiItemVisibilityMutation';
-import { isBomiRequiredSlot } from '../utils/bomiLayers';
 import { bomiQueries } from '@/apis/bomi/bomi.query';
 import { Button } from '@/components/Button';
-import type { BomiItem } from '@/apis/bomi/bomi.api';
 
-interface BomiVisibilityConfirmModalProps {
-  item: BomiItem;
+interface BomiWearerConfirmModalProps {
+  itemId: number;
+  title: string;
+  // 입고 있는 회원 수 뒤에 붙는 결과 안내. 예: '삭제하면 기본 아이템으로 갈아입혀요'
+  wearerNotice: string;
+  description: string;
+  confirmLabel: string;
+  pendingLabel: string;
+  isPending: boolean;
+  onConfirm: () => void;
   onClose: () => void;
 }
 
-const BomiVisibilityConfirmModal = ({
-  item,
+// 되돌리기 어려운 작업 전에 입고 있는 회원 수를 보여 주고 확인받는다
+const BomiWearerConfirmModal = ({
+  itemId,
+  title,
+  wearerNotice,
+  description,
+  confirmLabel,
+  pendingLabel,
+  isPending,
+  onConfirm,
   onClose,
-}: BomiVisibilityConfirmModalProps) => {
+}: BomiWearerConfirmModalProps) => {
   const {
     data: wearerCountData,
     isPending: isCountLoading,
     isError: isCountError,
-  } = useQuery(bomiQueries.wearerCount(item.id));
-  const { mutate: updateVisibility, isPending: isUpdating } =
-    useUpdateBomiItemVisibilityMutation({
-      slot: item.slot,
-      onSuccess: onClose,
-    });
+  } = useQuery(bomiQueries.wearerCount(itemId));
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
@@ -35,18 +43,14 @@ const BomiVisibilityConfirmModal = ({
     return () => window.removeEventListener('keydown', handleEscape);
   }, [onClose]);
 
-  const redressText = isBomiRequiredSlot(item.slot)
-    ? '기본 아이템으로 갈아입혀요'
-    : '이 아이템을 벗겨요';
-
   const getMessage = () => {
     if (isCountLoading) return '입고 있는 회원 수를 확인하는 중...';
     if (isCountError) {
-      return `입고 있는 회원 수를 확인하지 못했어요. 비공개로 바꾸면 입고 있는 회원은 ${redressText}.`;
+      return `입고 있는 회원 수를 확인하지 못했어요. ${wearerNotice}.`;
     }
     const { wearerCount } = wearerCountData;
     if (wearerCount === 0) return '입고 있는 회원이 없어요.';
-    return `${wearerCount}명이 입고 있어요. 비공개로 바꾸면 ${redressText}.`;
+    return `${wearerCount}명이 입고 있어요. ${wearerNotice}.`;
   };
 
   return (
@@ -54,28 +58,22 @@ const BomiVisibilityConfirmModal = ({
       <Container
         role="dialog"
         aria-modal="true"
-        aria-labelledby="bomi-visibility-title"
+        aria-labelledby="bomi-wearer-confirm-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <Title id="bomi-visibility-title">
-          {item.name}을(를) 비공개로 바꿀까요?
-        </Title>
+        <Title id="bomi-wearer-confirm-title">{title}</Title>
         <Message role="status">{getMessage()}</Message>
-        <Description>
-          비공개 아이템은 꾸미기 화면에 보이지 않고 새로 입을 수 없습니다.
-        </Description>
+        <Description>{description}</Description>
         <Actions>
           <Button variant="secondary" onClick={onClose}>
             취소
           </Button>
           <Button
             variant="danger"
-            disabled={isCountLoading || isUpdating}
-            onClick={() =>
-              updateVisibility({ itemId: item.id, isVisible: false })
-            }
+            disabled={isCountLoading || isPending}
+            onClick={onConfirm}
           >
-            {isUpdating ? '바꾸는 중...' : '비공개로 바꾸기'}
+            {isPending ? pendingLabel : confirmLabel}
           </Button>
         </Actions>
       </Container>
@@ -83,7 +81,7 @@ const BomiVisibilityConfirmModal = ({
   );
 };
 
-export default BomiVisibilityConfirmModal;
+export default BomiWearerConfirmModal;
 
 const ModalOverlay = styled.div`
   position: fixed;
@@ -126,6 +124,7 @@ const Message = styled.p`
 const Description = styled.p`
   color: ${({ theme }) => theme.colors.gray500};
   font-size: ${({ theme }) => theme.fontSize.sm};
+  white-space: pre-line;
 `;
 
 const Actions = styled.div`

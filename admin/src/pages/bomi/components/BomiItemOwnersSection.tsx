@@ -56,6 +56,7 @@ const BomiItemOwnersSection = ({
             <BomiOwnerTable
               itemId={itemId}
               itemName={item.name}
+              slot={item.slot}
               page={page}
               onPageChange={onPageChange}
             />
