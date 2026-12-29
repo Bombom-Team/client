@@ -12,7 +12,7 @@ import Skeleton from '@/components/Skeleton/Skeleton';
 import { useRecapVisibility } from '@/hooks/useRecapVisibility';
 import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
 import type { ProductProperties } from '@/libs/posthog/events';
-import type { ReactNode } from 'react';
+import type { FocusEvent, ReactNode } from 'react';
 
 // 배너가 둘 이상이면 이 간격으로 다음 배너로 넘긴다
 const BANNER_ROTATION_DELAY_MS = 5000;
@@ -28,7 +28,10 @@ const TodayBanner = () => {
   const { visible: isRecapVisible, isPending: isRecapPending } =
     useRecapVisibility();
   // 배너를 가리키거나 키보드로 고른 동안에는 넘기지 않는다. 넘기면 고른 배너가 inert가 되어 포커스를 잃는다.
-  const [isAutoPlayPaused, setIsAutoPlayPaused] = useState(false);
+  // 마우스와 포커스를 따로 두어, 한쪽이 빠져도 다른 쪽이 배너에 있으면 계속 멈춘다.
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const isAutoPlayPaused = isHovered || isFocused;
   const { data: bomi, isPending: isBomiPending } = useQuery(queries.myBomi());
 
   const banners: TodayBannerItem[] = [];
@@ -39,6 +42,12 @@ const TodayBanner = () => {
   if (bomi) {
     banners.push({ id: 'bomi', content: <BomiBanner /> });
   }
+
+  // 배너 안에서 포커스가 옮겨 가는 것(배너 → 넘김 버튼)은 벗어난 것으로 보지 않는다
+  const handleCarouselBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    setIsFocused(false);
+  };
 
   const renderBanner = (banner: TodayBannerItem, index: number) => {
     const exposure = {
@@ -78,10 +87,10 @@ const TodayBanner = () => {
       {banners.length > 1 && (
         // 배너 구성이 바뀌면 처음 배너부터 다시 보여 준다
         <CarouselArea
-          onMouseEnter={() => setIsAutoPlayPaused(true)}
-          onMouseLeave={() => setIsAutoPlayPaused(false)}
-          onFocus={() => setIsAutoPlayPaused(true)}
-          onBlur={() => setIsAutoPlayPaused(false)}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onFocus={() => setIsFocused(true)}
+          onBlur={handleCarouselBlur}
         >
           <Carousel.Root
             key={banners.map(({ id }) => id).join()}
