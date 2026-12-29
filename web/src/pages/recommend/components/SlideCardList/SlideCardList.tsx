@@ -4,10 +4,12 @@ import BannerNavigation from './BannerNavigation';
 import LandingIntroBanner from '../LandingIntroBanner/LandingIntroBanner';
 import LiteracyQuizBanner from '../LiteracyQuizBanner/LiteracyQuizBanner';
 import BlogOpenBanner from '../PromotionBanner/BlogOpenBanner';
+import BomiMainBanner from '../PromotionBanner/BomiMainBanner';
 import RecapMainBanner from '../PromotionBanner/RecapMainBanner';
 import { Carousel } from '@/components/Carousel/Carousel';
 import CarouselNavButtons from '@/components/Carousel/CarouselNavButtons';
 import Skeleton from '@/components/Skeleton/Skeleton';
+import { useAuth } from '@/contexts/AuthContext';
 import { useIsLiteracyQuizAvailable } from '@/hooks/useIsLiteracyQuizAvailable';
 import { useRecapVisibility } from '@/hooks/useRecapVisibility';
 import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
@@ -18,6 +20,7 @@ import type { ReactNode } from 'react';
 const SlideCardList = () => {
   const device = useDevice();
   const isLiteracyQuizAvailable = useIsLiteracyQuizAvailable();
+  const { userProfile, isProfilePending } = useAuth();
 
   const { visible: recapVisible, isPending: isRecapPending } =
     useRecapVisibility();
@@ -31,6 +34,8 @@ const SlideCardList = () => {
       content: <RecapMainBanner eligible={recapVisible} />,
     });
   }
+  // 봄이 꾸미기는 로그인한 회원만 쓸 수 있어 로그인했을 때만 리캡 바로 다음에 둔다
+  if (userProfile) banners.push({ id: 'bomi', content: <BomiMainBanner /> });
   if (isLiteracyQuizAvailable)
     banners.push({ id: 'quiz', content: <LiteracyQuizBanner /> });
   banners.push(
@@ -38,8 +43,9 @@ const SlideCardList = () => {
     { id: 'intro', content: <LandingIntroBanner /> },
   );
 
-  // 리캡 대상인지 확인하는 동안 배너를 그리면 다른 배너가 먼저 보였다가 리캡으로 바뀌므로, 같은 크기의 자리만 잡아 둔다
-  if (isRecapPending) {
+  // 리캡 대상이나 로그인 여부를 확인하는 동안 배너를 그리면 다른 배너가 먼저 보였다가 리캡·봄이 배너가 끼어드므로, 같은 크기의 자리만 잡아 둔다
+  // 리캡 기간이 끝나면 isRecapPending은 프로필 조회를 기다리지 않아 프로필 대기도 따로 본다
+  if (isRecapPending || isProfilePending) {
     return (
       <BannerWrapper device={device}>
         <Skeleton borderRadius="24px" />

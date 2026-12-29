@@ -2,6 +2,7 @@ export const KO_BOMI = {
   title: '봄이 꾸미기',
   cardDescription: '내 봄이의 모습을 바꿔 보세요',
   bannerTitle: '나만의 봄이를 꾸며 보세요!',
+  bannerAction: '봄이 꾸미러 가기',
   customize: '꾸미기',
   poke: '봄이 쓰다듬기',
   greeting: '안녕하세요!',
