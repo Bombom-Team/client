@@ -40,6 +40,10 @@ const FULL_THUMBNAIL_SIZE = 72;
 const CATEGORY_EDGE_WIDTH = 40;
 // 저장 바 높이를 재기 전의 기본값(PC 기준: 버튼 48px + 위아래 여백 12px). 실제 높이는 ResizeObserver로 잰다.
 const DEFAULT_SAVE_BAR_HEIGHT = 72;
+// 저장 바 위아래 여백(SaveBar padding)
+const SAVE_BAR_PADDING = 12;
+// 모바일에서 목록을 끝까지 내렸을 때 마지막 아이템과 떠 있는 저장 버튼 사이 간격
+const SAVE_BUTTON_GAP = 8;
 // 저장 직후 버튼에 저장 완료를 보여 주는 시간
 const SAVED_FEEDBACK_MS = 2000;
 
@@ -155,6 +159,18 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
     !isDirty &&
     !isShowingSaved &&
     !isWearingUnavailableItem;
+  // 떠 있는 저장 버튼이 보일 때만, 목록 끝이 버튼에 가리지 않을 만큼 아래를 비운다. 숨어 있으면 비우지 않는다.
+  // 저장 바 아래 여백과 페이지 아래 여백은 이미 버튼 밑에 있어 빼고, 버튼 위에 SAVE_BUTTON_GAP만 남긴다.
+  const optionsBottomSpace =
+    isFloatingSaveBar && !isSaveButtonHidden
+      ? Math.max(
+          saveBarHeight -
+            SAVE_BAR_PADDING -
+            MOBILE_HORIZONTAL_PADDING +
+            SAVE_BUTTON_GAP,
+          0,
+        )
+      : 0;
   // 저장 완료 뒤 내려가며 사라지는 동안에도 "저장했어요" 모습을 유지한다
   const isSaveButtonSaved =
     isShowingSaved || (isSaveButtonHidden && isLastActionSave);
@@ -307,7 +323,9 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
       <Panel isPC={isPC}>
         {isPC && categoryBar}
 
-        <OptionsWrapper>{renderOptions()}</OptionsWrapper>
+        <OptionsWrapper bottomSpace={optionsBottomSpace}>
+          {renderOptions()}
+        </OptionsWrapper>
 
         <SaveBar ref={saveBarRef} isPC={isPC} isFloating={isFloatingSaveBar}>
           {isWearingUnavailableItem && (
@@ -473,7 +491,10 @@ const ScrollButton = styled.button`
   pointer-events: auto;
 `;
 
-const OptionsWrapper = styled.div`
+// 모바일·태블릿은 저장 버튼이 화면에 고정돼 떠 있어, 목록 끝이 버튼에 가리지 않게 아래를 비운다(optionsBottomSpace)
+const OptionsWrapper = styled.div<{ bottomSpace: number }>`
+  padding-bottom: ${({ bottomSpace }) => bottomSpace}px;
+
   display: flex;
   gap: 12px;
   flex-direction: column;
@@ -516,11 +537,17 @@ const NoneIcon = styled.span`
 `;
 
 // 옵션 목록이 길어져도 저장 버튼이 보이도록 화면 아래(모바일은 하단 탭 위)에 붙인다
+// 모바일·태블릿은 페이지 길이와 상관없이 하단 탭 바로 위 오른쪽에 고정한다. 목록이 짧아도 위로 올라가지 않는다.
+// PC는 목록 아래에 붙어 있다가 화면 아래에 닿으면 붙는다(sticky).
 const SaveBar = styled.div<{ isPC: boolean; isFloating: boolean }>`
-  position: sticky;
+  position: ${({ isFloating }) => (isFloating ? 'fixed' : 'sticky')};
+  right: ${({ isFloating }) =>
+    isFloating ? `${MOBILE_HORIZONTAL_PADDING}px` : 'auto'};
   bottom: ${({ isPC, theme }) =>
     isPC ? '0' : `calc(${theme.heights.bottomNav} + ${theme.safeArea.bottom})`};
-  padding: 12px 0;
+  z-index: ${({ isFloating, theme }) =>
+    isFloating ? theme.zIndex.content : 'auto'};
+  padding: ${SAVE_BAR_PADDING}px 0;
 
   display: flex;
   flex-direction: column;
@@ -529,7 +556,7 @@ const SaveBar = styled.div<{ isPC: boolean; isFloating: boolean }>`
   background: ${({ isFloating, theme }) =>
     isFloating ? 'transparent' : theme.colors.white};
 
-  /* 버튼만 터치를 받는다(SaveButton). 저장 불가 말풍선 아래의 아이템도 누를 수 있다. */
+  /* 버튼만 터치를 받는다(SaveButton). */
   pointer-events: ${({ isFloating }) => (isFloating ? 'none' : 'auto')};
 `;
 
