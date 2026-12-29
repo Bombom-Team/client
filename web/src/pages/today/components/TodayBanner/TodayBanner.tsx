@@ -1,7 +1,7 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import BomiBanner from './BomiBanner';
 import TodayBannerNavButtons from './TodayBannerNavButtons';
 import { queries } from '@/apis/queries';
@@ -32,6 +32,9 @@ const TodayBanner = () => {
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const isAutoPlayPaused = isHovered || isFocused;
+  const bannerAreaRef = useRef<HTMLDivElement>(null);
+  // 포커스가 있는 배너. 배너 구성이 바뀌어 링크가 새로 그려져도 같은 배너로 포커스를 되돌린다.
+  const focusedBannerIdRef = useRef<string | null>(null);
   const { data: bomi, isPending: isBomiPending } = useQuery(queries.myBomi());
 
   const banners: TodayBannerItem[] = [];
@@ -43,9 +46,34 @@ const TodayBanner = () => {
     banners.push({ id: 'bomi', content: <BomiBanner /> });
   }
 
+  const bannerKey = banners.map(({ id }) => id).join();
+
+  // 봄이 응답이 늦게 와 배너 하나에서 캐러셀로 바뀌면 포커스가 있던 링크가 지워진다.
+  // 화면에 보이는(inert가 아닌) 같은 배너의 링크로 포커스를 옮겨, 키보드 사용자가 이어서 누를 수 있게 한다.
+  useLayoutEffect(() => {
+    const area = bannerAreaRef.current;
+    const focusedBannerId = focusedBannerIdRef.current;
+    if (!area || !focusedBannerId || area.contains(document.activeElement)) {
+      return;
+    }
+    const target = Array.from(
+      area.querySelectorAll<HTMLElement>(
+        `[data-banner-id="${focusedBannerId}"]`,
+      ),
+    ).find((element) => !element.closest('[inert]'));
+    target?.querySelector<HTMLElement>('a, button')?.focus();
+  }, [bannerKey]);
+
+  const handleBannerFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const banner = event.target.closest<HTMLElement>('[data-banner-id]');
+    if (banner) focusedBannerIdRef.current = banner.dataset.bannerId ?? null;
+    setIsFocused(true);
+  };
+
   // 배너 안에서 포커스가 옮겨 가는 것(배너 → 넘김 버튼)은 벗어난 것으로 보지 않는다
-  const handleCarouselBlur = (event: FocusEvent<HTMLDivElement>) => {
+  const handleBannerBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (event.currentTarget.contains(event.relatedTarget)) return;
+    focusedBannerIdRef.current = null;
     setIsFocused(false);
   };
 
@@ -58,6 +86,7 @@ const TodayBanner = () => {
 
     return (
       <BannerWrapper
+        data-banner-id={banner.id}
         ref={observeExposure('banner_impression', exposure)}
         onClick={() => trackCardClick('banner_clicked', exposure)}
       >
@@ -85,33 +114,37 @@ const TodayBanner = () => {
       {isRecapVisible === false && <ReadingInvitation />}
       {/* 띠 배너가 봄이 하나뿐일 자리는 봄이 조회를 기다리는 동안 비워 두지 않는다 */}
       {banners.length === 0 && isBomiPending && skeleton}
-      {/* loop 캐러셀은 배너가 하나여도 스와이프하면 같은 배너가 밀려 들어오므로, 하나일 때는 그냥 그린다 */}
-      {banners.length === 1 && banners[0] && renderBanner(banners[0], 0)}
-      {banners.length > 1 && (
-        // 배너 구성이 바뀌면 처음 배너부터 다시 보여 준다
-        <CarouselArea
+      {banners.length > 0 && (
+        // 배너가 하나에서 둘로 바뀌어도 이 영역은 그대로 두어 마우스·포커스 상태를 이어 간다
+        <BannerArea
+          ref={bannerAreaRef}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          onFocus={() => setIsFocused(true)}
-          onBlur={handleCarouselBlur}
+          onFocus={handleBannerFocus}
+          onBlur={handleBannerBlur}
         >
-          <Carousel.Root
-            key={banners.map(({ id }) => id).join()}
-            loop
-            autoPlay={
-              isAutoPlayPaused ? false : { delay: BANNER_ROTATION_DELAY_MS }
-            }
-          >
-            <Carousel.Slides>
-              {banners.map((banner, index) => (
-                <Carousel.Slide key={banner.id}>
-                  {renderBanner(banner, index)}
-                </Carousel.Slide>
-              ))}
-            </Carousel.Slides>
-            <TodayBannerNavButtons />
-          </Carousel.Root>
-        </CarouselArea>
+          {/* loop 캐러셀은 배너가 하나여도 스와이프하면 같은 배너가 밀려 들어오므로, 하나일 때는 그냥 그린다 */}
+          {banners.length === 1 && banners[0] && renderBanner(banners[0], 0)}
+          {banners.length > 1 && (
+            // 배너 구성이 바뀌면 처음 배너부터 다시 보여 준다
+            <Carousel.Root
+              key={bannerKey}
+              loop
+              autoPlay={
+                isAutoPlayPaused ? false : { delay: BANNER_ROTATION_DELAY_MS }
+              }
+            >
+              <Carousel.Slides>
+                {banners.map((banner, index) => (
+                  <Carousel.Slide key={banner.id}>
+                    {renderBanner(banner, index)}
+                  </Carousel.Slide>
+                ))}
+              </Carousel.Slides>
+              <TodayBannerNavButtons />
+            </Carousel.Root>
+          )}
+        </BannerArea>
       )}
     </>
   );
@@ -135,6 +168,6 @@ const BannerWrapper = styled.div`
   }
 `;
 
-const CarouselArea = styled.div`
+const BannerArea = styled.div`
   width: 100%;
 `;
