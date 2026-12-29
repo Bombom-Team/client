@@ -83,6 +83,16 @@ const BomiItemCreateForm = () => {
 
   const handleSubmit = () => {
     if (blocker || isCreating) return;
+    const grantNotice = isBasic
+      ? '기본 아이템: 모든 회원이 바로 가지게 됩니다.'
+      : '특별 아이템: 부여한 회원만 가집니다. 저장 후 회원에게 부여해 주세요.';
+    if (
+      !confirm(
+        `${BOMI_SLOT_LABELS[slot]} 슬롯에 ${name.trim()}을(를) 등록할까요?\n${grantNotice}`,
+      )
+    ) {
+      return;
+    }
     createItem({
       name: name.trim(),
       slot,
