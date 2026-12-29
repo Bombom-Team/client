@@ -63,10 +63,9 @@ export const KO_STORAGE = {
     memo: '메모',
     guide: '가이드',
   },
-  manage: {
-    title: '보관함 관리',
-  },
   usage: {
+    title: '보관함 사용량',
+    openLabel: '보관함 사용량 {{max}}개 중 {{current}}개, 안내 보기',
     caption: '보관함 사용량 {{current}} / {{max}}',
     helpLabel: '보관함 사용량 안내',
     guideTitle: '보관함 사용량이란?',

@@ -3,7 +3,6 @@ import { ArrowDownUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useArticleListControls } from '../../hooks/useArticleListControls';
 import NewsletterFilterSelect from '../NewsletterFilter/NewsletterFilterSelect';
-import StorageManageMenu from '../StorageManageMenu/StorageManageMenu';
 import SearchInput from '@/components/SearchInput/SearchInput';
 import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
@@ -11,14 +10,10 @@ import type { NewsletterFilters } from '@/types/articles';
 
 interface MobileArticleListControlsProps {
   filters: NewsletterFilters;
-  onEnterEditMode: () => void;
-  totalStorageCount: number;
 }
 
 const MobileArticleListControls = ({
   filters,
-  onEnterEditMode,
-  totalStorageCount,
 }: MobileArticleListControlsProps) => {
   const { t } = useTranslation();
   const {
@@ -41,32 +36,21 @@ const MobileArticleListControls = ({
     trackPostHogEvent('storage_search_opened', {});
   };
 
-  const handleEnterEditMode = () => {
-    applySearch();
-    onEnterEditMode();
-  };
-
   const handleSortClick = () => {
     changeSort(sort === 'DESC' ? 'ASC' : 'DESC');
   };
 
   return (
     <Container>
-      <SearchRow>
-        <SearchInputWrapper>
-          <SearchInput
-            placeholder={t('storage.search.placeholder')}
-            value={search}
-            onChange={changeSearch}
-            onFocus={handleSearchFocus}
-            disabled={showUnreadOnly}
-          />
-        </SearchInputWrapper>
-        <StorageManageMenu
-          totalStorageCount={totalStorageCount}
-          onEnterEditMode={handleEnterEditMode}
-        />
-      </SearchRow>
+      <SearchInput
+        placeholder={t('storage.search.placeholder')}
+        value={search}
+        onChange={changeSearch}
+        onFocus={handleSearchFocus}
+        disabled={showUnreadOnly}
+        // 입력하자마자 글 삭제로 넘어가도 검색한 글만 고르게, 입력창 밖을 누르면 바로 적용한다
+        onBlur={applySearch}
+      />
       <FilterRow>
         <NewsletterFilterSelect filters={filters} />
         <ViewControls>
@@ -102,17 +86,6 @@ const Container = styled.div`
   display: flex;
   gap: 8px;
   flex-direction: column;
-`;
-
-const SearchRow = styled.div`
-  display: flex;
-  gap: 4px;
-  align-items: center;
-`;
-
-const SearchInputWrapper = styled.div`
-  min-width: 0;
-  flex: 1;
 `;
 
 const FilterRow = styled.div`

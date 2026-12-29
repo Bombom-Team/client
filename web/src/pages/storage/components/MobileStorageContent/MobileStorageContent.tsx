@@ -21,22 +21,18 @@ interface MobileStorageContentProps {
   filters: NewsletterFilters;
   baseQueryParams: GetStorageArticlesParams;
   editMode: boolean;
-  enableEditMode: () => void;
   disableEditMode: () => void;
   deleteArticles: (articleIds: number[]) => void;
   resetPage: () => void;
-  totalStorageCount: number;
 }
 
 export default function MobileStorageContent({
   filters,
   baseQueryParams,
   editMode,
-  enableEditMode,
   disableEditMode,
   deleteArticles,
   resetPage,
-  totalStorageCount,
 }: MobileStorageContentProps) {
   const { t } = useTranslation();
   const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -155,11 +151,7 @@ export default function MobileStorageContent({
           onClose={handleCloseSelection}
         />
       ) : (
-        <MobileArticleListControls
-          filters={filters}
-          onEnterEditMode={enableEditMode}
-          totalStorageCount={totalStorageCount}
-        />
+        <MobileArticleListControls filters={filters} />
       )}
       {isInfiniteLoading ? (
         <ArticleCardListSkeleton />

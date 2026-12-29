@@ -1,7 +1,12 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { createFileRoute, useSearch } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  useLocation,
+  useNavigate,
+  useSearch,
+} from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -69,7 +74,11 @@ function Storage() {
   const device = useDevice();
   const isPC = device === 'pc';
   useStorageArticleFreshness();
-  const [editMode, setEditMode] = useState(false);
+  const navigate = useNavigate();
+  const isOpenedToSelect = useLocation({
+    select: (location) => !!location.state.isSelectingArticles,
+  });
+  const [editMode, setEditMode] = useState(isOpenedToSelect);
   // 모바일에서 글을 고르는 동안에는 선택 화면만 남긴다
   const isMobileSelecting = !isPC && editMode;
   const { data: warningVisibleStatus } = useQuery(
@@ -127,6 +136,15 @@ function Storage() {
   const disableEditMode = () => {
     trackPostHogEvent('storage_edit_mode_changed', { enabled: false });
     setEditMode(false);
+    if (!isOpenedToSelect) return;
+    // 다른 화면에 다녀왔을 때 선택 화면이 다시 열리지 않게 한다
+    navigate({
+      to: '.',
+      search: true,
+      state: (prev) => ({ ...prev, isSelectingArticles: undefined }),
+      replace: true,
+      resetScroll: false,
+    });
   };
 
   const { baseQueryParams, handlePageChange, page, resetPage } =
@@ -134,7 +152,9 @@ function Storage() {
 
   return (
     <Container isPC={isPC}>
-      {!isMobileSelecting && <StorageHeader activeTab="all" />}
+      {!isMobileSelecting && (
+        <StorageHeader activeTab="all" onSelectDelete={enableEditMode} />
+      )}
       {isWarningVisible && (
         <AnnounceBar
           announceText={warningMessages}
@@ -175,11 +195,9 @@ function Storage() {
               filters={filters}
               baseQueryParams={baseQueryParams}
               editMode={editMode}
-              enableEditMode={enableEditMode}
               disableEditMode={disableEditMode}
               deleteArticles={(articleIds) => deleteArticles(articleIds)}
               resetPage={resetPage}
-              totalStorageCount={totalStorageCount}
             />
           )}
         </MainContentSection>

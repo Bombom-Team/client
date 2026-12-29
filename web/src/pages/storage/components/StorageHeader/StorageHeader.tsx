@@ -3,6 +3,7 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import StorageUsageButton from '../StorageUsageButton/StorageUsageButton';
 import MailIcon from '#/assets/svg/mail-line.svg';
 
 type StorageTab = 'today' | 'all';
@@ -14,10 +15,11 @@ const TABS = [
 
 interface StorageHeaderProps {
   activeTab: StorageTab;
+  onSelectDelete: () => void;
 }
 
 // 투데이(/today)와 전체(/storage)는 주소가 다른 화면이지만 보관함 하나의 두 탭으로 보여 준다
-const StorageHeader = ({ activeTab }: StorageHeaderProps) => {
+const StorageHeader = ({ activeTab, onSelectDelete }: StorageHeaderProps) => {
   const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
@@ -32,22 +34,26 @@ const StorageHeader = ({ activeTab }: StorageHeaderProps) => {
           <Title>{t('storage.title')}</Title>
         </TitleWrapper>
       )}
-      <TabNav aria-label={t('storage.tabs.label')}>
-        {TABS.map(({ key, path }) => {
-          const isActive = key === activeTab;
+      <TabRow>
+        <TabNav aria-label={t('storage.tabs.label')}>
+          {TABS.map(({ key, path }) => {
+            const isActive = key === activeTab;
 
-          return (
-            <TabLink
-              key={key}
-              to={path}
-              isActive={isActive}
-              aria-current={isActive ? 'page' : undefined}
-            >
-              {t(`storage.tabs.${key}`)}
-            </TabLink>
-          );
-        })}
-      </TabNav>
+            return (
+              <TabLink
+                key={key}
+                to={path}
+                isActive={isActive}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                {t(`storage.tabs.${key}`)}
+              </TabLink>
+            );
+          })}
+        </TabNav>
+        {/* 용량은 두 탭의 글을 합친 값이라 탭 줄에 둔다. PC는 목록 위 사용량 바로 보여 준다 */}
+        {!isPC && <StorageUsageButton onSelectDelete={onSelectDelete} />}
+      </TabRow>
     </Container>
   );
 };
@@ -85,9 +91,15 @@ const Title = styled.h1`
   white-space: nowrap;
 `;
 
-const TabNav = styled.nav`
+const TabRow = styled.div`
   border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
 
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+`;
+
+const TabNav = styled.nav`
   display: flex;
   gap: 20px;
 `;

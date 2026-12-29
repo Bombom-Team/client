@@ -67,10 +67,9 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
     memo: 'Notes',
     guide: 'Guide',
   },
-  manage: {
-    title: 'Manage library',
-  },
   usage: {
+    title: 'Library usage',
+    openLabel: 'Library usage: {{current}} of {{max}}, view details',
     caption: 'Library usage {{current}} / {{max}}',
     helpLabel: 'About library usage',
     guideTitle: 'What is library usage?',

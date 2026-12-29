@@ -1,4 +1,5 @@
 import { Button } from '@bombom/shared/ui-web';
+import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
 import { MAX_STORAGE_COUNT } from '../../constants/storage';
@@ -13,23 +14,26 @@ const USAGE_GUIDE_KEYS = [
   'deletedGone',
 ] as const;
 
-interface StorageManageSheetProps {
+interface StorageUsageSheetProps {
   titleId: string;
   totalStorageCount: number;
+  isNearlyFull: boolean;
   onSelectDelete: () => void;
 }
 
-const StorageManageSheet = ({
+const StorageUsageSheet = ({
   titleId,
   totalStorageCount,
+  isNearlyFull,
   onSelectDelete,
-}: StorageManageSheetProps) => {
+}: StorageUsageSheetProps) => {
   const { t } = useTranslation();
+  const theme = useTheme();
   const rate = calculateRate(totalStorageCount, MAX_STORAGE_COUNT);
 
   return (
     <Container>
-      <Title id={titleId}>{t('storage.manage.title')}</Title>
+      <Title id={titleId}>{t('storage.usage.title')}</Title>
       <UsageSection
         ref={observeExposure('storage_usage_viewed', {
           value: Math.floor(rate / 10) * 10,
@@ -37,6 +41,7 @@ const StorageManageSheet = ({
       >
         <ProgressBar
           rate={rate}
+          gaugeColor={isNearlyFull ? theme.colors.categoryRed : undefined}
           caption={t('storage.usage.caption', {
             current: totalStorageCount,
             max: MAX_STORAGE_COUNT,
@@ -57,7 +62,7 @@ const StorageManageSheet = ({
   );
 };
 
-export default StorageManageSheet;
+export default StorageUsageSheet;
 
 const Container = styled.div`
   width: 100%;
