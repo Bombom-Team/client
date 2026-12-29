@@ -1,5 +1,6 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
+import { useTranslation } from 'react-i18next';
 import MyTag from '../MyTag';
 import RankerBomi from '../RankerBomi';
 import RankMovement from '../RankMovement';
@@ -12,9 +13,15 @@ import type { ReadingKingRank } from '../../types/readingKing';
 interface ReadingKingItemProps {
   item: ReadingKingRank;
   isMine: boolean;
+  onBomiClick: () => void;
 }
 
-const ReadingKingItem = ({ item, isMine }: ReadingKingItemProps) => {
+const ReadingKingItem = ({
+  item,
+  isMine,
+  onBomiClick,
+}: ReadingKingItemProps) => {
+  const { t } = useTranslation();
   const { getLeagueName } = useLeagueName();
   const device = useDevice();
   const {
@@ -34,9 +41,13 @@ const ReadingKingItem = ({ item, isMine }: ReadingKingItemProps) => {
         <Rank>{rank}</Rank>
         <RankMovement rankChange={rankChange} isNew={isNew} />
       </RankWrapper>
-      <BomiWrapper aria-hidden>
+      <BomiButton
+        type="button"
+        aria-label={t('ranking.bomi.view', { nickname })}
+        onClick={onBomiClick}
+      >
         <RankerBomi bomi={bomi} size={44} variant="face" />
-      </BomiWrapper>
+      </BomiButton>
       <ContentWrapper>
         <NameRow>
           <Nickname isMine={isMine}>{nickname}</Nickname>
@@ -93,9 +104,10 @@ const Rank = styled.span`
 `;
 
 // 카탈로그를 받기 전에도 줄 높이와 글자 위치가 흔들리지 않게 자리를 잡아 둔다
-const BomiWrapper = styled.div`
+const BomiButton = styled.button`
   width: 44px;
   height: 44px;
+  border-radius: 50%;
 
   flex-shrink: 0;
 `;

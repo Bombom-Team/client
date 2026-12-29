@@ -92,9 +92,15 @@ interface PodiumCardProps {
   // 시상대에 선 차례. 공동 순위가 있으면 rank와 다를 수 있다.
   position: number;
   nicknameLength: NicknameLength;
+  onBomiClick: () => void;
 }
 
-const PodiumCard = ({ item, position, nicknameLength }: PodiumCardProps) => {
+const PodiumCard = ({
+  item,
+  position,
+  nicknameLength,
+  onBomiClick,
+}: PodiumCardProps) => {
   const { t } = useTranslation();
   const { rank, nickname, podiumText, bomi } = item;
   const isCenter = position === 1;
@@ -111,9 +117,14 @@ const PodiumCard = ({ item, position, nicknameLength }: PodiumCardProps) => {
   return (
     <Container column={column} isCenter={isCenter}>
       <Stage>
-        <BomiWrapper aria-hidden height={bomiHeight}>
+        <BomiButton
+          type="button"
+          aria-label={t('ranking.bomi.view', { nickname })}
+          height={bomiHeight}
+          onClick={onBomiClick}
+        >
           <RankerBomi bomi={bomi} size={bomiHeight} />
-        </BomiWrapper>
+        </BomiButton>
         <Books>
           <BooksImage
             src={BOOKS_IMAGES[position]?.[rank]}
@@ -177,7 +188,7 @@ const Stage = styled.div`
 `;
 
 // 봄이의 발끝이 이미지 맨 아래라, 책 윗면에 서도록 책 그림 위로 겹친다
-const BomiWrapper = styled.div<{ height: number }>`
+const BomiButton = styled.button<{ height: number }>`
   position: relative;
   z-index: ${({ theme }) => theme.zIndex.content};
   height: ${({ height }) => height}px;

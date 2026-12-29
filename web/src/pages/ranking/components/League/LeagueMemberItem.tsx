@@ -8,9 +8,14 @@ import type { LeagueGroupMember } from '@/apis/league/league.api';
 interface LeagueMemberItemProps {
   member: LeagueGroupMember;
   isMine: boolean;
+  onBomiClick: () => void;
 }
 
-const LeagueMemberItem = ({ member, isMine }: LeagueMemberItemProps) => {
+const LeagueMemberItem = ({
+  member,
+  isMine,
+  onBomiClick,
+}: LeagueMemberItemProps) => {
   const { t } = useTranslation();
   const { rank, nickname, score, bomi } = member;
   const medalImage = MEDAL_IMAGES[rank];
@@ -24,9 +29,13 @@ const LeagueMemberItem = ({ member, isMine }: LeagueMemberItemProps) => {
           rank
         )}
       </Rank>
-      <BomiWrapper aria-hidden>
+      <BomiButton
+        type="button"
+        aria-label={t('ranking.bomi.view', { nickname })}
+        onClick={onBomiClick}
+      >
         <RankerBomi bomi={bomi ?? null} size={36} variant="face" />
-      </BomiWrapper>
+      </BomiButton>
       <NameWrapper>
         <Nickname isMine={isMine}>{nickname}</Nickname>
         {isMine && <MyTag />}
@@ -67,9 +76,10 @@ const Rank = styled.span`
 `;
 
 // 카탈로그를 받기 전에도 줄 높이와 글자 위치가 흔들리지 않게 자리를 잡아 둔다
-const BomiWrapper = styled.div`
+const BomiButton = styled.button`
   width: 36px;
   height: 36px;
+  border-radius: 50%;
 
   flex-shrink: 0;
 `;

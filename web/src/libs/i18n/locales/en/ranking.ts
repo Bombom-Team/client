@@ -19,6 +19,10 @@ export const EN_RANKING: Translation<typeof KO_RANKING> = {
     emptyReadingKing: 'No ranking yet. Read a newsletter to get on the board.',
     emptyNewsletter: 'No ranking yet. We update it early every morning.',
   },
+  bomi: {
+    view: "See {{nickname}}'s Bomi",
+    title: "{{nickname}}'s Bomi",
+  },
   movement: {
     up: 'Up {{count}} since yesterday',
     down: 'Down {{count}} since yesterday',
