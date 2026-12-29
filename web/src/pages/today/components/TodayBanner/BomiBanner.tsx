@@ -1,52 +1,20 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { queries } from '@/apis/queries';
-import BomiAvatar from '@/components/BomiAvatar/BomiAvatar';
-import { BOMI_SLOT_KEYS } from '@/pages/bomi/constants/bomiOptions';
-import type { BomiItem, BomiLook, BomiWornSlot } from '@/apis/bomi/bomi.api';
+import bomiBearImage from '#/assets/avif/today-banner-bomi-bear.avif';
+import bomiCoatImage from '#/assets/avif/today-banner-bomi-coat.avif';
+import bomiPajamaImage from '#/assets/avif/today-banner-bomi-pajama.avif';
 
-// 봄이 전신 캔버스의 가로:세로 비율(BomiAvatar의 300×410)
+// 봄이 전신 이미지의 가로:세로 비율(300×410)
 const BOMI_ASPECT_RATIO = 300 / 410;
-// 내 봄이 양옆에 다른 차림으로 겹쳐 둘 봄이 수
-const SIDE_BOMI_COUNT = 2;
-
-// 모든 회원이 가진 기본 아이템만으로 내 봄이와 다른 차림을 만든다.
-// 부위마다 내 아이템을 뺀 기본 아이템 중 sideIndex번째를 고르고, 고를 아이템이 없으면 그 부위는 그대로 둔다.
-const createOtherLook = (
-  look: BomiLook,
-  catalogItems: BomiItem[],
-  sideIndex: number,
-): BomiLook => {
-  const items = { ...look.items };
-
-  (Object.keys(BOMI_SLOT_KEYS) as BomiWornSlot[]).forEach((slot) => {
-    const key = BOMI_SLOT_KEYS[slot];
-    const otherItems = catalogItems.filter(
-      (item) => item.slot === slot && item.isBasic && item.id !== items[key],
-    );
-    if (otherItems.length === 0) return;
-
-    const pickedItem = otherItems[sideIndex % otherItems.length];
-    if (pickedItem) items[key] = pickedItem.id;
-  });
-
-  return { pose: look.pose, items };
-};
-
-interface BomiBannerProps {
-  bomi: BomiLook;
-}
 
 // 봄이를 꾸밀 수 있다는 것을 알리고 꾸미기 화면으로 바로 보내는 띠 배너.
-// 옷을 갈아입힐 수 있다는 것이 보이도록 내 봄이 양옆에 다른 차림의 봄이를 겹쳐, 아래에서 올라오듯 보여 준다.
-const BomiBanner = ({ bomi }: BomiBannerProps) => {
+// 옷을 갈아입힐 수 있다는 것이 보이도록 차림이 다른 봄이 셋을 겹쳐, 아래에서 올라오듯 보여 준다.
+const BomiBanner = () => {
   const { t } = useTranslation();
   const device = useDevice();
-  const { data: catalogItems = [] } = useQuery(queries.bomiItems());
   // 리캡 배너처럼 휴대폰(mobile)에서만 작게 그린다
   const isPhone = device === 'mobile';
   const frontSize = isPhone ? 72 : 96;
@@ -57,34 +25,39 @@ const BomiBanner = ({ bomi }: BomiBannerProps) => {
   const sideVisibleWidth = sideWidth - Math.round(sideWidth / 2);
   const sideTop = isPhone ? 12 : 16;
 
-  const [leftLook, rightLook] = Array.from(
-    { length: SIDE_BOMI_COUNT },
-    (_, sideIndex) => createOtherLook(bomi, catalogItems, sideIndex),
-  );
-
   return (
     <Container to="/my/bomi" isPhone={isPhone}>
       <Sparkle size={isPhone ? 14 : 16} aria-hidden />
 
       <Content isPhone={isPhone}>
         <BomiGroup aria-hidden width={frontWidth + sideVisibleWidth * 2}>
-          {leftLook && (
-            <BomiPosition left={0} top={sideTop} isFront={false}>
-              <BomiAvatar {...leftLook} size={sideSize} />
-            </BomiPosition>
-          )}
-          {rightLook && (
-            <BomiPosition
-              left={sideVisibleWidth * 2 + frontWidth - sideWidth}
-              top={sideTop}
-              isFront={false}
-            >
-              <BomiAvatar {...rightLook} size={sideSize} />
-            </BomiPosition>
-          )}
-          <BomiPosition left={sideVisibleWidth} top={4} isFront>
-            <BomiAvatar pose={bomi.pose} items={bomi.items} size={frontSize} />
-          </BomiPosition>
+          <BomiImage
+            src={bomiCoatImage}
+            alt=""
+            left={0}
+            top={sideTop}
+            width={sideWidth}
+            height={sideSize}
+            isFront={false}
+          />
+          <BomiImage
+            src={bomiBearImage}
+            alt=""
+            left={sideVisibleWidth * 2 + frontWidth - sideWidth}
+            top={sideTop}
+            width={sideWidth}
+            height={sideSize}
+            isFront={false}
+          />
+          <BomiImage
+            src={bomiPajamaImage}
+            alt=""
+            left={sideVisibleWidth}
+            top={4}
+            width={frontWidth}
+            height={frontSize}
+            isFront
+          />
         </BomiGroup>
         <TextWrapper>
           <Title isPhone={isPhone}>{t('bomi.bannerTitle')}</Title>
@@ -158,7 +131,7 @@ const BomiGroup = styled.div<{ width: number }>`
   align-self: stretch;
 `;
 
-const BomiPosition = styled.div<{
+const BomiImage = styled.img<{
   left: number;
   top: number;
   isFront: boolean;
@@ -168,6 +141,8 @@ const BomiPosition = styled.div<{
   left: ${({ left }) => left}px;
   z-index: ${({ isFront, theme }) =>
     isFront ? theme.zIndex.content : theme.zIndex.base};
+
+  user-select: none;
 `;
 
 const Title = styled.span<{ isPhone: boolean }>`

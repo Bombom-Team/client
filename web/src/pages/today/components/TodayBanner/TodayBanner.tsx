@@ -30,17 +30,14 @@ const TodayBanner = () => {
   // 배너를 가리키거나 키보드로 고른 동안에는 넘기지 않는다. 넘기면 고른 배너가 inert가 되어 포커스를 잃는다.
   const [isAutoPlayPaused, setIsAutoPlayPaused] = useState(false);
   const { data: bomi, isPending: isBomiPending } = useQuery(queries.myBomi());
-  const { data: catalogItems, isPending: isCatalogPending } = useQuery(
-    queries.bomiItems(),
-  );
 
   const banners: TodayBannerItem[] = [];
   if (isRecapVisible === true) {
     banners.push({ id: 'recap', content: <RecapBanner /> });
   }
-  // 아이템 카탈로그가 없으면 봄이를 그릴 수 없어 봄이 배너를 뺀다
-  if (bomi && catalogItems && catalogItems.length > 0) {
-    banners.push({ id: 'bomi', content: <BomiBanner bomi={bomi} /> });
+  // 봄이가 있는 회원에게만 꾸미기 안내를 보여 준다
+  if (bomi) {
+    banners.push({ id: 'bomi', content: <BomiBanner /> });
   }
 
   const renderBanner = (banner: TodayBannerItem, index: number) => {
@@ -62,7 +59,7 @@ const TodayBanner = () => {
 
   // 배너 구성을 정하는 조회가 끝나기 전에 그리면 먼저 그린 배너에 다른 배너가 끼어들며 바뀌므로, 배너 높이만큼 자리만 잡아 둔다
   // 높이와 모서리는 리캡·봄이 배너의 min-height, border-radius와 같다
-  if (isRecapPending || isBomiPending || isCatalogPending) {
+  if (isRecapPending || isBomiPending) {
     return (
       <Skeleton
         width="100%"
