@@ -34,16 +34,14 @@ const SlideCardList = () => {
       content: <RecapMainBanner eligible={recapVisible} />,
     });
   }
+  // 봄이 꾸미기는 로그인한 회원만 쓸 수 있어 프로필이 있을 때 리캡 바로 다음에 둔다. 리캡 배너가 없으면 맨 앞이다.
+  if (userProfile) banners.push({ id: 'bomi', content: <BomiMainBanner /> });
   if (isLiteracyQuizAvailable)
     banners.push({ id: 'quiz', content: <LiteracyQuizBanner /> });
   banners.push(
     { id: 'blog', content: <BlogOpenBanner /> },
     { id: 'intro', content: <LandingIntroBanner /> },
   );
-  // 봄이 꾸미기는 로그인한 회원만 쓸 수 있어 프로필이 있을 때 두 번째(리캡 다음)에 끼워 넣는다
-  if (userProfile) {
-    banners.splice(1, 0, { id: 'bomi', content: <BomiMainBanner /> });
-  }
 
   // 리캡 대상인지 확인하는 동안 배너를 그리면 다른 배너가 먼저 보였다가 리캡으로 바뀌므로, 같은 크기의 자리만 잡아 둔다
   if (isRecapPending) {
@@ -55,8 +53,8 @@ const SlideCardList = () => {
   }
 
   return (
-    // 첫 배너나 봄이 배너가 바뀌면 처음 배너부터 다시 보여 준다.
-    // 리캡 기간이 끝나면 프로필을 기다리지 않고 그리므로, 넘겨 보던 중에 봄이가 끼어들어 보던 배너가 바뀌지 않게 한다.
+    // 첫 배너나 봄이 배너 유무가 바뀌면 처음 배너부터 다시 보여 준다.
+    // 리캡 기간이 끝나면 프로필을 기다리지 않고 그리므로, 넘겨 보던 중에 봄이가 끼어들어도 보던 자리에 다른 배너가 들어오지 않게 한다.
     <Carousel.Root
       key={`${banners[0]?.id}-${userProfile ? 'bomi' : ''}`}
       loop
