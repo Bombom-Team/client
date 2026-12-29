@@ -38,7 +38,7 @@ const THUMBNAIL_SIZE = 64;
 const FULL_THUMBNAIL_SIZE = 72;
 // 탭 줄 양끝에서 더 넘길 탭이 있다고 알려 주는 페이드 폭
 const CATEGORY_EDGE_WIDTH = 40;
-// 저장 바 높이를 재기 전의 기본값(버튼 48px + 위아래 여백 12px)
+// 저장 바 높이를 재기 전의 기본값(PC 기준: 버튼 48px + 위아래 여백 12px). 실제 높이는 ResizeObserver로 잰다.
 const DEFAULT_SAVE_BAR_HEIGHT = 72;
 // 저장 직후 버튼에 저장 완료를 보여 주는 시간
 const SAVED_FEEDBACK_MS = 2000;
@@ -52,6 +52,8 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
   const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
+  // 모바일·태블릿은 저장 바를 꽉 찬 흰 띠 대신 버튼이 떠 보이게 한다. iOS의 떠 있는 하단 탭(_main.tsx)과도 어울린다.
+  const isFloatingSaveBar = !isPC;
   const getInitialDraft = (look: GetMyBomiResponse) =>
     clearUnavailableItems(pickBomiLook(look), catalogItems, look.ownedItemIds);
   const [draft, setDraft] = useState<BomiLook>(() => getInitialDraft(bomi));
@@ -128,6 +130,8 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
     return () => window.clearTimeout(timerId);
   }, [isJustSaved]);
 
+  // 마지막 동작이 저장이었는지. 저장 완료 뒤 내려가며 사라지는 버튼의 모습을 정한다.
+  const [isLastActionSave, setIsLastActionSave] = useState(false);
   const isDirty = !isSameBomiLook(draft, bomi);
   // 저장 뒤 다시 바꾸면 바로 저장하기 버튼으로 돌아간다
   const isShowingSaved = isJustSaved && !isDirty;
@@ -144,6 +148,16 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
     return !item || isLocked(item);
   };
   const isWearingUnavailableItem = wornItemIds.some(isUnavailable);
+  const isSaveDisabled = !isDirty || isPending || isWearingUnavailableItem;
+  // 떠 있는 저장 버튼은 바꾼 것이 있거나, 저장 완료나 저장 불가 안내를 보여 줄 때만 올라온다
+  const isSaveButtonHidden =
+    isFloatingSaveBar &&
+    !isDirty &&
+    !isShowingSaved &&
+    !isWearingUnavailableItem;
+  // 저장 완료 뒤 내려가며 사라지는 동안에도 "저장했어요" 모습을 유지한다
+  const isSaveButtonSaved =
+    isShowingSaved || (isSaveButtonHidden && isLastActionSave);
 
   // 선택 슬롯만 null(미착용)이 들어온다
   const getLookWith = (
@@ -155,6 +169,9 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
   });
 
   const handleItemSelect = (slot: BomiWornSlot, itemId: number | null) => {
+    // 저장 완료 표시 중에 바꿨다가 되돌려도 "저장했어요"로 돌아가지 않게 완료 표시를 끝낸다
+    setIsJustSaved(false);
+    setIsLastActionSave(false);
     setDraft(getLookWith(slot, itemId));
   };
 
@@ -163,7 +180,10 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
     // 앞선 저장의 완료 표시가 남아 있어도 끄고 시작해, 이번 성공에서 2초를 새로 센다
     setIsJustSaved(false);
     saveBomi(draft, {
-      onSuccess: () => setIsJustSaved(true),
+      onSuccess: () => {
+        setIsJustSaved(true);
+        setIsLastActionSave(true);
+      },
       onError: () => setSentLook(null),
     });
   };
@@ -289,25 +309,34 @@ const BomiEditor = ({ bomi, catalogItems }: BomiEditorProps) => {
 
         <OptionsWrapper>{renderOptions()}</OptionsWrapper>
 
-        <SaveBar ref={saveBarRef} isPC={isPC}>
+        <SaveBar ref={saveBarRef} isPC={isPC} isFloating={isFloatingSaveBar}>
           {isWearingUnavailableItem && (
-            <SaveBlockedNotice role="status">
+            // 떠 있는 버튼은 버튼 글자로 대신 알리고, 자세한 안내는 스크린리더에만 읽힌다
+            <SaveBlockedNotice role="status" isFloating={isFloatingSaveBar}>
               <Lock size={12} strokeWidth={2.4} aria-hidden />
               {t('bomi.unavailableSaveBlocked')}
             </SaveBlockedNotice>
           )}
           <SaveButton
             onClick={handleSaveClick}
-            disabled={!isDirty || isPending || isWearingUnavailableItem}
-            isSaved={isShowingSaved}
+            disabled={isSaveDisabled}
+            isSaved={isSaveButtonSaved}
+            isFloating={isFloatingSaveBar}
+            isHidden={isSaveButtonHidden}
+            aria-hidden={isSaveButtonHidden || undefined}
           >
-            {isShowingSaved ? (
+            {isFloatingSaveBar && isWearingUnavailableItem ? (
               <>
-                <Check size={18} strokeWidth={2.4} aria-hidden />
-                {t('bomi.saved')}
+                <Lock size={16} strokeWidth={2.4} aria-hidden />
+                {t('bomi.lockedItemWorn')}
               </>
             ) : (
-              t('bomi.save')
+              <>
+                {(isFloatingSaveBar || isSaveButtonSaved) && (
+                  <Check size={18} strokeWidth={2.4} aria-hidden />
+                )}
+                {t(isSaveButtonSaved ? 'bomi.saved' : 'bomi.save')}
+              </>
             )}
           </SaveButton>
           {/* 버튼 문구 변화는 스크린리더가 놓치므로, 저장 성공만 따로 읽어 준다 */}
@@ -487,16 +516,25 @@ const NoneIcon = styled.span`
 `;
 
 // 옵션 목록이 길어져도 저장 버튼이 보이도록 화면 아래(모바일은 하단 탭 위)에 붙인다
-const SaveBar = styled.div<{ isPC: boolean }>`
+const SaveBar = styled.div<{ isPC: boolean; isFloating: boolean }>`
   position: sticky;
   bottom: ${({ isPC, theme }) =>
     isPC ? '0' : `calc(${theme.heights.bottomNav} + ${theme.safeArea.bottom})`};
   padding: 12px 0;
 
-  background-color: ${({ theme }) => theme.colors.white};
+  display: flex;
+  flex-direction: column;
+  align-items: ${({ isFloating }) => (isFloating ? 'flex-end' : 'stretch')};
+
+  background: ${({ isFloating, theme }) =>
+    isFloating ? 'transparent' : theme.colors.white};
+
+  /* 버튼만 터치를 받는다(SaveButton). 저장 불가 말풍선 아래의 아이템도 누를 수 있다. */
+  pointer-events: ${({ isFloating }) => (isFloating ? 'none' : 'auto')};
 `;
 
-const SaveBlockedNotice = styled.p`
+// PC는 버튼 위에 안내를 보여 주고, 떠 있는 버튼(모바일·태블릿)은 화면에서 감추고 스크린리더에만 읽힌다
+const SaveBlockedNotice = styled.p<{ isFloating: boolean }>`
   margin-bottom: 8px;
 
   display: flex;
@@ -506,27 +544,80 @@ const SaveBlockedNotice = styled.p`
 
   color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t3Regular};
+
+  ${({ isFloating }) =>
+    isFloating &&
+    `
+      overflow: hidden;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      white-space: nowrap;
+      clip-path: inset(50%);
+    `}
 `;
 
-const SaveButton = styled(Button)<{ isSaved: boolean }>`
-  width: 100%;
-  height: 48px;
+// 모바일·태블릿은 오른쪽 아래에 작게 떠 있다가, 바꾼 것이 없으면 아래로 천천히 내려가며 사라진다.
+// 하단 탭(z-index header) 위에 붙어 있고, 내려갈 때는 하단 탭 뒤로 들어가 탭을 가리지 않는다.
+// 모바일·태블릿은 오른쪽 아래에 작게 떠 있다가, 바꾼 것이 없으면 아래로 천천히 내려가며 사라진다.
+// 하단 탭(z-index header) 바로 위에 붙어 있고, 내려갈 때는 하단 탭 뒤로 들어가 탭을 가리지 않는다.
+const SaveButton = styled(Button)<{
+  isSaved: boolean;
+  isFloating: boolean;
+  isHidden: boolean;
+}>`
+  width: ${({ isFloating }) => (isFloating ? 'auto' : '100%')};
+  height: ${({ isFloating }) => (isFloating ? '44px' : '48px')};
+  padding: ${({ isFloating }) => (isFloating ? '0 20px' : '0')};
   border-radius: 24px;
+  box-shadow: ${({ isFloating }) =>
+    isFloating ? '0 8px 20px rgb(254 94 4 / 28%)' : 'none'};
 
   gap: 4px;
 
   font: ${({ theme }) => theme.fonts.t6Bold};
 
-  /* 저장 직후에는 바꾼 것이 없어 비활성이지만, 흐리게 두지 않고 저장 완료를 또렷하게 보여 준다 */
+  opacity: ${({ isHidden }) => (isHidden ? 0 : 1)};
+
+  pointer-events: ${({ isHidden }) => (isHidden ? 'none' : 'auto')};
+  transform: ${({ isHidden }) => (isHidden ? 'translateY(24px)' : 'none')};
+
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+
   &:disabled {
-    ${({ isSaved, theme }) =>
-      isSaved &&
-      `
-        background-color: ${theme.colors.primaryInfo};
-        color: ${theme.colors.primaryBomBom};
-        cursor: default;
-        opacity: 1;
-      `}
+    ${({ isFloating, isHidden, isSaved, theme }) => {
+      // 저장 직후에는 바꾼 것이 없어 비활성이지만, 흐리게 두지 않고 저장 완료를 또렷하게 보여 준다
+      if (isSaved) {
+        return `
+          box-shadow: none;
+          background-color: ${theme.colors.primaryInfo};
+          color: ${theme.colors.primaryBomBom};
+          cursor: default;
+          opacity: ${isHidden ? 0 : 1};
+        `;
+      }
+      // 바꾼 것을 되돌려 내려가며 사라질 때는 직전의 주황 모습을 그대로 둔다
+      if (isHidden) {
+        return `
+          background-color: ${theme.colors.primaryBomBom};
+          color: ${theme.colors.white};
+          opacity: 0;
+        `;
+      }
+      // 떠 있는 버튼은 목록 위에 있어, 공용 버튼의 반투명 비활성 대신 불투명한 회색으로 둔다
+      if (isFloating) {
+        return `
+          box-shadow: none;
+          background-color: ${theme.colors.disabledBackground};
+          color: ${theme.colors.disabledText};
+          opacity: 1;
+        `;
+      }
+      return '';
+    }}
   }
 `;
 
