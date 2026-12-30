@@ -11,6 +11,8 @@ export const KO_STORAGE = {
   warning: {
     lowCapacity: '보관함 용량이 얼마 남지 않았어요.',
     autoDelete: '500개 초과 시 오래된 컨텐츠가 자동으로 삭제돼요.',
+    exceeded: '보관함 용량을 초과했어요.',
+    exceededAutoDelete: '매일 새벽 3시에 오래된 아티클부터 자동으로 삭제돼요.',
   },
   announce: {
     dontShowAgain: '다시 보지 않기',

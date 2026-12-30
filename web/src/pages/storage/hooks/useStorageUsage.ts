@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { STORAGE_WARNING_COUNT } from '../constants/storage';
+import { MAX_STORAGE_COUNT, STORAGE_WARNING_COUNT } from '../constants/storage';
 import { queries } from '@/apis/queries';
 
 /**
@@ -49,6 +49,7 @@ export const useStorageUsage = () => {
   return {
     usedCount,
     isNearlyFull: usedCount !== undefined && usedCount >= STORAGE_WARNING_COUNT,
+    isExceeded: usedCount !== undefined && usedCount > MAX_STORAGE_COUNT,
     isFailed: isTotalFailed || isBookmarkFailed,
     isRetrying:
       (isTotalMissing && isTotalFetching) ||

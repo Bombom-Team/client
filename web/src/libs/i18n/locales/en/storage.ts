@@ -14,6 +14,9 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
   warning: {
     lowCapacity: 'Your library is almost full.',
     autoDelete: 'Older content is deleted automatically after 500 items.',
+    exceeded: 'Your library is over its limit.',
+    exceededAutoDelete:
+      'The oldest articles are deleted automatically every day at 3 AM.',
   },
   announce: {
     dontShowAgain: "Don't show again",

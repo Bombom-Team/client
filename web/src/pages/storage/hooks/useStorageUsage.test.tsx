@@ -41,6 +41,24 @@ describe('useStorageUsage', () => {
     expect(mockGetBookmarks).toHaveBeenCalledWith({ size: 1 });
   });
 
+  it.each([
+    { totalCount: 531, isNearlyFull: true, isExceeded: false },
+    { totalCount: 581, isNearlyFull: true, isExceeded: false },
+    { totalCount: 582, isNearlyFull: true, isExceeded: true },
+  ])(
+    '전체 $totalCount개에서 북마크 81개를 뺀 용량이 500개를 넘을 때만 초과로 알린다',
+    async ({ totalCount, isNearlyFull, isExceeded }) => {
+      mockGetStatistics.mockResolvedValue({ totalCount, newsletters: [] });
+      const { result } = renderUsageHook();
+
+      await waitFor(() =>
+        expect(result.current.usedCount).toBe(totalCount - 81),
+      );
+      expect(result.current.isNearlyFull).toBe(isNearlyFull);
+      expect(result.current.isExceeded).toBe(isExceeded);
+    },
+  );
+
   it('북마크 수를 못 불러오면 틀린 용량 대신 실패로 알린다', async () => {
     mockGetBookmarks.mockRejectedValue(new Error('fail'));
     const { result } = renderUsageHook();

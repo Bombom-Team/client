@@ -67,10 +67,6 @@ export const Route = createFileRoute('/_bombom/_main/storage')({
 
 function Storage() {
   const { t } = useTranslation();
-  const warningMessages = [
-    t('storage.warning.lowCapacity'),
-    t('storage.warning.autoDelete'),
-  ];
   const device = useDevice();
   const isPC = device === 'pc';
   useStorageArticleFreshness();
@@ -93,7 +89,10 @@ function Storage() {
   const emptyKeyword = !searchParam;
   const keyword = keywordIsValid ? searchParam : undefined;
   const { newsletterFilters } = useStorageStatistics(keyword);
-  const { isNearlyFull } = useStorageUsage();
+  const { isNearlyFull, isExceeded } = useStorageUsage();
+  const warningMessages = isExceeded
+    ? [t('storage.warning.exceeded'), t('storage.warning.exceededAutoDelete')]
+    : [t('storage.warning.lowCapacity'), t('storage.warning.autoDelete')];
   const emptyFilters = {
     totalCount: 0,
     newsletters: [],
