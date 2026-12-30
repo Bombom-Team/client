@@ -11,7 +11,10 @@ import {
   STORAGE_WARNING_COUNT,
 } from '../../constants/storage';
 import { queries } from '@/apis/queries';
-import { textIconSize } from '@/libs/webview/appFontScale';
+import { scaleRemLikeText } from '@/libs/webview/appFontScale';
+
+// 옆 글자(theme의 t6)와 같은 크기다. 앱에서 글자가 커지면 같은 비율로 커진다
+const USAGE_ICON_SIZE = scaleRemLikeText(1);
 
 interface StorageUsageButtonProps {
   onSelectDelete: () => void;
@@ -49,9 +52,9 @@ const StorageUsageButton = ({ onSelectDelete }: StorageUsageButtonProps) => {
         isNearlyFull={isNearlyFull}
         onClick={openModal}
       >
-        <span>
+        <UsageText>
           <CurrentCount>{totalStorageCount}</CurrentCount> / {MAX_STORAGE_COUNT}
-        </span>
+        </UsageText>
         <Icon aria-hidden />
       </UsageButton>
       {/* 바로 가기 플로팅 버튼을 덮도록 body에 나중에 붙인다(NewsletterFilterSelect와 같은 이유) */}
@@ -91,7 +94,7 @@ const UsageButton = styled.button<{ isNearlyFull: boolean }>`
 
   color: ${({ theme, isNearlyFull }) =>
     isNearlyFull ? theme.colors.categoryRed : theme.colors.textSecondary};
-  font: ${({ theme }) => theme.fonts.t4Regular};
+  font: ${({ theme }) => theme.fonts.t6Regular};
   white-space: nowrap;
 
   /* 보이는 크기는 그대로 두고 누르는 영역만 위아래로 넓힌다 */
@@ -103,7 +106,10 @@ const UsageButton = styled.button<{ isNearlyFull: boolean }>`
   }
 
   svg {
-    ${textIconSize(16)}
+    width: ${USAGE_ICON_SIZE};
+    height: ${USAGE_ICON_SIZE};
+
+    flex-shrink: 0;
   }
 
   &:focus-visible {
@@ -112,6 +118,11 @@ const UsageButton = styled.button<{ isNearlyFull: boolean }>`
   }
 `;
 
+// 숫자가 글꼴의 줄 높이 안에서 위로 치우쳐 있어, 아이콘과 가운데가 맞도록 내린다
+const UsageText = styled.span`
+  padding-top: 2px;
+`;
+
 const CurrentCount = styled.strong`
-  font: ${({ theme }) => theme.fonts.t4Bold};
+  font: ${({ theme }) => theme.fonts.t6Bold};
 `;
