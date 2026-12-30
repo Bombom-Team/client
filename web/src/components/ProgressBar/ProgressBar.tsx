@@ -8,6 +8,7 @@ interface ProgressBarProps {
   transition?: boolean | number;
   variant?: Variant;
   gaugeColor?: string;
+  captionColor?: string;
 }
 
 /**
@@ -18,6 +19,7 @@ interface ProgressBarProps {
  * @param transition - 애니메이션 전환 시간 (false: 애니메이션 비활성화, true: 기본값, number: 해당 시간(초), 기본값: 0.5)
  * @param variant - 진행바 스타일 ('rounded' | 'rectangular', 기본값: 'rounded')
  * @param gaugeColor - 채워진 부분의 색 (선택사항, 기본값: primaryBomBom)
+ * @param captionColor - 설명 텍스트의 색 (선택사항, 기본값: textSecondary)
  */
 const ProgressBar = ({
   rate,
@@ -25,6 +27,7 @@ const ProgressBar = ({
   transition = 0.5,
   variant = 'rounded',
   gaugeColor,
+  captionColor,
   ...props
 }: ProgressBarProps) => {
   const hasCaption = Boolean(caption);
@@ -39,7 +42,9 @@ const ProgressBar = ({
           gaugeColor={gaugeColor}
         />
       </ProgressOverlay>
-      {caption && <ProgressCaption>{caption}</ProgressCaption>}
+      {caption && (
+        <ProgressCaption captionColor={captionColor}>{caption}</ProgressCaption>
+      )}
     </Container>
   );
 };
@@ -85,10 +90,11 @@ const ProgressGauge = styled.div<{
     `transition: width ${transitionDuration}s ease-in-out`};
 `;
 
-const ProgressCaption = styled.p`
+const ProgressCaption = styled.p<{ captionColor?: string }>`
   width: 100%;
 
-  color: ${({ theme }) => theme.colors.textSecondary};
+  color: ${({ theme, captionColor }) =>
+    captionColor ?? theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t3Regular};
   text-align: end;
   white-space: nowrap;

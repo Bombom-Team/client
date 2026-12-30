@@ -1,3 +1,4 @@
+import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,9 +21,11 @@ const CLOSE_DELAY_MS = 150;
 
 const StorageUsageBar = () => {
   const { t } = useTranslation();
+  const theme = useTheme();
   const [isGuideOpened, setIsGuideOpened] = useState(false);
   const helpButtonRef = useRef<HTMLButtonElement>(null);
-  const { usedCount, isFailed, isRetrying, retry } = useStorageUsage();
+  const { usedCount, isNearlyFull, isFailed, isRetrying, retry } =
+    useStorageUsage();
 
   const closeTimerRef = useRef<number | null>(null);
 
@@ -76,6 +79,7 @@ const StorageUsageBar = () => {
   if (usedCount === undefined) return null;
 
   const rate = calculateRate(usedCount, MAX_STORAGE_COUNT);
+  const warningColor = isNearlyFull ? theme.colors.categoryRed : undefined;
 
   return (
     <Container ref={containerRef}>
@@ -91,6 +95,8 @@ const StorageUsageBar = () => {
             max: MAX_STORAGE_COUNT,
           })}
           variant="rounded"
+          gaugeColor={warningColor}
+          captionColor={warningColor}
         />
       </BarWrapper>
       <HelpButton
