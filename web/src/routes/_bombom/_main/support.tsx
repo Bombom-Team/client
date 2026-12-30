@@ -7,7 +7,6 @@ import {
   useNavigate,
 } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import PageTitle from '@/components/PageTitle/PageTitle';
 import HeadsetIcon from '#/assets/svg/headset.svg';
 
@@ -72,7 +71,6 @@ function SupportLayout() {
 // 모바일은 마이페이지에서 들어가는 화면들과 제목 아래 간격(20px)을 맞춘다
 const Container = styled.main<{ isPC: boolean }>`
   width: 100%;
-  max-width: ${PC_CONTENT_MAX_WIDTH}px;
   margin: 0 auto;
 
   display: flex;

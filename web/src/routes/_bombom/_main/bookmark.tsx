@@ -5,7 +5,6 @@ import { createFileRoute, useSearch } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
-import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import PageTitle from '@/components/PageTitle/PageTitle';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
@@ -114,7 +113,6 @@ function BookmarkPage() {
 
 const Container = styled.div`
   width: 100%;
-  max-width: ${PC_CONTENT_MAX_WIDTH}px;
 
   display: flex;
   flex: 1;

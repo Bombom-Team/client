@@ -11,6 +11,7 @@ import { queries } from '@/apis/queries';
 import HeaderNavButtons from '@/components/Header/HeaderNavButtons';
 import MobileDetailHeader from '@/components/Header/MobileDetailHeader';
 import MobileMainHeader from '@/components/Header/MobileMainHeader';
+import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { useActiveNav } from '@/hooks/useActiveNav';
 
@@ -80,7 +81,9 @@ function RouteComponent() {
         ) : (
           <MobileMainHeader />
         ))}
-      <Outlet />
+      <Content>
+        <Outlet />
+      </Content>
       {!isPC && (
         <>
           <BottomNavSafeArea />
@@ -96,6 +99,20 @@ function RouteComponent() {
     </>
   );
 }
+
+/*
+ * 메뉴 화면들의 본문 폭을 여기서 한 번만 정한다. 화면은 폭을 따로 정하지 않고, 더 좁아야 할 때만(랭킹 등) 안에서 줄인다.
+ * 빈 화면처럼 남은 높이를 채우는 화면이 있어 높이도 이어 준다.
+ */
+const Content = styled.div`
+  width: 100%;
+  max-width: ${PC_CONTENT_MAX_WIDTH}px;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+`;
 
 const BottomNavSafeArea = styled.div`
   width: 100%;

@@ -3,7 +3,6 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Outlet, useMatch } from '@tanstack/react-router';
 import { queries } from '@/apis/queries';
-import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import PageTitle from '@/components/PageTitle/PageTitle';
 import Tab from '@/components/Tab/Tab';
 import Tabs from '@/components/Tabs/Tabs';
@@ -92,7 +91,6 @@ function ChallengeDetail() {
 
 const Container = styled.div`
   width: 100%;
-  max-width: ${PC_CONTENT_MAX_WIDTH}px;
   margin: 0 auto;
 
   display: flex;

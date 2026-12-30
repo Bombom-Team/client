@@ -12,7 +12,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import AnnounceBar from '@/components/AnnounceBar/AnnounceBar';
-import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import RequireLogin from '@/hocs/RequireLogin';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
@@ -207,7 +206,6 @@ function Storage() {
 
 const Container = styled.div<{ isPC: boolean }>`
   width: 100%;
-  max-width: ${PC_CONTENT_MAX_WIDTH}px;
 
   display: flex;
   gap: ${({ isPC }) => (isPC ? '24px' : '16px')};

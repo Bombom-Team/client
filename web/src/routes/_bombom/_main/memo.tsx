@@ -3,7 +3,6 @@ import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import PageTitle from '@/components/PageTitle/PageTitle';
 import PCMemoContent from '@/pages/memo/components/PCMemoContent/PCMemoContent';
 import { useMemoFilters } from '@/pages/memo/hooks/useMemoFilters';
@@ -74,7 +73,6 @@ function MemoPage() {
 
 const Container = styled.div`
   width: 100%;
-  max-width: ${PC_CONTENT_MAX_WIDTH}px;
   margin-inline: auto;
 
   display: flex;

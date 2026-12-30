@@ -6,7 +6,6 @@ import { t } from 'i18next';
 import { Shirt } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
-import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import PageTitle from '@/components/PageTitle/PageTitle';
 import BomiEditor from '@/pages/bomi/components/BomiEditor';
 
@@ -79,7 +78,6 @@ function BomiPage() {
 
 const Container = styled.div<{ isPC: boolean }>`
   width: 100%;
-  max-width: ${PC_CONTENT_MAX_WIDTH}px;
   margin: 0 auto;
 
   display: flex;

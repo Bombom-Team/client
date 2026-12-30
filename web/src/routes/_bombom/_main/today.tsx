@@ -5,7 +5,6 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useEffect, useMemo } from 'react';
 import { queries } from '@/apis/queries';
-import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import RecapBanner from '@/components/RecapBanner/RecapBanner';
 import RequireLogin from '@/hocs/RequireLogin';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
@@ -134,7 +133,6 @@ function Index() {
 
 const Container = styled.div<{ isPC: boolean }>`
   width: 100%;
-  max-width: ${PC_CONTENT_MAX_WIDTH}px;
 
   display: flex;
   gap: ${({ isPC }) => (isPC ? '24px' : '16px')};
