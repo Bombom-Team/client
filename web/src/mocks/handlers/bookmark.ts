@@ -3,17 +3,23 @@ import { ENV } from '../../apis/env';
 import { ARTICLES } from '../datas/articles';
 
 const baseURL = ENV.baseUrl;
-const BOOKMARKS: { id: number; articleId: number }[] = [];
+const BOOKMARKS: { id: number; articleId: number }[] = ARTICLES.filter(
+  ({ isBookmarked }) => isBookmarked,
+).map(({ articleId }, index) => ({ id: index + 1, articleId }));
 
 export const bookmarkHandlers = [
   http.get(`${baseURL}/bookmarks`, () => {
+    const bookmarkedArticles = ARTICLES.filter(({ articleId }) =>
+      BOOKMARKS.some((bookmark) => bookmark.articleId === articleId),
+    ).map((article) => ({ ...article, isBookmarked: true }));
+
     return HttpResponse.json({
       totalPages: 1,
-      totalElements: ARTICLES.length,
+      totalElements: bookmarkedArticles.length,
       first: true,
       last: true,
-      size: ARTICLES.length,
-      content: ARTICLES,
+      size: bookmarkedArticles.length,
+      content: bookmarkedArticles,
       number: 0,
       sort: {
         empty: true,
@@ -30,10 +36,10 @@ export const bookmarkHandlers = [
         unpaged: true,
         paged: true,
         pageNumber: 0,
-        pageSize: ARTICLES.length,
+        pageSize: bookmarkedArticles.length,
       },
-      numberOfElements: ARTICLES.length,
-      empty: ARTICLES.length === 0,
+      numberOfElements: bookmarkedArticles.length,
+      empty: bookmarkedArticles.length === 0,
     });
   }),
 

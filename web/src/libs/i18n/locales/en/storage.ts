@@ -71,6 +71,8 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
     title: 'Library usage',
     openLabel: 'Library usage: {{current}} of {{max}}, view details',
     caption: 'Library usage {{current}} / {{max}}',
+    loadFailed: "Couldn't load usage",
+    retryLabel: 'Reload library usage',
     helpLabel: 'About library usage',
     guideTitle: 'What is library usage?',
     autoDelete:

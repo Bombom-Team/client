@@ -19,6 +19,9 @@ export const useAddBookmarkMutation = ({
       queryClient.invalidateQueries({
         queryKey: queries.articleBookmarkStatus({ articleId }).queryKey,
       });
+      queryClient.invalidateQueries({
+        queryKey: queries.bookmarkCount().queryKey,
+      });
     },
   });
 };

@@ -21,11 +21,11 @@ import NewsletterFilterSkeleton from '@/pages/storage/components/NewsletterFilte
 import PCStorageContent from '@/pages/storage/components/PCStorageContent/PCStorageContent';
 import QuickMenu from '@/pages/storage/components/QuickMenu/QuickMenu';
 import StorageHeader from '@/pages/storage/components/StorageHeader/StorageHeader';
-import { STORAGE_WARNING_COUNT } from '@/pages/storage/constants/storage';
 import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticlesMutation';
 import { useStorageArticleFreshness } from '@/pages/storage/hooks/useStorageArticleFreshness';
 import { useStorageFilters } from '@/pages/storage/hooks/useStorageFilters';
 import { useStorageStatistics } from '@/pages/storage/hooks/useStorageStatistics';
+import { useStorageUsage } from '@/pages/storage/hooks/useStorageUsage';
 import useWarningVisibleMutation from '@/pages/storage/hooks/useWarningVisibleMutation';
 import { isValidKeyword } from '@/pages/storage/utils/isValidKeyword';
 import type { GetArticlesStatisticsNewslettersResponse } from '@/apis/articles/articles.api';
@@ -92,8 +92,8 @@ function Storage() {
   const keywordIsValid = isValidKeyword(searchParam);
   const emptyKeyword = !searchParam;
   const keyword = keywordIsValid ? searchParam : undefined;
-  const { newsletterFilters, totalStorageCount } =
-    useStorageStatistics(keyword);
+  const { newsletterFilters } = useStorageStatistics(keyword);
+  const { isNearlyFull } = useStorageUsage();
   const emptyFilters = {
     totalCount: 0,
     newsletters: [],
@@ -112,7 +112,7 @@ function Storage() {
     !isMobileSelecting &&
     !isWarningClosed &&
     warningVisibleStatus?.isVisible &&
-    totalStorageCount >= STORAGE_WARNING_COUNT;
+    isNearlyFull;
   const { mutate: postWarningVisible } = useWarningVisibleMutation();
 
   useTrackedView('storage_warning_viewed', {}, !!isWarningVisible);
@@ -188,7 +188,6 @@ function Storage() {
               onPageChange={handlePageChange}
               page={page}
               resetPage={resetPage}
-              totalStorageCount={totalStorageCount}
             />
           ) : (
             <MobileStorageContent

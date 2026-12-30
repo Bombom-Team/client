@@ -2,6 +2,9 @@ import styled from '@emotion/styled';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ProgressBar from '../../../../components/ProgressBar/ProgressBar';
+import { MAX_STORAGE_COUNT } from '../../constants/storage';
+import { useStorageUsage } from '../../hooks/useStorageUsage';
+import StorageUsageError from '../StorageUsageError/StorageUsageError';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import { useClickOutsideRef } from '@/hooks/useClickOutsideRef';
 import useKeydownEscape from '@/hooks/useKeydownEscape';
@@ -15,16 +18,11 @@ import HelpIcon from '#/assets/svg/help.svg';
 const TOOLTIP_ID = 'storage-usage-guide';
 const CLOSE_DELAY_MS = 150;
 
-interface StorageUsageBarProps {
-  cur: number;
-  max: number;
-}
-
-const StorageUsageBar = ({ cur, max }: StorageUsageBarProps) => {
+const StorageUsageBar = () => {
   const { t } = useTranslation();
   const [isGuideOpened, setIsGuideOpened] = useState(false);
   const helpButtonRef = useRef<HTMLButtonElement>(null);
-  const rate = calculateRate(cur, max);
+  const { usedCount, isFailed, isRetrying, retry } = useStorageUsage();
 
   const closeTimerRef = useRef<number | null>(null);
 
@@ -70,6 +68,15 @@ const StorageUsageBar = ({ cur, max }: StorageUsageBarProps) => {
     if (event.pointerType === 'mouse') cancelScheduledClose();
   };
 
+  if (isFailed) {
+    return <StorageUsageError isRetrying={isRetrying} onRetry={retry} />;
+  }
+
+  // 개수를 모르는 동안 0개로 보이지 않게 한다
+  if (usedCount === undefined) return null;
+
+  const rate = calculateRate(usedCount, MAX_STORAGE_COUNT);
+
   return (
     <Container ref={containerRef}>
       <BarWrapper
@@ -79,7 +86,10 @@ const StorageUsageBar = ({ cur, max }: StorageUsageBarProps) => {
       >
         <ProgressBar
           rate={rate}
-          caption={t('storage.usage.caption', { current: cur, max })}
+          caption={t('storage.usage.caption', {
+            current: usedCount,
+            max: MAX_STORAGE_COUNT,
+          })}
           variant="rounded"
         />
       </BarWrapper>
@@ -106,9 +116,15 @@ const StorageUsageBar = ({ cur, max }: StorageUsageBarProps) => {
       >
         <GuideTitle>{t('storage.usage.guideTitle')}</GuideTitle>
         <GuideList>
-          <GuideItem>{t('storage.usage.autoDelete', { max })}</GuideItem>
-          <GuideItem>{t('storage.usage.keepReceiving', { max })}</GuideItem>
-          <GuideItem>{t('storage.usage.bookmarkExcluded', { max })}</GuideItem>
+          <GuideItem>
+            {t('storage.usage.autoDelete', { max: MAX_STORAGE_COUNT })}
+          </GuideItem>
+          <GuideItem>
+            {t('storage.usage.keepReceiving', { max: MAX_STORAGE_COUNT })}
+          </GuideItem>
+          <GuideItem>
+            {t('storage.usage.bookmarkExcluded', { max: MAX_STORAGE_COUNT })}
+          </GuideItem>
           <GuideItem>{t('storage.usage.deletedGone')}</GuideItem>
         </GuideList>
       </Tooltip>

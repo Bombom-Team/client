@@ -16,20 +16,20 @@ const USAGE_GUIDE_KEYS = [
 
 interface StorageUsageSheetProps {
   titleId: string;
-  totalStorageCount: number;
+  usedCount: number;
   isNearlyFull: boolean;
   onSelectDelete: () => void;
 }
 
 const StorageUsageSheet = ({
   titleId,
-  totalStorageCount,
+  usedCount,
   isNearlyFull,
   onSelectDelete,
 }: StorageUsageSheetProps) => {
   const { t } = useTranslation();
   const theme = useTheme();
-  const rate = calculateRate(totalStorageCount, MAX_STORAGE_COUNT);
+  const rate = calculateRate(usedCount, MAX_STORAGE_COUNT);
 
   return (
     <Container>
@@ -43,7 +43,7 @@ const StorageUsageSheet = ({
           rate={rate}
           gaugeColor={isNearlyFull ? theme.colors.categoryRed : undefined}
           caption={t('storage.usage.caption', {
-            current: totalStorageCount,
+            current: usedCount,
             max: MAX_STORAGE_COUNT,
           })}
         />

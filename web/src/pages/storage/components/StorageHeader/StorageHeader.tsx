@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import StorageUsageButton from '../StorageUsageButton/StorageUsageButton';
+import { SentryErrorBoundary } from '@/libs/sentry/sentryUtils';
 import MailIcon from '#/assets/svg/mail-line.svg';
 
 type StorageTab = 'today' | 'all';
@@ -52,7 +53,14 @@ const StorageHeader = ({ activeTab, onSelectDelete }: StorageHeaderProps) => {
           })}
         </TabNav>
         {/* 용량은 두 탭의 글을 합친 값이라 탭 줄에 둔다. PC는 목록 위 사용량 바로 보여 준다 */}
-        {!isPC && <StorageUsageButton onSelectDelete={onSelectDelete} />}
+        {!isPC && (
+          <UsageWrapper>
+            {/* 용량 표시에 문제가 생겨도 탭과 글 목록은 그대로 보이게 한다 */}
+            <SentryErrorBoundary>
+              <StorageUsageButton onSelectDelete={onSelectDelete} />
+            </SentryErrorBoundary>
+          </UsageWrapper>
+        )}
       </TabRow>
     </Container>
   );
@@ -97,6 +105,10 @@ const TabRow = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+`;
+
+const UsageWrapper = styled.div`
+  margin-left: auto;
 `;
 
 const TabNav = styled.nav`

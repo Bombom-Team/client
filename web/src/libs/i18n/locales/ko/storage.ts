@@ -67,6 +67,8 @@ export const KO_STORAGE = {
     title: '보관함 사용량',
     openLabel: '보관함 사용량 {{max}}개 중 {{current}}개, 안내 보기',
     caption: '보관함 사용량 {{current}} / {{max}}',
+    loadFailed: '용량 확인 실패',
+    retryLabel: '보관함 용량 다시 불러오기',
     helpLabel: '보관함 사용량 안내',
     guideTitle: '보관함 사용량이란?',
     autoDelete:
