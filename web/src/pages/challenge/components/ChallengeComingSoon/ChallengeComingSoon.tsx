@@ -7,6 +7,7 @@ import {
   MOBILE_HORIZONTAL_PADDING,
   PC_CONTENT_MAX_WIDTH,
 } from '@/components/PageLayout/PageLayout.constants';
+import PageTitle from '@/components/PageTitle/PageTitle';
 import CalendarIcon from '#/assets/svg/calendar.svg';
 import ChatIcon from '#/assets/svg/chat-bubble-dots.svg';
 import StarIcon from '#/assets/svg/kid-star.svg';
@@ -48,17 +49,7 @@ const ChallengeComingSoon = () => {
 
   return (
     <Container isMobile={false}>
-      <TitleWrapper>
-        <TitleIconBox>
-          <TrophyIcon
-            width={20}
-            height={20}
-            color={theme.colors.white}
-            aria-hidden
-          />
-        </TitleIconBox>
-        <Title>{t('challenge.comingSoon.title')}</Title>
-      </TitleWrapper>
+      <PageTitle icon={TrophyIcon}>{t('challenge.comingSoon.title')}</PageTitle>
 
       <Content>
         <Heading isMobile={false}>{t('challenge.comingSoon.heading')}</Heading>
@@ -111,28 +102,6 @@ const Container = styled.div<{ isMobile: boolean }>`
   text-align: ${({ isMobile }) => (isMobile ? 'center' : 'start')};
 
   box-sizing: border-box;
-`;
-
-const TitleWrapper = styled.div`
-  display: flex;
-  gap: 8px;
-  align-items: center;
-`;
-
-const TitleIconBox = styled.div`
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background-color: ${({ theme }) => theme.colors.primaryBomBom};
-`;
-
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
 `;
 
 const Content = styled.section`

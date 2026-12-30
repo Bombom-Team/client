@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import PageTitle from '@/components/PageTitle/PageTitle';
 import { trackRankingTabClick } from '@/libs/googleAnalytics/rankingAnalytics';
 import LeagueTab from '@/pages/ranking/components/League/LeagueTab';
 import NewsletterTab from '@/pages/ranking/components/Newsletter/NewsletterTab';
@@ -12,6 +13,7 @@ import SegmentedTabs from '@/pages/ranking/components/SegmentedTabs';
 import { parseRankingSearch } from '@/pages/ranking/utils/rankingSearch';
 import type { RankingTabLabel } from '@/libs/googleAnalytics/rankingAnalytics';
 import type { RankingTab } from '@/pages/ranking/types/rankingSearch';
+import RankingIcon from '#/assets/svg/leaderboard-line.svg';
 
 const DEFAULT_TAB: RankingTab = 'league';
 
@@ -54,8 +56,12 @@ function RankingPage() {
 
   return (
     <Container>
-      <TitleRow>
-        <Title isPC={isPC}>{t('ranking.title')}</Title>
+      <TitleRow isPC={isPC}>
+        {isPC ? (
+          <PageTitle icon={RankingIcon}>{t('ranking.title')}</PageTitle>
+        ) : (
+          <Title>{t('ranking.title')}</Title>
+        )}
         {selectedTab === 'newsletter' && (
           <UpdateInfo>{t('ranking.dailyUpdate')}</UpdateInfo>
         )}
@@ -88,16 +94,18 @@ const Container = styled.div`
   flex-direction: column;
 `;
 
-const TitleRow = styled.div`
+// 화면 간격(12px)에 더해 다른 화면과 제목 아래 간격(24px)을 맞춘다
+const TitleRow = styled.div<{ isPC: boolean }>`
+  margin-bottom: ${({ isPC }) => (isPC ? '12px' : '0')};
+
   display: flex;
   gap: 8px;
   align-items: flex-end;
   justify-content: space-between;
 `;
 
-const Title = styled.h1<{ isPC: boolean }>`
-  font: ${({ isPC, theme }) =>
-    isPC ? theme.fonts.t11Bold : theme.fonts.t10Bold};
+const Title = styled.h1`
+  font: ${({ theme }) => theme.fonts.t10Bold};
 `;
 
 const UpdateInfo = styled.p`

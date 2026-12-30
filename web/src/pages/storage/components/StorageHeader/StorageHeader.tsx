@@ -1,9 +1,9 @@
-import { theme } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import StorageUsageButton from '../StorageUsageButton/StorageUsageButton';
+import PageTitle from '@/components/PageTitle/PageTitle';
 import { SentryErrorBoundary } from '@/libs/sentry/sentryUtils';
 import MailIcon from '#/assets/svg/mail-line.svg';
 
@@ -27,14 +27,7 @@ const StorageHeader = ({ activeTab, onSelectDelete }: StorageHeaderProps) => {
 
   return (
     <Container>
-      {isPC && (
-        <TitleWrapper>
-          <TitleIconBox>
-            <MailIcon width={16} height={16} color={theme.colors.white} />
-          </TitleIconBox>
-          <Title>{t('storage.title')}</Title>
-        </TitleWrapper>
-      )}
+      {isPC && <PageTitle icon={MailIcon}>{t('storage.title')}</PageTitle>}
       <TabRow>
         <TabNav aria-label={t('storage.tabs.label')}>
           {TABS.map(({ key, path }) => {
@@ -72,31 +65,8 @@ const Container = styled.div`
   width: 100%;
 
   display: flex;
-  gap: 16px;
+  gap: 24px;
   flex-direction: column;
-`;
-
-const TitleWrapper = styled.div`
-  display: flex;
-  gap: 8px;
-  align-items: center;
-`;
-
-const TitleIconBox = styled.div`
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background-color: ${({ theme }) => theme.colors.primaryBomBom};
-`;
-
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
-  white-space: nowrap;
 `;
 
 const TabRow = styled.div`

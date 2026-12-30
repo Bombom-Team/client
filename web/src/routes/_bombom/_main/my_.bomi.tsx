@@ -1,4 +1,3 @@
-import { theme } from '@bombom/shared/theme';
 import { Button, ChevronIcon, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
@@ -8,6 +7,7 @@ import { Shirt } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
+import PageTitle from '@/components/PageTitle/PageTitle';
 import BomiEditor from '@/pages/bomi/components/BomiEditor';
 
 // 마이페이지 탭 레이아웃 밖의 단독 화면. 모바일은 _main의 뒤로가기 헤더를 쓰고, PC는 마이페이지로 가는 링크를 둔다.
@@ -59,14 +59,7 @@ function BomiPage() {
       )}
 
       {/* 모바일은 미리보기를 화면 위까지 채우려고 제목을 헤더에 둔다(_main의 STACKED_HEADER_TITLE_KEYS) */}
-      {isPC && (
-        <TitleWrapper>
-          <TitleIconBox>
-            <Shirt size={16} color={theme.colors.white} aria-hidden />
-          </TitleIconBox>
-          <Title>{t('bomi.title')}</Title>
-        </TitleWrapper>
-      )}
+      {isPC && <PageTitle icon={Shirt}>{t('bomi.title')}</PageTitle>}
 
       {isFetchFailed && (
         <FetchErrorWrapper role="alert">
@@ -105,28 +98,6 @@ const BackLink = styled(Link)`
   font: ${({ theme }) => theme.fonts.t5Regular};
 
   text-decoration: none;
-`;
-
-const TitleWrapper = styled.div`
-  display: flex;
-  gap: 8px;
-  align-items: center;
-`;
-
-const TitleIconBox = styled.div`
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background-color: ${({ theme }) => theme.colors.primaryBomBom};
-`;
-
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
 `;
 
 const FetchErrorWrapper = styled.div`

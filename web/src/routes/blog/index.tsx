@@ -3,9 +3,12 @@ import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
+import PageTitle from '@/components/PageTitle/PageTitle';
 import PostList from '@/pages/blog/components/PostList/PostList';
 import PostListSkeleton from '@/pages/blog/components/PostList/PostListSkeleton';
 import type { Device } from '@bombom/shared/ui-web';
+import PenIcon from '#/assets/svg/pen-line.svg';
 
 export const Route = createFileRoute('/blog/')({
   head: () => ({
@@ -48,10 +51,14 @@ export const Route = createFileRoute('/blog/')({
 });
 
 function Blog() {
+  const { t } = useTranslation();
   const device = useDevice();
 
   return (
     <Container device={device}>
+      {device === 'pc' && (
+        <PageTitle icon={PenIcon}>{t('blog.title')}</PageTitle>
+      )}
       <Suspense fallback={<PostListSkeleton />}>
         <PostList />
       </Suspense>

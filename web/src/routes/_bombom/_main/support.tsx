@@ -7,8 +7,10 @@ import {
   useNavigate,
 } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-
 import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
+import PageTitle from '@/components/PageTitle/PageTitle';
+import HeadsetIcon from '#/assets/svg/headset.svg';
+
 type SupportTab = 'FAQ' | 'INQUIRY';
 
 export const Route = createFileRoute('/_bombom/_main/support')({
@@ -33,7 +35,11 @@ function SupportLayout() {
 
   return (
     <Container isPC={isPC}>
-      <Title isPC={isPC}>{t('support.title')}</Title>
+      {isPC ? (
+        <PageTitle icon={HeadsetIcon}>{t('support.title')}</PageTitle>
+      ) : (
+        <Title>{t('support.title')}</Title>
+      )}
 
       <TabContent>
         <TabList role="tablist">
@@ -84,8 +90,8 @@ const TabContent = styled.div`
 `;
 
 // 모바일은 하단 탭 위에 쌓인 화면이라 마이페이지 하위 화면과 같은 제목 크기를 쓴다
-const Title = styled.h1<{ isPC: boolean }>`
-  font: ${({ isPC, theme }) => (isPC ? theme.fonts.t11Bold : theme.fonts.t9Bold)};
+const Title = styled.h1`
+  font: ${({ theme }) => theme.fonts.t9Bold};
 `;
 
 const TabList = styled.div`

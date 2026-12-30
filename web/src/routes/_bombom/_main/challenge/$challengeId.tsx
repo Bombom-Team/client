@@ -1,10 +1,10 @@
-import { theme } from '@bombom/shared';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Outlet, useMatch } from '@tanstack/react-router';
 import { queries } from '@/apis/queries';
 import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
+import PageTitle from '@/components/PageTitle/PageTitle';
 import Tab from '@/components/Tab/Tab';
 import Tabs from '@/components/Tabs/Tabs';
 import ChallengeGuideModal from '@/pages/challenge/index/components/ChallengeGuideModal/ChallengeGuideModal';
@@ -57,14 +57,7 @@ function ChallengeDetail() {
   return (
     <>
       <Container>
-        {device !== 'mobile' && (
-          <TitleWrapper>
-            <TitleIconBox>
-              <TrophyIcon width={20} height={20} color={theme.colors.white} />
-            </TitleIconBox>
-            <Title>챌린지</Title>
-          </TitleWrapper>
-        )}
+        {device !== 'mobile' && <PageTitle icon={TrophyIcon}>챌린지</PageTitle>}
 
         <ContentWrapper device={device}>
           <NavigationWrapper device={device}>
@@ -108,30 +101,6 @@ const Container = styled.div`
   align-items: flex-start;
 
   box-sizing: border-box;
-`;
-
-const TitleWrapper = styled.div`
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-`;
-
-const TitleIconBox = styled.div`
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-
-  background-color: ${({ theme }) => theme.colors.primaryBomBom};
-`;
-
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
 `;
 
 const ContentWrapper = styled.div<{ device: Device }>`

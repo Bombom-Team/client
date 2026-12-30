@@ -6,6 +6,7 @@ import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
+import PageTitle from '@/components/PageTitle/PageTitle';
 import Skeleton from '@/components/Skeleton/Skeleton';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import ArticleList from '@/pages/storage/components/ArticleList/ArticleList';
@@ -69,11 +70,8 @@ function BookmarkPage() {
 
   return (
     <Container>
-      <MainSection>
-        <TitleWrapper>
-          <BookmarkStorageIcon />
-          <Title>{t('archive.bookmark.title')}</Title>
-        </TitleWrapper>
+      <MainSection device={device}>
+        <PageTitle icon={BookmarkIcon}>{t('archive.bookmark.title')}</PageTitle>
 
         <ContentWrapper device={device}>
           <SidebarSection device={device}>
@@ -124,23 +122,13 @@ const Container = styled.div`
   justify-content: center;
 `;
 
-const MainSection = styled.div`
+const MainSection = styled.div<{ device: Device }>`
   width: 100%;
 
   display: flex;
-  gap: 20px;
+  gap: ${({ device }) => (device === 'pc' ? '24px' : '20px')};
   flex-direction: column;
   align-items: flex-start;
-`;
-
-const TitleWrapper = styled.div`
-  display: flex;
-  gap: 8px;
-  align-items: center;
-`;
-
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
 `;
 
 const ContentWrapper = styled.div<{ device: Device }>`
@@ -173,21 +161,6 @@ const MainContentSection = styled.div<{ device: Device }>`
   align-self: stretch;
 
   order: 1;
-`;
-
-const BookmarkStorageIcon = styled(BookmarkIcon)`
-  width: 36px;
-  height: 36px;
-  padding: 8px;
-  border-radius: 50%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background-color: ${({ theme }) => theme.colors.primaryBomBom};
-  color: ${({ theme }) => theme.colors.white};
-  text-align: center;
 `;
 
 const SummaryBar = styled.div`
