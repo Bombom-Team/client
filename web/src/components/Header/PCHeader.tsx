@@ -23,10 +23,11 @@ const PCHeader = ({ activeNav }: PCHeaderProps) => {
 
   return (
     <HeaderContainer>
-      <ServiceSwitcher
-        activeService="bombom"
-        contentMaxWidth={PC_CONTENT_MAX_WIDTH}
-      />
+      <ServiceSwitcherRow>
+        <HeaderInner>
+          <ServiceSwitcher activeService="bombom" />
+        </HeaderInner>
+      </ServiceSwitcherRow>
       <HeaderMainRow>
         <HeaderInner>
           <HeaderLogo />
@@ -75,6 +76,16 @@ const HeaderContainer = styled.header`
   align-items: stretch;
 
   background: ${({ theme }) => theme.colors.white};
+`;
+
+const ServiceSwitcherRow = styled.div`
+  height: 36px;
+  padding: 0 ${PC_HORIZONTAL_PADDING}px;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 const HeaderMainRow = styled.div`

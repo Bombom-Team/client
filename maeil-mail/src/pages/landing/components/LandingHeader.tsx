@@ -10,7 +10,13 @@ const LandingHeader = () => {
 
   return (
     <Container device={device}>
-      {device === 'pc' && <ServiceSwitcher activeService="maeil-mail" />}
+      {device === 'pc' && (
+        <ServiceSwitcherRow>
+          <HeaderWrapper>
+            <ServiceSwitcher activeService="maeil-mail" />
+          </HeaderWrapper>
+        </ServiceSwitcherRow>
+      )}
       <HeaderRow device={device}>
         <HeaderWrapper>
           <HeaderLogo />
@@ -48,6 +54,16 @@ const Container = styled.header<{ device: Device }>`
   backdrop-filter: blur(10px);
 
   transform: translateX(-50%);
+`;
+
+const ServiceSwitcherRow = styled.div`
+  height: 36px;
+  padding: 0 16px;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 const HeaderRow = styled.div<{ device: Device }>`
