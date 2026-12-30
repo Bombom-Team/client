@@ -51,6 +51,4 @@ const Container = styled.div<{ isPC: boolean }>`
   background-color: ${({ theme }) => theme.colors.white};
 
   overflow-x: clip;
-
-  scrollbar-gutter: stable;
 `;
