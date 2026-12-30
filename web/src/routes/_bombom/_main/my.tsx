@@ -10,6 +10,7 @@ import {
 import { t } from 'i18next';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import Tab from '@/components/Tab/Tab';
 import Tabs from '@/components/Tabs/Tabs';
 import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
@@ -154,7 +155,7 @@ function MyPage() {
 
 const Container = styled.div`
   width: 100%;
-  max-width: 1280px;
+  max-width: ${PC_CONTENT_MAX_WIDTH}px;
   margin: 0 auto;
 
   display: flex;

@@ -5,6 +5,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useEffect, useMemo } from 'react';
 import { queries } from '@/apis/queries';
+import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import RecapBanner from '@/components/RecapBanner/RecapBanner';
 import RequireLogin from '@/hocs/RequireLogin';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
@@ -112,7 +113,7 @@ function Index() {
     <Container isPC={device === 'pc'}>
       <StorageHeader activeTab="today" onSelectDelete={handleSelectDelete} />
 
-      <Content isPC={device === 'pc'}>
+      <Content>
         <RecapBanner />
         <StreakWeekBar />
 
@@ -133,7 +134,7 @@ function Index() {
 
 const Container = styled.div<{ isPC: boolean }>`
   width: 100%;
-  max-width: 1280px;
+  max-width: ${PC_CONTENT_MAX_WIDTH}px;
 
   display: flex;
   gap: ${({ isPC }) => (isPC ? '24px' : '16px')};
@@ -144,10 +145,8 @@ const Container = styled.div<{ isPC: boolean }>`
   box-sizing: border-box;
 `;
 
-// 탭을 바꿔도 목록 위치가 움직이지 않도록 PC는 전체 탭의 목록과 같은 폭(1280 - 사이드바 320 - 간격 32)으로 왼쪽에 둔다.
-const Content = styled.div<{ isPC: boolean }>`
+const Content = styled.div`
   width: 100%;
-  max-width: ${({ isPC }) => (isPC ? '928px' : 'none')};
 
   display: flex;
   gap: 24px;

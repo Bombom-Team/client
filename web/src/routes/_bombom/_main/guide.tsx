@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import { observeExposure, trackCardClick } from '@/libs/posthog/exposure';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import {
@@ -104,7 +105,7 @@ function GuidePage() {
 // 모바일은 마이페이지에서 들어가는 화면들과 제목 아래 간격(20px)을 맞춘다
 const Container = styled.div<{ isPC: boolean }>`
   width: 100%;
-  max-width: 1280px;
+  max-width: ${PC_CONTENT_MAX_WIDTH}px;
 
   display: flex;
   gap: ${({ isPC }) => (isPC ? 24 : 20)}px;

@@ -3,6 +3,10 @@ import styled from '@emotion/styled';
 import { createFileRoute, Outlet } from '@tanstack/react-router';
 import MobileMainHeader from '@/components/Header/MobileMainHeader';
 import PCHeader from '@/components/Header/PCHeader';
+import {
+  PC_CONTENT_MAX_WIDTH,
+  PC_HORIZONTAL_PADDING,
+} from '@/components/PageLayout/PageLayout.constants';
 import BlogFooter from '@/pages/blog/components/BlogFooter';
 import type { Device } from '@bombom/shared/ui-web';
 
@@ -29,7 +33,9 @@ const Main = styled.main<{ device: Device }>`
   min-height: 100dvh;
   max-width: ${({ device }) => {
     if (device === 'mobile') return '400px';
-    return device === 'tablet' ? '760px' : '1280px';
+    return device === 'tablet'
+      ? '760px'
+      : `${PC_CONTENT_MAX_WIDTH + PC_HORIZONTAL_PADDING * 2}px`;
   }};
   margin: 0 auto;
   padding: ${({ device, theme }) => {
@@ -41,7 +47,7 @@ const Main = styled.main<{ device: Device }>`
       return `calc(${theme.heights.headerMobile} + ${theme.safeArea.top} + 48px) 60px 0`;
     }
 
-    return `calc(${theme.heights.headerPC} + 40px + 48px) 60px 0`;
+    return `calc(${theme.heights.headerPC} + 40px + ${PC_HORIZONTAL_PADDING}px) ${PC_HORIZONTAL_PADDING}px 0`;
   }};
 
   display: flex;

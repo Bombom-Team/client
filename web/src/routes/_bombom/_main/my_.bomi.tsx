@@ -7,6 +7,7 @@ import { t } from 'i18next';
 import { Shirt } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
+import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import BomiEditor from '@/pages/bomi/components/BomiEditor';
 
 // 마이페이지 탭 레이아웃 밖의 단독 화면. 모바일은 _main의 뒤로가기 헤더를 쓰고, PC는 마이페이지로 가는 링크를 둔다.
@@ -85,7 +86,7 @@ function BomiPage() {
 
 const Container = styled.div<{ isPC: boolean }>`
   width: 100%;
-  max-width: 1280px;
+  max-width: ${PC_CONTENT_MAX_WIDTH}px;
   margin: 0 auto;
 
   display: flex;

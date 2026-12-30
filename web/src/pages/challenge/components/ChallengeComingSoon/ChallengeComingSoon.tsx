@@ -3,7 +3,10 @@ import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { MOBILE_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
+import {
+  MOBILE_HORIZONTAL_PADDING,
+  PC_CONTENT_MAX_WIDTH,
+} from '@/components/PageLayout/PageLayout.constants';
 import CalendarIcon from '#/assets/svg/calendar.svg';
 import ChatIcon from '#/assets/svg/chat-bubble-dots.svg';
 import StarIcon from '#/assets/svg/kid-star.svg';
@@ -96,7 +99,7 @@ const Container = styled.div<{ isMobile: boolean }>`
     isMobile
       ? `calc(100dvh - ${theme.heights.headerMobile} - ${theme.heights.bottomNav} - ${theme.safeArea.top} - ${theme.safeArea.bottom} - ${MOBILE_HORIZONTAL_PADDING * 2}px)`
       : 'auto'};
-  max-width: 1280px;
+  max-width: ${PC_CONTENT_MAX_WIDTH}px;
   padding: ${({ isMobile }) => (isMobile ? '24px 8px' : '0')};
 
   display: flex;

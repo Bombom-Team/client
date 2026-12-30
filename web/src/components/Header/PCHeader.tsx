@@ -5,6 +5,10 @@ import HeaderLogo from './HeaderLogo';
 import HeaderNavButtons from './HeaderNavButtons';
 import HeaderProfile from './HeaderProfile';
 import LoginButton from './LoginButton';
+import {
+  PC_CONTENT_MAX_WIDTH,
+  PC_HORIZONTAL_PADDING,
+} from '../PageLayout/PageLayout.constants';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Nav } from '@/types/nav';
 import MegaphoneIcon from '#/assets/svg/megaphone.svg';
@@ -19,7 +23,10 @@ const PCHeader = ({ activeNav }: PCHeaderProps) => {
 
   return (
     <HeaderContainer>
-      <ServiceSwitcher activeService="bombom" />
+      <ServiceSwitcher
+        activeService="bombom"
+        contentMaxWidth={PC_CONTENT_MAX_WIDTH}
+      />
       <HeaderMainRow>
         <HeaderInner>
           <HeaderLogo />
@@ -71,7 +78,7 @@ const HeaderContainer = styled.header`
 `;
 
 const HeaderMainRow = styled.div`
-  padding: 8px 16px;
+  padding: 8px ${PC_HORIZONTAL_PADDING}px;
 
   display: flex;
   flex: 1;
@@ -81,7 +88,7 @@ const HeaderMainRow = styled.div`
 
 const HeaderInner = styled.div`
   width: 100%;
-  max-width: 1280px;
+  max-width: ${PC_CONTENT_MAX_WIDTH}px;
 
   display: flex;
   align-items: center;

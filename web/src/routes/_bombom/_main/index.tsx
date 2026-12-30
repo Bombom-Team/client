@@ -5,6 +5,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import ReadingKingLeaderboard from '../../../pages/recommend/components/ReadingKingLeaderboard/ReadingKingLeaderboard';
 import { queries } from '@/apis/queries';
+import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
 import { useLocale } from '@/libs/i18n/useLocale';
 import AppInstallSection from '@/pages/recommend/components/AppInstallSection/AppInstallSection';
@@ -66,7 +67,7 @@ function Index() {
 
 const Container = styled.div<{ device: Device }>`
   width: 100%;
-  max-width: 1280px;
+  max-width: ${PC_CONTENT_MAX_WIDTH}px;
   margin: 0 auto;
 
   display: flex;

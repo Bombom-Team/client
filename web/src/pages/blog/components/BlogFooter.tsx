@@ -1,6 +1,10 @@
 import { Flex, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
+import {
+  PC_CONTENT_MAX_WIDTH,
+  PC_HORIZONTAL_PADDING,
+} from '@/components/PageLayout/PageLayout.constants';
 import { INSTAGRAM_URL } from '@/constants/socialLinks';
 import type { Device } from '@bombom/shared/ui-web';
 import InstagramIcon from '#/assets/svg/instagram.svg';
@@ -77,7 +81,7 @@ const Container = styled.footer<{ device: Device }>`
   padding: ${({ device }) => {
     if (device === 'mobile') return '32px 16px';
     if (device === 'tablet') return '48px 40px';
-    return '48px 60px';
+    return `48px ${PC_HORIZONTAL_PADDING}px`;
   }};
   border-top: 1px solid ${({ theme }) => theme.colors.dividers};
 
@@ -85,7 +89,7 @@ const Container = styled.footer<{ device: Device }>`
 `;
 
 const FooterWrapper = styled.div<{ device: Device }>`
-  max-width: 1280px;
+  max-width: ${PC_CONTENT_MAX_WIDTH}px;
   margin: 0 auto;
 
   display: flex;

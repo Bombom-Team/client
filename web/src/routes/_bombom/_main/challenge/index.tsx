@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { queries } from '@/apis/queries';
+import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import ChallengeListSection from '@/pages/challenge/index/components/ChallengeListSection';
 import TrophyIcon from '#/assets/svg/trophy.svg';
@@ -91,7 +92,7 @@ function RouteComponent() {
 
 const Container = styled.div`
   width: 100%;
-  max-width: 1280px;
+  max-width: ${PC_CONTENT_MAX_WIDTH}px;
   margin: 0 auto;
 
   display: flex;
