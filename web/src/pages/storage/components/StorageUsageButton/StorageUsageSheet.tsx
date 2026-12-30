@@ -39,7 +39,7 @@ const StorageUsageSheet = ({
           value: Math.floor(rate / 10) * 10,
         })}
       >
-        <ProgressBar
+        <UsageProgressBar
           rate={rate}
           gaugeColor={isNearlyFull ? theme.colors.categoryRed : undefined}
           caption={t('storage.usage.caption', {
@@ -79,6 +79,12 @@ const Title = styled.h2`
 `;
 
 const UsageSection = styled.div``;
+
+const UsageProgressBar = styled(ProgressBar)`
+  display: flex;
+  gap: 8px;
+  flex-direction: column;
+`;
 
 const GuideList = styled.ul`
   padding-left: 16px;
