@@ -15,10 +15,7 @@ import { useBomiLayerDrafts } from '../hooks/useBomiLayerDrafts';
 import { useBomiTryOnLayers } from '../hooks/useBomiTryOnLayers';
 import { useCreateBomiItemMutation } from '../hooks/useCreateBomiItemMutation';
 import { getBomiLayerAutoFill } from '../utils/bomiLayerFileName';
-import {
-  canBeSpecialBomiSlot,
-  getBomiItemFormBlocker,
-} from '../utils/bomiLayers';
+import { getBomiItemFormBlocker } from '../utils/bomiLayers';
 import { Button } from '@/components/Button';
 import type { BomiCreatableSlot } from '../constants/bomiLayers';
 
@@ -44,8 +41,7 @@ const BomiItemCreateForm = () => {
         navigate({ to: '/bomi', search: { slot: item.slot } }),
     });
 
-  const canBeSpecial = canBeSpecialBomiSlot(slot);
-  const blocker = getBomiItemFormBlocker({ name, slot, isBasic, layers });
+  const blocker = getBomiItemFormBlocker({ name, slot, layers });
   const enabledLayers = layers.filter(({ isEnabled }) => isEnabled);
   const newLayers = useMemo(
     () =>
@@ -61,7 +57,6 @@ const BomiItemCreateForm = () => {
   const handleSlotChange = (nextSlot: BomiCreatableSlot) => {
     setSlot(nextSlot);
     resetLayers(nextSlot);
-    setIsBasic(!canBeSpecialBomiSlot(nextSlot));
   };
 
   const handleFileSelect = (key: string, file: File) => {
@@ -88,6 +83,16 @@ const BomiItemCreateForm = () => {
 
   const handleSubmit = () => {
     if (blocker || isCreating) return;
+    const grantNotice = isBasic
+      ? '기본 아이템: 모든 회원이 바로 가지게 됩니다.'
+      : '특별 아이템: 부여한 회원만 가집니다. 저장 후 회원에게 부여해 주세요.';
+    if (
+      !confirm(
+        `${BOMI_SLOT_LABELS[slot]} 슬롯에 ${name.trim()}을(를) 등록할까요?\n${grantNotice}`,
+      )
+    ) {
+      return;
+    }
     createItem({
       name: name.trim(),
       slot,
@@ -160,15 +165,12 @@ const BomiItemCreateForm = () => {
                 type="radio"
                 name="bomi-new-grant"
                 checked={!isBasic}
-                disabled={!canBeSpecial || isCreating}
+                disabled={isCreating}
                 onChange={() => setIsBasic(false)}
               />
               특별 (부여한 회원만 가짐)
             </RadioLabel>
           </RadioRow>
-          {!canBeSpecial && (
-            <Hint>특별 아이템은 머리·목·등 슬롯만 만들 수 있습니다.</Hint>
-          )}
         </Field>
 
         <Field>

@@ -40,7 +40,7 @@ export interface BomiItem {
   previewImageUrls: string[];
   // STANDING 포즈의 BASE·BLINK 레이어(z 오름차순)
   images: BomiItemImage[];
-  // 기본 아이템은 보유 행을 만들지 않아 0이다
+  // 보유 기록 수. 기본 아이템은 새로 만들지 않지만, 특별에서 기본으로 바꾼 아이템은 기록이 남아 있다.
   ownerCount: number;
 }
 
@@ -109,6 +109,43 @@ export const patchBomiItem = async ({ itemId, name }: PatchBomiItemParams) => {
   return fetcher.patch<{ name: string }, void>({
     path: `/bomi/items/${itemId}`,
     body: { name },
+  });
+};
+
+// TODO(BOM-1358): 백엔드 배포 후 OpenAPI 타입으로 교체
+export interface DeleteBomiItemResponse {
+  // 입고 있다가 갈아입히거나 벗긴 회원 수
+  redressedCount: number;
+  // 지운 보유 기록 수
+  revokedOwnerCount: number;
+}
+
+export const deleteBomiItem = async (itemId: number) => {
+  return fetcher.delete<never, DeleteBomiItemResponse>({
+    path: `/bomi/items/${itemId}`,
+  });
+};
+
+// TODO(BOM-1358): 백엔드 배포 후 OpenAPI 타입으로 교체
+export interface PatchBomiItemBasicParams {
+  itemId: number;
+  isBasic: boolean;
+}
+
+// TODO(BOM-1358): 백엔드 배포 후 OpenAPI 타입으로 교체
+export interface PatchBomiItemBasicResponse {
+  isBasic: boolean;
+  // 특별로 바꾸며 갈아입히거나 벗긴, 보유 기록 없는 회원 수. 기본으로 바꾸면 0이다.
+  redressedCount: number;
+}
+
+export const patchBomiItemBasic = async ({
+  itemId,
+  isBasic,
+}: PatchBomiItemBasicParams) => {
+  return fetcher.patch<{ isBasic: boolean }, PatchBomiItemBasicResponse>({
+    path: `/bomi/items/${itemId}/basic`,
+    body: { isBasic },
   });
 };
 

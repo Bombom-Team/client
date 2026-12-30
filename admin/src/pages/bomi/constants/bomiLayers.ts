@@ -71,7 +71,7 @@ export const BOMI_CREATABLE_SLOTS = Object.keys(
   BOMI_LAYER_TEMPLATES,
 ) as BomiCreatableSlot[];
 
-// 비공개로 바꾸면 입은 회원을 기본 아이템으로 갈아입히는 슬롯. 나머지는 벗긴다.
+// 비공개로 바꾸거나 회수하면 입은 회원을 기본 아이템으로 갈아입히는 슬롯. 나머지는 벗긴다.
 export const BOMI_REQUIRED_SLOTS: BomiSlot[] = [
   'HAIR',
   'FACE',
@@ -79,9 +79,6 @@ export const BOMI_REQUIRED_SLOTS: BomiSlot[] = [
   'BOTTOM',
   'SHOES',
 ];
-
-// 특별 아이템(부여한 회원만 가짐)으로 만들 수 있는 슬롯
-export const BOMI_SPECIAL_SLOTS: BomiSlot[] = ['HEAD', 'NECK', 'BACK'];
 
 export const BOMI_BODY_Z_INDEX = 7;
 

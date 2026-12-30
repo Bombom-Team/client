@@ -16,6 +16,13 @@ export const KO_RANKING = {
     emptyReadingKing: '아직 순위가 없어요. 뉴스레터를 읽으면 순위에 올라요.',
     emptyNewsletter: '아직 순위가 없어요. 매일 새벽에 새로 집계해요.',
   },
+  bomi: {
+    view: '{{nickname}}님의 봄이 보기',
+    title: '{{nickname}}님의 봄이',
+    leagueCaption: '{{rank}}위 · {{score}} XP',
+    readingKingCaption: '{{rank}}위 · {{detail}}',
+    close: '닫기',
+  },
   movement: {
     up: '어제보다 {{count}}계단 오름',
     down: '어제보다 {{count}}계단 내림',

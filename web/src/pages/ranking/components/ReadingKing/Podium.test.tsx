@@ -1,7 +1,7 @@
 import { theme } from '@bombom/shared/theme';
 import { ThemeProvider } from '@emotion/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import Podium from './Podium';
 import type { ReadingKingRank } from '../../types/readingKing';
 
@@ -22,11 +22,14 @@ const createRank = (rank: number, nickname: string): ReadingKingRank => ({
   bomi: null,
 });
 
-const renderPodium = (ranks: ReadingKingRank[]) =>
+const renderPodium = (
+  ranks: ReadingKingRank[],
+  onBomiClick: (item: ReadingKingRank) => void = jest.fn(),
+) =>
   render(
     <ThemeProvider theme={theme}>
       <QueryClientProvider client={new QueryClient()}>
-        <Podium ranks={ranks} />
+        <Podium ranks={ranks} onBomiClick={onBomiClick} />
       </QueryClientProvider>
     </ThemeProvider>,
   );
@@ -75,5 +78,15 @@ describe('Podium', () => {
       within(firstPlace as HTMLElement).getByText('강렬한고슴도치'),
     ).not.toBeNull();
     expect(screen.queryByText(/#4821/)).toBeNull();
+  });
+
+  it('봄이를 누르면 그 회원으로 봄이 보기를 연다', () => {
+    const onBomiClick = jest.fn();
+    const second = createRank(2, '아침햇살');
+    renderPodium([createRank(1, '책읽는고래'), second], onBomiClick);
+
+    fireEvent.click(screen.getByRole('button', { name: /아침햇살/ }));
+
+    expect(onBomiClick).toHaveBeenCalledWith(second);
   });
 });

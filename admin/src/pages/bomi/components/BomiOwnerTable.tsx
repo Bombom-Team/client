@@ -2,15 +2,18 @@ import styled from '@emotion/styled';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useRevokeBomiItemMutation } from '../hooks/useRevokeBomiItemMutation';
+import { isBomiRequiredSlot } from '../utils/bomiLayers';
 import { bomiQueries } from '@/apis/bomi/bomi.query';
 import { Button } from '@/components/Button';
 import Pagination from '@/components/Pagination';
+import type { BomiSlot } from '@/apis/bomi/bomi.api';
 
 const PAGE_SIZE = 20;
 
 interface BomiOwnerTableProps {
   itemId: number;
   itemName: string;
+  slot: BomiSlot;
   page: number;
   onPageChange: (page: number, replace?: boolean) => void;
 }
@@ -18,6 +21,7 @@ interface BomiOwnerTableProps {
 const BomiOwnerTable = ({
   itemId,
   itemName,
+  slot,
   page,
   onPageChange,
 }: BomiOwnerTableProps) => {
@@ -39,8 +43,11 @@ const BomiOwnerTable = ({
   }, [isPageOutOfRange, data.totalPages, onPageChange]);
 
   const handleRevokeClick = (memberId: number, nickname: string) => {
+    const wearingNotice = isBomiRequiredSlot(slot)
+      ? '착용 중이면 그 슬롯의 기본 아이템으로 갈아입힙니다.'
+      : '착용 중이면 그 자리는 비워집니다.';
     const isConfirmed = confirm(
-      `${nickname}님의 ${itemName}을(를) 회수할까요?\n착용 중이면 그 자리는 비워집니다.`,
+      `${nickname}님의 ${itemName}을(를) 회수할까요?\n${wearingNotice}`,
     );
     if (isConfirmed) revoke({ itemId, memberId });
   };

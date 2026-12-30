@@ -84,7 +84,6 @@ describe('봄이 아이템 저장 가능 여부', () => {
       getBomiItemFormBlocker({
         name: '머리띠',
         slot: 'HEAD',
-        isBasic: false,
         layers,
       }),
     ).toBeNull();
@@ -96,22 +95,20 @@ describe('봄이 아이템 저장 가능 여부', () => {
       getBomiItemFormBlocker({
         name: '  ',
         slot: 'HEAD',
-        isBasic: true,
         layers,
       }),
     ).toBe('이름을 입력해 주세요.');
   });
 
-  it('필수 슬롯을 특별 아이템으로 만들면 막는다', () => {
+  it('필수 슬롯 아이템도 모든 칸이 준비되면 저장할 수 있다', () => {
     const layers = readyLayers(createBomiLayerDrafts('TOP'));
     expect(
       getBomiItemFormBlocker({
         name: '티',
         slot: 'TOP',
-        isBasic: false,
         layers,
       }),
-    ).toContain('특별 아이템');
+    ).toBeNull();
   });
 
   it('z-index가 겹치면 막는다', () => {
@@ -123,7 +120,6 @@ describe('봄이 아이템 저장 가능 여부', () => {
       getBomiItemFormBlocker({
         name: '티',
         slot: 'TOP',
-        isBasic: true,
         layers,
       }),
     ).toBe('z-index가 겹치지 않게 입력해 주세요.');
@@ -139,7 +135,6 @@ describe('봄이 아이템 저장 가능 여부', () => {
       getBomiItemFormBlocker({
         name: '윙크',
         slot: 'FACE',
-        isBasic: true,
         layers,
       }),
     ).toBe('표정 깜빡임 이미지를 올려 주세요.');

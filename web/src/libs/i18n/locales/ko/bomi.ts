@@ -1,6 +1,8 @@
 export const KO_BOMI = {
   title: '봄이 꾸미기',
   cardDescription: '내 봄이의 모습을 바꿔 보세요',
+  bannerTitle: '나만의 봄이를 꾸며 보세요!',
+  bannerAction: '봄이 꾸미러 가기',
   customize: '꾸미기',
   poke: '봄이 쓰다듬기',
   greeting: '안녕하세요!',
@@ -23,10 +25,12 @@ export const KO_BOMI = {
   scrollCategoriesRight: '탭 오른쪽으로 넘기기',
   none: '없음',
   locked: '잠김',
+  unlocked: '받은 특별 아이템',
   lockReason: '봄봄이 특별한 분께 드리는 아이템이에요. 입어 볼 수는 있어요',
   unavailableSaveBlocked:
-    '잠겼거나 사라진 아이템은 저장할 수 없어요. 다른 아이템으로 바꿔 주세요',
+    '잠긴 아이템은 저장할 수 없어요. 다른 아이템으로 바꿔 주세요',
   save: '저장하기',
+  lockedItemWorn: '잠긴 아이템이 있어요',
   saved: '저장했어요',
   saveFailed: '봄이를 저장하지 못했어요. 다시 시도해 주세요.',
   loadFailed: '봄이를 불러오지 못했어요.',
