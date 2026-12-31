@@ -1,7 +1,7 @@
 import type { Newsletter } from '../src/types/newsletter';
 
 const MAX_ATTEMPTS = 3;
-const REQUEST_TIMEOUT_MS = 10_000;
+export const REQUEST_TIMEOUT_MS = 10_000;
 const RETRY_DELAY_MS = 1_000;
 
 export type BuildNewsletter = Pick<
@@ -45,12 +45,12 @@ const fetchNewsletters = async (apiBaseUrl: string) => {
   return newsletters.filter(isBuildNewsletter);
 };
 
-const fetchNewslettersWithRetry = async (apiBaseUrl: string) => {
+export const withRetry = async <T>(request: () => Promise<T>) => {
   let lastError: unknown;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     try {
-      return await fetchNewsletters(apiBaseUrl);
+      return await request();
     } catch (error) {
       lastError = error;
       if (attempt < MAX_ATTEMPTS) {
@@ -66,7 +66,7 @@ const fetchNewslettersWithRetry = async (apiBaseUrl: string) => {
 
 // 매일메일은 상세 페이지 대신 외부 사이트로 이동하므로 제외합니다.
 const fetchDetailPageNewslettersWithRetry = async (apiBaseUrl: string) => {
-  const newsletters = await fetchNewslettersWithRetry(apiBaseUrl);
+  const newsletters = await withRetry(() => fetchNewsletters(apiBaseUrl));
   return newsletters.filter(({ source }) => source !== 'MAEIL_MAIL');
 };
 

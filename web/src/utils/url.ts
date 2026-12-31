@@ -36,3 +36,11 @@ export const getNewsletterDetailUrl = (
   newsletterId: number | string,
   name: string,
 ) => `${SITE_URL}${getNewsletterDetailPath(newsletterId, name)}`;
+
+export const getBlogPostPath = (postId: number | string, title: string) => {
+  const id = String(postId);
+  return `/blog/post/${id}/${createSlug(title, id)}`;
+};
+
+export const getBlogPostUrl = (postId: number | string, title: string) =>
+  `${SITE_URL}${getBlogPostPath(postId, title)}`;

@@ -20,4 +20,11 @@
     <priority>0.5</priority>
   </url>
 
+  <!-- 블로그 목록 -->
+  <url>
+    <loc>https://www.bombom.news/blog</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
 </urlset>
