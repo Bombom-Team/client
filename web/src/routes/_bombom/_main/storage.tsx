@@ -8,7 +8,7 @@ import {
   useSearch,
 } from '@tanstack/react-router';
 import { t } from 'i18next';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import AnnounceBar from '@/components/AnnounceBar/AnnounceBar';
@@ -75,6 +75,17 @@ function Storage() {
     select: (location) => !!location.state.isSelectingArticles,
   });
   const [editMode, setEditMode] = useState(isOpenedToSelect);
+  // 다른 화면에 다녀오거나 새로고침했을 때 선택 화면이 다시 열리지 않게, 한 번 쓴 표시는 바로 지운다
+  useEffect(() => {
+    if (!isOpenedToSelect) return;
+    navigate({
+      to: '.',
+      search: true,
+      state: (prev) => ({ ...prev, isSelectingArticles: undefined }),
+      replace: true,
+      resetScroll: false,
+    });
+  }, [isOpenedToSelect, navigate]);
   // 모바일에서 글을 고르는 동안에는 선택 화면만 남긴다
   const isMobileSelecting = !isPC && editMode;
   const { data: warningVisibleStatus } = useQuery(
@@ -135,15 +146,6 @@ function Storage() {
   const disableEditMode = () => {
     trackPostHogEvent('storage_edit_mode_changed', { enabled: false });
     setEditMode(false);
-    if (!isOpenedToSelect) return;
-    // 다른 화면에 다녀왔을 때 선택 화면이 다시 열리지 않게 한다
-    navigate({
-      to: '.',
-      search: true,
-      state: (prev) => ({ ...prev, isSelectingArticles: undefined }),
-      replace: true,
-      resetScroll: false,
-    });
   };
 
   const { baseQueryParams, handlePageChange, page, resetPage } =
