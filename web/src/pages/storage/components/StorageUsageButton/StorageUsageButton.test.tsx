@@ -59,21 +59,21 @@ describe('StorageUsageButton', () => {
 
     expect(
       screen.getByRole('button', {
-        name: '보관함 사용량 500개 중 450개, 안내 보기',
+        name: '보관함 용량 500개 중 450개, 안내 보기',
       }),
     ).toBeTruthy();
   });
 
-  it('버튼을 누르면 사용량 안내를 열고, 글 삭제를 누르면 닫으면서 알린다', () => {
+  it('버튼을 누르면 용량 안내를 열고, 글 삭제를 누르면 닫으면서 알린다', () => {
     renderButton(312);
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: '보관함 사용량 500개 중 312개, 안내 보기',
+        name: '보관함 용량 500개 중 312개, 안내 보기',
       }),
     );
     const sheet = within(screen.getByRole('dialog'));
-    expect(sheet.getByText('보관함 사용량 312 / 500')).toBeTruthy();
+    expect(sheet.getByText('보관함 용량 312 / 500')).toBeTruthy();
 
     fireEvent.click(sheet.getByRole('button', { name: '글 삭제' }));
 
