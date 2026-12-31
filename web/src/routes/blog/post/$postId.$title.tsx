@@ -11,7 +11,10 @@ import FloatingPostPanel from '@/pages/blog/components/PostDetail/FloatingPostPa
 import PostDetail from '@/pages/blog/components/PostDetail/PostDetail';
 import PostDetailSkeleton from '@/pages/blog/components/PostDetail/PostDetailSkeleton';
 import ShareButton from '@/pages/blog/components/PostDetail/ShareButton';
-import { createBlogPostingSchema } from '@/pages/blog/utils/seo';
+import {
+  createBlogPostingSchema,
+  getPublishedTime,
+} from '@/pages/blog/utils/seo';
 import { getPlainText } from '@/pages/blog/utils/tiptap';
 import { getBlogPostUrl } from '@/utils/url';
 import type { Device } from '@bombom/shared/ui-web';
@@ -34,11 +37,7 @@ export const Route = createFileRoute('/blog/post/$postId/$title')({
 
     const description = getPlainText(post.content).slice(0, 160);
     const url = getBlogPostUrl(params.postId, post.title);
-    const schemaJson = createBlogPostingSchema(
-      post,
-      params.postId,
-      params.title,
-    );
+    const schemaJson = createBlogPostingSchema(post, url);
 
     return {
       meta: [
@@ -47,10 +46,18 @@ export const Route = createFileRoute('/blog/post/$postId/$title')({
         { name: 'robots', content: 'index, follow' },
         { property: 'og:title', content: post.title },
         { property: 'og:description', content: description },
-        { property: 'og:image', content: post.thumbnailImageUrl ?? '' },
+        ...(post.thumbnailImageUrl
+          ? [
+              { property: 'og:image', content: post.thumbnailImageUrl },
+              { property: 'og:image:alt', content: post.title },
+            ]
+          : []),
         { property: 'og:type', content: 'article' },
         { property: 'og:url', content: url },
-        { property: 'article:published_time', content: post.publishedAt },
+        {
+          property: 'article:published_time',
+          content: getPublishedTime(post.publishedAt),
+        },
         ...post.hashTags.map((tag) => ({
           property: 'article:tag',
           content: tag,
