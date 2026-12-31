@@ -1,6 +1,6 @@
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
@@ -16,7 +16,7 @@ import {
   getPublishedTime,
 } from '@/pages/blog/utils/seo';
 import { getPlainText } from '@/pages/blog/utils/tiptap';
-import { getBlogPostUrl } from '@/utils/url';
+import { createSlug, getBlogPostUrl } from '@/utils/url';
 import type { Device } from '@bombom/shared/ui-web';
 
 export const Route = createFileRoute('/blog/post/$postId/$title')({
@@ -27,6 +27,17 @@ export const Route = createFileRoute('/blog/post/$postId/$title')({
         postId,
       }),
     );
+
+    const slug = createSlug(post.title, params.postId);
+
+    if (params.title !== slug) {
+      throw redirect({
+        to: '/blog/post/$postId/$title',
+        params: { postId: params.postId, title: slug },
+        search: true,
+        replace: true,
+      });
+    }
 
     return { post };
   },
