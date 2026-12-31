@@ -8,7 +8,7 @@ import LoginButton from './LoginButton';
 import {
   PC_CONTENT_MAX_WIDTH,
   PC_HORIZONTAL_PADDING,
-} from '../PageLayout/PageLayout.constants';
+} from '@/components/PageLayout/PageLayout.constants';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Nav } from '@/types/nav';
 import MegaphoneIcon from '#/assets/svg/megaphone.svg';

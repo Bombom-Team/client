@@ -1,7 +1,7 @@
 import { Flex, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
-import { PC_CONTENT_MAX_WIDTH } from '../PageLayout/PageLayout.constants';
+import { PC_CONTENT_MAX_WIDTH } from '@/components/PageLayout/PageLayout.constants';
 import type { Device } from '@bombom/shared/ui-web';
 import InstagramIcon from '#/assets/svg/instagram.svg';
 import YoutubeIcon from '#/assets/svg/youtube.svg';
