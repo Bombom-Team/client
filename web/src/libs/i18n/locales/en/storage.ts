@@ -76,7 +76,6 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
     caption: 'Library usage {{current}} / {{max}}',
     loadFailed: "Couldn't load usage",
     retryLabel: 'Reload library usage',
-    helpLabel: 'About library usage',
     guideTitle: 'What is library usage?',
     autoDelete:
       'When you have more than {{max}} articles, the oldest ones are deleted automatically every day at 3 AM.',

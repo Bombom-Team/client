@@ -45,7 +45,7 @@ const StorageHeader = ({ activeTab, onSelectDelete }: StorageHeaderProps) => {
             );
           })}
         </TabNav>
-        {/* 용량은 두 탭의 글을 합친 값이라 탭 줄에 둔다. PC는 목록 위 사용량 바로 보여 준다 */}
+        {/* 용량은 두 탭의 글을 합친 값이라 탭 줄에 둔다. PC는 목록 위에 보여 준다 */}
         {!isPC && (
           <UsageWrapper>
             {/* 용량 표시에 문제가 생겨도 탭과 글 목록은 그대로 보이게 한다 */}

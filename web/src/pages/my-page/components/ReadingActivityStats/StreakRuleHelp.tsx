@@ -14,7 +14,7 @@ const TOOLTIP_ID = 'streak-rule-tooltip';
 const CLOSE_DELAY_MS = 150;
 const STREAK_RULES = ['weekend', 'noNewsletter', 'shield', 'noShield'] as const;
 
-// 보관함 사용량 안내(StorageUsageBar)와 같은 방식으로 연다.
+// 보관함 용량 안내(StorageUsageCount)와 같은 방식으로 연다.
 // 마우스는 올리면, 터치는 탭하면, 키보드는 포커스하면 열고, 바깥 클릭·Esc·포커스 이동으로 닫는다.
 const StreakRuleHelp = () => {
   const { t } = useTranslation();

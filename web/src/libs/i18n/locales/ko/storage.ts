@@ -71,7 +71,6 @@ export const KO_STORAGE = {
     caption: '보관함 용량 {{current}} / {{max}}',
     loadFailed: '용량 확인 실패',
     retryLabel: '보관함 용량 다시 불러오기',
-    helpLabel: '보관함 용량 안내',
     guideTitle: '보관함 용량이란?',
     autoDelete:
       '아티클이 {{max}}개를 넘으면, 매일 새벽 3시에 오래된 아티클부터 자동으로 삭제돼요.',

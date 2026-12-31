@@ -8,7 +8,7 @@ import SearchInput from '@/components/SearchInput/SearchInput';
 import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { SentryErrorBoundary } from '@/libs/sentry/sentryUtils';
-import StorageUsageBar from '@/pages/storage/components/StorageUsageBar/StorageUsageBar';
+import StorageUsageCount from '@/pages/storage/components/StorageUsageCount/StorageUsageCount';
 
 interface ArticleListControlsProps {
   editMode: boolean;
@@ -71,12 +71,12 @@ const ArticleListControls = ({
               openModal();
             }}
           />
-          <StorageUsageBarWrapper>
+          <StorageUsageCountWrapper>
             {/* 용량 표시에 문제가 생겨도 글 목록은 그대로 보이게 한다 */}
             <SentryErrorBoundary>
-              <StorageUsageBar />
+              <StorageUsageCount />
             </SentryErrorBoundary>
-          </StorageUsageBarWrapper>
+          </StorageUsageCountWrapper>
         </SummaryBox>
 
         <FilterControls>
@@ -157,6 +157,6 @@ const SummaryBox = styled.div`
   align-items: center;
 `;
 
-const StorageUsageBarWrapper = styled.div`
+const StorageUsageCountWrapper = styled.div`
   display: flex;
 `;
