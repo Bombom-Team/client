@@ -4,6 +4,7 @@ import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
+import { PC_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
 import ProgressBar from '@/components/ProgressBar/ProgressBar';
 import useScrollProgress from '@/hooks/useScrollProgress';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
@@ -193,7 +194,10 @@ const PostProgressBar = styled(ProgressBar)<{ device: Device }>`
   width: 100vw;
   height: 4px;
   max-width: 100vw;
-  margin-top: ${({ device }) => (device === 'mobile' ? '-32px' : '-48px')};
+  margin-top: ${({ device }) => {
+    if (device === 'pc') return `-${PC_HORIZONTAL_PADDING}px`;
+    return device === 'mobile' ? '-32px' : '-48px';
+  }};
   margin-bottom: ${({ device }) => (device === 'mobile' ? '28px' : '44px')};
   margin-left: calc(50% - 50vw);
 `;

@@ -151,6 +151,8 @@ declare module '@tanstack/react-router' {
   interface HistoryState {
     subscribeUrl: string;
     recapMonth?: MemberViewMonth;
+    // 투데이에서 글 삭제를 누르면 보관함을 글 선택 화면으로 연다
+    isSelectingArticles?: boolean;
   }
 }
 

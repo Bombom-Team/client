@@ -1,9 +1,14 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { createFileRoute, useSearch } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  useLocation,
+  useNavigate,
+  useSearch,
+} from '@tanstack/react-router';
 import { t } from 'i18next';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
 import AnnounceBar from '@/components/AnnounceBar/AnnounceBar';
@@ -20,12 +25,11 @@ import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticl
 import { useStorageArticleFreshness } from '@/pages/storage/hooks/useStorageArticleFreshness';
 import { useStorageFilters } from '@/pages/storage/hooks/useStorageFilters';
 import { useStorageStatistics } from '@/pages/storage/hooks/useStorageStatistics';
+import { useStorageUsage } from '@/pages/storage/hooks/useStorageUsage';
 import useWarningVisibleMutation from '@/pages/storage/hooks/useWarningVisibleMutation';
 import { isValidKeyword } from '@/pages/storage/utils/isValidKeyword';
 import type { GetArticlesStatisticsNewslettersResponse } from '@/apis/articles/articles.api';
 import type { Sort } from '@/pages/storage/components/ArticleListControls/ArticleListControls.types';
-
-const MIN_WARNING_LIMIT = 450;
 
 export const Route = createFileRoute('/_bombom/_main/storage')({
   head: () => ({
@@ -63,14 +67,25 @@ export const Route = createFileRoute('/_bombom/_main/storage')({
 
 function Storage() {
   const { t } = useTranslation();
-  const warningMessages = [
-    t('storage.warning.lowCapacity'),
-    t('storage.warning.autoDelete'),
-  ];
   const device = useDevice();
   const isPC = device === 'pc';
   useStorageArticleFreshness();
-  const [editMode, setEditMode] = useState(false);
+  const navigate = useNavigate();
+  const isOpenedToSelect = useLocation({
+    select: (location) => !!location.state.isSelectingArticles,
+  });
+  const [editMode, setEditMode] = useState(isOpenedToSelect);
+  // 다른 화면에 다녀오거나 새로고침했을 때 선택 화면이 다시 열리지 않게, 한 번 쓴 표시는 바로 지운다
+  useEffect(() => {
+    if (!isOpenedToSelect) return;
+    navigate({
+      to: '.',
+      search: true,
+      state: (prev) => ({ ...prev, isSelectingArticles: undefined }),
+      replace: true,
+      resetScroll: false,
+    });
+  }, [isOpenedToSelect, navigate]);
   // 모바일에서 글을 고르는 동안에는 선택 화면만 남긴다
   const isMobileSelecting = !isPC && editMode;
   const { data: warningVisibleStatus } = useQuery(
@@ -84,8 +99,11 @@ function Storage() {
   const keywordIsValid = isValidKeyword(searchParam);
   const emptyKeyword = !searchParam;
   const keyword = keywordIsValid ? searchParam : undefined;
-  const { newsletterFilters, totalStorageCount } =
-    useStorageStatistics(keyword);
+  const { newsletterFilters } = useStorageStatistics(keyword);
+  const { isNearlyFull, isExceeded } = useStorageUsage();
+  const warningMessages = isExceeded
+    ? [t('storage.warning.exceeded'), t('storage.warning.exceededAutoDelete')]
+    : [t('storage.warning.lowCapacity'), t('storage.warning.autoDelete')];
   const emptyFilters = {
     totalCount: 0,
     newsletters: [],
@@ -104,7 +122,7 @@ function Storage() {
     !isMobileSelecting &&
     !isWarningClosed &&
     warningVisibleStatus?.isVisible &&
-    (newsletterFilters?.totalCount ?? 0) >= MIN_WARNING_LIMIT;
+    isNearlyFull;
   const { mutate: postWarningVisible } = useWarningVisibleMutation();
 
   useTrackedView('storage_warning_viewed', {}, !!isWarningVisible);
@@ -135,7 +153,9 @@ function Storage() {
 
   return (
     <Container isPC={isPC}>
-      {!isMobileSelecting && <StorageHeader activeTab="all" />}
+      {!isMobileSelecting && (
+        <StorageHeader activeTab="all" onSelectDelete={enableEditMode} />
+      )}
       {isWarningVisible && (
         <AnnounceBar
           announceText={warningMessages}
@@ -169,18 +189,15 @@ function Storage() {
               onPageChange={handlePageChange}
               page={page}
               resetPage={resetPage}
-              totalStorageCount={totalStorageCount}
             />
           ) : (
             <MobileStorageContent
               filters={filters}
               baseQueryParams={baseQueryParams}
               editMode={editMode}
-              enableEditMode={enableEditMode}
               disableEditMode={disableEditMode}
               deleteArticles={(articleIds) => deleteArticles(articleIds)}
               resetPage={resetPage}
-              totalStorageCount={totalStorageCount}
             />
           )}
         </MainContentSection>
@@ -191,7 +208,6 @@ function Storage() {
 
 const Container = styled.div<{ isPC: boolean }>`
   width: 100%;
-  max-width: 1280px;
 
   display: flex;
   gap: ${({ isPC }) => (isPC ? '24px' : '16px')};

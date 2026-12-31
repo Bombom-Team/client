@@ -1,11 +1,12 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useEffect, useMemo } from 'react';
 import { queries } from '@/apis/queries';
 import RequireLogin from '@/hocs/RequireLogin';
+import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { observeToday } from '@/libs/posthog/today';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import {
@@ -14,6 +15,7 @@ import {
 } from '@/pages/guide-detail/constants/guideMail';
 import StorageHeader from '@/pages/storage/components/StorageHeader/StorageHeader';
 import { useDeleteArticlesMutation } from '@/pages/storage/hooks/useDeleteArticlesMutation';
+import { useStorageArticleFreshness } from '@/pages/storage/hooks/useStorageArticleFreshness';
 import ArticleCardList from '@/pages/today/components/ArticleCardList/ArticleCardList';
 import ArticleCardListSkeleton from '@/pages/today/components/ArticleCardList/ArticleCardListSkeleton';
 import StreakWeekBar from '@/pages/today/components/StreakWeekBar/StreakWeekBar';
@@ -50,6 +52,24 @@ function Index() {
   );
 
   const { mutate: deleteArticles } = useDeleteArticlesMutation('today');
+  // 새 글이 오면 탭 줄의 보관함 용량도 갱신한다
+  useStorageArticleFreshness();
+
+  const navigate = useNavigate();
+  const handleSelectDelete = () => {
+    trackPostHogEvent('storage_edit_mode_changed', { enabled: true });
+    navigate({
+      to: '/storage',
+      search: {
+        search: undefined,
+        sort: undefined,
+        newsletterId: undefined,
+        page: undefined,
+        unreadOnly: undefined,
+      },
+      state: (prev) => ({ ...prev, isSelectingArticles: true }),
+    });
+  };
 
   const guideMails = createStorage<LocalGuideMail>(
     GUIDE_MAIL_STORAGE_KEY,
@@ -90,9 +110,9 @@ function Index() {
 
   return (
     <Container isPC={device === 'pc'}>
-      <StorageHeader activeTab="today" />
+      <StorageHeader activeTab="today" onSelectDelete={handleSelectDelete} />
 
-      <Content isPC={device === 'pc'}>
+      <Content>
         <TodayBanner />
         <StreakWeekBar />
 
@@ -113,7 +133,6 @@ function Index() {
 
 const Container = styled.div<{ isPC: boolean }>`
   width: 100%;
-  max-width: 1280px;
 
   display: flex;
   gap: ${({ isPC }) => (isPC ? '24px' : '16px')};
@@ -124,10 +143,8 @@ const Container = styled.div<{ isPC: boolean }>`
   box-sizing: border-box;
 `;
 
-// 탭을 바꿔도 목록 위치가 움직이지 않도록 PC는 전체 탭의 목록과 같은 폭(1280 - 사이드바 320 - 간격 32)으로 왼쪽에 둔다.
-const Content = styled.div<{ isPC: boolean }>`
+const Content = styled.div`
   width: 100%;
-  max-width: ${({ isPC }) => (isPC ? '928px' : 'none')};
 
   display: flex;
   gap: 24px;

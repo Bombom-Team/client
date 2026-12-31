@@ -118,6 +118,9 @@ const reset = css`
     -webkit-touch-callout: none;
 
     user-select: none;
+
+    /* 스크롤이 없는 화면으로 옮겨도 본문이 옆으로 밀리지 않게 스크롤바 자리를 항상 비워 둔다 */
+    scrollbar-gutter: stable;
   }
 
   html.webview {

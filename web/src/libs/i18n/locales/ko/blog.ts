@@ -1,5 +1,6 @@
 // 블로그 화면. 글 제목·본문은 서버 데이터라 번역하지 않는다
 export const KO_BLOG = {
+  title: '블로그',
   footerLogo: '봄봄 Blog',
   footerDescription: '읽고 남기고 쌓는 뉴스레터 리딩 플랫폼',
   featuredLabel: '추천 블로그 포스트: {{title}}',

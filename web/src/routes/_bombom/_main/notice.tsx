@@ -1,4 +1,3 @@
-import { theme } from '@bombom/shared/theme';
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
@@ -6,6 +5,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
+import PageTitle from '@/components/PageTitle/PageTitle';
 import { useLocale } from '@/libs/i18n/useLocale';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
 import EmptyNoticeCard from '@/pages/notice/components/EmptyNoticeCard';
@@ -98,14 +98,11 @@ function NoticePage() {
 
   return (
     <Container isPC={isPC}>
-      <TitleWrapper>
-        {isPC && (
-          <TitleIconBox>
-            <StyledMegaphoneIcon color={theme.colors.white} />
-          </TitleIconBox>
-        )}
-        <Title isPC={isPC}>{t('notice.title')}</Title>
-      </TitleWrapper>
+      {isPC ? (
+        <PageTitle icon={MegaphoneIcon}>{t('notice.title')}</PageTitle>
+      ) : (
+        <Title>{t('notice.title')}</Title>
+      )}
 
       {isFetchFailed && (
         <FetchErrorWrapper role="alert">
@@ -149,7 +146,6 @@ function NoticePage() {
 // 모바일은 마이페이지에서 들어가는 화면들과 제목 아래 간격(20px)을 맞춘다
 const Container = styled.div<{ isPC: boolean }>`
   width: 100%;
-  max-width: 1280px;
   margin: 0 auto;
 
   display: flex;
@@ -160,32 +156,9 @@ const Container = styled.div<{ isPC: boolean }>`
   box-sizing: border-box;
 `;
 
-const StyledMegaphoneIcon = styled(MegaphoneIcon)`
-  display: block;
-`;
-
-const TitleWrapper = styled.div`
-  display: flex;
-  gap: 8px;
-  align-items: center;
-`;
-
-const TitleIconBox = styled.div`
-  width: 28px;
-  height: 28px;
-  padding: 6px;
-  border-radius: 14px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background-color: ${({ theme }) => theme.colors.primaryBomBom};
-`;
-
 // 모바일은 하단 탭 위에 쌓인 화면이라 마이페이지 하위 화면과 같은 제목 크기를 쓴다
-const Title = styled.h1<{ isPC: boolean }>`
-  font: ${({ isPC, theme }) => (isPC ? theme.fonts.t11Bold : theme.fonts.t9Bold)};
+const Title = styled.h1`
+  font: ${({ theme }) => theme.fonts.t9Bold};
 `;
 
 // 필터 아래 상단선에 목록이 바로 붙도록 간격 없이 쌓는다

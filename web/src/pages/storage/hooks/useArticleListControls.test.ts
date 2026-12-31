@@ -82,4 +82,15 @@ describe('useArticleListControls', () => {
     expect(result.current.search).toBe('');
     expect(mockSetSearchParam).not.toHaveBeenCalledWith('봄봄');
   });
+
+  it('검색어를 바로 적용하면 지연 시간을 기다리지 않고 주소에 한 번만 반영한다', () => {
+    const { result } = renderHook(() => useArticleListControls());
+
+    act(() => result.current.changeSearch(createChangeEvent('봄봄')));
+    act(() => result.current.applySearch());
+    act(() => result.current.applySearch());
+    act(() => jest.advanceTimersByTime(500));
+
+    expect(mockSetSearchParam.mock.calls).toEqual([['봄봄']]);
+  });
 });

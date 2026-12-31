@@ -14,6 +14,14 @@ export const bookmarkQueries = {
       queryFn: () => getBookmarks(params),
     }),
 
+  // 개수만 필요하므로 목록은 1개만 받는다. 뉴스레터별 통계 API보다 서버 조회가 가볍다
+  bookmarkCount: () =>
+    queryOptions({
+      queryKey: ['bookmarks', 'count'],
+      queryFn: () => getBookmarks({ size: 1 }),
+      select: (bookmarks) => bookmarks.totalElements,
+    }),
+
   articleBookmarkStatus: (params: GetArticleBookmarkStatusParams) =>
     queryOptions({
       queryKey: ['bookmarks', 'status', 'articles', params.articleId],

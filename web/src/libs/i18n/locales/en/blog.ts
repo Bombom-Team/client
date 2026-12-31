@@ -2,6 +2,7 @@ import type { Translation } from '../../types';
 import type { KO_BLOG } from '../ko/blog';
 
 export const EN_BLOG: Translation<typeof KO_BLOG> = {
+  title: 'Blog',
   footerLogo: 'BomBom Blog',
   footerDescription: 'A newsletter reading platform to read, note, and keep',
   featuredLabel: 'Featured blog post: {{title}}',

@@ -15,7 +15,13 @@ const Header = () => {
 
   return (
     <Container device={device}>
-      {device === 'pc' && <ServiceSwitcher activeService="maeil-mail" />}
+      {device === 'pc' && (
+        <ServiceSwitcherRow>
+          <PCHeaderInner>
+            <ServiceSwitcher activeService="maeil-mail" />
+          </PCHeaderInner>
+        </ServiceSwitcherRow>
+      )}
       <HeaderRow device={device}>
         {device === 'mobile' ? (
           <BackButton
@@ -55,6 +61,16 @@ const Container = styled.header<{ device: Device }>`
   background: ${({ theme }) => theme.colors.white};
 
   transform: translateX(-50%);
+`;
+
+const ServiceSwitcherRow = styled.div`
+  height: 36px;
+  padding: 0 16px;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 const HeaderRow = styled.div<{ device: Device }>`

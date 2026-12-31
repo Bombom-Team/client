@@ -1,8 +1,10 @@
-import { theme } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import StorageUsageButton from '../StorageUsageButton/StorageUsageButton';
+import PageTitle from '@/components/PageTitle/PageTitle';
+import { SentryErrorBoundary } from '@/libs/sentry/sentryUtils';
 import MailIcon from '#/assets/svg/mail-line.svg';
 
 type StorageTab = 'today' | 'all';
@@ -14,40 +16,45 @@ const TABS = [
 
 interface StorageHeaderProps {
   activeTab: StorageTab;
+  onSelectDelete: () => void;
 }
 
 // 투데이(/today)와 전체(/storage)는 주소가 다른 화면이지만 보관함 하나의 두 탭으로 보여 준다
-const StorageHeader = ({ activeTab }: StorageHeaderProps) => {
+const StorageHeader = ({ activeTab, onSelectDelete }: StorageHeaderProps) => {
   const { t } = useTranslation();
   const device = useDevice();
   const isPC = device === 'pc';
 
   return (
     <Container>
-      {isPC && (
-        <TitleWrapper>
-          <TitleIconBox>
-            <MailIcon width={16} height={16} color={theme.colors.white} />
-          </TitleIconBox>
-          <Title>{t('storage.title')}</Title>
-        </TitleWrapper>
-      )}
-      <TabNav aria-label={t('storage.tabs.label')}>
-        {TABS.map(({ key, path }) => {
-          const isActive = key === activeTab;
+      {isPC && <PageTitle icon={MailIcon}>{t('storage.title')}</PageTitle>}
+      <TabRow>
+        <TabNav aria-label={t('storage.tabs.label')}>
+          {TABS.map(({ key, path }) => {
+            const isActive = key === activeTab;
 
-          return (
-            <TabLink
-              key={key}
-              to={path}
-              isActive={isActive}
-              aria-current={isActive ? 'page' : undefined}
-            >
-              {t(`storage.tabs.${key}`)}
-            </TabLink>
-          );
-        })}
-      </TabNav>
+            return (
+              <TabLink
+                key={key}
+                to={path}
+                isActive={isActive}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                {t(`storage.tabs.${key}`)}
+              </TabLink>
+            );
+          })}
+        </TabNav>
+        {/* 용량은 두 탭의 글을 합친 값이라 탭 줄에 둔다. PC는 목록 위에 보여 준다 */}
+        {!isPC && (
+          <UsageWrapper>
+            {/* 용량 표시에 문제가 생겨도 탭과 글 목록은 그대로 보이게 한다 */}
+            <SentryErrorBoundary>
+              <StorageUsageButton onSelectDelete={onSelectDelete} />
+            </SentryErrorBoundary>
+          </UsageWrapper>
+        )}
+      </TabRow>
     </Container>
   );
 };
@@ -58,36 +65,23 @@ const Container = styled.div`
   width: 100%;
 
   display: flex;
-  gap: 16px;
+  gap: 24px;
   flex-direction: column;
 `;
 
-const TitleWrapper = styled.div`
+const TabRow = styled.div`
+  border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
+
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
   align-items: center;
 `;
 
-const TitleIconBox = styled.div`
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background-color: ${({ theme }) => theme.colors.primaryBomBom};
-`;
-
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
-  white-space: nowrap;
+const UsageWrapper = styled.div`
+  margin-left: auto;
 `;
 
 const TabNav = styled.nav`
-  border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
-
   display: flex;
   gap: 20px;
 `;

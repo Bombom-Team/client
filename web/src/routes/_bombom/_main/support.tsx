@@ -7,6 +7,8 @@ import {
   useNavigate,
 } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import PageTitle from '@/components/PageTitle/PageTitle';
+import HeadsetIcon from '#/assets/svg/headset.svg';
 
 type SupportTab = 'FAQ' | 'INQUIRY';
 
@@ -32,7 +34,11 @@ function SupportLayout() {
 
   return (
     <Container isPC={isPC}>
-      <Title isPC={isPC}>{t('support.title')}</Title>
+      {isPC ? (
+        <PageTitle icon={HeadsetIcon}>{t('support.title')}</PageTitle>
+      ) : (
+        <Title>{t('support.title')}</Title>
+      )}
 
       <TabContent>
         <TabList role="tablist">
@@ -65,7 +71,6 @@ function SupportLayout() {
 // 모바일은 마이페이지에서 들어가는 화면들과 제목 아래 간격(20px)을 맞춘다
 const Container = styled.main<{ isPC: boolean }>`
   width: 100%;
-  max-width: 1280px;
   margin: 0 auto;
 
   display: flex;
@@ -83,8 +88,8 @@ const TabContent = styled.div`
 `;
 
 // 모바일은 하단 탭 위에 쌓인 화면이라 마이페이지 하위 화면과 같은 제목 크기를 쓴다
-const Title = styled.h1<{ isPC: boolean }>`
-  font: ${({ isPC, theme }) => (isPC ? theme.fonts.t11Bold : theme.fonts.t9Bold)};
+const Title = styled.h1`
+  font: ${({ theme }) => theme.fonts.t9Bold};
 `;
 
 const TabList = styled.div`

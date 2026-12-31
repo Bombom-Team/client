@@ -1,4 +1,3 @@
-import { theme } from '@bombom/shared/theme';
 import { useDevice, isWebView } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import {
@@ -10,6 +9,7 @@ import {
 import { t } from 'i18next';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import PageTitle from '@/components/PageTitle/PageTitle';
 import Tab from '@/components/Tab/Tab';
 import Tabs from '@/components/Tabs/Tabs';
 import { useIsChallengeAvailable } from '@/hooks/useIsChallengeAvailable';
@@ -111,12 +111,7 @@ function MyPage() {
 
   return (
     <Container>
-      <TitleWrapper>
-        <TitleIconBox>
-          <AvatarIcon width={20} height={20} color={theme.colors.white} />
-        </TitleIconBox>
-        <Title>{t('my.title')}</Title>
-      </TitleWrapper>
+      <PageTitle icon={AvatarIcon}>{t('my.title')}</PageTitle>
 
       <ContentWrapper device={device}>
         <SideColumn device={device}>
@@ -154,7 +149,6 @@ function MyPage() {
 
 const Container = styled.div`
   width: 100%;
-  max-width: 1280px;
   margin: 0 auto;
 
   display: flex;
@@ -163,30 +157,6 @@ const Container = styled.div`
   align-items: flex-start;
 
   box-sizing: border-box;
-`;
-
-const TitleWrapper = styled.div`
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-`;
-
-const TitleIconBox = styled.div`
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-
-  background-color: ${({ theme }) => theme.colors.primaryBomBom};
-`;
-
-const Title = styled.h1`
-  font: ${({ theme }) => theme.fonts.t11Bold};
 `;
 
 const ContentWrapper = styled.div<{ device: Device }>`
