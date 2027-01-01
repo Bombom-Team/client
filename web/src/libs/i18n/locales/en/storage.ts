@@ -14,6 +14,9 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
   warning: {
     lowCapacity: 'Your library is almost full.',
     autoDelete: 'Older content is deleted automatically after 500 items.',
+    exceeded: 'Your library is over its limit.',
+    exceededAutoDelete:
+      'The oldest articles are deleted automatically every day at 3 AM.',
   },
   announce: {
     dontShowAgain: "Don't show again",
@@ -67,12 +70,12 @@ export const EN_STORAGE: Translation<typeof KO_STORAGE> = {
     memo: 'Notes',
     guide: 'Guide',
   },
-  manage: {
-    title: 'Manage library',
-  },
   usage: {
+    title: 'Library usage',
+    openLabel: 'Library usage: {{current}} of {{max}}, view details',
     caption: 'Library usage {{current}} / {{max}}',
-    helpLabel: 'About library usage',
+    loadFailed: "Couldn't load usage",
+    retryLabel: 'Reload library usage',
     guideTitle: 'What is library usage?',
     autoDelete:
       'When you have more than {{max}} articles, the oldest ones are deleted automatically every day at 3 AM.',

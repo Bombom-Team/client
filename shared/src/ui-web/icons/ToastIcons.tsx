@@ -1,5 +1,6 @@
 import type { SVGProps } from 'react';
 
+// 색은 currentColor로 받는다. 색이 비슷해 보여도 구분되도록 상태마다 모양을 다르게 둔다.
 export const ErrorIcon = (props: SVGProps<SVGSVGElement>) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -9,13 +10,9 @@ export const ErrorIcon = (props: SVGProps<SVGSVGElement>) => (
     fill="none"
     {...props}
   >
-    <circle cx="10" cy="10" r="9" stroke="#EF4444" strokeWidth="1.5" />
-    <path
-      d="M7 7L13 13M13 7L7 13"
-      stroke="#EF4444"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
+    <circle cx="10" cy="10" r="8" fill="currentColor" />
+    <path d="M10 6V10.5" stroke="white" strokeWidth="2" strokeLinecap="round" />
+    <circle cx="10" cy="13.75" r="1.125" fill="white" />
   </svg>
 );
 
@@ -28,11 +25,10 @@ export const SuccessIcon = (props: SVGProps<SVGSVGElement>) => (
     fill="none"
     {...props}
   >
-    <circle cx="10" cy="10" r="9" stroke="#22C55E" strokeWidth="1.5" />
     <path
-      d="M6.5 10L9 12.5L13.5 7.5"
-      stroke="#22C55E"
-      strokeWidth="1.5"
+      d="M4 10.5L8 14.5L16 6"
+      stroke="currentColor"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -48,13 +44,13 @@ export const InfoIcon = (props: SVGProps<SVGSVGElement>) => (
     fill="none"
     {...props}
   >
-    <circle cx="10" cy="10" r="9" stroke="#3B82F6" strokeWidth="1.5" />
+    <circle cx="10" cy="10" r="7.25" stroke="currentColor" strokeWidth="1.5" />
     <path
-      d="M10 9V14"
-      stroke="#3B82F6"
+      d="M10 9.5V13.5"
+      stroke="currentColor"
       strokeWidth="1.5"
       strokeLinecap="round"
     />
-    <circle cx="10" cy="6.5" r="0.75" fill="#3B82F6" />
+    <circle cx="10" cy="6.75" r="1" fill="currentColor" />
   </svg>
 );

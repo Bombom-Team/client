@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
 import { trackCardClick } from '@/libs/posthog/exposure';
 import { formatDate } from '@/utils/date';
-import { createSlug } from '@/utils/url';
+import { getBlogPostPath } from '@/utils/url';
 import type { PostListItem } from '@/pages/blog/types/post';
 import type { Device } from '@bombom/shared/ui-web';
 
@@ -16,7 +16,6 @@ interface PostCardProps {
 const PostCard = ({ post }: PostCardProps) => {
   const { t } = useTranslation();
   const device = useDevice();
-  const slug = createSlug(post.title);
 
   return (
     <Container
@@ -26,7 +25,7 @@ const PostCard = ({ post }: PostCardProps) => {
           section: 'list',
         })
       }
-      to={`/blog/post/${post.postId}/${slug}`}
+      to={getBlogPostPath(post.postId, post.title)}
       aria-label={t('blog.postLabel', { title: post.title })}
     >
       <Thumbnail device={device}>

@@ -11,6 +11,8 @@ export const KO_STORAGE = {
   warning: {
     lowCapacity: '보관함 용량이 얼마 남지 않았어요.',
     autoDelete: '500개 초과 시 오래된 컨텐츠가 자동으로 삭제돼요.',
+    exceeded: '보관함 용량을 초과했어요.',
+    exceededAutoDelete: '매일 새벽 3시에 오래된 아티클부터 자동으로 삭제돼요.',
   },
   announce: {
     dontShowAgain: '다시 보지 않기',
@@ -63,13 +65,13 @@ export const KO_STORAGE = {
     memo: '메모',
     guide: '가이드',
   },
-  manage: {
-    title: '보관함 관리',
-  },
   usage: {
-    caption: '보관함 사용량 {{current}} / {{max}}',
-    helpLabel: '보관함 사용량 안내',
-    guideTitle: '보관함 사용량이란?',
+    title: '보관함 용량',
+    openLabel: '보관함 용량 {{max}}개 중 {{current}}개, 안내 보기',
+    caption: '보관함 용량 {{current}} / {{max}}',
+    loadFailed: '용량 확인 실패',
+    retryLabel: '보관함 용량 다시 불러오기',
+    guideTitle: '보관함 용량이란?',
     autoDelete:
       '아티클이 {{max}}개를 넘으면, 매일 새벽 3시에 오래된 아티클부터 자동으로 삭제돼요.',
     keepReceiving: '{{max}}개가 넘어도 새 뉴스레터는 빠짐없이 받아요.',

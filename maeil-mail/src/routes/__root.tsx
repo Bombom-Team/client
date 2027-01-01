@@ -34,7 +34,10 @@ function RootComponent() {
         <ThemeProvider theme={theme}>
           <AuthProvider>
             <Outlet />
-            <Toast />
+            <Toast
+              offset={`calc(16px + ${theme.safeArea.bottom})`}
+              successColor={theme.colors.primaryMaeilMail}
+            />
           </AuthProvider>
         </ThemeProvider>
       </QueryClientProvider>

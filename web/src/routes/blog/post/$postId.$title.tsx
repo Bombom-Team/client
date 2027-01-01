@@ -1,9 +1,10 @@
 import { Button, useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
+import { PC_HORIZONTAL_PADDING } from '@/components/PageLayout/PageLayout.constants';
 import ProgressBar from '@/components/ProgressBar/ProgressBar';
 import useScrollProgress from '@/hooks/useScrollProgress';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
@@ -11,34 +12,56 @@ import FloatingPostPanel from '@/pages/blog/components/PostDetail/FloatingPostPa
 import PostDetail from '@/pages/blog/components/PostDetail/PostDetail';
 import PostDetailSkeleton from '@/pages/blog/components/PostDetail/PostDetailSkeleton';
 import ShareButton from '@/pages/blog/components/PostDetail/ShareButton';
-import { createBlogPostingSchema } from '@/pages/blog/utils/seo';
+import {
+  createBlogPostingSchema,
+  getPublishedTime,
+} from '@/pages/blog/utils/seo';
 import { getPlainText } from '@/pages/blog/utils/tiptap';
-import { createSlug } from '@/utils/url';
+import { throwNotFoundForApiError } from '@/utils/routeError';
+import { createSlug, getBlogPostUrl } from '@/utils/url';
 import type { Device } from '@bombom/shared/ui-web';
 
 export const Route = createFileRoute('/blog/post/$postId/$title')({
   loader: async ({ context, params }) => {
     const postId = Number(params.postId);
-    const post = await context.queryClient.ensureQueryData(
-      queries.blogPostDetail({
-        postId,
-      }),
-    );
+    let post;
+
+    try {
+      post = await context.queryClient.ensureQueryData(
+        queries.blogPostDetail({
+          postId,
+        }),
+      );
+    } catch (error) {
+      return throwNotFoundForApiError(error, [400, 404]);
+    }
+
+    const slug = createSlug(post.title, params.postId);
+
+    if (params.title !== slug) {
+      throw redirect({
+        to: '/blog/post/$postId/$title',
+        params: { postId: params.postId, title: slug },
+        search: true,
+        replace: true,
+      });
+    }
 
     return { post };
   },
-  head: ({ loaderData, params }) => {
+  head: ({ loaderData, match, params }) => {
+    // 불러오는 중이거나 일시적인 서버 오류일 때 색인에서 빠지지 않도록 없는 글에만 noindex를 넣습니다.
+    if (match.status === 'notFound') {
+      return { meta: [{ name: 'robots', content: 'noindex' }] };
+    }
+
     const post = loaderData?.post;
 
     if (!post) return { meta: [] };
 
     const description = getPlainText(post.content).slice(0, 160);
-    const url = `https://www.bombom.news/blog/post/${params.postId}/${createSlug(post.title)}`;
-    const schemaJson = createBlogPostingSchema(
-      post,
-      params.postId,
-      params.title,
-    );
+    const url = getBlogPostUrl(params.postId, post.title);
+    const schemaJson = createBlogPostingSchema(post, url);
 
     return {
       meta: [
@@ -47,10 +70,18 @@ export const Route = createFileRoute('/blog/post/$postId/$title')({
         { name: 'robots', content: 'index, follow' },
         { property: 'og:title', content: post.title },
         { property: 'og:description', content: description },
-        { property: 'og:image', content: post.thumbnailImageUrl ?? '' },
+        ...(post.thumbnailImageUrl
+          ? [
+              { property: 'og:image', content: post.thumbnailImageUrl },
+              { property: 'og:image:alt', content: post.title },
+            ]
+          : []),
         { property: 'og:type', content: 'article' },
         { property: 'og:url', content: url },
-        { property: 'article:published_time', content: post.publishedAt },
+        {
+          property: 'article:published_time',
+          content: getPublishedTime(post.publishedAt),
+        },
         ...post.hashTags.map((tag) => ({
           property: 'article:tag',
           content: tag,
@@ -163,7 +194,10 @@ const PostProgressBar = styled(ProgressBar)<{ device: Device }>`
   width: 100vw;
   height: 4px;
   max-width: 100vw;
-  margin-top: ${({ device }) => (device === 'mobile' ? '-32px' : '-48px')};
+  margin-top: ${({ device }) => {
+    if (device === 'pc') return `-${PC_HORIZONTAL_PADDING}px`;
+    return device === 'mobile' ? '-32px' : '-48px';
+  }};
   margin-bottom: ${({ device }) => (device === 'mobile' ? '28px' : '44px')};
   margin-left: calc(50% - 50vw);
 `;

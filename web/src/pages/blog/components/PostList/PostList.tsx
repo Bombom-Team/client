@@ -17,7 +17,10 @@ const PostList = () => {
 export default PostList;
 
 export const CardWrapper = styled.section<{ device: Device }>`
-  margin-top: ${({ device }) => (device === 'mobile' ? '56px' : '80px')};
+  margin-top: ${({ device }) => {
+    if (device === 'pc') return '24px';
+    return device === 'mobile' ? '56px' : '80px';
+  }};
 
   display: grid;
   gap: ${({ device }) => (device === 'mobile' ? '40px' : '64px 40px')};

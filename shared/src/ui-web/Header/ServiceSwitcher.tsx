@@ -1,5 +1,4 @@
 import styled from '@emotion/styled';
-import { type Device, useDevice } from '../hooks/useDevice';
 import MaeilMailLogo from '../icons/MaeilMailLogo';
 import bombomTextLogo from '../assets/bombom-text-logo.avif';
 
@@ -11,24 +10,21 @@ export interface ServiceSwitcherProps {
 }
 
 const ServiceSwitcher = ({ activeService }: ServiceSwitcherProps) => {
-  const device = useDevice();
   const isMaeilMailActive = activeService === 'maeil-mail';
 
   return (
     <Container>
-      <Inner device={device}>
-        <ServiceLink href={BOMBOM_URL} isActive={!isMaeilMailActive}>
-          <img
-            src={bombomTextLogo}
-            alt="봄봄"
-            style={{ height: 16, width: 'auto' }}
-          />
-        </ServiceLink>
-        <Divider />
-        <ServiceLink href={MAEIL_MAIL_URL} isActive={isMaeilMailActive}>
-          <MaeilMailLogo width="auto" height={18} />
-        </ServiceLink>
-      </Inner>
+      <ServiceLink href={BOMBOM_URL} isActive={!isMaeilMailActive}>
+        <img
+          src={bombomTextLogo}
+          alt="봄봄"
+          style={{ height: 16, width: 'auto' }}
+        />
+      </ServiceLink>
+      <Divider />
+      <ServiceLink href={MAEIL_MAIL_URL} isActive={isMaeilMailActive}>
+        <MaeilMailLogo width="auto" height={18} />
+      </ServiceLink>
     </Container>
   );
 };
@@ -36,20 +32,6 @@ const ServiceSwitcher = ({ activeService }: ServiceSwitcherProps) => {
 export default ServiceSwitcher;
 
 const Container = styled.div`
-  width: 100%;
-  height: 36px;
-  border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
-
-const Inner = styled.div<{ device: Device }>`
-  width: 100%;
-  max-width: 1280px;
-  padding: ${({ device }) => (device === 'mobile' ? '8px 16px' : '0 8px')};
-
   display: flex;
   gap: 12px;
   align-items: center;

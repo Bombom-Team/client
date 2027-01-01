@@ -1,4 +1,3 @@
-import { translationLanguagesQueries } from '@/apis/translationLanguages/translationLanguages.query';
 import styled from '@emotion/styled';
 import {
   useQuery,
@@ -11,8 +10,13 @@ import {
   useUpdateNewsletterStatusMutation,
   newslettersQueries,
 } from '@/apis/newsletters/newsletters.query';
+import { translationLanguagesQueries } from '@/apis/translationLanguages/translationLanguages.query';
 import { Button } from '@/components/Button';
 import { Layout } from '@/components/Layout';
+import {
+  getPublicationCountryName,
+  PUBLICATION_COUNTRIES,
+} from '@/pages/newsletters/publicationCountries';
 import {
   NEWSLETTER_DETAIL_STATUS_LABELS,
   NEWSLETTER_STATUS_LABELS,
@@ -136,6 +140,19 @@ function NewsletterDetailView() {
 
         <SectionTitle>상세 정보</SectionTitle>
         <GridContainer>
+          <GridItem>
+            <Label>발행 국가</Label>
+            <CountryValue>
+              {getPublicationCountryName(newsletter.publicationCountry)}
+              {newsletter.publicationCountry &&
+                PUBLICATION_COUNTRIES.has(newsletter.publicationCountry) && (
+                  <CountryFlag
+                    src={`/assets/svg/flags/${newsletter.publicationCountry.toLowerCase()}.svg`}
+                    alt=""
+                  />
+                )}
+            </CountryValue>
+          </GridItem>
           <GridItem>
             <Label>발행 주기</Label>
             <Value>{newsletter.issueCycle}</Value>
@@ -438,10 +455,12 @@ const Divider = styled.hr`
 `;
 
 const TranslationSection = styled.section`
-  display: grid;
-  gap: ${({ theme }) => theme.spacing.lg};
   padding-top: ${({ theme }) => theme.spacing.xl};
   border-top: 1px solid ${({ theme }) => theme.colors.gray100};
+
+  display: grid;
+  gap: ${({ theme }) => theme.spacing.lg};
+
   overflow-wrap: anywhere;
 `;
 
@@ -467,6 +486,18 @@ const Value = styled.span`
   color: ${({ theme }) => theme.colors.gray900};
   font-weight: ${({ theme }) => theme.fontWeight.medium};
   font-size: ${({ theme }) => theme.fontSize.sm};
+`;
+
+const CountryValue = styled(Value)`
+  display: inline-flex;
+  gap: ${({ theme }) => theme.spacing.sm};
+  align-items: center;
+`;
+
+const CountryFlag = styled.img`
+  width: 20px;
+  height: 15px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 8%);
 `;
 
 const LinkGrid = styled.div`

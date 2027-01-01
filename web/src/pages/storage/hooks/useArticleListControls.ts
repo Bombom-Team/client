@@ -27,8 +27,9 @@ export const useArticleListControls = () => {
 
   // 입력 후 지연 시간을 기다리지 않고 검색어를 바로 적용한다
   const applySearch = useCallback(() => {
+    if ((search || null) === searchParam) return;
     setSearchParam(search || null);
-  }, [search, setSearchParam]);
+  }, [search, searchParam, setSearchParam]);
   const applySearchLater = useDebounce(applySearch, SEARCH_DEBOUNCE_MS);
 
   const changeSearch = useCallback(

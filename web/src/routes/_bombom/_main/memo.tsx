@@ -1,9 +1,9 @@
-import { theme } from '@bombom/shared/theme';
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { createFileRoute } from '@tanstack/react-router';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import PageTitle from '@/components/PageTitle/PageTitle';
 import PCMemoContent from '@/pages/memo/components/PCMemoContent/PCMemoContent';
 import { useMemoFilters } from '@/pages/memo/hooks/useMemoFilters';
 import NewsLetterFilter from '@/pages/storage/components/NewsletterFilter/NewsletterFilter';
@@ -41,11 +41,12 @@ function MemoPage() {
 
   return (
     <Container>
-      <MainSection>
-        <TitleWrapper>
-          {isPC && <BookmarkStorageIcon fill={theme.colors.white} />}
-          <Title isPC={isPC}>{t('archive.memo.title')}</Title>
-        </TitleWrapper>
+      <MainSection isPC={isPC}>
+        {isPC ? (
+          <PageTitle icon={MemoIcon}>{t('archive.memo.title')}</PageTitle>
+        ) : (
+          <Title>{t('archive.memo.title')}</Title>
+        )}
 
         <ContentWrapper isPC={isPC}>
           <SidebarSection isPC={isPC}>
@@ -72,7 +73,6 @@ function MemoPage() {
 
 const Container = styled.div`
   width: 100%;
-  max-width: 1050px;
   margin-inline: auto;
 
   display: flex;
@@ -81,24 +81,18 @@ const Container = styled.div`
   justify-content: center;
 `;
 
-const MainSection = styled.div`
+const MainSection = styled.div<{ isPC: boolean }>`
   width: 100%;
 
   display: flex;
-  gap: 20px;
+  gap: ${({ isPC }) => (isPC ? '24px' : '20px')};
   flex-direction: column;
   align-items: flex-start;
 `;
 
-const TitleWrapper = styled.div`
-  display: flex;
-  gap: 8px;
-  align-items: center;
-`;
-
 // 모바일은 하단 탭 위에 쌓인 화면이라 마이페이지 하위 화면과 같은 제목 크기를 쓴다
-const Title = styled.h1<{ isPC: boolean }>`
-  font: ${({ isPC, theme }) => (isPC ? theme.fonts.t11Bold : theme.fonts.t9Bold)};
+const Title = styled.h1`
+  font: ${({ theme }) => theme.fonts.t9Bold};
 `;
 
 const ContentWrapper = styled.div<{ isPC: boolean }>`
@@ -135,19 +129,4 @@ const MainContentSection = styled.div<{ isPC: boolean }>`
   align-self: stretch;
 
   order: 1;
-`;
-
-const BookmarkStorageIcon = styled(MemoIcon)`
-  width: 36px;
-  height: 36px;
-  padding: 8px;
-  border-radius: 50%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background-color: ${({ theme }) => theme.colors.primaryBomBom};
-  color: ${({ theme }) => theme.colors.white};
-  text-align: center;
 `;

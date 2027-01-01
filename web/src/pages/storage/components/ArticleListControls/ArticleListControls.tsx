@@ -2,13 +2,13 @@ import { useModal, Select } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useTranslation } from 'react-i18next';
 import SelectionControl from './SelectionControl';
-import { MAX_STORAGE_COUNT } from '../../constants/storage';
 import { useArticleListControls } from '../../hooks/useArticleListControls';
 import ArticleDeleteModal from '../ArticleDeleteModal/ArticleDeleteModal';
 import SearchInput from '@/components/SearchInput/SearchInput';
 import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
-import StorageUsageBar from '@/pages/storage/components/StorageUsageBar/StorageUsageBar';
+import { SentryErrorBoundary } from '@/libs/sentry/sentryUtils';
+import StorageUsageCount from '@/pages/storage/components/StorageUsageCount/StorageUsageCount';
 
 interface ArticleListControlsProps {
   editMode: boolean;
@@ -19,7 +19,6 @@ interface ArticleListControlsProps {
   isAllSelected: boolean;
   onToggleSelectAll: () => void;
   hasBookmarkedArticles?: boolean;
-  totalStorageCount: number;
 }
 
 const ArticleListControls = ({
@@ -31,7 +30,6 @@ const ArticleListControls = ({
   isAllSelected,
   onToggleSelectAll,
   hasBookmarkedArticles = false,
-  totalStorageCount,
 }: ArticleListControlsProps) => {
   const { t } = useTranslation();
   const { modalRef, isOpen, openModal, closeModal } = useModal();
@@ -73,12 +71,12 @@ const ArticleListControls = ({
               openModal();
             }}
           />
-          <StorageUsageBarWrapper>
-            <StorageUsageBar
-              cur={totalStorageCount ?? 0}
-              max={MAX_STORAGE_COUNT}
-            />
-          </StorageUsageBarWrapper>
+          <StorageUsageCountWrapper>
+            {/* 용량 표시에 문제가 생겨도 글 목록은 그대로 보이게 한다 */}
+            <SentryErrorBoundary>
+              <StorageUsageCount />
+            </SentryErrorBoundary>
+          </StorageUsageCountWrapper>
         </SummaryBox>
 
         <FilterControls>
@@ -159,6 +157,6 @@ const SummaryBox = styled.div`
   align-items: center;
 `;
 
-const StorageUsageBarWrapper = styled.div`
+const StorageUsageCountWrapper = styled.div`
   display: flex;
 `;

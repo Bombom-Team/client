@@ -32,6 +32,7 @@ import { Route as AdminInquiriesIndexRouteImport } from './routes/_admin/inquiri
 import { Route as AdminFaqsIndexRouteImport } from './routes/_admin/faqs/index';
 import { Route as AdminEventsIndexRouteImport } from './routes/_admin/events/index';
 import { Route as AdminChallengesIndexRouteImport } from './routes/_admin/challenges/index';
+import { Route as AdminBomiIndexRouteImport } from './routes/_admin/bomi/index';
 import { Route as AdminBlogIndexRouteImport } from './routes/_admin/blog/index';
 import { Route as AdminReviewersStatsRouteImport } from './routes/_admin/reviewers/stats';
 import { Route as AdminResourcesUnsubscribePatternRouteImport } from './routes/_admin/resources/unsubscribe-pattern';
@@ -50,18 +51,22 @@ import { Route as AdminFaqsFaqIdRouteImport } from './routes/_admin/faqs/$faqId'
 import { Route as AdminEventsEventIdRouteImport } from './routes/_admin/events/$eventId';
 import { Route as AdminChallengesDailyGuidesRouteImport } from './routes/_admin/challenges/daily-guides';
 import { Route as AdminChallengesChallengeIdRouteImport } from './routes/_admin/challenges/$challengeId';
+import { Route as AdminBomiNewRouteImport } from './routes/_admin/bomi/new';
+import { Route as AdminBomiItemIdRouteImport } from './routes/_admin/bomi/$itemId';
 import { Route as AdminBlogPostIdRouteImport } from './routes/_admin/blog/$postId';
 import { Route as AdminResourcesUnsubscribeLambdaIndexRouteImport } from './routes/_admin/resources/unsubscribe-lambda/index';
 import { Route as AdminNoticesNoticeIdIndexRouteImport } from './routes/_admin/notices/$noticeId/index';
 import { Route as AdminNewslettersNewsletterIdIndexRouteImport } from './routes/_admin/newsletters/$newsletterId/index';
 import { Route as AdminFaqsFaqIdIndexRouteImport } from './routes/_admin/faqs/$faqId/index';
 import { Route as AdminChallengesChallengeIdIndexRouteImport } from './routes/_admin/challenges/$challengeId/index';
+import { Route as AdminBomiItemIdIndexRouteImport } from './routes/_admin/bomi/$itemId/index';
 import { Route as AdminResourcesUnsubscribeLambdaEditorRouteImport } from './routes/_admin/resources/unsubscribe-lambda/editor';
 import { Route as AdminNoticesNoticeIdEditRouteImport } from './routes/_admin/notices/$noticeId/edit';
 import { Route as AdminNewslettersNewsletterIdPreviousRouteImport } from './routes/_admin/newsletters/$newsletterId/previous';
 import { Route as AdminNewslettersNewsletterIdEditRouteImport } from './routes/_admin/newsletters/$newsletterId/edit';
 import { Route as AdminFaqsFaqIdEditRouteImport } from './routes/_admin/faqs/$faqId/edit';
 import { Route as AdminChallengesChallengeIdTeamsRouteImport } from './routes/_admin/challenges/$challengeId/teams';
+import { Route as AdminBomiItemIdGrantRouteImport } from './routes/_admin/bomi/$itemId/grant';
 import { Route as AdminNewslettersNewsletterIdPreviousIndexRouteImport } from './routes/_admin/newsletters/$newsletterId/previous/index';
 import { Route as AdminNewslettersNewsletterIdPreviousArticleIdRouteImport } from './routes/_admin/newsletters/$newsletterId/previous.$articleId';
 
@@ -180,6 +185,11 @@ const AdminChallengesIndexRoute = AdminChallengesIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminChallengesRoute,
 } as any);
+const AdminBomiIndexRoute = AdminBomiIndexRouteImport.update({
+  id: '/bomi/',
+  path: '/bomi/',
+  getParentRoute: () => AdminRoute,
+} as any);
 const AdminBlogIndexRoute = AdminBlogIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -278,6 +288,16 @@ const AdminChallengesChallengeIdRoute =
     path: '/$challengeId',
     getParentRoute: () => AdminChallengesRoute,
   } as any);
+const AdminBomiNewRoute = AdminBomiNewRouteImport.update({
+  id: '/bomi/new',
+  path: '/bomi/new',
+  getParentRoute: () => AdminRoute,
+} as any);
+const AdminBomiItemIdRoute = AdminBomiItemIdRouteImport.update({
+  id: '/bomi/$itemId',
+  path: '/bomi/$itemId',
+  getParentRoute: () => AdminRoute,
+} as any);
 const AdminBlogPostIdRoute = AdminBlogPostIdRouteImport.update({
   id: '/$postId',
   path: '/$postId',
@@ -312,6 +332,11 @@ const AdminChallengesChallengeIdIndexRoute =
     path: '/',
     getParentRoute: () => AdminChallengesChallengeIdRoute,
   } as any);
+const AdminBomiItemIdIndexRoute = AdminBomiItemIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminBomiItemIdRoute,
+} as any);
 const AdminResourcesUnsubscribeLambdaEditorRoute =
   AdminResourcesUnsubscribeLambdaEditorRouteImport.update({
     id: '/editor',
@@ -347,6 +372,11 @@ const AdminChallengesChallengeIdTeamsRoute =
     path: '/teams',
     getParentRoute: () => AdminChallengesChallengeIdRoute,
   } as any);
+const AdminBomiItemIdGrantRoute = AdminBomiItemIdGrantRouteImport.update({
+  id: '/grant',
+  path: '/grant',
+  getParentRoute: () => AdminBomiItemIdRoute,
+} as any);
 const AdminNewslettersNewsletterIdPreviousIndexRoute =
   AdminNewslettersNewsletterIdPreviousIndexRouteImport.update({
     id: '/',
@@ -375,6 +405,8 @@ export interface FileRoutesByFullPath {
   '/resources': typeof AdminResourcesRouteWithChildren;
   '/': typeof AdminIndexRoute;
   '/blog/$postId': typeof AdminBlogPostIdRoute;
+  '/bomi/$itemId': typeof AdminBomiItemIdRouteWithChildren;
+  '/bomi/new': typeof AdminBomiNewRoute;
   '/challenges/$challengeId': typeof AdminChallengesChallengeIdRouteWithChildren;
   '/challenges/daily-guides': typeof AdminChallengesDailyGuidesRoute;
   '/events/$eventId': typeof AdminEventsEventIdRoute;
@@ -393,6 +425,7 @@ export interface FileRoutesByFullPath {
   '/resources/unsubscribe-pattern': typeof AdminResourcesUnsubscribePatternRoute;
   '/reviewers/stats': typeof AdminReviewersStatsRoute;
   '/blog/': typeof AdminBlogIndexRoute;
+  '/bomi': typeof AdminBomiIndexRoute;
   '/challenges/': typeof AdminChallengesIndexRoute;
   '/events/': typeof AdminEventsIndexRoute;
   '/faqs/': typeof AdminFaqsIndexRoute;
@@ -402,12 +435,14 @@ export interface FileRoutesByFullPath {
   '/notices/': typeof AdminNoticesIndexRoute;
   '/resources/': typeof AdminResourcesIndexRoute;
   '/reviewers': typeof AdminReviewersIndexRoute;
+  '/bomi/$itemId/grant': typeof AdminBomiItemIdGrantRoute;
   '/challenges/$challengeId/teams': typeof AdminChallengesChallengeIdTeamsRoute;
   '/faqs/$faqId/edit': typeof AdminFaqsFaqIdEditRoute;
   '/newsletters/$newsletterId/edit': typeof AdminNewslettersNewsletterIdEditRoute;
   '/newsletters/$newsletterId/previous': typeof AdminNewslettersNewsletterIdPreviousRouteWithChildren;
   '/notices/$noticeId/edit': typeof AdminNoticesNoticeIdEditRoute;
   '/resources/unsubscribe-lambda/editor': typeof AdminResourcesUnsubscribeLambdaEditorRoute;
+  '/bomi/$itemId/': typeof AdminBomiItemIdIndexRoute;
   '/challenges/$challengeId/': typeof AdminChallengesChallengeIdIndexRoute;
   '/faqs/$faqId/': typeof AdminFaqsFaqIdIndexRoute;
   '/newsletters/$newsletterId/': typeof AdminNewslettersNewsletterIdIndexRoute;
@@ -424,6 +459,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof AdminNotificationsRoute;
   '/': typeof AdminIndexRoute;
   '/blog/$postId': typeof AdminBlogPostIdRoute;
+  '/bomi/new': typeof AdminBomiNewRoute;
   '/challenges/daily-guides': typeof AdminChallengesDailyGuidesRoute;
   '/events/$eventId': typeof AdminEventsEventIdRoute;
   '/faqs/new': typeof AdminFaqsNewRoute;
@@ -437,6 +473,7 @@ export interface FileRoutesByTo {
   '/resources/unsubscribe-pattern': typeof AdminResourcesUnsubscribePatternRoute;
   '/reviewers/stats': typeof AdminReviewersStatsRoute;
   '/blog': typeof AdminBlogIndexRoute;
+  '/bomi': typeof AdminBomiIndexRoute;
   '/challenges': typeof AdminChallengesIndexRoute;
   '/events': typeof AdminEventsIndexRoute;
   '/faqs': typeof AdminFaqsIndexRoute;
@@ -446,11 +483,13 @@ export interface FileRoutesByTo {
   '/notices': typeof AdminNoticesIndexRoute;
   '/resources': typeof AdminResourcesIndexRoute;
   '/reviewers': typeof AdminReviewersIndexRoute;
+  '/bomi/$itemId/grant': typeof AdminBomiItemIdGrantRoute;
   '/challenges/$challengeId/teams': typeof AdminChallengesChallengeIdTeamsRoute;
   '/faqs/$faqId/edit': typeof AdminFaqsFaqIdEditRoute;
   '/newsletters/$newsletterId/edit': typeof AdminNewslettersNewsletterIdEditRoute;
   '/notices/$noticeId/edit': typeof AdminNoticesNoticeIdEditRoute;
   '/resources/unsubscribe-lambda/editor': typeof AdminResourcesUnsubscribeLambdaEditorRoute;
+  '/bomi/$itemId': typeof AdminBomiItemIdIndexRoute;
   '/challenges/$challengeId': typeof AdminChallengesChallengeIdIndexRoute;
   '/faqs/$faqId': typeof AdminFaqsFaqIdIndexRoute;
   '/newsletters/$newsletterId': typeof AdminNewslettersNewsletterIdIndexRoute;
@@ -476,6 +515,8 @@ export interface FileRoutesById {
   '/_admin/resources': typeof AdminResourcesRouteWithChildren;
   '/_admin/': typeof AdminIndexRoute;
   '/_admin/blog/$postId': typeof AdminBlogPostIdRoute;
+  '/_admin/bomi/$itemId': typeof AdminBomiItemIdRouteWithChildren;
+  '/_admin/bomi/new': typeof AdminBomiNewRoute;
   '/_admin/challenges/$challengeId': typeof AdminChallengesChallengeIdRouteWithChildren;
   '/_admin/challenges/daily-guides': typeof AdminChallengesDailyGuidesRoute;
   '/_admin/events/$eventId': typeof AdminEventsEventIdRoute;
@@ -494,6 +535,7 @@ export interface FileRoutesById {
   '/_admin/resources/unsubscribe-pattern': typeof AdminResourcesUnsubscribePatternRoute;
   '/_admin/reviewers/stats': typeof AdminReviewersStatsRoute;
   '/_admin/blog/': typeof AdminBlogIndexRoute;
+  '/_admin/bomi/': typeof AdminBomiIndexRoute;
   '/_admin/challenges/': typeof AdminChallengesIndexRoute;
   '/_admin/events/': typeof AdminEventsIndexRoute;
   '/_admin/faqs/': typeof AdminFaqsIndexRoute;
@@ -503,12 +545,14 @@ export interface FileRoutesById {
   '/_admin/notices/': typeof AdminNoticesIndexRoute;
   '/_admin/resources/': typeof AdminResourcesIndexRoute;
   '/_admin/reviewers/': typeof AdminReviewersIndexRoute;
+  '/_admin/bomi/$itemId/grant': typeof AdminBomiItemIdGrantRoute;
   '/_admin/challenges/$challengeId/teams': typeof AdminChallengesChallengeIdTeamsRoute;
   '/_admin/faqs/$faqId/edit': typeof AdminFaqsFaqIdEditRoute;
   '/_admin/newsletters/$newsletterId/edit': typeof AdminNewslettersNewsletterIdEditRoute;
   '/_admin/newsletters/$newsletterId/previous': typeof AdminNewslettersNewsletterIdPreviousRouteWithChildren;
   '/_admin/notices/$noticeId/edit': typeof AdminNoticesNoticeIdEditRoute;
   '/_admin/resources/unsubscribe-lambda/editor': typeof AdminResourcesUnsubscribeLambdaEditorRoute;
+  '/_admin/bomi/$itemId/': typeof AdminBomiItemIdIndexRoute;
   '/_admin/challenges/$challengeId/': typeof AdminChallengesChallengeIdIndexRoute;
   '/_admin/faqs/$faqId/': typeof AdminFaqsFaqIdIndexRoute;
   '/_admin/newsletters/$newsletterId/': typeof AdminNewslettersNewsletterIdIndexRoute;
@@ -534,6 +578,8 @@ export interface FileRouteTypes {
     | '/resources'
     | '/'
     | '/blog/$postId'
+    | '/bomi/$itemId'
+    | '/bomi/new'
     | '/challenges/$challengeId'
     | '/challenges/daily-guides'
     | '/events/$eventId'
@@ -552,6 +598,7 @@ export interface FileRouteTypes {
     | '/resources/unsubscribe-pattern'
     | '/reviewers/stats'
     | '/blog/'
+    | '/bomi'
     | '/challenges/'
     | '/events/'
     | '/faqs/'
@@ -561,12 +608,14 @@ export interface FileRouteTypes {
     | '/notices/'
     | '/resources/'
     | '/reviewers'
+    | '/bomi/$itemId/grant'
     | '/challenges/$challengeId/teams'
     | '/faqs/$faqId/edit'
     | '/newsletters/$newsletterId/edit'
     | '/newsletters/$newsletterId/previous'
     | '/notices/$noticeId/edit'
     | '/resources/unsubscribe-lambda/editor'
+    | '/bomi/$itemId/'
     | '/challenges/$challengeId/'
     | '/faqs/$faqId/'
     | '/newsletters/$newsletterId/'
@@ -583,6 +632,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/'
     | '/blog/$postId'
+    | '/bomi/new'
     | '/challenges/daily-guides'
     | '/events/$eventId'
     | '/faqs/new'
@@ -596,6 +646,7 @@ export interface FileRouteTypes {
     | '/resources/unsubscribe-pattern'
     | '/reviewers/stats'
     | '/blog'
+    | '/bomi'
     | '/challenges'
     | '/events'
     | '/faqs'
@@ -605,11 +656,13 @@ export interface FileRouteTypes {
     | '/notices'
     | '/resources'
     | '/reviewers'
+    | '/bomi/$itemId/grant'
     | '/challenges/$challengeId/teams'
     | '/faqs/$faqId/edit'
     | '/newsletters/$newsletterId/edit'
     | '/notices/$noticeId/edit'
     | '/resources/unsubscribe-lambda/editor'
+    | '/bomi/$itemId'
     | '/challenges/$challengeId'
     | '/faqs/$faqId'
     | '/newsletters/$newsletterId'
@@ -634,6 +687,8 @@ export interface FileRouteTypes {
     | '/_admin/resources'
     | '/_admin/'
     | '/_admin/blog/$postId'
+    | '/_admin/bomi/$itemId'
+    | '/_admin/bomi/new'
     | '/_admin/challenges/$challengeId'
     | '/_admin/challenges/daily-guides'
     | '/_admin/events/$eventId'
@@ -652,6 +707,7 @@ export interface FileRouteTypes {
     | '/_admin/resources/unsubscribe-pattern'
     | '/_admin/reviewers/stats'
     | '/_admin/blog/'
+    | '/_admin/bomi/'
     | '/_admin/challenges/'
     | '/_admin/events/'
     | '/_admin/faqs/'
@@ -661,12 +717,14 @@ export interface FileRouteTypes {
     | '/_admin/notices/'
     | '/_admin/resources/'
     | '/_admin/reviewers/'
+    | '/_admin/bomi/$itemId/grant'
     | '/_admin/challenges/$challengeId/teams'
     | '/_admin/faqs/$faqId/edit'
     | '/_admin/newsletters/$newsletterId/edit'
     | '/_admin/newsletters/$newsletterId/previous'
     | '/_admin/notices/$noticeId/edit'
     | '/_admin/resources/unsubscribe-lambda/editor'
+    | '/_admin/bomi/$itemId/'
     | '/_admin/challenges/$challengeId/'
     | '/_admin/faqs/$faqId/'
     | '/_admin/newsletters/$newsletterId/'
@@ -844,6 +902,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminChallengesIndexRouteImport;
       parentRoute: typeof AdminChallengesRoute;
     };
+    '/_admin/bomi/': {
+      id: '/_admin/bomi/';
+      path: '/bomi';
+      fullPath: '/bomi';
+      preLoaderRoute: typeof AdminBomiIndexRouteImport;
+      parentRoute: typeof AdminRoute;
+    };
     '/_admin/blog/': {
       id: '/_admin/blog/';
       path: '/';
@@ -970,6 +1035,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminChallengesChallengeIdRouteImport;
       parentRoute: typeof AdminChallengesRoute;
     };
+    '/_admin/bomi/new': {
+      id: '/_admin/bomi/new';
+      path: '/bomi/new';
+      fullPath: '/bomi/new';
+      preLoaderRoute: typeof AdminBomiNewRouteImport;
+      parentRoute: typeof AdminRoute;
+    };
+    '/_admin/bomi/$itemId': {
+      id: '/_admin/bomi/$itemId';
+      path: '/bomi/$itemId';
+      fullPath: '/bomi/$itemId';
+      preLoaderRoute: typeof AdminBomiItemIdRouteImport;
+      parentRoute: typeof AdminRoute;
+    };
     '/_admin/blog/$postId': {
       id: '/_admin/blog/$postId';
       path: '/$postId';
@@ -1012,6 +1091,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminChallengesChallengeIdIndexRouteImport;
       parentRoute: typeof AdminChallengesChallengeIdRoute;
     };
+    '/_admin/bomi/$itemId/': {
+      id: '/_admin/bomi/$itemId/';
+      path: '/';
+      fullPath: '/bomi/$itemId/';
+      preLoaderRoute: typeof AdminBomiItemIdIndexRouteImport;
+      parentRoute: typeof AdminBomiItemIdRoute;
+    };
     '/_admin/resources/unsubscribe-lambda/editor': {
       id: '/_admin/resources/unsubscribe-lambda/editor';
       path: '/editor';
@@ -1053,6 +1139,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/challenges/$challengeId/teams';
       preLoaderRoute: typeof AdminChallengesChallengeIdTeamsRouteImport;
       parentRoute: typeof AdminChallengesChallengeIdRoute;
+    };
+    '/_admin/bomi/$itemId/grant': {
+      id: '/_admin/bomi/$itemId/grant';
+      path: '/grant';
+      fullPath: '/bomi/$itemId/grant';
+      preLoaderRoute: typeof AdminBomiItemIdGrantRouteImport;
+      parentRoute: typeof AdminBomiItemIdRoute;
     };
     '/_admin/newsletters/$newsletterId/previous/': {
       id: '/_admin/newsletters/$newsletterId/previous/';
@@ -1244,6 +1337,20 @@ const AdminResourcesRouteWithChildren = AdminResourcesRoute._addFileChildren(
   AdminResourcesRouteChildren,
 );
 
+interface AdminBomiItemIdRouteChildren {
+  AdminBomiItemIdGrantRoute: typeof AdminBomiItemIdGrantRoute;
+  AdminBomiItemIdIndexRoute: typeof AdminBomiItemIdIndexRoute;
+}
+
+const AdminBomiItemIdRouteChildren: AdminBomiItemIdRouteChildren = {
+  AdminBomiItemIdGrantRoute: AdminBomiItemIdGrantRoute,
+  AdminBomiItemIdIndexRoute: AdminBomiItemIdIndexRoute,
+};
+
+const AdminBomiItemIdRouteWithChildren = AdminBomiItemIdRoute._addFileChildren(
+  AdminBomiItemIdRouteChildren,
+);
+
 interface AdminNewslettersNewsletterIdPreviousRouteChildren {
   AdminNewslettersNewsletterIdPreviousArticleIdRoute: typeof AdminNewslettersNewsletterIdPreviousArticleIdRoute;
   AdminNewslettersNewsletterIdPreviousIndexRoute: typeof AdminNewslettersNewsletterIdPreviousIndexRoute;
@@ -1296,11 +1403,14 @@ interface AdminRouteChildren {
   AdminNotificationsRoute: typeof AdminNotificationsRoute;
   AdminResourcesRoute: typeof AdminResourcesRouteWithChildren;
   AdminIndexRoute: typeof AdminIndexRoute;
+  AdminBomiItemIdRoute: typeof AdminBomiItemIdRouteWithChildren;
+  AdminBomiNewRoute: typeof AdminBomiNewRoute;
   AdminNewsletterRequestsRequestIdRoute: typeof AdminNewsletterRequestsRequestIdRoute;
   AdminNewslettersNewsletterIdRoute: typeof AdminNewslettersNewsletterIdRouteWithChildren;
   AdminNewslettersCategoriesRoute: typeof AdminNewslettersCategoriesRoute;
   AdminNewslettersNewRoute: typeof AdminNewslettersNewRoute;
   AdminReviewersStatsRoute: typeof AdminReviewersStatsRoute;
+  AdminBomiIndexRoute: typeof AdminBomiIndexRoute;
   AdminNewsletterRequestsIndexRoute: typeof AdminNewsletterRequestsIndexRoute;
   AdminNewslettersIndexRoute: typeof AdminNewslettersIndexRoute;
   AdminReviewersIndexRoute: typeof AdminReviewersIndexRoute;
@@ -1319,12 +1429,15 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminNotificationsRoute: AdminNotificationsRoute,
   AdminResourcesRoute: AdminResourcesRouteWithChildren,
   AdminIndexRoute: AdminIndexRoute,
+  AdminBomiItemIdRoute: AdminBomiItemIdRouteWithChildren,
+  AdminBomiNewRoute: AdminBomiNewRoute,
   AdminNewsletterRequestsRequestIdRoute: AdminNewsletterRequestsRequestIdRoute,
   AdminNewslettersNewsletterIdRoute:
     AdminNewslettersNewsletterIdRouteWithChildren,
   AdminNewslettersCategoriesRoute: AdminNewslettersCategoriesRoute,
   AdminNewslettersNewRoute: AdminNewslettersNewRoute,
   AdminReviewersStatsRoute: AdminReviewersStatsRoute,
+  AdminBomiIndexRoute: AdminBomiIndexRoute,
   AdminNewsletterRequestsIndexRoute: AdminNewsletterRequestsIndexRoute,
   AdminNewslettersIndexRoute: AdminNewslettersIndexRoute,
   AdminReviewersIndexRoute: AdminReviewersIndexRoute,

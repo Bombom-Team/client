@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAnnounceBar } from '../../hooks/useAnnounceBar';
 import {
   MOBILE_HORIZONTAL_PADDING,
+  PC_CONTENT_MAX_WIDTH,
   PC_HORIZONTAL_PADDING,
 } from '@/components/PageLayout/PageLayout.constants';
 import { observeExposure } from '@/libs/posthog/exposure';
@@ -104,7 +105,7 @@ const Container = styled.aside<{ isPC: boolean }>`
 const Content = styled.div<{ isPC: boolean }>`
   width: 100%;
   height: ${({ isPC }) => (isPC ? '44px' : '40px')};
-  max-width: 1280px;
+  max-width: ${PC_CONTENT_MAX_WIDTH}px;
   padding: ${({ isPC }) => (isPC ? '0 8px' : '0 4px 0 16px')};
 
   display: ${({ isPC }) => (isPC ? 'grid' : 'flex')};

@@ -19,6 +19,7 @@ import { useCreateNewsletter } from '@/apis/newsletters/newsletters.query';
 import { Button } from '@/components/Button';
 import { Layout } from '@/components/Layout';
 import TranslationEditor from '@/components/TranslationEditor';
+import PublicationCountryField from '@/pages/newsletters/PublicationCountryField';
 import {
   type NewsletterCategoryType,
   PREVIOUS_STRATEGY_LABELS,
@@ -59,6 +60,7 @@ function NewsletterCreatePage() {
     category: '' as NewsletterCategoryType | '',
     mainPageUrl: '',
     subscribeUrl: '',
+    publicationCountry: 'KR',
     issueCycle: '',
     sender: '',
     previousNewsletterUrl: '',
@@ -154,6 +156,10 @@ function NewsletterCreatePage() {
                 ))}
               </Select>
             </FormGroup>
+            <PublicationCountryField
+              value={formData.publicationCountry}
+              onChange={handleChange}
+            />
             <FormGroup>
               <Label required>썸네일 이미지 URL</Label>
               <Input

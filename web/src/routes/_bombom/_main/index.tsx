@@ -66,7 +66,6 @@ function Index() {
 
 const Container = styled.div<{ device: Device }>`
   width: 100%;
-  max-width: 1280px;
   margin: 0 auto;
 
   display: flex;

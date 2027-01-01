@@ -1,7 +1,10 @@
 import styled from '@emotion/styled';
+import { Info, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import ProgressBar from '../../../../components/ProgressBar/ProgressBar';
+import { MAX_STORAGE_COUNT } from '../../constants/storage';
+import { useStorageUsage } from '../../hooks/useStorageUsage';
+import StorageUsageError from '../StorageUsageError/StorageUsageError';
 import Tooltip from '@/components/Tooltip/Tooltip';
 import { useClickOutsideRef } from '@/hooks/useClickOutsideRef';
 import useKeydownEscape from '@/hooks/useKeydownEscape';
@@ -10,21 +13,18 @@ import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { scaleRemLikeText } from '@/libs/webview/appFontScale';
 import { calculateRate } from '@/utils/math';
 import type { PointerEvent } from 'react';
-import HelpIcon from '#/assets/svg/help.svg';
 
 const TOOLTIP_ID = 'storage-usage-guide';
 const CLOSE_DELAY_MS = 150;
+// 옆 글자(theme의 t4)와 같은 크기다. 앱에서 글자가 커지면 같은 비율로 커진다
+const USAGE_ICON_SIZE = scaleRemLikeText(0.875);
 
-interface StorageUsageBarProps {
-  cur: number;
-  max: number;
-}
-
-const StorageUsageBar = ({ cur, max }: StorageUsageBarProps) => {
+const StorageUsageCount = () => {
   const { t } = useTranslation();
   const [isGuideOpened, setIsGuideOpened] = useState(false);
   const helpButtonRef = useRef<HTMLButtonElement>(null);
-  const rate = calculateRate(cur, max);
+  const { usedCount, isNearlyFull, isFailed, isRetrying, retry } =
+    useStorageUsage();
 
   const closeTimerRef = useRef<number | null>(null);
 
@@ -70,45 +70,63 @@ const StorageUsageBar = ({ cur, max }: StorageUsageBarProps) => {
     if (event.pointerType === 'mouse') cancelScheduledClose();
   };
 
+  if (isFailed) {
+    return <StorageUsageError isRetrying={isRetrying} onRetry={retry} />;
+  }
+
+  // 개수를 모르는 동안 0개로 보이지 않게 한다
+  if (usedCount === undefined) return null;
+
+  const rate = calculateRate(usedCount, MAX_STORAGE_COUNT);
+  const Icon = isNearlyFull ? TriangleAlert : Info;
+
   return (
     <Container ref={containerRef}>
-      <BarWrapper
+      <ExposureWrapper
         ref={observeExposure('storage_usage_viewed', {
           value: Math.floor(rate / 10) * 10,
         })}
       >
-        <ProgressBar
-          rate={rate}
-          caption={t('storage.usage.caption', { current: cur, max })}
-          variant="rounded"
-        />
-      </BarWrapper>
-      <HelpButton
-        ref={helpButtonRef}
-        type="button"
-        aria-label={t('storage.usage.helpLabel')}
-        aria-describedby={isGuideOpened ? TOOLTIP_ID : undefined}
-        onClick={openGuide}
-        onPointerEnter={handlePointerEnter}
-        onPointerLeave={handlePointerLeave}
-        onFocus={openGuide}
-        onBlur={closeGuide}
-      >
-        <HelpIconImage aria-hidden />
-      </HelpButton>
+        <UsageButton
+          ref={helpButtonRef}
+          type="button"
+          aria-label={t('storage.usage.openLabel', {
+            current: usedCount,
+            max: MAX_STORAGE_COUNT,
+          })}
+          aria-describedby={isGuideOpened ? TOOLTIP_ID : undefined}
+          isNearlyFull={isNearlyFull}
+          onClick={openGuide}
+          onPointerEnter={handlePointerEnter}
+          onPointerLeave={handlePointerLeave}
+          onFocus={openGuide}
+          onBlur={closeGuide}
+        >
+          <UsageText>
+            <CurrentCount>{usedCount}</CurrentCount> / {MAX_STORAGE_COUNT}
+          </UsageText>
+          <Icon aria-hidden />
+        </UsageButton>
+      </ExposureWrapper>
       <Tooltip
         id={TOOLTIP_ID}
         opened={isGuideOpened}
-        placement="bottom-left"
+        placement="bottom-right"
         anchorRef={helpButtonRef}
         onPointerEnter={handleGuidePointerEnter}
         onPointerLeave={handlePointerLeave}
       >
         <GuideTitle>{t('storage.usage.guideTitle')}</GuideTitle>
         <GuideList>
-          <GuideItem>{t('storage.usage.autoDelete', { max })}</GuideItem>
-          <GuideItem>{t('storage.usage.keepReceiving', { max })}</GuideItem>
-          <GuideItem>{t('storage.usage.bookmarkExcluded', { max })}</GuideItem>
+          <GuideItem>
+            {t('storage.usage.autoDelete', { max: MAX_STORAGE_COUNT })}
+          </GuideItem>
+          <GuideItem>
+            {t('storage.usage.keepReceiving', { max: MAX_STORAGE_COUNT })}
+          </GuideItem>
+          <GuideItem>
+            {t('storage.usage.bookmarkExcluded', { max: MAX_STORAGE_COUNT })}
+          </GuideItem>
           <GuideItem>{t('storage.usage.deletedGone')}</GuideItem>
         </GuideList>
       </Tooltip>
@@ -116,53 +134,47 @@ const StorageUsageBar = ({ cur, max }: StorageUsageBarProps) => {
   );
 };
 
-export default StorageUsageBar;
+export default StorageUsageCount;
 
 const Container = styled.div`
-  width: 100%;
+  display: flex;
+  align-items: center;
+`;
+
+const ExposureWrapper = styled.div``;
+
+const UsageButton = styled.button<{ isNearlyFull: boolean }>`
+  padding: 4px;
 
   display: flex;
   gap: 4px;
-  align-items: flex-end;
-`;
-
-// 사용량 문구보다 좁아지면 문구가 바 밖으로 넘쳐 아이콘과 겹친다
-const BarWrapper = styled.div`
-  flex-shrink: 0;
-`;
-
-// 문구 글꼴(theme.fonts.t3Regular: 0.75rem/1rem)에 맞춰 아이콘은 글자 크기, 높이는 줄 높이로 둔다.
-// 글자 크기가 바뀌어도 아이콘이 함께 커지고 문구 줄 가운데에 온다. Android 앱에서는 rem 길이가 글자를 따라 커지지 않아 scaleRemLikeText를 쓴다.
-const HelpButton = styled.button`
-  position: relative;
-  width: ${scaleRemLikeText(0.75)};
-  height: ${scaleRemLikeText(1)};
-  padding: 0;
-
-  display: flex;
   flex-shrink: 0;
   align-items: center;
-  justify-content: center;
 
-  color: ${({ theme }) => theme.colors.textTertiary};
+  color: ${({ theme, isNearlyFull }) =>
+    isNearlyFull ? theme.colors.categoryRed : theme.colors.textSecondary};
+  font: ${({ theme }) => theme.fonts.t4Regular};
+  white-space: nowrap;
 
   cursor: help;
 
-  /* 아이콘 크기는 그대로 두고 손가락으로 누르는 영역만 32px로 넓힌다 */
-  &::before {
-    position: absolute;
+  svg {
+    width: ${USAGE_ICON_SIZE};
+    height: ${USAGE_ICON_SIZE};
 
-    content: '';
-    inset: -8px;
+    flex-shrink: 0;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primaryBomBom};
+    outline-offset: 2px;
   }
 `;
 
-// SVG 파일의 크기가 100%라서, 크기를 직접 정하지 않으면 iOS(WebKit)에서 폭이 0이 되어 보이지 않는다
-const HelpIconImage = styled(HelpIcon)`
-  width: ${scaleRemLikeText(0.75)};
-  height: ${scaleRemLikeText(0.75)};
+const UsageText = styled.span``;
 
-  flex-shrink: 0;
+const CurrentCount = styled.strong`
+  font: ${({ theme }) => theme.fonts.t4Bold};
 `;
 
 const GuideTitle = styled.p`
