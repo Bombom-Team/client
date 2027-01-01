@@ -84,7 +84,7 @@ const Container = styled.div<{ position: SlideButtonPosition }>`
 `;
 
 const NavButton = styled.button`
-  width: clamp(32px, 10%, 48px);
+  width: clamp(32px, 5%, 40px);
   border-radius: 50%;
   box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
 
