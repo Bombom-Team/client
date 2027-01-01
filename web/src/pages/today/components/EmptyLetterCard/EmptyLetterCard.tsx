@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { Link } from '@tanstack/react-router';
-import { Archive, Bookmark, Mail, NotebookPen } from 'lucide-react';
+import { Archive, Bookmark, Mail, Newspaper, NotebookPen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import EmptyState from '@/components/EmptyState/EmptyState';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
@@ -42,6 +42,12 @@ const EMPTY_CONTENTS = {
     titleKey: 'archive.memo.empty',
     leadKey: 'archive.memo.emptyLead',
     link: STORAGE_LINK,
+  },
+  subscription: {
+    icon: Newspaper,
+    titleKey: 'my.subscriptions.empty',
+    leadKey: 'my.subscriptions.emptyLead',
+    link: RECOMMEND_LINK,
   },
 } as const;
 

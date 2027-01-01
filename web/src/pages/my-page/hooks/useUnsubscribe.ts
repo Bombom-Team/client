@@ -26,6 +26,7 @@ export const useUnsubscribe = () => {
 
     await unsubscribeNewsletter({
       subscriptionId: selectedSubscriptionId,
+      isRemoval,
     });
     trackPostHogEvent(
       isRemoval ? 'subscription_removed_from_list' : 'newsletter_unsubscribed',

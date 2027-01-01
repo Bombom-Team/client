@@ -241,12 +241,15 @@ export const membersHandlers = [
           imageUrl: newsletter.imageUrl,
           description: newsletter.description,
           category: newsletter.category,
-          // index 2번(실패 케이스)은 외부 링크 제공
+          // index 3번만 취소 링크가 없어 봄봄에서 취소할 수 없는 경우를 재현한다
           unsubscribeUrl:
-            index === 2
-              ? `https://example.com/unsubscribe/${newsletter.newsletterId}`
-              : undefined,
+            index === 3
+              ? undefined
+              : `https://example.com/unsubscribe/${newsletter.newsletterId}`,
           status,
+          // index 4번은 휴재 중인 뉴스레터. 폐간(DISCONTINUED)은 서버가 목록에서 제외한다
+          newsletterPublicationStatus: index === 4 ? 'SUSPENDED' : 'ACTIVE',
+          newsletterSource: 'EXTERNAL',
         };
       },
     );

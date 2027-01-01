@@ -5,7 +5,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
   title: 'My page',
   tabs: {
     profile: 'My info',
-    readingActivity: 'Reading activity',
+    readingActivity: 'My reading activity',
     challenges: 'My challenges',
     newsletters: 'Subscriptions',
     rewards: 'Gifts',
@@ -57,7 +57,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
     privacyPolicy: 'Privacy Policy',
   },
   activity: {
-    title: 'Reading activity',
+    title: 'My reading activity',
     daysTogether: 'Day {{days}} with BomBom',
     companion: {
       label: "You've been with BomBom for",
@@ -143,28 +143,54 @@ export const EN_MY: Translation<typeof KO_MY> = {
   subscriptions: {
     noticeLabel: 'About subscriptions',
     notice:
-      'A subscription appears here automatically once the first newsletter (or welcome email) arrives.',
-    empty: "You're not subscribed to any newsletters.",
-    unsubscribing: 'Unsubscribing...',
-    unsubscribeManually: 'Unsubscribe manually',
-    removeFromList: 'Unsubscribed (remove from list)',
-    unsubscribeUnsupported: "Unsubscribing isn't supported",
+      'Newsletters are added here once you receive the first issue or welcome email.',
+    empty: 'No subscriptions yet',
+    emptyLead: 'Find a newsletter you like in our recommendations.',
+    manualRequired: "BomBom couldn't unsubscribe for you",
+    summary_one: '{{count}} subscription · {{articleCount}} in library',
+    summary_other: '{{count}} subscriptions · {{articleCount}} in library',
+    groups: {
+      attention: 'Needs your attention',
+      subscribed: 'Subscribed',
+      paused: 'On a break',
+      unsubscribing: 'Unsubscribing',
+    },
+    stats: {
+      article_one: '{{count}} article in library',
+      article_other: '{{count}} articles in library',
+      highlight_one: '{{count}} highlight',
+      highlight_other: '{{count}} highlights',
+    },
+    close: 'Close',
+    unsubscribeManually: 'Unsubscribe yourself',
+    sheet: {
+      unsupported:
+        "Use the <highlight>unsubscribe link</highlight> at the bottom of the email. BomBom can't unsubscribe you from this one directly.",
+      unsubscribing: "We're unsubscribing you.",
+    },
     unsubscribe: 'Unsubscribe',
     unsubscribed: "You've been unsubscribed.",
+    removed: 'Removed from your list.',
     unsubscribeFailed: "We couldn't unsubscribe you. Please try again.",
-    keep: 'No, keep it',
     modal: {
       unsubscribe: {
         title: 'Unsubscribe from this newsletter?',
         description:
-          "If you unsubscribe, you won't receive\nnew issues of this newsletter.",
-        confirm: 'Yes, unsubscribe',
+          "If you unsubscribe, you won't receive new issues of this newsletter.",
+        confirm: 'Unsubscribe',
+      },
+      manual: {
+        title: 'Please unsubscribe yourself',
+        description:
+          "Unsubscribe on the newsletter's page.\nAfter that, you can remove it from the list.",
+        confirm: 'Go to unsubscribe',
+        alreadyDone: 'I already unsubscribed',
       },
       remove: {
-        title: 'Did you finish unsubscribing?',
+        title: 'Remove it from your list?',
         description:
-          'If you remove it from the list without unsubscribing,\nthe newsletter may keep arriving.',
-        confirm: 'Yes, I unsubscribed',
+          "If you haven't unsubscribed, emails will keep arriving and it will reappear with the next one.",
+        confirm: 'Remove from list',
       },
     },
   },

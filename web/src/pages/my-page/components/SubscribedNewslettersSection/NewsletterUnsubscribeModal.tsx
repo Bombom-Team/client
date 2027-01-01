@@ -4,92 +4,98 @@ import { useTranslation } from 'react-i18next';
 
 const MODAL_CONTENT_KEY = {
   UNSUBSCRIBE: 'unsubscribe',
+  MANUAL: 'manual',
   REMOVE: 'remove',
 } as const;
 
 interface NewsletterUnsubscribeModalProps {
   onClose: () => void;
-  onUnsubscribe: () => void;
-  type: 'UNSUBSCRIBE' | 'REMOVE';
+  onConfirm: () => void;
+  // MANUAL에서 이미 메일 등으로 취소한 사용자가 목록 제거로 넘어갈 때
+  onAlreadyDone?: () => void;
+  type: keyof typeof MODAL_CONTENT_KEY;
 }
 
 const NewsletterUnsubscribeModal = ({
   onClose,
-  onUnsubscribe,
+  onConfirm,
+  onAlreadyDone,
   type,
 }: NewsletterUnsubscribeModalProps) => {
   const { t } = useTranslation();
   const device = useDevice();
   const isMobile = device === 'mobile';
+  const contentKey = MODAL_CONTENT_KEY[type];
 
   return (
     <Container isMobile={isMobile}>
-      <Title>
-        {t(`my.subscriptions.modal.${MODAL_CONTENT_KEY[type]}.title`)}
-      </Title>
+      <TextWrapper>
+        <Title>{t(`my.subscriptions.modal.${contentKey}.title`)}</Title>
+        <Description>
+          {t(`my.subscriptions.modal.${contentKey}.description`)}
+        </Description>
+      </TextWrapper>
 
-      <UnsubscribeDescription>
-        {t(`my.subscriptions.modal.${MODAL_CONTENT_KEY[type]}.description`)}
-      </UnsubscribeDescription>
-
-      <ModalButtonWrapper>
-        <ModalButton
-          isMobile={isMobile}
-          variant="outlined"
-          onClick={() => {
-            onUnsubscribe();
-            onClose();
-          }}
-        >
-          {t(`my.subscriptions.modal.${MODAL_CONTENT_KEY[type]}.confirm`)}
+      {/* 보조 동작을 왼쪽, 이어서 할 동작을 오른쪽에 채워 둔다 */}
+      <ButtonRow>
+        {type === 'MANUAL' ? (
+          <ModalButton variant="outlined" onClick={onAlreadyDone}>
+            {t('my.subscriptions.modal.manual.alreadyDone')}
+          </ModalButton>
+        ) : (
+          <ModalButton variant="outlined" onClick={onClose}>
+            {t('my.subscriptions.close')}
+          </ModalButton>
+        )}
+        <ModalButton variant="filled" onClick={onConfirm}>
+          {t(`my.subscriptions.modal.${contentKey}.confirm`)}
         </ModalButton>
-        <ModalButton isMobile={isMobile} variant="outlined" onClick={onClose}>
-          {t('my.subscriptions.keep')}
-        </ModalButton>
-      </ModalButtonWrapper>
+      </ButtonRow>
     </Container>
   );
 };
 
 export default NewsletterUnsubscribeModal;
 
+// 모달은 내용 폭만큼 줄어들어 글이 좁게 꺾이므로 너비를 정해 둔다.
+// 작은 화면에서는 모달 최대 너비(90vw)에서 안쪽 여백을 뺀 만큼까지만 차지한다.
 const Container = styled.div<{ isMobile: boolean }>`
-  width: 100%;
+  width: ${({ isMobile }) =>
+    isMobile ? 'min(280px, calc(90vw - 48px))' : '400px'};
 
   display: flex;
-  gap: ${({ isMobile }) => (isMobile ? '12px' : '20px')};
+  gap: 24px;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
 
-  text-align: center;
+  word-break: keep-all;
+`;
+
+const TextWrapper = styled.div`
+  display: flex;
+  gap: 8px;
+  flex-direction: column;
 `;
 
 const Title = styled.h2`
   color: ${({ theme }) => theme.colors.textPrimary};
-  font: ${({ theme }) => theme.fonts.t10Bold};
+  font: ${({ theme }) => theme.fonts.t8Bold};
 `;
 
-const UnsubscribeDescription = styled.p`
+const Description = styled.p`
   color: ${({ theme }) => theme.colors.textSecondary};
   font: ${({ theme }) => theme.fonts.t5Regular};
 `;
 
-const ModalButtonWrapper = styled.div`
-  width: 100%;
-
+const ButtonRow = styled.div`
   display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: center;
+  gap: 8px;
 `;
 
-const ModalButton = styled(Button)<{ isMobile: boolean }>`
-  min-width: ${({ isMobile }) => (isMobile ? '120px' : '160px')};
+const ModalButton = styled(Button)`
   min-height: 48px;
-  border-radius: 8px;
+  border-radius: 12px;
 
-  font: ${({ theme }) => theme.fonts.t5Regular};
+  flex: 1;
 
-  word-break: keep-all;
+  font: ${({ theme }) => theme.fonts.t5SemiBold};
 `;

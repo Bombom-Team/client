@@ -25,7 +25,7 @@ export const EN_HEADER: Translation<typeof KO_HEADER> = {
     emailCopied: 'Email copied.',
     emailTitle: 'Your BomBom subscription email',
     myInfo: 'My info',
-    readingActivity: 'Reading activity',
+    readingActivity: 'My reading activity',
     subscribedNewsletters: 'Subscriptions',
     giftBox: 'Gifts',
     notificationSettings: 'Notification settings',

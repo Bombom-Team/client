@@ -555,6 +555,7 @@ const DIMENSIONS = {
     'signup_source',
     'storage_manage',
     'store_qr',
+    'subscription_manage',
     'unsubscribe',
   ],
   category: [

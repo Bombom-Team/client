@@ -153,6 +153,7 @@ const Container = styled.div`
 
   display: flex;
   gap: 24px;
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
 
@@ -164,6 +165,7 @@ const ContentWrapper = styled.div<{ device: Device }>`
 
   display: flex;
   gap: ${({ device }) => (device === 'mobile' ? '16px' : '20px')};
+  flex: 1;
   flex-direction: ${({ device }) => (device === 'mobile' ? 'column' : 'row')};
   align-items: flex-start;
   align-self: stretch;
@@ -218,7 +220,10 @@ const TabPanel = styled.div`
   width: 100%;
   min-width: 0;
 
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  align-self: stretch;
 
   animation: fadein 0.2s ease-in-out;
 

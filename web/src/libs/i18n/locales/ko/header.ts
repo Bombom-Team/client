@@ -22,7 +22,7 @@ export const KO_HEADER = {
     emailCopied: '이메일이 복사되었습니다.',
     emailTitle: '봄봄 구독 이메일',
     myInfo: '내 정보',
-    readingActivity: '읽기 활동',
+    readingActivity: '내 읽기 활동',
     subscribedNewsletters: '구독 뉴스레터',
     giftBox: '선물함',
     notificationSettings: '알림 설정',

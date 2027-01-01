@@ -141,6 +141,9 @@ const StyledIcon = styled.div<{ device: Device; selected?: boolean }>`
 
   color: ${({ theme, selected = false }) =>
     selected ? theme.colors.white : theme.colors.primaryBomBom};
+
+  /* 선 아이콘(lucide) 굵기를 북마크 아이콘(1.5)과 맞춘다. 굵기를 직접 지정한 SVG에는 영향이 없다 */
+  stroke-width: 1.5;
 `;
 
 const StyledTab = styled(Tab)`

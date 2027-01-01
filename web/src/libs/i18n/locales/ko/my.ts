@@ -2,7 +2,7 @@ export const KO_MY = {
   title: '마이페이지',
   tabs: {
     profile: '내 정보',
-    readingActivity: '읽기 활동',
+    readingActivity: '내 읽기 활동',
     challenges: '내 챌린지',
     newsletters: '구독 뉴스레터',
     rewards: '선물함',
@@ -54,7 +54,7 @@ export const KO_MY = {
     privacyPolicy: '개인정보 처리방침',
   },
   activity: {
-    title: '읽기 활동',
+    title: '내 읽기 활동',
     daysTogether: '봄봄과 함께한 지 {{days}}일째',
     companion: {
       label: '봄봄과 함께한 지',
@@ -138,29 +138,54 @@ export const KO_MY = {
   },
   subscriptions: {
     noticeLabel: '구독 뉴스레터 안내',
-    notice:
-      '첫 번째 뉴스레터(또는 웰컴 메일)가 수신되는 시점부터 구독 목록에 자동으로 반영됩니다.',
-    empty: '구독 중인 뉴스레터가 없습니다.',
-    unsubscribing: '취소 중...',
-    unsubscribeManually: '직접 취소하러 가기',
-    removeFromList: '취소되었습니다 (목록 제거)',
-    unsubscribeUnsupported: '구독 취소를 지원하지 않아요',
+    notice: '첫 뉴스레터나 웰컴 메일을 받으면 목록에 추가돼요.',
+    empty: '구독 중인 뉴스레터가 없어요',
+    emptyLead: '추천 뉴스레터에서 마음에 드는 뉴스레터를 구독해 보세요.',
+    manualRequired: '봄봄이 대신 취소하지 못했어요',
+    summary_one: '구독 {{count}}개 · 보관함 {{articleCount}}개',
+    summary_other: '구독 {{count}}개 · 보관함 {{articleCount}}개',
+    groups: {
+      attention: '확인이 필요해요',
+      subscribed: '구독 중',
+      paused: '휴재 중',
+      unsubscribing: '구독 취소 중',
+    },
+    stats: {
+      article_one: '보관함 {{count}}개',
+      article_other: '보관함 {{count}}개',
+      highlight_one: '하이라이트 {{count}}개',
+      highlight_other: '하이라이트 {{count}}개',
+    },
+    close: '닫기',
+    unsubscribeManually: '직접 취소',
+    sheet: {
+      unsupported:
+        '받은 메일 맨 아래의 <highlight>수신 거부(Unsubscribe)</highlight>를 눌러 취소해 주세요. 이 뉴스레터는 봄봄에서 바로 취소할 수 없어요.',
+      unsubscribing: '구독을 취소하는 중이에요.',
+    },
     unsubscribe: '구독 취소',
     unsubscribed: '구독이 취소되었습니다.',
+    removed: '목록에서 지웠어요.',
     unsubscribeFailed: '구독 취소에 실패했습니다. 다시 시도해주세요.',
-    keep: '아니요, 유지할래요',
     modal: {
       unsubscribe: {
         title: '구독을 취소하시겠습니까?',
         description:
-          '구독을 취소하면 해당 뉴스레터의\n새로운 소식을 받아볼 수 없습니다.',
-        confirm: '네, 취소할래요',
+          '구독을 취소하면 해당 뉴스레터의 새로운 소식을 받아볼 수 없습니다.',
+        confirm: '구독 취소',
+      },
+      manual: {
+        title: '직접 취소가 필요해요',
+        description:
+          '뉴스레터 페이지에서 구독을 취소해 주세요.\n취소한 뒤에는 목록에서 지울 수 있어요.',
+        confirm: '취소하러 가기',
+        alreadyDone: '이미 취소했어요',
       },
       remove: {
-        title: '구독 취소를 완료하셨나요?',
+        title: '목록에서 지울까요?',
         description:
-          '취소하지 않고 목록에서 제거하면\n뉴스레터가 계속 올 수 있어요.',
-        confirm: '네, 취소했어요',
+          '구독을 취소하지 않고 지우면 메일이 계속 오고, 다음 메일이 올 때 목록에 다시 생겨요.',
+        confirm: '목록에서 지우기',
       },
     },
   },

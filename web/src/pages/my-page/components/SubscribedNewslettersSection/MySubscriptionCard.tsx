@@ -1,191 +1,72 @@
-import { Button } from '@bombom/shared/ui-web';
-import styled from '@emotion/styled';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import ImageWithFallback from '@/components/ImageWithFallback/ImageWithFallback';
-import { trackPostHogEvent } from '@/libs/posthog/posthog';
-import { openExternalLink } from '@/utils/externalLink';
+import SubscriptionListItem from './SubscriptionListItem';
+import SubscriptionRowButton from './SubscriptionRowButton';
+import SubscriptionStats from './SubscriptionStats';
 import type { SubscribedNewsletterResponse } from '@/apis/members/members.api';
 
 interface MySubscriptionCardProps {
   newsletter: SubscribedNewsletterResponse;
-  onUnsubscribeRequest: (id: number) => void;
-  onRemoveRequest: (id: number) => void;
+  articleCount: number;
+  highlightCount: number;
+  onOpen: (subscriptionId: number) => void;
+  onUnsubscribe: (subscriptionId: number) => void;
+  onManualUnsubscribe: (subscriptionId: number) => void;
 }
 
 const MySubscriptionCard = ({
   newsletter,
-  onUnsubscribeRequest,
-  onRemoveRequest,
+  articleCount,
+  highlightCount,
+  onOpen,
+  onUnsubscribe,
+  onManualUnsubscribe,
 }: MySubscriptionCardProps) => {
   const { t } = useTranslation();
-  const [isUrlVisited, setIsUrlVisited] = useState(false);
+  const { subscriptionId, name, status, unsubscribeUrl } = newsletter;
+  const isManualRequired = status === 'UNSUBSCRIBE_FAILED';
 
-  const handleExternalLinkClick = () => {
-    if (newsletter.unsubscribeUrl) {
-      trackPostHogEvent('unsubscribe_external_clicked', {
-        newsletter_id: newsletter.newsletterId,
-      });
-      openExternalLink(newsletter.unsubscribeUrl);
-      setIsUrlVisited(true);
-    }
-  };
-
-  const renderActionButton = () => {
-    switch (newsletter.status) {
-      case 'UNSUBSCRIBING':
-        return (
-          <ActionButton variant="filled" disabled>
-            {t('my.subscriptions.unsubscribing')}
-          </ActionButton>
-        );
-
-      case 'UNSUBSCRIBE_FAILED':
-        if (!isUrlVisited) {
-          return (
-            <ActionButton variant="filled" onClick={handleExternalLinkClick}>
-              {t('my.subscriptions.unsubscribeManually')}
-            </ActionButton>
-          );
+  const renderTrailing = () => {
+    if (isManualRequired)
+      return (
+        <SubscriptionRowButton
+          label={t('my.subscriptions.unsubscribeManually')}
+          newsletterName={name}
+          isAttention
+          onClick={() => onManualUnsubscribe(subscriptionId)}
+        />
+      );
+    if (status === 'UNSUBSCRIBING') return null;
+    return (
+      <SubscriptionRowButton
+        label={t('my.subscriptions.unsubscribe')}
+        newsletterName={name}
+        // 취소 링크가 없으면 봄봄에서 취소할 수 없어, 시트에서 직접 취소하는 방법을 안내한다
+        onClick={() =>
+          unsubscribeUrl
+            ? onUnsubscribe(subscriptionId)
+            : onOpen(subscriptionId)
         }
-        return (
-          <ActionButton
-            variant="filled"
-            onClick={() => onRemoveRequest(newsletter.subscriptionId)}
-          >
-            {t('my.subscriptions.removeFromList')}
-          </ActionButton>
-        );
-
-      case 'SUBSCRIBED':
-      default:
-        // unsubscribeUrl이 없을 경우 (구독 취소 미지원)
-        if (!newsletter.unsubscribeUrl) {
-          return (
-            <UnsubscribeInfoText>
-              {t('my.subscriptions.unsubscribeUnsupported')}
-            </UnsubscribeInfoText>
-          );
-        }
-
-        return (
-          <ActionButton
-            variant="filled"
-            onClick={() => onUnsubscribeRequest(newsletter.subscriptionId)}
-          >
-            {t('my.subscriptions.unsubscribe')}
-          </ActionButton>
-        );
-    }
+      />
+    );
   };
 
   return (
-    <Container>
-      <NewsletterContent>
-        <NewsletterImage
-          src={newsletter.imageUrl ?? ''}
-          alt={newsletter.name}
-          width={60}
-          height={60}
-        />
-        <NewsletterInfo>
-          <NewsletterName>{newsletter.name}</NewsletterName>
-          <NewsletterDescription>
-            {newsletter.description}
-          </NewsletterDescription>
-        </NewsletterInfo>
-      </NewsletterContent>
-      <ActionWrapper>{renderActionButton()}</ActionWrapper>
-    </Container>
+    <SubscriptionListItem
+      imageUrl={newsletter.imageUrl}
+      name={name}
+      subtitle={isManualRequired && t('my.subscriptions.manualRequired')}
+      meta={
+        status !== 'UNSUBSCRIBING' && (
+          <SubscriptionStats
+            articleCount={articleCount}
+            highlightCount={highlightCount}
+          />
+        )
+      }
+      trailing={renderTrailing()}
+      onClick={() => onOpen(subscriptionId)}
+    />
   );
 };
 
 export default MySubscriptionCard;
-
-const Container = styled.div`
-  padding: 16px;
-  border: 1px solid ${({ theme }) => theme.colors.stroke};
-  border-radius: 12px;
-
-  display: flex;
-  gap: 12px;
-  flex-direction: column;
-
-  background: ${({ theme }) => theme.colors.white};
-
-  transition: all 0.2s ease-in-out;
-`;
-
-const NewsletterContent = styled.div`
-  min-height: 72px;
-
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-`;
-
-const NewsletterImage = styled(ImageWithFallback)`
-  width: 60px;
-  height: 60px;
-  border-radius: 8px;
-
-  flex-shrink: 0;
-
-  object-fit: cover;
-`;
-
-const NewsletterInfo = styled.div`
-  overflow: hidden;
-
-  display: flex;
-  gap: 4px;
-  flex: 1;
-  flex-direction: column;
-`;
-
-const NewsletterName = styled.h3`
-  overflow: hidden;
-
-  color: ${({ theme }) => theme.colors.textPrimary};
-  font: ${({ theme }) => theme.fonts.t6SemiBold};
-  white-space: nowrap;
-
-  text-overflow: ellipsis;
-`;
-
-const NewsletterDescription = styled.p`
-  overflow: hidden;
-
-  display: -webkit-box;
-
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font: ${({ theme }) => theme.fonts.t5Regular};
-
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-`;
-
-const ActionWrapper = styled.div`
-  display: flex;
-  justify-content: flex-end;
-`;
-
-const UnsubscribeInfoText = styled.p`
-  padding: 6px 10px;
-
-  color: ${({ theme }) => theme.colors.textTertiary};
-  font: ${({ theme }) => theme.fonts.t3Regular};
-  text-align: center;
-`;
-
-const ActionButton = styled(Button)`
-  padding: 6px 10px;
-  border-radius: 8px;
-
-  font: ${({ theme }) => theme.fonts.t3Regular};
-
-  &:disabled {
-    color: ${({ theme }) => theme.colors.textSecondary};
-    opacity: 1;
-  }
-`;

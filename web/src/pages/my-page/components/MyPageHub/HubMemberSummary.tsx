@@ -1,6 +1,13 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, Flag, Gift, Newspaper, NotebookPen } from 'lucide-react';
+import {
+  BookOpen,
+  CircleQuestionMark,
+  Flag,
+  Gift,
+  Newspaper,
+  NotebookPen,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import HubMenuItem from './HubMenuItem';
 import HubMenuSection from './HubMenuSection';
@@ -54,12 +61,18 @@ const HubMemberSummary = ({ userProfile }: HubMemberSummaryProps) => {
         <HubMenuItem
           to="/guide"
           section="guide"
-          icon={BookOpen}
+          icon={CircleQuestionMark}
           label={t('my.hub.menu.guide')}
         />
       </HubMenuSection>
 
       <HubMenuSection title={t('my.hub.sections.activity')}>
+        <HubMenuItem
+          to="/my/reading-activity"
+          section="reading_activity"
+          icon={BookOpen}
+          label={t('my.tabs.readingActivity')}
+        />
         {isChallengeAvailable && (
           <HubMenuItem
             to="/my/challenges"
