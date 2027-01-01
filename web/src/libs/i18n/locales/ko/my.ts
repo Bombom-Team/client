@@ -156,10 +156,9 @@ export const KO_MY = {
     },
     close: '닫기',
     unsubscribeManually: '직접 취소',
-    manage: '관리',
     sheet: {
       unsupported:
-        '봄봄에서 취소할 수 없는 뉴스레터예요. 받은 메일 맨 아래의 수신 거부로 취소해 주세요.',
+        '받은 메일 맨 아래의 <highlight>수신 거부(Unsubscribe)</highlight>를 눌러 취소해 주세요. 이 뉴스레터는 봄봄에서 바로 취소할 수 없어요.',
       unsubscribing: '구독을 취소하는 중이에요.',
     },
     unsubscribe: '구독 취소',

@@ -9,7 +9,7 @@ interface SubscriptionListItemProps {
   name: string;
   subtitle?: ReactNode;
   meta?: ReactNode;
-  // 줄 오른쪽에 보이는 표시. 줄 전체가 버튼이라 따로 누르는 요소가 아니다
+  // 줄 오른쪽의 버튼. 나머지 영역(onClick)과 따로 눌린다
   trailing?: ReactNode;
   onClick: () => void;
 }
@@ -38,8 +38,8 @@ const SubscriptionListItem = ({
           {subtitle && <Subtitle>{subtitle}</Subtitle>}
           {meta}
         </NewsletterInfo>
-        {trailing}
       </ItemButton>
+      {trailing}
     </Container>
   );
 };
@@ -48,6 +48,11 @@ export default SubscriptionListItem;
 
 const Container = styled.li`
   border-bottom: 1px solid ${({ theme }) => theme.colors.dividers};
+
+  display: flex;
+  gap: 12px;
+  align-items: center;
+
   list-style: none;
 
   &:last-of-type {
@@ -56,11 +61,12 @@ const Container = styled.li`
 `;
 
 const ItemButton = styled.button`
-  width: 100%;
+  min-width: 0;
   padding: 12px 0;
 
   display: flex;
   gap: 12px;
+  flex: 1;
   align-items: center;
 
   text-align: left;

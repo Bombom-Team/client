@@ -9,6 +9,7 @@ import { useNewsletterCategoryName } from '@/hooks/useNewsletterCategoryName';
 import { useLocale } from '@/libs/i18n/useLocale';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { openExternalLink } from '@/utils/externalLink';
+import type { ReactNode } from 'react';
 import HomeIcon from '#/assets/svg/home.svg';
 
 const IMAGE_SIZE = 56;
@@ -26,7 +27,7 @@ interface SubscriptionSheetProps {
   name: string;
   description?: string;
   // 동작 버튼 대신 또는 함께 보여 줄 상태 안내(취소 중, 봄봄에서 취소할 수 없음 등)
-  notice?: string;
+  notice?: ReactNode;
   actions?: SheetAction[];
   onClose: () => void;
 }

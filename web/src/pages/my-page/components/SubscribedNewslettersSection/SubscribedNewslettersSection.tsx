@@ -3,7 +3,7 @@ import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import MaeilMailSubscriptionCard from './MaeilMailSubscriptionCard';
 import MySubscriptionCard from './MySubscriptionCard';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
@@ -155,7 +155,14 @@ const SubscribedNewslettersSection = ({
       return { notice: t('my.subscriptions.sheet.unsubscribing') };
     // 취소 링크가 없는 뉴스레터는 봄봄에서 취소할 수 없어, 메일에서 직접 수신 거부하도록 안내한다
     if (!unsubscribeUrl)
-      return { notice: t('my.subscriptions.sheet.unsupported') };
+      return {
+        notice: (
+          <Trans
+            i18nKey="my.subscriptions.sheet.unsupported"
+            components={{ highlight: <NoticeHighlight /> }}
+          />
+        ),
+      };
     return {
       actions: [
         {
@@ -248,6 +255,8 @@ const SubscribedNewslettersSection = ({
                       newsletter={newsletter}
                       {...counts}
                       onOpen={handleSheetOpen}
+                      onUnsubscribe={handleUnsubscribeRequest}
+                      onManualUnsubscribe={handleManualUnsubscribeRequest}
                     />
                   );
                 })}
@@ -348,6 +357,12 @@ const NoticeBox = styled.aside`
   font: ${({ theme }) => theme.fonts.t4Regular};
 
   word-break: keep-all;
+`;
+
+// 메일에서 찾아야 하는 단어를 강조한다. 누르는 요소로 보이지 않게 주황은 쓰지 않는다
+const NoticeHighlight = styled.strong`
+  color: ${({ theme }) => theme.colors.textPrimary};
+  font: ${({ theme }) => theme.fonts.t4Bold};
 `;
 
 const EmptyMessage = styled.p`

@@ -1,12 +1,13 @@
 import { Modal, useModal } from '@bombom/shared/ui-web';
+import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import MaeilMailEditModal from './MaeilMailEditModal';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
 import SubscriptionListItem from './SubscriptionListItem';
+import SubscriptionRowButton from './SubscriptionRowButton';
 import SubscriptionSheet from './SubscriptionSheet';
 import SubscriptionStats from './SubscriptionStats';
-import SubscriptionTrailingLabel from './SubscriptionTrailingLabel';
 import { useUnsubscribeMaeilMailSubscriptionMutations } from '../../hooks/useUnsubscribeMaeilMailSubscriptionMutations';
 import { useUpdateMaeilMailSubscriptionMutations } from '../../hooks/useUpdateMaeilMailSubscriptionMutations';
 import { queries } from '@/apis/queries';
@@ -59,6 +60,11 @@ const MaeilMailSubscriptionCard = ({
     .map((track) => t(`my.maeilMail.tracks.${track}`))
     .join(', ');
 
+  const handleEditClick = () => {
+    trackPostHogEvent('maeil_mail_setting_opened', {});
+    openEditModal();
+  };
+
   const updateSubscriptionTracks = (tracks: Track[]) => {
     updateSubscription({ tracks });
     closeEditModal();
@@ -77,9 +83,18 @@ const MaeilMailSubscriptionCard = ({
           />
         }
         trailing={
-          <SubscriptionTrailingLabel>
-            {t('my.subscriptions.manage')}
-          </SubscriptionTrailingLabel>
+          <ButtonWrapper>
+            <SubscriptionRowButton
+              label={t('my.maeilMail.edit')}
+              newsletterName={newsletter.name}
+              onClick={handleEditClick}
+            />
+            <SubscriptionRowButton
+              label={t('my.subscriptions.unsubscribe')}
+              newsletterName={newsletter.name}
+              onClick={openCancelModal}
+            />
+          </ButtonWrapper>
         }
         onClick={openSheet}
       />
@@ -102,8 +117,7 @@ const MaeilMailSubscriptionCard = ({
               label: t('my.maeilMail.editTitle'),
               onClick: () => {
                 closeSheet();
-                trackPostHogEvent('maeil_mail_setting_opened', {});
-                openEditModal();
+                handleEditClick();
               },
             },
             {
@@ -154,3 +168,9 @@ const MaeilMailSubscriptionCard = ({
 };
 
 export default MaeilMailSubscriptionCard;
+
+const ButtonWrapper = styled.div`
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+`;
