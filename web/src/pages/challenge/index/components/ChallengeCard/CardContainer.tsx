@@ -67,8 +67,7 @@ const Container = styled.div`
   position: relative;
   width: 100%;
   min-width: 280px;
-  min-height: 220px;
-  max-width: 440px;
+  min-height: 180px;
   padding: 20px;
   border: 1px solid ${({ theme }) => theme.colors.stroke};
   border-radius: 16px;
@@ -82,7 +81,10 @@ const Container = styled.div`
 
   cursor: pointer;
 
+  overflow-wrap: anywhere;
+
   transition: all 0.2s ease;
+  word-break: keep-all;
 
   &[data-disabled] {
     box-shadow: none;
