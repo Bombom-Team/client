@@ -247,8 +247,8 @@ export const membersHandlers = [
               ? undefined
               : `https://example.com/unsubscribe/${newsletter.newsletterId}`,
           status,
-          // index 4번은 발행이 끝난 뉴스레터
-          newsletterPublicationStatus: index === 4 ? 'DISCONTINUED' : 'ACTIVE',
+          // index 4번은 휴재 중인 뉴스레터. 폐간(DISCONTINUED)은 서버가 목록에서 제외한다
+          newsletterPublicationStatus: index === 4 ? 'SUSPENDED' : 'ACTIVE',
           newsletterSource: 'EXTERNAL',
         };
       },

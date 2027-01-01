@@ -145,7 +145,7 @@ export const KO_MY = {
     groups: {
       attention: '확인이 필요해요',
       subscribed: '구독 중',
-      paused: '발행이 멈췄어요',
+      paused: '휴재 중이에요',
       unsubscribing: '취소하는 중',
     },
     stats: {

@@ -150,7 +150,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
     groups: {
       attention: 'Needs your attention',
       subscribed: 'Subscribed',
-      paused: 'No longer publishing',
+      paused: 'On a break',
       unsubscribing: 'Unsubscribing',
     },
     stats: {
