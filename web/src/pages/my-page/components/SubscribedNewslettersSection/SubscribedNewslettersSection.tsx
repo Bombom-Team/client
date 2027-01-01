@@ -1,7 +1,7 @@
 import { Modal, useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import MaeilMailSubscriptionCard from './MaeilMailSubscriptionCard';
@@ -16,6 +16,7 @@ import { useLocale } from '@/libs/i18n/useLocale';
 import { observeExposure } from '@/libs/posthog/exposure';
 import { trackPostHogEvent } from '@/libs/posthog/posthog';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
+import EmptyLetterCard from '@/pages/today/components/EmptyLetterCard/EmptyLetterCard';
 import { openExternalLink } from '@/utils/externalLink';
 import type { SubscribedNewsletterResponse } from '@/apis/members/members.api';
 import type { Device } from '@bombom/shared/ui-web';
@@ -30,6 +31,7 @@ const SubscribedNewslettersSection = ({
   device,
 }: SubscribedNewslettersSectionProps) => {
   const { t } = useTranslation();
+  const sheetTitleId = useId();
   const countRef = useRef(0);
   const [actionType, setActionType] = useState<
     'UNSUBSCRIBE' | 'MANUAL' | 'REMOVE'
@@ -228,43 +230,41 @@ const SubscribedNewslettersSection = ({
             {t('my.subscriptions.notice')}
           </NoticeBox>
 
-          {newsletters.length > 0 ? (
-            groups.map(({ key, newsletters: groupedNewsletters }) => (
-              <SubscriptionGroup
-                key={key}
-                title={t(`my.subscriptions.groups.${key}`)}
-                count={groupedNewsletters.length}
-              >
-                {groupedNewsletters.map((newsletter) => {
-                  const counts = {
-                    articleCount:
-                      articleCounts.get(newsletter.newsletterId) ?? 0,
-                    highlightCount:
-                      highlightCounts.get(newsletter.newsletterId) ?? 0,
-                  };
-                  return newsletter.newsletterSource ===
-                    NATIVE_NEWSLETTER_SOURCE ? (
-                    <MaeilMailSubscriptionCard
-                      key={newsletter.newsletterId}
-                      newsletter={newsletter}
-                      {...counts}
-                    />
-                  ) : (
-                    <MySubscriptionCard
-                      key={newsletter.newsletterId}
-                      newsletter={newsletter}
-                      {...counts}
-                      onOpen={handleSheetOpen}
-                      onUnsubscribe={handleUnsubscribeRequest}
-                      onManualUnsubscribe={handleManualUnsubscribeRequest}
-                    />
-                  );
-                })}
-              </SubscriptionGroup>
-            ))
-          ) : (
-            <EmptyMessage>{t('my.subscriptions.empty')}</EmptyMessage>
-          )}
+          {newsletters.length > 0
+            ? groups.map(({ key, newsletters: groupedNewsletters }) => (
+                <SubscriptionGroup
+                  key={key}
+                  title={t(`my.subscriptions.groups.${key}`)}
+                  count={groupedNewsletters.length}
+                >
+                  {groupedNewsletters.map((newsletter) => {
+                    const counts = {
+                      articleCount:
+                        articleCounts.get(newsletter.newsletterId) ?? 0,
+                      highlightCount:
+                        highlightCounts.get(newsletter.newsletterId) ?? 0,
+                    };
+                    return newsletter.newsletterSource ===
+                      NATIVE_NEWSLETTER_SOURCE ? (
+                      <MaeilMailSubscriptionCard
+                        key={newsletter.newsletterId}
+                        newsletter={newsletter}
+                        {...counts}
+                      />
+                    ) : (
+                      <MySubscriptionCard
+                        key={newsletter.newsletterId}
+                        newsletter={newsletter}
+                        {...counts}
+                        onOpen={handleSheetOpen}
+                        onUnsubscribe={handleUnsubscribeRequest}
+                        onManualUnsubscribe={handleManualUnsubscribeRequest}
+                      />
+                    );
+                  })}
+                </SubscriptionGroup>
+              ))
+            : loaded && <EmptyLetterCard variant="subscription" />}
         </ContentWrapper>
       </Container>
       {createPortal(
@@ -275,9 +275,11 @@ const SubscribedNewslettersSection = ({
           isOpen={isSheetOpen}
           position="bottom"
           showCloseButton={false}
+          aria-labelledby={sheetTitleId}
         >
           {sheetNewsletter && (
             <SubscriptionSheet
+              titleId={sheetTitleId}
               newsletterId={sheetNewsletter.newsletterId}
               imageUrl={sheetNewsletter.imageUrl}
               name={sheetNewsletter.name}
@@ -317,6 +319,7 @@ export default SubscribedNewslettersSection;
 const Container = styled.div<{ isPC: boolean }>`
   display: flex;
   gap: ${({ isPC }) => (isPC ? 16 : 20)}px;
+  flex: 1;
   flex-direction: column;
 `;
 
@@ -326,6 +329,7 @@ const ContentWrapper = styled.div`
 
   display: flex;
   gap: 20px;
+  flex: 1;
   flex-direction: column;
 `;
 
@@ -363,10 +367,4 @@ const NoticeBox = styled.aside`
 const NoticeHighlight = styled.strong`
   color: ${({ theme }) => theme.colors.textPrimary};
   font: ${({ theme }) => theme.fonts.t4Bold};
-`;
-
-const EmptyMessage = styled.p`
-  color: ${({ theme }) => theme.colors.textTertiary};
-  font: ${({ theme }) => theme.fonts.t5Regular};
-  text-align: center;
 `;

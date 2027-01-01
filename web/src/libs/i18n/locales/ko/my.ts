@@ -138,7 +138,8 @@ export const KO_MY = {
   subscriptions: {
     noticeLabel: '구독 뉴스레터 안내',
     notice: '첫 뉴스레터나 웰컴 메일을 받으면 목록에 추가돼요.',
-    empty: '구독 중인 뉴스레터가 없습니다.',
+    empty: '구독 중인 뉴스레터가 없어요',
+    emptyLead: '추천 뉴스레터에서 마음에 드는 뉴스레터를 구독해 보세요.',
     manualRequired: '봄봄이 대신 취소하지 못했어요',
     summary_one: '구독 {{count}}개 · 보관함 {{articleCount}}개',
     summary_other: '구독 {{count}}개 · 보관함 {{articleCount}}개',

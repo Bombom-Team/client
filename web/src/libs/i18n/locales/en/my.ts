@@ -143,7 +143,8 @@ export const EN_MY: Translation<typeof KO_MY> = {
     noticeLabel: 'About subscriptions',
     notice:
       'Newsletters are added here once you receive the first issue or welcome email.',
-    empty: "You're not subscribed to any newsletters.",
+    empty: 'No subscriptions yet',
+    emptyLead: 'Find a newsletter you like in our recommendations.',
     manualRequired: "BomBom couldn't unsubscribe for you",
     summary_one: '{{count}} subscription · {{articleCount}} in library',
     summary_other: '{{count}} subscriptions · {{articleCount}} in library',

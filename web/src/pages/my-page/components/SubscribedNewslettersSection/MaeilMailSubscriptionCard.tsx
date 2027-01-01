@@ -1,6 +1,7 @@
 import { Modal, useModal } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import MaeilMailEditModal from './MaeilMailEditModal';
 import NewsletterUnsubscribeModal from './NewsletterUnsubscribeModal';
@@ -27,12 +28,13 @@ const MaeilMailSubscriptionCard = ({
   highlightCount,
 }: MaeilMailSubscriptionCardProps) => {
   const { t } = useTranslation();
+  const sheetTitleId = useId();
   const { data: subscription } = useQuery(
     queries.nativeMaeilMailSubscription(),
   );
   const { mutate: updateSubscription, isPending: isUpdatePending } =
     useUpdateMaeilMailSubscriptionMutations();
-  const { mutate: removeSubscription } =
+  const { mutate: removeSubscription, isPending: isRemovePending } =
     useUnsubscribeMaeilMailSubscriptionMutations();
 
   const {
@@ -92,6 +94,7 @@ const MaeilMailSubscriptionCard = ({
             <SubscriptionRowButton
               label={t('my.subscriptions.unsubscribe')}
               newsletterName={newsletter.name}
+              disabled={isRemovePending}
               onClick={openCancelModal}
             />
           </ButtonWrapper>
@@ -106,8 +109,10 @@ const MaeilMailSubscriptionCard = ({
         isOpen={isSheetOpen}
         position="bottom"
         showCloseButton={false}
+        aria-labelledby={sheetTitleId}
       >
         <SubscriptionSheet
+          titleId={sheetTitleId}
           newsletterId={newsletter.newsletterId}
           imageUrl={newsletter.imageUrl}
           name={newsletter.name}
@@ -122,6 +127,7 @@ const MaeilMailSubscriptionCard = ({
             },
             {
               label: t('my.subscriptions.unsubscribe'),
+              disabled: isRemovePending,
               onClick: () => {
                 closeSheet();
                 openCancelModal();

@@ -50,10 +50,7 @@ export const articleHandlers = [
       .filter(({ articleCount }) => articleCount > 0);
 
     return HttpResponse.json({
-      totalCount: newsletters.reduce(
-        (sum, { articleCount }) => sum + articleCount,
-        0,
-      ),
+      totalCount: ARTICLES.length,
       newsletters,
     });
   }),

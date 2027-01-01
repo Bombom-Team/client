@@ -6,6 +6,7 @@ interface SubscriptionRowButtonProps {
   newsletterName: string;
   // 사용자가 직접 마무리해야 하는 줄만 주황으로 드러낸다
   isAttention?: boolean;
+  disabled?: boolean;
   onClick: () => void;
 }
 
@@ -14,12 +15,14 @@ const SubscriptionRowButton = ({
   label,
   newsletterName,
   isAttention = false,
+  disabled,
   onClick,
 }: SubscriptionRowButtonProps) => {
   return (
     <Container
       variant={isAttention ? 'filled' : 'outlined'}
       aria-label={`${label}, ${newsletterName}`}
+      disabled={disabled}
       onClick={onClick}
     >
       {label}

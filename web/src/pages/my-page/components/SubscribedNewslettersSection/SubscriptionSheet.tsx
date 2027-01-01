@@ -19,9 +19,12 @@ interface SheetAction {
   onClick: () => void;
   // 사용자가 직접 마무리해야 하는 동작만 주황으로 채운다
   isAttention?: boolean;
+  disabled?: boolean;
 }
 
 interface SubscriptionSheetProps {
+  // 시트를 여는 Modal의 aria-labelledby와 연결할 제목 id
+  titleId: string;
   newsletterId: number;
   imageUrl?: string;
   name: string;
@@ -35,6 +38,7 @@ interface SubscriptionSheetProps {
 // 구독 뉴스레터 목록에서 줄을 누르면 아래에서 올라온다.
 // 뉴스레터 상세의 정보와 소개를 보여 주고, 그 아래에 구독 수정·취소를 둔다.
 const SubscriptionSheet = ({
+  titleId,
   newsletterId,
   imageUrl,
   name,
@@ -69,7 +73,7 @@ const SubscriptionSheet = ({
         />
         <HeaderInfo>
           <TitleRow>
-            <Name>{name}</Name>
+            <Name id={titleId}>{name}</Name>
             {newsletter?.mainPageUrl && (
               <HomeButton
                 type="button"
@@ -98,10 +102,11 @@ const SubscriptionSheet = ({
       {notice && <Notice>{notice}</Notice>}
       {actions.length > 0 && (
         <ActionList>
-          {actions.map(({ label, onClick, isAttention }) => (
+          {actions.map(({ label, onClick, isAttention, disabled }) => (
             <ActionButton
               key={label}
               variant={isAttention ? 'filled' : 'outlined'}
+              disabled={disabled}
               onClick={onClick}
             >
               {label}
