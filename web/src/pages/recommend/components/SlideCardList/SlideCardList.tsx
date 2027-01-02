@@ -106,7 +106,8 @@ const BannerWrapper = styled.div<{ device: Device }>`
   width: 100%;
   max-height: ${({ device }) => (device === 'mobile' ? '260px' : 'none')};
 
-  aspect-ratio: ${({ device }) => (device === 'mobile' ? '3 / 2' : '3 / 1')};
+  aspect-ratio: ${({ device }) =>
+    device === 'mobile' ? '3 / 2' : device === 'tablet' ? '3 / 1' : '13 / 5'};
   container-type: inline-size;
 
   > * {
