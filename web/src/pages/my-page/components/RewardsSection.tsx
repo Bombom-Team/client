@@ -1,8 +1,10 @@
 import { useDevice } from '@bombom/shared/ui-web';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
+import { Gift } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { queries } from '@/apis/queries';
+import EmptyState from '@/components/EmptyState/EmptyState';
 import { useLocale } from '@/libs/i18n/useLocale';
 import { observeExposure } from '@/libs/posthog/exposure';
 import { useTrackedView } from '@/libs/posthog/useTrackedView';
@@ -46,7 +48,11 @@ const RewardsSection = () => {
     >
       <Title>{t('my.rewards.title')}</Title>
       {!coupons || coupons.length === 0 ? (
-        <Description>{t('my.rewards.empty')}</Description>
+        <EmptyState
+          icon={Gift}
+          title={t('my.rewards.empty')}
+          description={t('my.rewards.emptyLead')}
+        />
       ) : (
         <CouponList>
           {coupons.map((coupon, index) => {
@@ -75,12 +81,14 @@ const RewardsSection = () => {
 
 export default RewardsSection;
 
-// 모바일은 마이페이지에서 들어가는 화면들과 제목 아래 간격(20px)을 맞춘다
+// 모바일은 마이페이지에서 들어가는 화면들과 제목 아래 간격(20px)을 맞춘다.
+// 빈 화면이 남은 높이의 가운데에 오도록 남은 높이를 채운다
 const Container = styled.section<{ isPC: boolean }>`
   width: 100%;
 
   display: flex;
   gap: ${({ isPC }) => (isPC ? 8 : 20)}px;
+  flex: 1;
   flex-direction: column;
 `;
 
