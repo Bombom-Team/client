@@ -23,11 +23,8 @@ const ChallengeSection = () => {
 export default ChallengeSection;
 
 const Container = styled.section`
-  display: flex;
+  display: grid;
   gap: 16px;
-  flex-wrap: wrap;
 
-  > * {
-    flex: 1;
-  }
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 `;
