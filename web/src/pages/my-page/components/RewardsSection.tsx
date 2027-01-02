@@ -48,11 +48,7 @@ const RewardsSection = () => {
     >
       <Title>{t('my.rewards.title')}</Title>
       {!coupons || coupons.length === 0 ? (
-        <EmptyState
-          icon={Gift}
-          title={t('my.rewards.empty')}
-          description={t('my.rewards.emptyLead')}
-        />
+        <EmptyState icon={Gift} title={t('my.rewards.empty')} />
       ) : (
         <CouponList>
           {coupons.map((coupon, index) => {

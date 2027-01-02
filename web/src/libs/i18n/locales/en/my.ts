@@ -211,7 +211,6 @@ export const EN_MY: Translation<typeof KO_MY> = {
     title: 'Gifts',
     loading: 'Loading your gifts.',
     empty: "You don't have any gifts yet",
-    emptyLead: 'Coupons you get from events will show up here.',
     couponAlt: 'Event coupon',
     issuedAt: 'Issued {{date}} at {{time}}',
   },
