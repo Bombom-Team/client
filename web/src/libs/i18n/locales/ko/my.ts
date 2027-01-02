@@ -205,7 +205,7 @@ export const KO_MY = {
   rewards: {
     title: '선물함',
     loading: '선물을 불러오는 중이에요.',
-    empty: '아직 받은 선물이 없어요.',
+    empty: '받은 선물이 없어요',
     couponAlt: '이벤트 쿠폰',
     issuedAt: '{{date}} {{time}} 발급',
   },

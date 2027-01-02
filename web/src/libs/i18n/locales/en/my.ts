@@ -210,7 +210,7 @@ export const EN_MY: Translation<typeof KO_MY> = {
   rewards: {
     title: 'Gifts',
     loading: 'Loading your gifts.',
-    empty: "You haven't received any gifts yet.",
+    empty: "You don't have any gifts yet",
     couponAlt: 'Event coupon',
     issuedAt: 'Issued {{date}} at {{time}}',
   },

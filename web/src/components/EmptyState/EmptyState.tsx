@@ -6,7 +6,8 @@ import type { PropsWithChildren } from 'react';
 interface EmptyStateProps {
   icon: LucideIcon;
   title: string;
-  description: string;
+  // 권할 행동이 없어 제목만으로 충분한 화면은 생략한다
+  description?: string;
 }
 
 const EmptyState = ({
@@ -18,13 +19,13 @@ const EmptyState = ({
   return (
     <Container>
       <Icon
-        size={36}
+        size={40}
         strokeWidth={1.75}
         color={theme.colors.disabledText}
         aria-hidden
       />
       <Title>{title}</Title>
-      <Description>{description}</Description>
+      {description && <Description>{description}</Description>}
       {children && <ActionWrapper>{children}</ActionWrapper>}
     </Container>
   );
