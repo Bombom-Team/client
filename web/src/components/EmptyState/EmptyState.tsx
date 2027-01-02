@@ -19,7 +19,7 @@ const EmptyState = ({
   return (
     <Container>
       <Icon
-        size={36}
+        size={40}
         strokeWidth={1.75}
         color={theme.colors.disabledText}
         aria-hidden
