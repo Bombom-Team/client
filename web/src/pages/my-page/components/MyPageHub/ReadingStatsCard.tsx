@@ -26,10 +26,11 @@ const ReadingStatsCard = () => {
       action: '읽기 활동 진입',
       label: '마이페이지',
     });
+    // 같은 화면의 '내 읽기 활동' 메뉴(trigger: 'link')와 어느 쪽으로 더 들어오는지 비교하려고 나눈다
     trackPostHogEvent('navigation_clicked', {
       section: 'reading_activity',
       location: 'menu',
-      trigger: 'link',
+      trigger: 'card',
     });
   };
 
